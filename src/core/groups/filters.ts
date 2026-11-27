@@ -5,7 +5,8 @@
 import { byName, reposIn, type Grouped, type RepoGroup, type RepoSummary } from './tree'
 
 export type RepoType = '' | 'public' | 'private' | 'source' | 'fork' | 'archived' | 'mirror' | 'template' | 'sponsorable'
-export type RepoSort = '' | 'name' | 'updated' | 'stargazers'
+/** page：保持页面上的顺序（新版仓库页 /repos：GitHub 已按相关性等排好），不来自地址 */
+export type RepoSort = '' | 'name' | 'updated' | 'stargazers' | 'page'
 
 export interface GitHubFilter {
   q: string
@@ -95,12 +96,15 @@ export function matchesFilter(repo: RepoSummary, filter: GitHubFilter): boolean 
 }
 
 const timeOf = (r: RepoSummary): number => Date.parse(r.pushedAt ?? r.updatedAt) || 0
+/** 在页面上的位置；越靠前值越大（与「最近更新在前」同向比较） */
+const pageRank = (r: RepoSummary): number => -(r.pageOrder ?? Number.MAX_SAFE_INTEGER)
 
 /** 分组内存储库的顺序：默认最近更新在前（同 GitHub），按 GitHub 的排序为名称、星标时随之 */
 export function sortRepos(repos: readonly RepoSummary[], sort: RepoSort): RepoSummary[] {
   const list = [...repos]
   if (sort === 'name') return list.sort(byName)
   if (sort === 'stargazers') return list.sort((a, b) => b.stargazers - a.stargazers || byName(a, b))
+  if (sort === 'page') return list.sort((a, b) => pageRank(b) - pageRank(a) || byName(a, b))
   return list.sort((a, b) => timeOf(b) - timeOf(a) || byName(a, b))
 }
 
@@ -110,7 +114,7 @@ export function sortRepos(repos: readonly RepoSummary[], sort: RepoSort): RepoSu
  */
 export function sortGroups(groups: readonly RepoGroup[], sort: RepoSort): RepoGroup[] {
   if (sort === 'name') return [...groups].sort(byName)
-  const value = sort === 'stargazers' ? (r: RepoSummary): number => r.stargazers : timeOf
+  const value = sort === 'stargazers' ? (r: RepoSummary): number => r.stargazers : sort === 'page' ? pageRank : timeOf
   const keys = new Map(groups.map(g => [g, reposIn(g).reduce((max, r) => Math.max(max, value(r)), -Infinity)]))
   const keyOf = (g: RepoGroup): number => keys.get(g) ?? -Infinity
   return [...groups].sort((a, b) => {

@@ -116,7 +116,7 @@ export function renderFilterChips(host: HTMLElement, filter: GitHubFilter, href:
   const chips: [string, keyof GitHubFilter][] = []
   if (filter.language !== '') chips.push([`语言：${filter.language}`, 'language'])
   if (filter.type !== '') chips.push([`类型：${filter.type}`, 'type'])
-  if (filter.sort !== '') chips.push([`排序：${filter.sort}`, 'sort'])
+  if (filter.sort !== '' && filter.sort !== 'page') chips.push([`排序：${filter.sort}`, 'sort'])
   host.hidden = chips.length === 0
   if (chips.length === 0) return
   host.append(h('span', { className: 'gtf-muted' }, '来自 GitHub 的筛选：'))

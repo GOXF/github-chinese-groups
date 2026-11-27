@@ -63,10 +63,14 @@ function openGroupsSettings(): void {
   browser.runtime.sendMessage(message).catch(() => undefined)
 }
 
-/** 当前页面是否该显示分组视图：自己的主页；他人主页要开启「他人主页」；组织页要开启「组织」 */
+/**
+ * 当前页面是否该显示分组视图：自己的主页；他人主页要开启「他人主页」；组织页要开启「组织」；
+ * 新版仓库页（/repos）只要登录（分组存在登录帐户名下）
+ */
 export function pageAllowed(ctx: PageContext, config: GroupsConfig, login: string | null): boolean {
   if (!config.enabled) return false
   if (ctx.kind === 'org') return config.orgs
+  if (ctx.kind === 'dashboard') return login !== null && login.toLowerCase() === ctx.owner.toLowerCase()
   return config.others || (login !== null && login.toLowerCase() === ctx.owner.toLowerCase())
 }
 
@@ -94,7 +98,7 @@ export function createRepoGroups(doc: Document, options: RepoGroupsOptions): Rep
   /** 当前页面的适配器与上下文；不该显示时为 null */
   const target = (): { adapter: PageAdapter; ctx: PageContext } | null => {
     if (!loaded || stopped || !options.active()) return null
-    const picked = pickAdapter(href())
+    const picked = pickAdapter(href(), doc)
     if (!picked || !pageAllowed(picked.ctx, config, signedInLogin(doc))) return null
     return picked
   }
@@ -109,6 +113,12 @@ export function createRepoGroups(doc: Document, options: RepoGroupsOptions): Rep
   function mount(): void {
     const picked = target()
     const anchor = picked?.adapter.anchor(doc) ?? null
+    if (picked && !anchor && picked.adapter.keepWhenMissing && activeView?.isListOf(picked.ctx, picked.adapter)) {
+      // React 正在重绘列表（搜索中、没有结果）：先摘下分组视图，列表回来时再挂上
+      ensureObserver(picked.adapter)
+      activeView.detach()
+      return
+    }
     if (!picked || !anchor) {
       // 不是支持的页面，或 GitHub 的 DOM 变了：不动原来的界面
       if (activeView) {
@@ -125,6 +135,8 @@ export function createRepoGroups(doc: Document, options: RepoGroupsOptions): Rep
       for (const stray of doc.querySelectorAll(`#${ROOT_ID}`)) if (stray !== activeView.root) stray.remove()
       if (activeView.url !== url) activeView.followUrl(url)
       activeView.attach(anchor)
+      // 列表从页面读取时（/repos）：React 重绘了列表就按页面重读
+      activeView.syncFromPage()
       return
     }
     disposeView()
@@ -159,14 +171,18 @@ export function createRepoGroups(doc: Document, options: RepoGroupsOptions): Rep
     if (!ours) scheduleMount()
   })
   let observed: Element | null = null
+  let observedSubtree = false
   function ensureObserver(adapter?: PageAdapter): void {
     if (stopped) return
     const scoped = adapter?.observeTarget(doc) ?? null
     const node = scoped ?? doc.body ?? doc.documentElement
-    if (node === observed) return
+    // /repos 的 main 可能晚于脚本出现：那时观察整个 body 的子树
+    const subtree = scoped !== null || adapter?.keepWhenMissing === true
+    if (node === observed && subtree === observedSubtree) return
     observer.disconnect()
-    observer.observe(node, { childList: true, subtree: scoped !== null })
+    observer.observe(node, { childList: true, subtree })
     observed = node
+    observedSubtree = subtree
   }
 
   const unwatchConfig = (options.watchConfig ?? watchGroupsConfig)(next => {
@@ -196,7 +212,7 @@ export function createRepoGroups(doc: Document, options: RepoGroupsOptions): Rep
     } catch {
       // 测试环境没有扩展存储
     }
-    ensureObserver(pickAdapter(href())?.adapter)
+    ensureObserver(pickAdapter(href(), doc)?.adapter)
     mount()
     options.onModeChange?.()
   })

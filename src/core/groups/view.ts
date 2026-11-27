@@ -20,10 +20,11 @@ import {
   type MoveProblem,
   type OwnerGroups
 } from './model'
-import type { PageAdapter, PageContext } from './pages'
-import type { RepoError, RepoList } from './repos'
+import { dashboardSummaries } from './dashboard'
+import { HIDDEN_MARK, type PageAdapter, type PageContext } from './pages'
+import type { PageKind, RepoError, RepoList } from './repos'
 import { GroupStoreError, type GroupStore } from './store'
-import { findGroup, flattenGroups, groupOf, groupRepos, reposIn, type Grouped, type RepoSummary } from './tree'
+import { assignOps, findGroup, flattenGroups, groupOf, groupRepos, reposIn, type Grouped, type RepoSummary } from './tree'
 import { closeAllDialogs } from './ui/dialog'
 import {
   openAddRepositoriesDialog,
@@ -56,6 +57,8 @@ import { ensureGroupsStyle } from './ui/styles'
 import { Toaster, type ToastAction } from './ui/toast'
 
 export const ROOT_ID = 'ghp-groups-root'
+/** 列表读自页面时（/repos）：不筛选，分组内按页面顺序 */
+const PAGE_ORDER: GitHubFilter = { ...EMPTY_FILTER, sort: 'page' }
 /** GitHub 的搜索框每停顿一次就改地址：这么新的列表不为每次改动重新取 */
 const RECHECK_AFTER_MS = 10_000
 /** 自己的拖动类型：从别处拖进来的文件、链接不会被当成分组项 */
@@ -105,7 +108,7 @@ type Phase =
 
 export interface GroupedViewDeps {
   readonly store: GroupStore
-  readonly fetchRepos: (owner: string, kind: PageContext['kind'], force: boolean) => Promise<ReposResponse>
+  readonly fetchRepos: (owner: string, kind: PageKind, force: boolean) => Promise<ReposResponse>
   readonly prefs: () => GroupsPrefs
   readonly setPrefs: (patch: Partial<GroupsPrefs>) => void
   readonly openSettings: () => void
@@ -143,6 +146,8 @@ export class GroupedView {
   private pendingFlash: string | null = null
   shown = false
   private readonly deps: GroupedViewDeps
+  /** 列表从页面读取时（/repos）：登录帐户自己的存储库（API，按小写全名），用来取数字 ID；读不到时为 null */
+  private known: Map<string, RepoSummary> | null = null
 
   constructor(ctx: PageContext, adapter: PageAdapter, anchor: HTMLElement, deps: GroupedViewDeps, href: string = location.href) {
     this.ctx = ctx
@@ -165,12 +170,26 @@ export class GroupedView {
     this.status = status
     this.seg = seg
     this.undoBtn = undo
-    this.urlFilter = parseFilterFromUrl(href)
+    this.urlFilter = this.filterFor(href)
     this.chips = h('div', { className: 'gtf-chips', hidden: true })
     this.body = h('div', { className: 'gtf-body' })
     this.root = noTranslate(h('div', { id: ROOT_ID, className: 'gtf-root', dataset: { ghpUrl: href } }, toolbar, this.chips, this.body))
     renderFilterChips(this.chips, this.urlFilter, href)
     this.setupDragAndDrop()
+  }
+
+  /** 列表从页面读取（GitHub 已按搜索、侧栏筛好）时不再按地址筛选 */
+  private get fromPage(): boolean {
+    return typeof this.adapter.readRepos === 'function'
+  }
+
+  private filterFor(href: string): GitHubFilter {
+    return this.fromPage ? PAGE_ORDER : parseFilterFromUrl(href)
+  }
+
+  /** 经 API 读取列表时用的种类（/repos 读登录帐户自己的存储库） */
+  private get apiKind(): PageKind {
+    return this.ctx.kind === 'dashboard' ? 'user' : this.ctx.kind
   }
 
   private now(): number {
@@ -203,7 +222,7 @@ export class GroupedView {
   /** GitHub 的筛选改了地址：按新筛选重绘，保留已读取的列表、撤销与提示 */
   followUrl(href: string): void {
     this.url = href
-    this.urlFilter = parseFilterFromUrl(href)
+    this.urlFilter = this.filterFor(href)
     this.root.dataset.ghpUrl = href
     renderFilterChips(this.chips, this.urlFilter, href)
     closeAllMenus()
@@ -215,7 +234,8 @@ export class GroupedView {
   /** 在后台比对：列表不再新鲜时重新读取；分组在别处改过时换上新的 */
   refreshQuietly(): void {
     const seq = this.loadSeq
-    if (this.phase.kind === 'ready' && this.now() - this.phase.data.fetchedAt > RECHECK_AFTER_MS) void this.recheck(seq)
+    if (this.fromPage) this.syncFromPage()
+    else if (this.phase.kind === 'ready' && this.now() - this.phase.data.fetchedAt > RECHECK_AFTER_MS) void this.recheck(seq)
     this.saving = this.saving
       .then(async () => {
         const state = await this.deps.store.load(this.ctx.owner)
@@ -229,10 +249,44 @@ export class GroupedView {
 
   /** 把根节点放到 GitHub 列表之前并应用当前模式；每次渲染都可调用 */
   attach(anchor: HTMLElement): void {
+    if (anchor !== this.anchor && this.anchor.hasAttribute(HIDDEN_MARK)) {
+      // React 换了列表元素：旧的若还在页面上，不留着隐藏
+      this.anchor.hidden = false
+      this.anchor.removeAttribute(HIDDEN_MARK)
+    }
     this.anchor = anchor
     if (!this.shown) return
     if (anchor.previousElementSibling !== this.root) anchor.before(this.root)
     this.applyMode()
+  }
+
+  /** 列表暂时不在页面上（React 重绘中、没有结果）：先摘下根节点，保留数据与撤销；列表回来时 attach 再挂上 */
+  detach(): void {
+    if (this.disposed) return
+    this.endDrag()
+    this.root.remove()
+    // 外框若还在（里面换成了「加载中」「没有结果」），让 GitHub 自己的提示露出来
+    if (this.anchor.hasAttribute(HIDDEN_MARK)) this.unhideAnchor()
+  }
+
+  /** 页面上的列表变了（搜索、侧栏切换、翻页）：按页面重读，保留分组、撤销与提示 */
+  syncFromPage(): void {
+    if (!this.fromPage || this.disposed || this.phase.kind !== 'ready') return
+    const repos = this.pageRepos()
+    if (repos === null || JSON.stringify(repos) === JSON.stringify(this.phase.data.repos)) return
+    this.phase = { ...this.phase, data: { ...this.phase.data, repos, fetchedAt: this.now() }, grouped: groupRepos(repos, this.phase.state) }
+    this.render()
+  }
+
+  private pageRepos(): RepoSummary[] | null {
+    const rows = this.adapter.readRepos?.(document) ?? null
+    return rows === null ? null : dashboardSummaries(rows, this.known)
+  }
+
+  /** 登录帐户自己的存储库（取数字 ID，与个人主页共用归属）；读取失败时沿用上次的，没有就按全名 */
+  private async loadKnown(force: boolean): Promise<void> {
+    const list = await this.deps.fetchRepos(this.ctx.owner, 'user', force).catch(() => null)
+    if (list?.ok) this.known = new Map(list.data.repos.map(r => [r.fullName.toLowerCase(), r]))
   }
 
   /** 恢复 GitHub 的列表，去掉本视图的一切（导航离开、重新挂载） */
@@ -241,6 +295,7 @@ export class GroupedView {
     this.disposed = true
     this.loadSeq++
     this.endDrag()
+    this.unhideAnchor()
     this.adapter.restore(document)
     closeAllDialogs()
     closeAllMenus()
@@ -255,12 +310,31 @@ export class GroupedView {
     this.phase = { kind: 'loading' }
     this.render()
     await this.saving
+    const loadState = (): Promise<OwnerGroups> =>
+      this.deps.store.load(this.ctx.owner).catch(async () => (await this.deps.store.peek(this.ctx.owner)) ?? { groups: [], assign: {} })
+    if (this.fromPage) {
+      // /repos：列表就是页面上的各行；API 只用来给自己的存储库取数字 ID，失败不影响显示
+      const [, state] = await Promise.all([this.loadKnown(force), loadState()])
+      if (this.disposed || seq !== this.loadSeq) return
+      const repos = this.pageRepos() ?? []
+      const data: RepoList = {
+        owner: this.ctx.owner,
+        repos,
+        fetchedAt: this.now(),
+        fromCache: false,
+        authenticated: true,
+        login: this.ctx.owner
+      }
+      this.phase = { kind: 'ready', data, state, grouped: groupRepos(repos, state) }
+      this.render()
+      return
+    }
     // 先用本地缓存的分组：同步区读取慢时也能尽快显示
     const [list, state] = await Promise.all([
       this.deps
-        .fetchRepos(this.ctx.owner, this.ctx.kind, force)
+        .fetchRepos(this.ctx.owner, this.apiKind, force)
         .catch((error: unknown): ReposResponse => ({ ok: false, error: { kind: 'other', status: 0, message: storeErrorText(error) } })),
-      this.deps.store.load(this.ctx.owner).catch(async () => (await this.deps.store.peek(this.ctx.owner)) ?? { groups: [], assign: {} })
+      loadState()
     ])
     if (this.disposed || seq !== this.loadSeq) return
     this.phase = list.ok
@@ -273,7 +347,8 @@ export class GroupedView {
 
   /** 刚显示的是后台的短期缓存：在后台再取一次，有变化就换上 */
   private async recheck(seq: number): Promise<void> {
-    const list = await this.deps.fetchRepos(this.ctx.owner, this.ctx.kind, true).catch(() => null)
+    if (this.fromPage) return
+    const list = await this.deps.fetchRepos(this.ctx.owner, this.apiKind, true).catch(() => null)
     if (this.disposed || seq !== this.loadSeq || this.phase.kind !== 'ready' || !list?.ok) return
     const changed = JSON.stringify(list.data.repos) !== JSON.stringify(this.phase.data.repos)
     this.phase = { ...this.phase, data: list.data, grouped: changed ? groupRepos(list.data.repos, this.phase.state) : this.phase.grouped }
@@ -333,7 +408,7 @@ export class GroupedView {
   private async moveRepoTo(repo: RepoSummary, groupId: string | null): Promise<void> {
     if (this.phase.kind !== 'ready') return
     const where = groupId === null ? UNGROUPED_NAME : this.pathOf(groupId)
-    await this.applyOps(state => (groupOf(repo, state) === groupId ? null : [{ op: 'assign', repoIds: [repo.id], groupId }]), {
+    await this.applyOps(state => (groupOf(repo, state) === groupId ? null : assignOps([repo], groupId, state)), {
       label: `把 ${repo.name} 移到 ${where}`,
       flash: groupId ?? UNGROUPED_KEY
     })
@@ -404,7 +479,12 @@ export class GroupedView {
             memberIds: new Set(group.repos.map(r => r.id)),
             onAdd: ids =>
               this.applyOps(
-                [{ op: 'assign', repoIds: ids, groupId }],
+                state =>
+                  assignOps(
+                    data.repos.filter(r => ids.includes(r.id)),
+                    groupId,
+                    state
+                  ),
                 { label: `把 ${plural(ids.length)}移入 ${group.name}`, flash: groupId },
                 true
               )
@@ -739,8 +819,18 @@ export class GroupedView {
     this.body.hidden = !grouped
     this.chips.hidden = !grouped || this.chips.childElementCount === 0
     const hide = grouped && this.phase.kind === 'ready'
-    this.anchor.hidden = hide
-    if (!hide) this.adapter.restore(document)
+    if (hide) {
+      this.anchor.hidden = true
+      this.anchor.setAttribute(HIDDEN_MARK, '')
+    } else {
+      this.unhideAnchor()
+      this.adapter.restore(document)
+    }
+  }
+
+  private unhideAnchor(): void {
+    this.anchor.hidden = false
+    this.anchor.removeAttribute(HIDDEN_MARK)
   }
 
   private render(): void {

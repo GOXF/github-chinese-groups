@@ -17,7 +17,8 @@ import {
   sameGroups,
   type ExportFile,
   type GroupOp,
-  type OwnerGroups
+  type OwnerGroups,
+  type RepoKey
 } from './model'
 
 /** 后端种类：chrome-sync（阶段 1）、config-repo（阶段 2，配置仓库）；org-property 留给阶段 3 */
@@ -79,7 +80,7 @@ export interface GroupStore {
   /** 按序执行操作（读取最新值后执行再写入），返回写入后的分组 */
   apply(owner: string, ops: readonly GroupOp[]): Promise<OwnerGroups>
   /** 把存储库移到分组（null 为未分组） */
-  moveRepos(owner: string, repoIds: readonly number[], groupId: string | null): Promise<OwnerGroups>
+  moveRepos(owner: string, repoIds: readonly RepoKey[], groupId: string | null): Promise<OwnerGroups>
   /** 新建分组（parent 为 null 时在顶层），返回新分组 ID 与写入后的分组 */
   createGroup(owner: string, name: string, parent?: string | null): Promise<{ readonly id: string; readonly state: OwnerGroups }>
   renameGroup(owner: string, id: string, name: string): Promise<OwnerGroups>

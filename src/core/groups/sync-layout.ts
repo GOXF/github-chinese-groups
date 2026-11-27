@@ -3,7 +3,7 @@
  * Chrome 限制每项（键 + JSON 值）8192 字节、合计 102400 字节：元数据项存分组列表，存储库归属按需切成多个分块项，
  * 嵌套关系另存一项。移植自 hash7ff/github-repository-groups（MIT）的 src/core/syncLayout.ts，键前缀改为 ghp.grp.*
  */
-import { emptyOwnerGroups, isGroupId, normalizeGroups, type GroupDef, type OwnerGroups } from './model'
+import { emptyOwnerGroups, isAssignKey, isGroupId, normalizeGroups, type GroupDef, type OwnerGroups } from './model'
 
 export const SYNC_ITEM_BYTES = 8192
 export const SYNC_TOTAL_BYTES = 102_400
@@ -110,7 +110,7 @@ export function decodeOwner(owner: string, items: Record<string, unknown>): Owne
     const chunk = items[chunkKey(owner, i)]
     if (typeof chunk !== 'object' || chunk === null) continue
     for (const [repo, group] of Object.entries(chunk as Record<string, unknown>)) {
-      if (/^\d+$/.test(repo) && typeof group === 'string' && known.has(group)) assign[repo] = group
+      if (isAssignKey(repo) && typeof group === 'string' && known.has(group)) assign[repo] = group
     }
   }
   return { groups, assign }

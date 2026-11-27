@@ -3,6 +3,7 @@
  * 移植自 hash7ff/github-repository-groups（MIT）的 src/core/groupState.ts，提示文字改为中文。
  *
  * - 每个所有者（用户或组织）一份分组；分组按 GitHub 存储库的数字 ID 归属，改名、转移不影响。
+ *   新版仓库页（/repos）上读不到数字 ID 的存储库（他人或组织的）按小写全名「owner/name」归属（见 tree.ts 的 repoKeys）。
  * - 最多嵌套 MAX_DEPTH 层；名称只需在同级中唯一（不区分大小写）。
  * - 所有变更都表示为按序执行的操作（GroupOp），全部成功才生效。
  */
@@ -28,7 +29,7 @@ export interface GroupDef {
   parent?: string
 }
 
-/** 一个所有者的分组。assign：存储库 ID（字符串）→ 分组 ID */
+/** 一个所有者的分组。assign：存储库 ID（十进制字符串）或小写全名（owner/name）→ 分组 ID */
 export interface OwnerGroups {
   groups: GroupDef[]
   assign: Record<string, string>
@@ -135,11 +136,23 @@ export type GroupOp =
   | { op: 'move'; id: string; parent: string | null }
   | { op: 'merge'; id: string; into: string }
   | { op: 'delete'; id: string }
-  | { op: 'assign'; repoIds: number[]; groupId: string | null }
+  /** repoIds：数字存储库 ID，或小写全名「owner/name」（新版仓库页上没有数字 ID 的存储库） */
+  | { op: 'assign'; repoIds: RepoKey[]; groupId: string | null }
+
+/** 存储库在 assign 中的标识：数字 ID 或小写全名 */
+export type RepoKey = number | string
 
 const GROUP_ID = /^[a-z0-9]{8,16}$/
 export const isGroupId = (v: unknown): v is string => typeof v === 'string' && GROUP_ID.test(v)
 export const isRepoId = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v > 0
+/** 小写全名「owner/name」：GitHub 的帐户名与存储库名只含字母、数字、-、_、. */
+const FULL_NAME_KEY = /^[a-z0-9_.-]{1,100}\/[a-z0-9_.-]{1,100}$/
+export const isFullNameKey = (v: unknown): v is string =>
+  typeof v === 'string' && FULL_NAME_KEY.test(v) && !v.endsWith('/.') && !v.endsWith('/..')
+/** 数字存储库 ID 或小写全名 */
+export const isRepoKey = (v: unknown): v is RepoKey => isRepoId(v) || isFullNameKey(v)
+/** assign 中的键（字符串）是否有效：十进制数字 ID 或小写全名 */
+export const isAssignKey = (key: string): boolean => (/^\d+$/.test(key) && isRepoId(Number(key))) || isFullNameKey(key)
 
 /** 随机的短分组 ID。random 须返回均匀分布的 32 位无符号整数 */
 export function newGroupId(random: () => number = () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0): string {
@@ -259,7 +272,7 @@ export function applyOps(state: OwnerGroups, ops: readonly GroupOp[]): ApplyResu
       case 'assign': {
         if (op.groupId !== null && !groups.some(g => g.id === op.groupId)) return gone
         for (const id of op.repoIds) {
-          if (!isRepoId(id)) return { ok: false, error: '无效的存储库 ID。' }
+          if (!isRepoKey(id)) return { ok: false, error: '无效的存储库 ID。' }
           if (op.groupId === null) delete assign[String(id)]
           else assign[String(id)] = op.groupId
         }
@@ -296,7 +309,7 @@ export function parseOps(raw: unknown): GroupOp[] | null {
       out.push({ op, id })
     } else if (op === 'assign') {
       const { repoIds, groupId } = r
-      if (!Array.isArray(repoIds) || repoIds.length > REPO_IDS_MAX || !repoIds.every(isRepoId)) return null
+      if (!Array.isArray(repoIds) || repoIds.length > REPO_IDS_MAX || !repoIds.every(isRepoKey)) return null
       if (!(groupId === null || isGroupId(groupId))) return null
       out.push({ op, repoIds: [...repoIds], groupId })
     } else {
@@ -350,10 +363,12 @@ export function rebuildOwner(value: unknown): ApplyResult {
   }
   const ops: GroupOp[] = normalizeGroups(defs).map(g => ({ op: 'create', id: g.id, name: g.name, parent: g.parent ?? null }))
   const ids = new Set(defs.map(g => g.id))
-  const byGroup = new Map<string, number[]>()
-  for (const [repo, gid] of Object.entries(assign)) {
-    const repoId = Number(repo)
-    if (!/^\d+$/.test(repo) || !isRepoId(repoId) || typeof gid !== 'string' || !ids.has(gid)) continue
+  const byGroup = new Map<string, RepoKey[]>()
+  for (const [rawKey, gid] of Object.entries(assign)) {
+    // 全名键统一小写（手改的文件可能带大写）
+    const repo = /^\d+$/.test(rawKey) ? rawKey : rawKey.toLowerCase()
+    if (!isAssignKey(repo) || typeof gid !== 'string' || !ids.has(gid)) continue
+    const repoId: RepoKey = /^\d+$/.test(repo) ? Number(repo) : repo
     const list = byGroup.get(gid)
     if (list) list.push(repoId)
     else byGroup.set(gid, [repoId])

@@ -247,4 +247,102 @@ test.describe('存储库分组', () => {
     expect(file?.text).toBe('{ "format": ')
     expect(puts).toHaveLength(1)
   })
+
+  test('新版仓库页 /repos（React 列表、混合多个所有者）：挂载分组视图；他人存储库按全名、自己的按 ID 存在登录帐户名下；搜索、侧栏重绘后跟随', async ({
+    page,
+    extension
+  }) => {
+    const apiCalls: string[] = []
+    await page
+      .context()
+      .route('https://github.com/repos*', async route =>
+        route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: await readFixture('groups-repos.html') })
+      )
+    // 匿名的 /users/GOXF/repos：只有公开的自己的存储库（用来取数字 ID）
+    const own = [
+      {
+        ...apiRepo(202, 'sub2api-hark', 'sub2api 分支与 Hark 平台'),
+        full_name: 'GOXF/sub2api-hark',
+        owner: { login: 'GOXF' },
+        html_url: 'https://github.com/GOXF/sub2api-hark'
+      },
+      {
+        ...apiRepo(207, 'DeskBox', null),
+        full_name: 'GOXF/DeskBox',
+        owner: { login: 'GOXF' },
+        html_url: 'https://github.com/GOXF/DeskBox',
+        fork: true
+      }
+    ]
+    await page.context().route('https://api.github.com/**', route => {
+      apiCalls.push(route.request().url())
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(own) })
+    })
+    // 12 行放得下：拖动时不需要滚动（滚动后 HTML5 拖放会从别的行开始）
+    await page.setViewportSize({ width: 1280, height: 1400 })
+    await page.goto('https://github.com/repos?q=contributor%3A%40me')
+    await expect(root(page)).toBeVisible()
+    await expect(root(page).locator('.gtf-repo-name')).toHaveCount(12)
+    await expect(root(page).locator('li[data-repo="qybaihe/botark"]')).toBeVisible()
+    // 分组内按页面上的顺序（GitHub 的相关性排序）
+    await expect(root(page).locator('.gtf-repo-name').first()).toHaveText('GOXF/douyin-console')
+    await expect(page.locator('[data-fx="results"]')).toBeHidden()
+    await expect(page.locator('[data-fx="search"] input')).toBeVisible()
+    await expect(page.locator('[data-fx="sidebar"]')).toBeVisible()
+    expect(apiCalls.some(url => url.includes('/users/GOXF/repos'))).toBe(true)
+    // 分组视图在结果区之前（列表外框之外）
+    expect(await root(page).evaluate(el => (el.nextElementSibling as HTMLElement | null)?.dataset.fx)).toBe('results')
+
+    await root(page).getByRole('button', { name: '新建分组' }).click()
+    const dialog = page.locator('dialog.gtf-dialog')
+    await dialog.getByRole('textbox', { name: '分组名称' }).fill('工具')
+    await dialog.getByRole('button', { name: '创建分组' }).click()
+    const group = root(page).locator('section[data-key]:not(.gtf-ungrouped)').first()
+    await root(page).locator('li[data-repo="qybaihe/botark"] .gtf-grip').dragTo(group.locator('.gtf-group-head'))
+    await expect(group.locator('.gtf-repo-name')).toHaveText(['qybaihe/botark'])
+    await root(page).locator('li[data-repo="GOXF/DeskBox"] .gtf-grip').dragTo(group.locator('.gtf-group-head'))
+    await expect(group.locator('.gtf-repo-name')).toHaveText(['GOXF/DeskBox', 'qybaihe/botark'])
+
+    // 存在登录帐户名下：他人的按全名，自己的按数字 ID
+    const readAssign = () =>
+      extension.page.evaluate(async () => {
+        const { chrome } = globalThis as unknown as { chrome: { storage: { sync: { get(k: null): Promise<Record<string, unknown>> } } } }
+        const items = await chrome.storage.sync.get(null)
+        return items['ghp.grp.assign.goxf.0'] as Record<string, string> | undefined
+      })
+    await expect.poll(async () => Object.keys((await readAssign()) ?? {}).sort()).toEqual(['207', 'qybaihe/botark'])
+
+    // 撤销、重做
+    await root(page).getByRole('button', { name: '撤销' }).click()
+    await expect(group.locator('.gtf-repo-name')).toHaveText(['qybaihe/botark'])
+    await root(page).getByRole('button', { name: '重做' }).click()
+    await expect(group.locator('.gtf-repo-name')).toHaveText(['GOXF/DeskBox', 'qybaihe/botark'])
+
+    // 搜索：React 先清空（加载中）再整块重绘；分组视图跟着只剩匹配的
+    const search = page.locator('[data-fx="search"] input')
+    await search.fill('botark')
+    await search.press('Enter')
+    await expect(root(page).locator('.gtf-repo-name')).toHaveText(['qybaihe/botark', 'GOXF/botark'])
+    await expect(page.locator('[data-fx="results"]')).toBeHidden()
+    // 没有结果：GitHub 的提示露出来，分组视图摘下
+    await search.fill('no-such-repo')
+    await search.press('Enter')
+    // （提示文字会被汉化引擎翻译：按位置找）
+    await expect(page.locator('[data-fx="results"] h3')).toBeVisible()
+    await expect(root(page)).toHaveCount(0)
+    // 侧栏「My forks」：列表回来，分组视图重新挂上
+    await page.locator('[data-fx="nav-forks"]').click()
+    await expect(root(page).locator('.gtf-repo-name')).toHaveText(['GOXF/DeskBox', 'GOXF/botark'])
+    await expect(page.locator('[data-fx="results"]')).toBeHidden()
+
+    // 原始 / 分组
+    await root(page).getByRole('button', { name: '原始', exact: true }).click()
+    await expect(page.locator('[data-fx="results"]')).toBeVisible()
+    await root(page).getByRole('button', { name: '分组', exact: true }).click()
+    await expect(page.locator('[data-fx="results"]')).toBeHidden()
+
+    // 刷新后仍在
+    await page.goto('https://github.com/repos?q=contributor%3A%40me')
+    await expect(root(page).locator('section[data-key]:not(.gtf-ungrouped) .gtf-repo-name')).toHaveText(['GOXF/DeskBox', 'qybaihe/botark'])
+  })
 })

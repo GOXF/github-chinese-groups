@@ -1,6 +1,6 @@
 /** 扩展界面文案：简体中文（键的来源，其余语言须逐键对应） */
 const zhCN = {
-  appName: 'GitHub 中文化',
+  appName: 'GitHub 中文化 + 仓库分组',
   newVersion: '新版本',
   newVersionLabel: '新版本 v{version}',
   checkUpdate: '检查更新',
@@ -281,7 +281,8 @@ const zhCN = {
   groupsOrgs: '在组织的存储库页启用',
   groupsOthers: '在他人主页的存储库页启用',
   groupsAbout: '说明',
-  groupsNoteWhere: '在自己主页的「存储库」标签页与组织的存储库页，以可折叠的分组显示存储库；「分组 / 原始」可随时切回 GitHub 的列表。',
+  groupsNoteWhere:
+    '在自己主页的「存储库」标签页、组织的存储库页与新版仓库页（github.com/repos），以可折叠的分组显示存储库；「分组 / 原始」可随时切回 GitHub 的列表。',
   groupsNoteNest: '分组最多嵌套 3 层；拖动左侧手柄移动存储库或分组，工具栏的撤销（Ctrl+Z）可撤回最近一次修改。',
   groupsNoteStorage:
     '分组可存在浏览器的同步存储（随浏览器账号同步），或 GitHub 上的配置仓库（一个 JSON 文件，有提交历史，可跨浏览器）；存储库按数字 ID 归属，改名不影响。',

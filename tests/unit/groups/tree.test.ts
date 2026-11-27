@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { applyFilter, EMPTY_FILTER, parseFilterFromUrl, splitQuery, urlWithout } from '../../../src/core/groups/filters'
 import type { OwnerGroups } from '../../../src/core/groups/model'
-import { findGroup, flattenGroups, groupOf, groupRepos, reposIn } from '../../../src/core/groups/tree'
+import { assignOps, findGroup, flattenGroups, fullNameKey, groupOf, groupRepos, repoKeys, reposIn } from '../../../src/core/groups/tree'
 import { repo } from './fixtures'
 
 const STATE: OwnerGroups = {
@@ -60,5 +60,64 @@ describe('GitHub 筛选', () => {
     expect(recent.groups.map(x => x.name)).toEqual(['Client', 'Empty'])
     const byType = applyFilter(groupRepos(REPOS, STATE), { ...EMPTY_FILTER, type: 'private' })
     expect(reposIn(byType.groups[0]!).map(r => r.name)).toEqual(['api'])
+  })
+})
+
+describe('按全名归属（新版仓库页）', () => {
+  const state: OwnerGroups = {
+    groups: [
+      { id: 'aaaaaaaa', name: '工具' },
+      { id: 'bbbbbbbb', name: '其他' }
+    ],
+    assign: { 'qybaihe/botark': 'aaaaaaaa', 'octo/web': 'bbbbbbbb', '1': 'aaaaaaaa', 'octo/api': 'zzzzzzzz' }
+  }
+  const other = repo(-5, 'qybaihe/botark', { fullName: 'qybaihe/botark', owner: 'qybaihe' })
+
+  it('先按数字 ID，再按全名；归属到不存在的分组时看下一个键', () => {
+    const g = groupRepos([...REPOS, other], state)
+    expect(findGroup(g.groups, 'aaaaaaaa')!.repos.map(r => r.name)).toEqual(['qybaihe/botark', 'web'])
+    expect(g.ungrouped.map(r => r.name)).toEqual(['api', 'dotfiles'])
+    expect(groupOf(other, state)).toBe('aaaaaaaa')
+    // 个人主页上（有 ID）也认在 /repos 按全名写下的归属
+    expect(groupOf(repo(9, 'web', { fullName: 'octo/web' }), state)).toBe('bbbbbbbb')
+  })
+
+  it('page 排序：保持页面上的顺序，分组按其中最靠前的存储库排', () => {
+    const a = repo(-1, 'z/first', { fullName: 'z/first', pageOrder: 0 })
+    const b = repo(-2, 'a/second', { fullName: 'a/second', pageOrder: 1 })
+    const c = repo(-3, 'm/third', { fullName: 'm/third', pageOrder: 2 })
+    const s: OwnerGroups = {
+      groups: [
+        { id: 'aaaaaaaa', name: 'A' },
+        { id: 'bbbbbbbb', name: 'B' },
+        { id: 'cccccccc', name: 'C' }
+      ],
+      assign: { 'm/third': 'aaaaaaaa', 'a/second': 'bbbbbbbb' }
+    }
+    const shown = applyFilter(groupRepos([c, b, a], s), { ...EMPTY_FILTER, sort: 'page' })
+    expect(shown.groups.map(g => g.name)).toEqual(['B', 'A', 'C'])
+    expect(shown.ungrouped.map(r => r.name)).toEqual(['z/first'])
+    expect(
+      applyFilter(groupRepos([c, b, a], { groups: [], assign: {} }), { ...EMPTY_FILTER, sort: 'page' }).ungrouped.map(r => r.name)
+    ).toEqual(['z/first', 'a/second', 'm/third'])
+  })
+
+  it('repoKeys / fullNameKey', () => {
+    expect(fullNameKey('QyBaihe/Botark')).toBe('qybaihe/botark')
+    expect(fullNameKey('bad name')).toBeNull()
+    expect(repoKeys(REPOS[0]!)).toEqual({ primary: 1, alias: 'octo/web' })
+    expect(repoKeys(other)).toEqual({ primary: 'qybaihe/botark', alias: null })
+  })
+
+  it('assignOps：写主键并清掉别名；移出时一起清', () => {
+    expect(assignOps([REPOS[0]!, other], 'bbbbbbbb', state)).toEqual([
+      { op: 'assign', repoIds: [1, 'qybaihe/botark'], groupId: 'bbbbbbbb' },
+      { op: 'assign', repoIds: ['octo/web'], groupId: null }
+    ])
+    expect(assignOps([REPOS[0]!], null, state)).toEqual([{ op: 'assign', repoIds: [1, 'octo/web'], groupId: null }])
+    expect(assignOps([REPOS[1]!], 'aaaaaaaa', { groups: state.groups, assign: {} })).toEqual([
+      { op: 'assign', repoIds: [2], groupId: 'aaaaaaaa' }
+    ])
+    expect(assignOps([repo(-1, 'x', { fullName: 'bad name' })], 'aaaaaaaa', state)).toEqual([])
   })
 })

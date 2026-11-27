@@ -2,7 +2,7 @@ import type { Messages } from './zh-CN'
 
 /** 扩展界面文案：繁体中文（台湾通行用语，见docs/GLOSSARY.zh-TW.md） */
 export default {
-  appName: 'GitHub 中文化',
+  appName: 'GitHub 中文化 + 存放庫分組',
   newVersion: '新版本',
   newVersionLabel: '新版本 v{version}',
   checkUpdate: '檢查更新',
@@ -283,7 +283,8 @@ export default {
   groupsOrgs: '在組織的儲存庫頁啟用',
   groupsOthers: '在他人首頁的儲存庫頁啟用',
   groupsAbout: '說明',
-  groupsNoteWhere: '在自己首頁的「儲存庫」標籤頁與組織的儲存庫頁，以可摺疊的分組顯示儲存庫；「分組 / 原始」可隨時切回 GitHub 的清單。',
+  groupsNoteWhere:
+    '在自己首頁的「儲存庫」標籤頁、組織的儲存庫頁與新版儲存庫頁（github.com/repos），以可摺疊的分組顯示儲存庫；「分組 / 原始」可隨時切回 GitHub 的清單。',
   groupsNoteNest: '分組最多巢狀 3 層；拖曳左側把手移動儲存庫或分組，工具列的復原（Ctrl+Z）可撤回最近一次修改。',
   groupsNoteStorage:
     '分組可存在瀏覽器的同步儲存空間（隨瀏覽器帳戶同步），或 GitHub 上的設定儲存庫（一個 JSON 檔案，有提交歷史，可跨瀏覽器）；儲存庫依數字 ID 歸屬，改名不影響。',

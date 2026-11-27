@@ -2,7 +2,7 @@ import type { Messages } from './zh-CN'
 
 /** 扩展界面文案：英文（浏览器界面语言不是中文时使用） */
 export default {
-  appName: 'GitHub Chinese',
+  appName: 'GitHub Chinese + Groups',
   newVersion: 'Update',
   newVersionLabel: 'Update v{version}',
   checkUpdate: 'Check for updates',
@@ -284,7 +284,7 @@ export default {
   groupsOthers: "Enable on other people's repository tabs",
   groupsAbout: 'About',
   groupsNoteWhere:
-    "Shows repositories in collapsible groups on your own Repositories tab and on organization repository pages; the Grouped / Original switch brings GitHub's list back at any time.",
+    "Shows repositories in collapsible groups on your own Repositories tab, on organization repository pages and on the repository dashboard (github.com/repos); the Grouped / Original switch brings GitHub's list back at any time.",
   groupsNoteNest:
     'Groups nest up to 3 levels; drag the grip on the left to move a repository or a group, and Undo (Ctrl+Z) takes back the last change.',
   groupsNoteStorage:

@@ -264,3 +264,47 @@ describe('不可信输入', () => {
     expect(parseImport(null).ok).toBe(false)
   })
 })
+
+describe('按全名归属（新版仓库页上没有数字 ID 的存储库）', () => {
+  it('assign 接受小写全名；不接受大写、多段、相对路径', async () => {
+    const { isFullNameKey, isRepoKey, isAssignKey } = await import('../../../src/core/groups/model')
+    const s = applyOps(emptyOwnerGroups(), [
+      { op: 'create', id: A, name: '工具' },
+      { op: 'assign', repoIds: ['qybaihe/botark', 207], groupId: A }
+    ])
+    expect(s.ok && s.state.assign).toEqual({ 'qybaihe/botark': A, '207': A })
+    expect(
+      applyOps(emptyOwnerGroups(), [
+        { op: 'create', id: A, name: 'x' },
+        { op: 'assign', repoIds: ['Qy/Botark'], groupId: A }
+      ]).ok
+    ).toBe(false)
+    expect(
+      applyOps(emptyOwnerGroups(), [
+        { op: 'create', id: A, name: 'x' },
+        { op: 'assign', repoIds: ['a/b/c'], groupId: A }
+      ]).ok
+    ).toBe(false)
+    expect(isFullNameKey('goxf/deskbox')).toBe(true)
+    expect(isFullNameKey('goxf/..')).toBe(false)
+    expect(isFullNameKey('goxf')).toBe(false)
+    expect(isRepoKey(5)).toBe(true)
+    expect(isRepoKey('5')).toBe(false)
+    expect(isAssignKey('5')).toBe(true)
+    expect(isAssignKey('a/b')).toBe(true)
+    expect(isAssignKey('0')).toBe(false)
+    expect(parseOps([{ op: 'assign', repoIds: ['a/b', 3], groupId: null }])).toEqual([{ op: 'assign', repoIds: ['a/b', 3], groupId: null }])
+    expect(parseOps([{ op: 'assign', repoIds: ['A B'], groupId: null }])).toBeNull()
+  })
+
+  it('rebuildOwner / parseImport：保留全名键并统一小写，丢弃无效键', () => {
+    const r = rebuildOwner({ groups: [{ id: A, name: '工具' }], assign: { '207': A, 'QyBaihe/Botark': A, 'bad key': A, '-1': A } })
+    expect(r.ok && r.state.assign).toEqual({ '207': A, 'qybaihe/botark': A })
+    const file = parseImport({
+      format: 'github-repository-groups',
+      version: 2,
+      owners: { GOXF: { groups: [{ id: A, name: '工具' }], assign: { 'qybaihe/botark': A } } }
+    })
+    expect(file.ok && file.owners.goxf?.assign).toEqual({ 'qybaihe/botark': A })
+  })
+})

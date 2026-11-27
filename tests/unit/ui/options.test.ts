@@ -129,7 +129,7 @@ describe.skipIf(!App)('设置页组件', () => {
   describe('布局', () => {
     it('先是汉化设置（汉化开关、汉化付款表单开关、排除路径；自定义词库、内置词库两个标签）、加速设置、净化设置、增强设置（自动加载、下载次数、新标签页打开、更新时间着色、时间格式五个标签）、企业版设置、分组六个标签页，再是关于；常规开关、语言下拉、快捷键都不在这里', async () => {
       const wrapper = await render()
-      expect(wrapper.get('h1').text()).toBe('GitHub 中文化')
+      expect(wrapper.get('h1').text()).toBe('GitHub 中文化 + 仓库分组')
       expect(wrapper.get('[role="tablist"]').attributes('aria-label')).toBe('设置')
       expect(tabLabels(wrapper)).toEqual(['汉化设置', '加速设置', '净化设置', '增强设置', '企业版设置', '分组'])
       expect(headings(wrapper)).toEqual([
@@ -259,7 +259,7 @@ describe.skipIf(!App)('设置页组件', () => {
       const wrapper = await render()
       const title = wrapper.get('h1')
       const version = wrapper.get('[data-test="version"]')
-      expect(title.text()).toBe('GitHub 中文化')
+      expect(title.text()).toBe('GitHub 中文化 + 仓库分组')
       expect(version.text()).toBe('v1.2.3')
       expect(title.element.nextElementSibling).toBe(version.element)
     })
@@ -295,7 +295,7 @@ describe.skipIf(!App)('设置页组件', () => {
     it.each([
       [
         'en',
-        'GitHub Chinese',
+        'GitHub Chinese + Groups',
         'Settings',
         ['Translation', 'Acceleration', 'Search filter', 'Enhancements', 'Enterprise', 'Groups'],
         [
@@ -322,7 +322,7 @@ describe.skipIf(!App)('设置页组件', () => {
       ],
       [
         'zh-TW',
-        'GitHub 中文化',
+        'GitHub 中文化 + 存放庫分組',
         '設定',
         ['中文化設定', '加速設定', '淨化設定', '增強設定', '企業版設定', '分組'],
         [

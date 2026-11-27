@@ -187,9 +187,13 @@
     min-width: 0;
   }
 
+  /* 名称较长（「GitHub 中文化 + 仓库分组」「GitHub Chinese + Groups」）：放不下时在词间换行，不撑宽弹出页 */
   .popup-title {
+    min-width: 0;
     font-size: 14px;
     font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
   }
 
   .popup-version {

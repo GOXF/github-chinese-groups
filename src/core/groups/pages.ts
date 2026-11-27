@@ -1,18 +1,24 @@
 /**
- * 支持的页面：个人主页的存储库标签页（/<用户>?tab=repositories）与组织的存储库页（/orgs/<组织>/repositories）。
- * 只有这里知道 GitHub 的 DOM 与导航方式。移植自 hash7ff/github-repository-groups（MIT）的 src/content/pages/*
+ * 支持的页面：个人主页的存储库标签页（/<用户>?tab=repositories）、组织的存储库页（/orgs/<组织>/repositories）、
+ * 新版仓库页（/repos，存储库仪表板；DOM 识别见 dashboard.ts）。
+ * 只有这里（与 dashboard.ts）知道 GitHub 的 DOM 与导航方式。移植自 hash7ff/github-repository-groups（MIT）的 src/content/pages/*
  */
+import { findDashboardList, readDashboardRepos, type DashboardRepo } from './dashboard'
 import type { PageKind } from './repos'
 
+/** dashboard：新版仓库页 /repos，列表混合多个所有者，分组存在当前登录帐户名下 */
+export type ViewKind = PageKind | 'dashboard'
+
 export interface PageContext {
+  /** 分组存在哪个帐户名下（/repos 上为当前登录的帐户） */
   readonly owner: string
-  readonly kind: PageKind
+  readonly kind: ViewKind
 }
 
 export interface PageAdapter {
-  readonly kind: PageKind
-  /** 地址对应的所有者；不是本适配器处理的页面时为 null */
-  detect(href: string): PageContext | null
+  readonly kind: ViewKind
+  /** 地址对应的所有者；不是本适配器处理的页面时为 null。doc 用于读取登录帐户（/repos） */
+  detect(href: string, doc?: Document): PageContext | null
   /**
    * 分组视图插在其前面、分组视图显示时隐藏的元素；页面还没渲染出来时为 null。
    * React 页面每次渲染都会换掉它：每次重新取，不要保留
@@ -22,6 +28,13 @@ export interface PageAdapter {
   restore(doc: Document): void
   /** 要观察变化的子树；null 时只观察 body 的直接子节点 */
   observeTarget(doc: Document): Element | null
+  /**
+   * 列表从页面读取（/repos：GitHub 已按搜索、侧栏筛好）：有它时分组视图不经 API 取列表、不再按地址筛选；
+   * 读不出时为 null
+   */
+  readRepos?(doc: Document): DashboardRepo[] | null
+  /** React 重绘时列表会暂时消失（搜索中、没有结果）：期间保留分组视图（先摘下），列表回来再挂上 */
+  readonly keepWhenMissing?: boolean
 }
 
 const USER_ANCHOR_ID = 'user-repositories-list'
@@ -97,11 +110,50 @@ export const orgReposAdapter: PageAdapter = {
   observeTarget: doc => doc.querySelector('main')
 }
 
-export const ADAPTERS: readonly PageAdapter[] = [userProfileAdapter, orgReposAdapter]
+/** 分组视图隐藏 GitHub 列表时给它加的标记 */
+export const HIDDEN_MARK = 'data-ghp-groups-hidden'
 
-export function pickAdapter(href: string): { adapter: PageAdapter; ctx: PageContext } | null {
+/** 新版仓库页：/repos、/repos?q=…、/repos/views/…（只认 github.com 的一级路径 repos） */
+export function isDashboardUrl(href: string): boolean {
+  let url: URL
+  try {
+    url = new URL(href)
+  } catch {
+    return false
+  }
+  if (url.hostname !== 'github.com') return false
+  const segments = url.pathname.split('/').filter(Boolean)
+  return segments[0] === 'repos' && segments.length <= 4
+}
+
+export function detectDashboardPage(href: string, doc?: Document): PageContext | null {
+  if (!isDashboardUrl(href) || !doc) return null
+  // 分组存在当前登录帐户名下；没登录时（页面会跳到登录页）不处理
+  const login = signedInLogin(doc)
+  return login !== null && /^[A-Za-z0-9-]{1,39}$/.test(login) ? { owner: login, kind: 'dashboard' } : null
+}
+
+export const dashboardAdapter: PageAdapter = {
+  kind: 'dashboard',
+  detect: detectDashboardPage,
+  anchor: doc => findDashboardList(doc)?.box ?? null,
+  restore(doc) {
+    // 只恢复分组视图隐藏的元素（带 HIDDEN_MARK）：离开本页后不碰别的页面上 GitHub 自己隐藏的东西
+    for (const el of doc.querySelectorAll<HTMLElement>(`[${HIDDEN_MARK}]`)) {
+      el.hidden = false
+      el.removeAttribute(HIDDEN_MARK)
+    }
+  },
+  observeTarget: doc => doc.querySelector('main') ?? doc.querySelector('[role="main"]'),
+  readRepos: readDashboardRepos,
+  keepWhenMissing: true
+}
+
+export const ADAPTERS: readonly PageAdapter[] = [userProfileAdapter, orgReposAdapter, dashboardAdapter]
+
+export function pickAdapter(href: string, doc?: Document): { adapter: PageAdapter; ctx: PageContext } | null {
   for (const adapter of ADAPTERS) {
-    const ctx = adapter.detect(href)
+    const ctx = adapter.detect(href, doc)
     if (ctx) return { adapter, ctx }
   }
   return null

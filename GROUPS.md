@@ -1,4 +1,4 @@
-# GitHub Plus：存储库分组（阶段 1–2）
+# GitHub Plus：存储库分组（阶段 1–2，含新版仓库页）
 
 本仓库以 [setube/github-chinese](https://github.com/setube/github-chinese)（MIT）为底座，合并了
 [hash7ff/github-repository-groups](https://github.com/hash7ff/github-repository-groups)（MIT）的分组功能，仅供个人使用。
@@ -6,15 +6,15 @@
 
 ## 新增了什么
 
-- **分组视图**：在自己主页的「存储库」标签页（`github.com/<你>?tab=repositories`）和组织的存储库页
-  （`github.com/orgs/<组织>/repositories`）用可折叠的分组显示存储库。
+- **分组视图**：在自己主页的「存储库」标签页（`github.com/<你>?tab=repositories`）、组织的存储库页
+  （`github.com/orgs/<组织>/repositories`）和新版仓库页（`github.com/repos`，见下文「新版仓库页」）用可折叠的分组显示存储库。
   - 工具栏「分组 / 原始」随时切回 GitHub 自己的列表；读取出错时 GitHub 的列表保持原样。
   - 分组最多嵌套 3 层；分组名只需在同级唯一；保留名「未分组」。
   - 拖动左侧手柄把存储库或分组拖到别的分组上；拖动时窗口顶部出现放置条（分组 → 顶层，存储库 → 未分组）。
   - 「⋯」菜单：新建子分组、移动到…、批量添加存储库、重命名（与同级重名即合并）、删除（内容上移一层，不删 GitHub 上任何东西）。
   - 撤销 / 重做（工具栏按钮或 Ctrl+Z / ⌘Z，一级）；分组在其他标签页、其他设备上改过时撤销自动作废，不会覆盖别处的修改。
   - GitHub 自己的「查找、类型、语言、排序」照常生效（从地址栏读取，作用于分组视图）。
-  - 存储库按 **数字 ID** 归属分组，改名、转移不影响。
+  - 存储库按 **数字 ID** 归属分组，改名、转移不影响；新版仓库页上读不到数字 ID 的存储库（他人、组织的）按**全名**归属。
 - **不与汉化引擎冲突**：分组界面直接用简体中文写成，根节点和所有浮层（对话框、菜单、提示、拖放条）都带
   `translate="no"`、`data-gcn-ignore`、`.notranslate`，汉化引擎（`core/ignore.ts` 的退出标记）不会处理它们。
 - **自动加载协调**：分组视图取代列表时，该页的「自动加载」暂停；切回「原始」后恢复。
@@ -25,6 +25,37 @@
 - **设置页「分组」标签**：总开关、组织页开关、他人主页开关；读取存储库列表的令牌（只存 `storage.local`，不同步、不进全部备份）；
   分组数据的用量、导入、导出、全部删除。导出格式与 Repository Groups 扩展相同（`github-repository-groups` v2），可互相导入。
 - **全部备份**：设置页顶部的「导出全部 / 导入全部」现在包含分组（有分组时写入 `groups` 字段；导入时文件中的帐户整体替换，其余帐户不变）。
+
+## 支持的页面
+
+| 页面                       | 地址                                     | 分组存在             | 存储库列表来自                                  | 条件                                 |
+| -------------------------- | ---------------------------------------- | -------------------- | ----------------------------------------------- | ------------------------------------ |
+| 个人主页「存储库」标签页   | `/<用户>?tab=repositories`               | 该用户名下           | REST API（`/user/repos` 或 `/users/{u}/repos`） | 自己的主页；他人主页需开「他人主页」 |
+| 组织的存储库页             | `/orgs/<组织>/repositories`              | 该组织名下           | REST API（`/orgs/{o}/repos`）                   | 「组织」开关（默认开）               |
+| 新版仓库页（存储库仪表板） | `/repos`、`/repos?q=…`、`/repos/views/…` | **当前登录帐户**名下 | 页面上的列表（GitHub 已按搜索、侧栏筛好）       | 已登录（`meta[name=user-login]`）    |
+
+### 新版仓库页（`github.com/repos`）
+
+GitHub 2026-02 正式发布的「存储库仪表板」：左侧栏「我的贡献 / 我的仓库 / 我的复刻 / 管理员权限」与已保存的视图，中间是搜索框
+（如 `contributor:@me`）和「N 个存储库」列表，混合多个所有者。
+
+- **分组数据**：存在**当前登录帐户**名下，与自己主页「存储库」标签页是**同一套分组**。
+  - 自己的存储库：后台用与个人主页相同的请求（`/user/repos`，没有令牌时 `/users/{你}/repos`，5 分钟缓存）取到数字 ID，**按 ID 归属**——
+    在 `/repos` 上分好的，自己主页上同样分好，反之亦然。
+  - 他人、组织的存储库（「我的贡献」里常见）：读不到数字 ID，**按小写全名 `owner/name` 归属**（存在 `assign` 里，键如 `"qybaihe/botark"`）。
+    这些归属只在 `/repos` 上显示；组织页的分组是组织名下的另一套，互不影响。
+  - API 读不到（匿名限额、私有存储库没有令牌）时，自己的存储库也按全名归属；之后能读到 ID 时仍按全名认出原来的分组，
+    再移动一次即改写成 ID（同一存储库只留一条归属）。查找顺序：先数字 ID，再全名。
+- **列表**：直接读页面上的各行，GitHub 的搜索、侧栏、已保存视图怎么筛，分组视图就显示哪些（不再按地址二次筛选，不显示筛选标签）；
+  分组内按页面上的顺序（相关性等 GitHub 的排序）排列。显示名为全名 `owner/name`。数字、语言、描述读自页面，自己的存储库用 API 的数据。
+- **跟随重绘**：页面是 React 渲染、软导航；观察 `main` 的子树，搜索、切换侧栏、换视图后按页面重读，保留分组、撤销与提示。
+  列表暂时消失（加载中、没有结果）时先摘下分组视图、露出 GitHub 自己的提示，列表回来再挂上。
+- **识别方式**（`src/core/groups/dashboard.ts`）：写这段代码时没有登录状态下的真实 DOM 可参考（页面需登录；公开资料、Refined GitHub 等扩展的源码里也没有它的选择器），
+  所以**不依赖任何类名**，按结构识别：只在 `main` 里、跳过 `nav / header / aside / 对话框 / 本扩展节点`；路径恰为 `/<owner>/<repo>` 的链接是存储库（设置、复刻、星标链接多一段路径，不算）；
+  行取最近的 `li / [role=listitem] / [role=row] / tr / article / [data-testid*=row|list-item]`，都没有时取所有存储库链接的最近公共祖先下的子元素；
+  外框从列表往上直到遇到含搜索框（`input / form / [role=search]`）、`h1`、`nav` 的祖先为止（外框里有分页导航时只取列表）。
+  分组模式下只隐藏这个外框（带 `data-ghp-groups-hidden` 标记，恢复时只恢复带标记的元素），搜索框、侧栏照常可用。识别不出时不挂载，页面保持原样。
+- 「分组 / 原始」、拖放、「⋯」菜单、撤销 / 重做与其他页面相同；分组模式下该页的自动加载同样暂停。
 
 ## 配置仓库（阶段 2）
 
@@ -70,7 +101,8 @@
 ```
 
 手改时注意：分组 `id` 为 8–16 位小写字母或数字（新分组随便起一个不重复的即可）；`parent` 为上级分组的 `id`，最多 3 层；
-`assign` 的键是存储库的数字 ID（`https://api.github.com/repos/<owner>/<name>` 的 `id`），值是分组 `id`；所有者名用小写。
+`assign` 的键是存储库的数字 ID（`https://api.github.com/repos/<owner>/<name>` 的 `id`），或小写全名 `owner/name`（新版仓库页上他人的存储库），
+值是分组 `id`；所有者名用小写。⚠️ 带全名键的文件导入原版 Repository Groups 扩展时，全名键会被它忽略。
 
 ### 同步与可靠性
 
@@ -115,7 +147,8 @@ src/core/groups/
   repos.ts          GitHub REST 只读请求（/user、/user/repos、/users/{u}/repos、/orgs/{o}/repos）
   background.ts     后台：应答内容脚本读取存储库列表（令牌只在后台用；会话缓存 5 分钟）；配置仓库同步引擎的消息与重试闹钟
   messages.ts       内容脚本 ↔ 后台的消息（ghp:groups-*，与原有 gcn:* 分开）
-  pages.ts          页面识别与 GitHub DOM 锚点（个人主页 / 组织页）
+  pages.ts          页面识别与 GitHub DOM 锚点（个人主页 / 组织页 / 新版仓库页）
+  dashboard.ts      新版仓库页 /repos：按结构识别列表、读出各行（不依赖类名）、页面行 → 存储库摘要
   view.ts           分组视图（工具栏、渲染、拖放、撤销、对话框调用）
   index.ts          内容脚本入口：createRepoGroups（挂载、软导航、blocksAutoLoad）
   ui/               h.ts、dialog.ts、dialogs.ts、menu.ts、toast.ts、layer.ts、render.ts、styles.ts、
@@ -125,22 +158,26 @@ tests/unit/groups/                        单元测试（模型、树与筛选�
                                           阶段 2：repo-store / repo-merge / switch-store / options-repo，fake-github.ts 为内存里的 Contents API）
 tests/e2e/groups.spec.ts                  Playwright 离线测试（加载构建产物，github.com 与 api.github.com 由夹具应答）
 tests/e2e/fixtures/groups-profile.html    个人主页「存储库」标签页的离线夹具
+tests/e2e/fixtures/groups-repos.html      新版仓库页 /repos 的离线夹具（按截图仿造，带模拟 React 重绘的脚本）
+tests/unit/groups/dashboard*.ts           新版仓库页：识别与读取（dashboard.test.ts）、挂载与重绘（dashboard-view.test.ts）、同结构的 DOM 生成（dashboard-dom.ts）
 GROUPS.md                                 本文件
 ```
 
 改动的上游文件（只有接线）：
 
-| 文件                                                       | 改动                                                                                                                              |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `src/entrypoints/content.ts`                               | 创建 `createRepoGroups`；自动加载的 `active` 加上 `!repoGroups.blocksAutoLoad()`；设置变化、软导航时 `refresh()`，失效时 `stop()` |
-| `src/entrypoints/background.ts`                            | 调用一次 `registerGroupsBackground()`                                                                                             |
-| `src/entrypoints/options/App.vue`                          | 增加「分组」标签；地址带 `#groups` 时直接打开该标签                                                                               |
-| `src/entrypoints/options/useBackup.ts`                     | 全部备份的导出、导入包含分组                                                                                                      |
-| `src/shared/backup.ts`                                     | `BackupData.groups`：解析时经 `parseImport` 校验；`isEmptyBackup` 计入分组                                                        |
-| `src/i18n/zh-CN.ts`、`zh-TW.ts`、`en.ts`                   | 设置页「分组」标签的文案（`groups*` 键；阶段 2 增加存储方式、配置仓库、同步状态的文案）                                           |
-| `wxt.config.ts`                                            | 阶段 2：`permissions` 增加 `alarms`（配置仓库写入失败后的退避重试；无安装提示）                                                   |
-| `tests/unit/ui/options.test.ts`、`options-enhance.test.ts` | 断言的标签、标题、开关列表加上「分组」；阶段 2 加上「存储方式」标题与下拉                                                         |
-| `tests/unit/shared/build-id.test.ts`                       | 阶段 2：清单权限断言加上 `alarms`                                                                                                 |
+| 文件                                                                       | 改动                                                                                                                                      |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/entrypoints/content.ts`                                               | 创建 `createRepoGroups`；自动加载的 `active` 加上 `!repoGroups.blocksAutoLoad()`；设置变化、软导航时 `refresh()`，失效时 `stop()`         |
+| `src/entrypoints/background.ts`                                            | 调用一次 `registerGroupsBackground()`                                                                                                     |
+| `src/entrypoints/options/App.vue`                                          | 增加「分组」标签；地址带 `#groups` 时直接打开该标签                                                                                       |
+| `src/entrypoints/options/useBackup.ts`                                     | 全部备份的导出、导入包含分组                                                                                                              |
+| `src/shared/backup.ts`                                                     | `BackupData.groups`：解析时经 `parseImport` 校验；`isEmptyBackup` 计入分组                                                                |
+| `src/i18n/zh-CN.ts`、`zh-TW.ts`、`en.ts`                                   | 设置页「分组」标签的文案（`groups*` 键；阶段 2 增加存储方式、配置仓库、同步状态的文案）；`appName` 改为与扩展名一致（弹出页、设置页标题） |
+| `src/entrypoints/popup/App.vue`                                            | 标题变长：放不下时在词间换行（`overflow-wrap: anywhere`），不撑宽 300px 的弹出页                                                          |
+| `tests/unit/ui/options.test.ts`、`popup.test.ts`、`ui-preferences.test.ts` | 断言的标题改为新的 `appName`                                                                                                              |
+| `wxt.config.ts`                                                            | 阶段 2：`permissions` 增加 `alarms`（配置仓库写入失败后的退避重试；无安装提示）                                                           |
+| `tests/unit/ui/options.test.ts`、`options-enhance.test.ts`                 | 断言的标签、标题、开关列表加上「分组」；阶段 2 加上「存储方式」标题与下拉                                                                 |
+| `tests/unit/shared/build-id.test.ts`                                       | 阶段 2：清单权限断言加上 `alarms`                                                                                                         |
 
 ## 在 Chrome 中加载
 
@@ -169,6 +206,9 @@ bun run build
 - 没有在登录状态下的真实 github.com 上测试过；GitHub 的 DOM 锚点（`#user-repositories-list`、
   `[data-listview-repos-list]`、`meta[name=user-login]`）来自原扩展 2026-09 的实测，GitHub 改版后可能要调整 `pages.ts`。
   找不到锚点时分组视图不挂载，页面保持原样。
+- 新版仓库页 `/repos`：识别逻辑只按截图与夹具验证过（真实 DOM 未见过）。可能的偏差：真实页面若分页、无限滚动，分组视图只含当前已渲染的行；
+  外框若包住了排序菜单的弹层（`[popover]`）会退到只隐藏列表本身；私有 / 复刻标记靠 `octicon-repo-locked`、`octicon-repo-forked` 图标类名或标签文字，读不到时只影响标签显示；
+  全名归属在存储库改名、转移后失效（他人的存储库没有数字 ID 可用）。汉化引擎会翻译页面上的语言名（如 Go），自己的存储库语言取 API 的，他人的取页面上的。
 - 只支持 github.com（不支持企业版站点）；默认只在 **自己的** 主页显示（判断依据是页面的 `meta[name=user-login]`），他人主页需在设置里开启。
 - 组织页默认对所有组织启用；没有令牌时组织页只显示公开存储库。精细令牌一个只对应一个资源所有者，个人与组织的私有存储库可能需要不同令牌（阶段 1 只支持一个令牌）。
 - 配置仓库（阶段 2）：
