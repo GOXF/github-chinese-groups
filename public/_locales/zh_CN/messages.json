@@ -1,4 +1,8 @@
 {
-  "extName": { "message": "GitHub 中文化" },
-  "extDescription": { "message": "GitHub 界面中文化（简体、繁体）" }
+  "extName": {
+    "message": "GitHub 中文化 + 仓库分组"
+  },
+  "extDescription": {
+    "message": "GitHub 界面中文化（简体、繁体），并把仓库分组整理"
+  }
 }
