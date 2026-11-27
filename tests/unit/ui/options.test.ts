@@ -146,6 +146,7 @@ describe.skipIf(!App)('设置页组件', () => {
         '背景颜色',
         '时间格式',
         '说明',
+        '存储方式',
         '读取存储库列表的令牌',
         '分组数据',
         '更新',
@@ -213,11 +214,12 @@ describe.skipIf(!App)('设置页组件', () => {
         '在他人主页的存储库页启用',
         '自动检查更新'
       ])
-      // 下拉只有时间格式、内置词库的翻译语言、加速设置的替换原链接与检查频率；没有界面语言下拉
+      // 下拉只有时间格式、内置词库的翻译语言、加速设置的替换原链接与检查频率、分组的存储方式；没有界面语言下拉
       expect(wrapper.findAll('[role="combobox"]').map(item => item.attributes('data-test'))).toEqual([
         'dictionary-language',
         'replace-category',
         'time-format',
+        'groups-backend',
         'update-interval'
       ])
       expect(wrapper.text()).not.toContain('快捷键')
@@ -310,6 +312,7 @@ describe.skipIf(!App)('设置页组件', () => {
           'Background colors',
           'Time format',
           'About',
+          'Storage',
           'Token for reading repository lists',
           'Group data',
           'Updates',
@@ -336,6 +339,7 @@ describe.skipIf(!App)('设置页组件', () => {
           '背景顏色',
           '時間格式',
           '說明',
+          '儲存方式',
           '讀取儲存庫清單的權杖',
           '分組資料',
           '更新',

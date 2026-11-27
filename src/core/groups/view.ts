@@ -291,6 +291,11 @@ export class GroupedView {
       .join(' / ')
   }
 
+  /** 后端需要提示用户的事（如配置仓库合并冲突），留到手动关闭 */
+  notify(message: string): void {
+    this.toast('error', message)
+  }
+
   private toast(kind: 'ok' | 'error', message: string, action?: ToastAction): void {
     ;(this.toaster ??= new Toaster()).show(kind, message, action)
   }

@@ -175,6 +175,7 @@ export function createRepoGroups(doc: Document, options: RepoGroupsOptions): Rep
     options.onModeChange?.()
   })
   let unsubscribeStore: (() => void) | undefined
+  let unwatchNotice: (() => void) | undefined
 
   const ready = Promise.all([
     (options.loadConfig ?? getGroupsConfig)().catch(() => DEFAULT_GROUPS_CONFIG),
@@ -190,6 +191,8 @@ export function createRepoGroups(doc: Document, options: RepoGroupsOptions): Rep
         const view = activeView
         if (view && owners.includes(view.ctx.owner.toLowerCase())) view.refreshQuietly()
       })
+      // 配置仓库合并冲突等：在当前视图上提示
+      unwatchNotice = store.watchNotice?.(text => activeView?.notify(text))
     } catch {
       // 测试环境没有扩展存储
     }
@@ -216,6 +219,7 @@ export function createRepoGroups(doc: Document, options: RepoGroupsOptions): Rep
       try {
         unwatchConfig()
         unsubscribeStore?.()
+        unwatchNotice?.()
       } catch {
         // 上下文已失效
       }

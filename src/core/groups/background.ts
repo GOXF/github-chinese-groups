@@ -1,10 +1,29 @@
 /**
- * 分组功能的后台部分：应答内容脚本读取存储库列表（令牌只在后台读取、使用）。
+ * 分组功能的后台部分：应答内容脚本读取存储库列表；配置仓库后端的同步引擎（令牌只在后台读取、使用）。
  * 由 entrypoints/background.ts 调用一次 registerGroupsBackground() 接入；监听只处理 ghp:groups- 消息
  */
 import { browser, type Browser } from 'wxt/browser'
-import { readGroupsToken } from './config'
-import { isGroupsRequest, type GroupsRequest, type ReposResponse } from './messages'
+import {
+  getGroupsStorage,
+  groupsTokenItem,
+  mergeGroupsStorage,
+  normalizeRepoBranch,
+  normalizeRepoName,
+  normalizeRepoPath,
+  readGroupsToken
+} from './config'
+import {
+  isGroupsRequest,
+  isRepoRequest,
+  PAGE_REPO_ACTIONS,
+  type GroupsRequest,
+  type RepoRequest,
+  type RepoSettingsPayload,
+  type ReposResponse
+} from './messages'
+import { parseImport } from './model'
+import { createRepoSyncEngine, type EngineResult, type RepoSyncEngine } from './repo-sync'
+import type { StorageAreaLike } from './sync-store'
 import { createRepoApi, RepoFetchError, type PageKind, type RepoError, type RepoFetch, type RepoList } from './repos'
 import type { RepoSummary } from './tree'
 
@@ -122,6 +141,56 @@ function fromGitHubTab(sender: Browser.runtime.MessageSender): boolean {
   }
 }
 
+/** 来自本扩展自己的页面（设置页） */
+function fromExtensionPage(sender: Browser.runtime.MessageSender): boolean {
+  return sender.id === browser.runtime.id && typeof sender.url === 'string' && sender.url.startsWith(browser.runtime.getURL('/'))
+}
+
+const RETRY_ALARM = 'ghp-groups-repo-retry'
+
+function cleanSettings(raw: RepoSettingsPayload): RepoSettingsPayload | null {
+  const repo = normalizeRepoName(raw.repo)
+  const path = normalizeRepoPath(raw.path)
+  const branch = normalizeRepoBranch(raw.branch)
+  if (repo === undefined || path === undefined || branch === undefined) return null
+  const merged = mergeGroupsStorage({ repo, path, branch })
+  return { repo: merged.repo, path: merged.path, branch: merged.branch }
+}
+
+const invalidSettings = { ok: false as const, error: { kind: 'other' as const, message: '仓库、文件路径或分支的写法不对。' } }
+
+/** 处理配置仓库的消息（已校验来源） */
+export async function handleRepoRequest(engine: RepoSyncEngine, request: RepoRequest): Promise<EngineResult<unknown>> {
+  switch (request.action) {
+    case 'kick':
+      engine.kick()
+      return { ok: true, data: null }
+    case 'pull':
+      void engine.pull()
+      return { ok: true, data: null }
+    case 'status':
+      return { ok: true, data: await engine.status() }
+    case 'sync':
+      return { ok: true, data: await engine.syncNow() }
+    case 'clear':
+      return { ok: true, data: await engine.clearAll() }
+    case 'probe': {
+      const settings = cleanSettings(request.settings)
+      if (!settings) return invalidSettings
+      const result = await engine.probe(settings)
+      // 设置页只需要统计，不回传整份数据
+      return result.ok ? { ok: true, data: { ...result.data, data: undefined } } : result
+    }
+    case 'adopt': {
+      const settings = cleanSettings(request.settings)
+      if (!settings) return invalidSettings
+      const parsed = parseImport(request.data)
+      if (!parsed.ok) return { ok: false, error: { kind: 'validation', message: parsed.error } }
+      return engine.adopt(settings, parsed.owners, request.mode)
+    }
+  }
+}
+
 let registered = false
 
 /** 在后台注册分组功能的消息监听（须在后台脚本顶层同步调用） */
@@ -134,6 +203,39 @@ export function registerGroupsBackground(): void {
     now: () => Date.now(),
     cache: sessionCache()
   })
+  // 配置仓库的同步引擎：网络请求、令牌都只在后台
+  const alarms = (browser as { alarms?: typeof browser.alarms }).alarms
+  const engine = createRepoSyncEngine({
+    local: browser.storage.local as unknown as StorageAreaLike,
+    fetch: (url, init) => fetch(url, init),
+    token: readGroupsToken,
+    settings: getGroupsStorage,
+    alarm: alarms
+      ? {
+          set: when => void alarms.create(RETRY_ALARM, { when }),
+          clear: () => void alarms.clear(RETRY_ALARM)
+        }
+      : undefined
+  })
+  alarms?.onAlarm.addListener(alarm => {
+    if (alarm.name === RETRY_ALARM) void engine.onAlarm()
+  })
+  // 后台每次启动（含浏览器重启）都检查待写队列
+  void engine.resume().catch(() => undefined)
+  browser.runtime.onStartup?.addListener(() => void engine.resume().catch(() => undefined))
+  // 填了（换了）令牌：待写的改动马上试一次
+  groupsTokenItem.watch(() => engine.kick())
+
+  browser.runtime.onMessage.addListener((message: unknown, sender: Browser.runtime.MessageSender, sendResponse) => {
+    if (!isRepoRequest(message)) return undefined
+    const allowed = fromExtensionPage(sender) || (fromGitHubTab(sender) && PAGE_REPO_ACTIONS.has(message.action))
+    if (!allowed) return undefined
+    handleRepoRequest(engine, message).then(sendResponse, (error: unknown) =>
+      sendResponse({ ok: false, error: { kind: 'other', message: error instanceof Error ? error.message : String(error) } })
+    )
+    return true
+  })
+
   browser.runtime.onMessage.addListener((message: unknown, sender: Browser.runtime.MessageSender, sendResponse) => {
     if (!isGroupsRequest(message) || !fromGitHubTab(sender)) return undefined
     const request: GroupsRequest = message

@@ -152,4 +152,99 @@ test.describe('存储库分组', () => {
     await expect(page.locator('[data-listview-repos-list]')).toBeHidden()
     expect(apiCalls.some(url => url.includes('/orgs/octo-org/repos'))).toBe(true)
   })
+
+  test('配置仓库后端：改动约 2 秒后经后台写入 groups.json；在 GitHub 上手改后刷新页面采用远端', async ({ page, extension }) => {
+    const TOKEN = `github_pat_${'e'.repeat(82)}`
+    await extension.page.evaluate(async token => {
+      const { chrome } = globalThis as unknown as {
+        chrome: { storage: { sync: { set(v: unknown): Promise<void> }; local: { set(v: unknown): Promise<void> } } }
+      }
+      await chrome.storage.local.set({ groupsToken: token })
+      await chrome.storage.sync.set({
+        groupsStorage: { backend: 'config-repo', repo: 'octo-user/github-groups-config', path: 'groups.json', branch: 'main' }
+      })
+    }, TOKEN)
+    await page
+      .context()
+      .route('https://github.com/octo-user*', async route =>
+        route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: await readFixture('groups-profile.html') })
+      )
+    // 内存里的 Contents API：文件、sha、写入记录
+    let file: { text: string; sha: string } | null = null
+    let shaCount = 0
+    const puts: { message: string; sha?: string; text: string }[] = []
+    const auth: (string | null)[] = []
+    await page.context().route('https://api.github.com/**', async route => {
+      const request = route.request()
+      const url = new URL(request.url())
+      auth.push(request.headers()['authorization'] ?? null)
+      const json = (status: number, body: unknown) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+      if (url.pathname === '/user') return json(200, { login: 'octo-user' })
+      if (url.pathname === '/user/repos' || url.pathname.endsWith('/repos')) return json(200, REPOS)
+      if (url.pathname === '/repos/octo-user/github-groups-config')
+        return json(200, { private: false, default_branch: 'main', size: file ? 1 : 0, permissions: { push: true } })
+      if (url.pathname === '/repos/octo-user/github-groups-config/contents/groups.json') {
+        if (request.method() === 'GET') {
+          if (!file) return json(404, { message: 'This repository is empty.' })
+          return json(200, { type: 'file', encoding: 'base64', sha: file.sha, content: Buffer.from(file.text, 'utf8').toString('base64') })
+        }
+        if (request.method() === 'PUT') {
+          const body = request.postDataJSON() as { message: string; content: string; sha?: string }
+          if ((file?.sha ?? undefined) !== body.sha) return json(409, { message: 'does not match' })
+          const text = Buffer.from(body.content, 'base64').toString('utf8')
+          file = { text, sha: `sha${++shaCount}` }
+          puts.push({ message: body.message, ...(body.sha ? { sha: body.sha } : {}), text })
+          return json(file && body.sha ? 200 : 201, { content: { sha: file.sha } })
+        }
+      }
+      return json(404, { message: 'Not Found' })
+    })
+
+    await page.goto(PROFILE_URL)
+    await expect(root(page).locator('.gtf-repo-name')).toHaveCount(3)
+    await root(page).getByRole('button', { name: '新建分组' }).click()
+    const dialog = page.locator('dialog.gtf-dialog')
+    await dialog.getByRole('textbox', { name: '分组名称' }).fill('前端')
+    await dialog.getByRole('button', { name: '创建分组' }).click()
+    const group = root(page).locator('section[data-key]:not(.gtf-ungrouped)').first()
+    await root(page).locator('li[data-repo="web-app"] .gtf-grip').dragTo(group.locator('.gtf-group-head'))
+    await expect(group.locator('.gtf-repo-name')).toHaveText(['web-app'])
+
+    // 两次改动在防抖内合并成一次提交（新建文件）
+    await expect.poll(() => puts.length, { timeout: 10_000 }).toBe(1)
+    await page.waitForTimeout(2500)
+    expect(puts).toHaveLength(1)
+    expect(puts[0]?.message).toBe('groups: 新建分组配置')
+    const written = JSON.parse(puts[0]!.text) as {
+      format: string
+      version: number
+      owners: Record<string, { groups: { id: string; name: string }[]; assign: Record<string, string> }>
+    }
+    expect(written.format).toBe('github-repository-groups')
+    expect(written.version).toBe(2)
+    const id = written.owners['octo-user']!.groups[0]!.id
+    expect(written.owners['octo-user']).toEqual({ groups: [{ id, name: '前端' }], assign: { '101': id } })
+    expect(puts[0]!.text).toContain('\n  "owners": {')
+    expect(auth.every(value => value === `Bearer ${TOKEN}`)).toBe(true)
+
+    // 在 GitHub 上手改：改名、把 api-server 也归进去
+    const edited = { ...written, owners: { 'octo-user': { groups: [{ id, name: '手改的分组' }], assign: { '101': id, '102': id } } } }
+    file = { text: `${JSON.stringify(edited, null, 2)}\n`, sha: `sha${++shaCount}` }
+    await page.reload()
+    await expect(root(page).locator('.gtf-group-name').first()).toHaveText('手改的分组', { timeout: 10_000 })
+    await expect(root(page).locator('section[data-key]:not(.gtf-ungrouped) .gtf-repo-name')).toHaveText(['api-server', 'web-app'])
+    // 采用远端后与远端相同，不写回
+    await page.waitForTimeout(2500)
+    expect(puts).toHaveLength(1)
+
+    // 手改出错（JSON 无效）：不覆盖，设置页显示中文错误
+    file = { text: '{ "format": ', sha: `sha${++shaCount}` }
+    await extension.page.goto(extension.page.url().replace(/[^/]*$/, 'options.html#groups'))
+    const status = extension.page.locator('[data-test="groups-sync-status"]')
+    await expect(status).toBeVisible()
+    await status.locator('[data-test="groups-sync-now"]').click()
+    await expect(status.locator('[data-test="groups-sync-error"]')).toContainText('不是有效的 JSON')
+    expect(file?.text).toBe('{ "format": ')
+    expect(puts).toHaveLength(1)
+  })
 })

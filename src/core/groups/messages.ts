@@ -38,3 +38,54 @@ export function isReposResponse(value: unknown): value is ReposResponse {
   }
   return v.ok === false && typeof v.error === 'object' && v.error !== null
 }
+
+// ---- 阶段 2：配置仓库同步（页面 → 后台的同步引擎） ----
+
+export type RepoAction = 'kick' | 'pull' | 'sync' | 'status' | 'clear' | 'probe' | 'adopt'
+
+/** 内容脚本只能发这几种（通知改动、顺便拉取、读状态）；其余只接受扩展自己的页面（设置页） */
+export const PAGE_REPO_ACTIONS: ReadonlySet<RepoAction> = new Set(['kick', 'pull', 'status'])
+
+export interface RepoSettingsPayload {
+  readonly repo: string
+  readonly path: string
+  readonly branch: string
+}
+
+export type RepoRequest =
+  | { readonly type: 'ghp:groups-repo'; readonly action: 'kick' | 'pull' | 'sync' | 'status' | 'clear' }
+  | { readonly type: 'ghp:groups-repo'; readonly action: 'probe'; readonly settings: RepoSettingsPayload }
+  | {
+      readonly type: 'ghp:groups-repo'
+      readonly action: 'adopt'
+      readonly settings: RepoSettingsPayload
+      /** 导出格式的文件（后台按导入规则校验） */
+      readonly data: unknown
+      readonly mode: 'merge' | 'overwrite'
+    }
+
+const isSettings = (v: unknown): v is RepoSettingsPayload => {
+  if (typeof v !== 'object' || v === null) return false
+  const s = v as Record<string, unknown>
+  return typeof s.repo === 'string' && typeof s.path === 'string' && typeof s.branch === 'string'
+}
+
+export function isRepoRequest(value: unknown): value is RepoRequest {
+  if (typeof value !== 'object' || value === null) return false
+  const v = value as Record<string, unknown>
+  if (v.type !== 'ghp:groups-repo') return false
+  switch (v.action) {
+    case 'kick':
+    case 'pull':
+    case 'sync':
+    case 'status':
+    case 'clear':
+      return true
+    case 'probe':
+      return isSettings(v.settings)
+    case 'adopt':
+      return isSettings(v.settings) && (v.mode === 'merge' || v.mode === 'overwrite') && typeof v.data === 'object' && v.data !== null
+    default:
+      return false
+  }
+}

@@ -1,9 +1,11 @@
 /**
  * 分组的存储接口 GroupStore：界面（内容脚本的分组视图、设置页）只经它读写分组，不关心数据存在哪里。
  *
- * 阶段 1 只实现 chrome.storage.sync 后端（见 sync-store.ts）。接口为之后的两个后端预留：
- * - config-repo：私有配置存储库里的一个 JSON 文件（经 GitHub Contents API 读写，带 sha 做乐观并发）；
- * - org-property：组织自定义属性 folder（值为 "A/B/C" 路径，按存储库读写），只用于组织。
+ * 后端：
+ * - chrome-sync：chrome.storage.sync（见 sync-store.ts，阶段 1）；
+ * - config-repo：配置仓库（默认公开）里的一个 JSON 文件，经 GitHub Contents API 读写，带 sha 做乐观并发
+ *   （见 repo-store.ts、repo-sync.ts，阶段 2）；
+ * - org-property（阶段 3，未实现）：组织自定义属性 folder（值为 "A/B/C" 路径，按存储库读写），只用于组织。
  * 各后端能力不同（如 org-property 没有空分组），由 capabilities 声明，界面据此隐藏不支持的操作。
  */
 import {
@@ -18,7 +20,7 @@ import {
   type OwnerGroups
 } from './model'
 
-/** 后端种类：阶段 1 只有 chrome-sync */
+/** 后端种类：chrome-sync（阶段 1）、config-repo（阶段 2，配置仓库）；org-property 留给阶段 3 */
 export type GroupBackendKind = 'chrome-sync' | 'config-repo' | 'org-property'
 
 export interface GroupStoreCapabilities {
@@ -95,6 +97,8 @@ export interface GroupStore {
   usage(): Promise<GroupsUsage>
   /** 订阅变化（本标签页、其他标签页、其他设备经同步的变化）；返回取消订阅 */
   subscribe(listener: GroupStoreListener): () => void
+  /** 订阅需要提示用户的事（如配置仓库合并冲突，已以远端为准并备份本地）；后端没有时省略 */
+  watchNotice?(listener: (text: string) => void): () => void
 }
 
 /**

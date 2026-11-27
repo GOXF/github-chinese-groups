@@ -1,4 +1,4 @@
-# GitHub Plus：存储库分组（阶段 1）
+# GitHub Plus：存储库分组（阶段 1–2）
 
 本仓库以 [setube/github-chinese](https://github.com/setube/github-chinese)（MIT）为底座，合并了
 [hash7ff/github-repository-groups](https://github.com/hash7ff/github-repository-groups)（MIT）的分组功能，仅供个人使用。
@@ -18,11 +18,80 @@
 - **不与汉化引擎冲突**：分组界面直接用简体中文写成，根节点和所有浮层（对话框、菜单、提示、拖放条）都带
   `translate="no"`、`data-gcn-ignore`、`.notranslate`，汉化引擎（`core/ignore.ts` 的退出标记）不会处理它们。
 - **自动加载协调**：分组视图取代列表时，该页的「自动加载」暂停；切回「原始」后恢复。
-- **存储**：`GroupStore` 接口 + `chrome.storage.sync` 后端（按每项 8 KB 配额分块，`storage.local` 作缓存），
-  随浏览器账号同步；GitHub 只读（只发 GET）。
+- **存储**：`GroupStore` 接口，两个后端可在设置页切换：
+  - **浏览器同步**（默认，阶段 1）：`chrome.storage.sync`（按每项 8 KB 配额分块，`storage.local` 作缓存），随浏览器账号同步；
+  - **配置仓库**（阶段 2）：GitHub 上一个仓库里的 JSON 文件（默认 `<登录名>/github-groups-config` 的 `groups.json`、`main` 分支），
+    有提交历史、可跨浏览器、可直接在 GitHub 上查看和手改。详见下文「配置仓库」。
 - **设置页「分组」标签**：总开关、组织页开关、他人主页开关；读取存储库列表的令牌（只存 `storage.local`，不同步、不进全部备份）；
   分组数据的用量、导入、导出、全部删除。导出格式与 Repository Groups 扩展相同（`github-repository-groups` v2），可互相导入。
 - **全部备份**：设置页顶部的「导出全部 / 导入全部」现在包含分组（有分组时写入 `groups` 字段；导入时文件中的帐户整体替换，其余帐户不变）。
+
+## 配置仓库（阶段 2）
+
+### 建仓库与令牌
+
+1. 在 GitHub 新建仓库 `github-groups-config`（名字可自定，设置页填 `owner/name` 即可）。**建议设为公开**：方便自己查看历史、直接手改
+   `groups.json`；读取公开仓库不需要令牌。⚠️ 公开仓库的内容所有人可见——其中有帐户名、分组名和存储库的数字 ID（不含私有存储库的名称）。
+   不想公开也可以建私有仓库，用法相同（读取也需要令牌）。可以勾选「Add a README」，也可以是空仓库；`groups.json` 不必手动创建，首次写入时自动创建。
+2. 新建精细个人访问令牌（Settings → Developer settings → Personal access tokens → Fine-grained tokens）：
+   - Repository access：Only select repositories → 选中这个配置仓库（读取组织私有存储库列表时另需对应的资源所有者，见上文）；
+   - Repository permissions：**Contents：Read and write**（Metadata：Read-only 会自动带上）。
+   - 填到设置页「分组」标签的令牌框（只存本机 `storage.local`，不同步）。没有令牌时配置仓库只读：改动暂存本机，填了令牌后自动写入。
+3. 设置页「分组」→「存储方式」选「GitHub 配置仓库」，按需改仓库、文件路径、分支，点「测试连接」确认（显示公开 / 私有、文件里已有多少分组、令牌能否写入），
+   再点「切换到配置仓库」。
+
+### 迁移
+
+- 切换后端（或在配置仓库下改仓库、路径、分支）时，把当前后端的全部分组推到新后端：
+  新后端没有数据时直接写入；**已有数据时询问「合并 / 覆盖 / 取消」**。合并按条目三方合并（基准为空），同一帐户改得冲突时以新后端为准，当前版本存为冲突备份。
+- 切回浏览器同步时同样处理（配置仓库里的数据推到 `chrome.storage.sync`）。切换失败（仓库不存在、无权限、远端文件无效）时不切换，数据不动。
+- 存储方式（后端与仓库设置）存在 `sync:groupsStorage`，随浏览器账号同步：其他设备也改用同一个配置仓库，下次打开页面时取回数据。
+
+### 文件格式
+
+与「导出分组」的文件相同（`format: "github-repository-groups"`、`version: 2`，可与 Repository Groups 互相导入），
+2 空格缩进、所有者与存储库 ID 排好序，便于在提交历史里看 diff：
+
+```json
+{
+  "format": "github-repository-groups",
+  "version": 2,
+  "exportedAt": "2026-11-27T09:00:00.000Z",
+  "owners": {
+    "goxf": {
+      "groups": [
+        { "id": "k3j9x0abcd12", "name": "工作" },
+        { "id": "p0q1r2s3t4u5", "name": "前端", "parent": "k3j9x0abcd12" }
+      ],
+      "assign": { "123456": "p0q1r2s3t4u5" }
+    }
+  }
+}
+```
+
+手改时注意：分组 `id` 为 8–16 位小写字母或数字（新分组随便起一个不重复的即可）；`parent` 为上级分组的 `id`，最多 3 层；
+`assign` 的键是存储库的数字 ID（`https://api.github.com/repos/<owner>/<name>` 的 `id`），值是分组 `id`；所有者名用小写。
+
+### 同步与可靠性
+
+- **只有后台发请求**：内容脚本、设置页只读写 `storage.local` 里的本地副本（`ghp.grp.repo.local.<所有者>`，同时是离线缓存与待写队列），
+  再通知后台；后台用 Contents API（`GET` 取内容与 `sha`，`PUT` 带 `sha` 写入）同步。令牌只在后台读取。
+- **防抖**：改动后约 2 秒合并成一次提交，提交信息为 `groups: 更新分组`（首次创建为 `groups: 新建分组配置`，删除全部为 `groups: 删除全部分组`）。
+- **乐观并发与三方合并**：每次写入前先拉取（带 ETag，未变化时 304、不计限额）。`PUT` 遇 409 / 422（sha 过期）时重新拉取、合并后再写，最多 3 次。
+  合并以上次成功同步的远端版本为基准，按条目进行：分组按 ID（名称、上级分别合并），归属按存储库 ID；一边没改取另一边。
+  两边改得不同、或合并结果违反规则（归属的分组被另一边删了、同级重名、超过 3 层）时，该帐户**以远端为准**，本机版本存为**冲突备份**，
+  设置页与分组视图提示；备份可在设置页「下载备份」（导出格式，可直接「导入分组」恢复）。
+- **手改识别**：打开（刷新）分组页面时（最快每 5 秒一次）、点「立即同步」时拉取；远端 `sha` 与基准不同即视为远端有更新，按上面的规则合并进本机。
+  **手改出现 JSON 错误或结构不符时不覆盖远端**，设置页显示中文错误（含 JSON 解析位置），本机数据保留、暂不写入；在 GitHub 上修正（或回退提交）后点「立即同步」即恢复。
+- **写前校验**：写入的内容序列化后再按导入规则解析，须与本机数据完全一致才写。
+- **空数据保护**：本机分组为空而远端有分组时**拒绝写入**（如误删了最后一个分组），设置页提示；
+  确实要清空时用「删除全部分组」（这次写入允许空数据）。
+- **离线与重试**：网络错误、5xx、限额、多次 sha 冲突按指数退避重试（5 秒起、每次翻倍、最长 30 分钟），用定时器 + `chrome.alarms`；
+  后台每次启动（含浏览器重启）检查本地副本与基准，有待写的就继续写。
+- **清晰的错误**：仓库不存在 / 无权访问、分支不存在、令牌无效、令牌无写权限（提示需要 Contents：Read and write）、远端文件无效等都显示中文说明；
+  这些错误不自动重试，也不丢本地数据。
+- **远端文件被删除**：用本机数据重新创建并提示。
+- **同步状态**：设置页显示仓库、上次同步时间、待写入的帐户数、错误、下次重试时间，以及「立即同步」按钮。
 
 ## 文件清单
 
@@ -36,10 +105,15 @@ src/core/groups/
   sync-layout.ts    chrome.storage.sync 的分块布局（每项 ≤ 8 KB，键前缀 ghp.grp.*）
   store.ts          GroupStore 接口、后端原语 GroupBackend、createGroupStore（串行写入、撤销的冲突检查）
   sync-store.ts     chrome.storage.sync 后端（storage.local 缓存、配额错误转换、变化通知）
-  extension.ts      在扩展里创建共享的 GroupStore（以后在这里按设置选后端）
-  config.ts         分组设置（sync:groupsConfig）、界面偏好（local:groupsPrefs）、令牌（local:groupsToken）
+  extension.ts      在扩展里创建共享的 GroupStore（按设置在两个后端之间切换）、发给后台同步引擎的消息
+  switch-store.ts   按设置切换后端的 GroupStore（阶段 2）
+  repo-api.ts       配置仓库的 Contents API 读写与中文错误（阶段 2）
+  repo-merge.ts     配置仓库的三方合并（纯函数，阶段 2）
+  repo-store.ts     配置仓库后端（页面一侧：storage.local 本地副本、通知后台；阶段 2）
+  repo-sync.ts      配置仓库的同步引擎（后台：防抖、拉取合并、写前校验、空数据保护、退避重试；阶段 2）
+  config.ts         分组设置（sync:groupsConfig）、界面偏好（local:groupsPrefs）、令牌（local:groupsToken）、存储方式（sync:groupsStorage）
   repos.ts          GitHub REST 只读请求（/user、/user/repos、/users/{u}/repos、/orgs/{o}/repos）
-  background.ts     后台：应答内容脚本读取存储库列表（令牌只在后台用；会话缓存 5 分钟）
+  background.ts     后台：应答内容脚本读取存储库列表（令牌只在后台用；会话缓存 5 分钟）；配置仓库同步引擎的消息与重试闹钟
   messages.ts       内容脚本 ↔ 后台的消息（ghp:groups-*，与原有 gcn:* 分开）
   pages.ts          页面识别与 GitHub DOM 锚点（个人主页 / 组织页）
   view.ts           分组视图（工具栏、渲染、拖放、撤销、对话框调用）
@@ -47,7 +121,8 @@ src/core/groups/
   ui/               h.ts、dialog.ts、dialogs.ts、menu.ts、toast.ts、layer.ts、render.ts、styles.ts、
                     format.ts、icons.ts、icon-font.ts（Bootstrap Icons 子集，MIT）、language-colors.ts（linguist 颜色）
 src/components/groups/GroupsSection.vue   设置页「分组」标签
-tests/unit/groups/                        单元测试（模型、树与筛选、分块布局与存储后端、API 与后台服务、视图、设置页、备份）
+tests/unit/groups/                        单元测试（模型、树与筛选、分块布局与存储后端、API 与后台服务、视图、设置页、备份；
+                                          阶段 2：repo-store / repo-merge / switch-store / options-repo，fake-github.ts 为内存里的 Contents API）
 tests/e2e/groups.spec.ts                  Playwright 离线测试（加载构建产物，github.com 与 api.github.com 由夹具应答）
 tests/e2e/fixtures/groups-profile.html    个人主页「存储库」标签页的离线夹具
 GROUPS.md                                 本文件
@@ -62,8 +137,10 @@ GROUPS.md                                 本文件
 | `src/entrypoints/options/App.vue`                          | 增加「分组」标签；地址带 `#groups` 时直接打开该标签                                                                               |
 | `src/entrypoints/options/useBackup.ts`                     | 全部备份的导出、导入包含分组                                                                                                      |
 | `src/shared/backup.ts`                                     | `BackupData.groups`：解析时经 `parseImport` 校验；`isEmptyBackup` 计入分组                                                        |
-| `src/i18n/zh-CN.ts`、`zh-TW.ts`、`en.ts`                   | 设置页「分组」标签的文案（`groups*` 键）                                                                                          |
-| `tests/unit/ui/options.test.ts`、`options-enhance.test.ts` | 断言的标签、标题、开关列表加上「分组」                                                                                            |
+| `src/i18n/zh-CN.ts`、`zh-TW.ts`、`en.ts`                   | 设置页「分组」标签的文案（`groups*` 键；阶段 2 增加存储方式、配置仓库、同步状态的文案）                                           |
+| `wxt.config.ts`                                            | 阶段 2：`permissions` 增加 `alarms`（配置仓库写入失败后的退避重试；无安装提示）                                                   |
+| `tests/unit/ui/options.test.ts`、`options-enhance.test.ts` | 断言的标签、标题、开关列表加上「分组」；阶段 2 加上「存储方式」标题与下拉                                                         |
+| `tests/unit/shared/build-id.test.ts`                       | 阶段 2：清单权限断言加上 `alarms`                                                                                                 |
 
 ## 在 Chrome 中加载
 
@@ -71,7 +148,7 @@ GROUPS.md                                 本文件
 2. 打开 `chrome://extensions`，打开右上角「开发者模式」。
 3. 点「加载已解压的扩展程序」，选择解压后的目录（含 `manifest.json` 的那一层）。
 4. 若同时装着商店版「GitHub 中文化」或「Repository Groups」，请先停用它们，避免同一页面被处理两次。
-5. 可选：扩展的设置页 → 「分组」标签 → 填写令牌。精细个人访问令牌只需 **Metadata：只读**；
+5. 可选：扩展的设置页 → 「分组」标签 → 填写令牌。只读取存储库列表时精细个人访问令牌只需 **Metadata：只读**（用配置仓库时见上文）；
    要读组织的私有存储库，资源所有者选该组织。不填时使用「下载次数」处的令牌；都没有时只能读取公开存储库（匿名，每 IP 每小时 60 次）。
 6. 从 Repository Groups 迁移：在它的设置页导出分组 JSON，再在本扩展「分组」标签点「导入分组」。
 
@@ -94,20 +171,25 @@ bun run build
   找不到锚点时分组视图不挂载，页面保持原样。
 - 只支持 github.com（不支持企业版站点）；默认只在 **自己的** 主页显示（判断依据是页面的 `meta[name=user-login]`），他人主页需在设置里开启。
 - 组织页默认对所有组织启用；没有令牌时组织页只显示公开存储库。精细令牌一个只对应一个资源所有者，个人与组织的私有存储库可能需要不同令牌（阶段 1 只支持一个令牌）。
+- 配置仓库（阶段 2）：
+  - 只在 2026-11 用内存里模拟的 Contents API 测过，**没有对真实 api.github.com 测试过**；首次使用请先「测试连接」，再在 GitHub 上看一眼生成的 `groups.json`。
+  - 远端变化靠拉取发现（打开分组页面时最快每 5 秒一次、「立即同步」），不是实时推送；两台设备几乎同时改同一条目时，后写的一方合并时按冲突处理（以远端为准并备份）。
+  - 同一浏览器两个标签页几乎同时改**同一帐户**的分组时，与阶段 1 相同存在读改写的极短窗口；后台写回合并结果时只改动有变化的帐户。
+  - 删光某个帐户最后的分组不算「空数据」（只要别的帐户还有分组）；全部帐户都删光时被空数据保护拦下，需用「删除全部分组」。
+  - 匿名读取公开仓库受每 IP 每小时 60 次限额（ETag 304 不计）；带令牌为每小时 5000 次。
+  - 同步引擎给出的错误、冲突提示只有简体中文（设置页其他文案有三语）。
+  - 冲突备份最多保留 20 份，只在本机。
+  - Contents API 读取超过 1 MB 的文件时改取原始内容；写入上限约 100 MB，分组数据远小于此。
 - `chrome.storage.sync` 总共约 100 KB（与原有设置共用），足够几千个已分组的存储库；设置页显示用量。Chrome 限制同步写入频率（约每分钟 120 次），短时间大量拖动可能提示稍后再试。
 - 两个标签页几乎同时修改同一帐户的分组时，后写入的一方以写入前读到的最新数据为准（读改写之间的极短窗口可能丢一次修改）；撤销有冲突检查。
 - 令牌存在 `storage.local`：与上游「下载次数」令牌相同，内容脚本技术上可读（上游没有收紧 `storage.local` 的访问级别，收紧会影响上游内容脚本读取自定义词条）；分组代码只在后台读取令牌。
 - 只做了 Chrome 构建与测试；Edge 应可直接使用；Firefox、Safari 未测试。
 - 未跑覆盖率门槛（`bun run coverage`）。
 
-## 阶段 2 / 3 计划
+## 阶段 3 计划
 
-接口已为两个后端预留（`store.ts` 的 `GroupBackendKind`、`GroupStoreCapabilities`、`GroupBackend`）：
+接口已预留（`store.ts` 的 `GroupBackendKind`、`GroupStoreCapabilities`、`GroupBackend`；`switch-store.ts` 可再加一个后端）：
 
-- **阶段 2：私有配置存储库后端（config-repo）**——分组存为某个私有存储库里的 JSON 文件（格式同导出文件），
-  经 GitHub Contents API 读写，用文件 `sha` 做乐观并发（对应 `save(..., { expect })` 的冲突检查）；
-  可跨浏览器（不依赖 Chrome 同步）、有提交历史。需要令牌对该存储库有 Contents 读写权限（只限这一个存储库），写入前界面提示（`capabilities.remote`）。
-  设置页增加后端选择与迁移（导出 → 导入）。
 - **阶段 3：组织自定义属性后端（org-property）**——组织的存储库自定义属性 `folder`，值为 `"客户A/前端/Web"` 形式的路径，
   分组树由路径推导（最多 3 层），全组织成员共享同一套分组；只用于组织页，没有空分组（`capabilities.emptyGroups = false`），
-  需要组织的自定义属性写权限。可与个人的 sync 后端并存（组织页用组织属性，个人主页用 sync）。
+  需要组织的自定义属性写权限。可与个人的 sync / 配置仓库后端并存（组织页用组织属性，个人主页用 sync 或配置仓库）。

@@ -87,3 +87,101 @@ export async function readGroupsToken(): Promise<string> {
     return ''
   }
 }
+
+// ---- 阶段 2：分组数据的存储方式（浏览器同步 / 配置仓库） ----
+
+export type GroupsBackendChoice = 'chrome-sync' | 'config-repo'
+
+/** 配置仓库的位置。repo 为空时用「<令牌所属登录名>/github-groups-config」 */
+export interface RepoSettings {
+  readonly repo: string
+  readonly path: string
+  readonly branch: string
+}
+
+export interface GroupsStorageConfig extends RepoSettings {
+  readonly backend: GroupsBackendChoice
+}
+
+export const DEFAULT_CONFIG_REPO_NAME = 'github-groups-config'
+export const DEFAULT_REPO_PATH = 'groups.json'
+export const DEFAULT_REPO_BRANCH = 'main'
+
+export const DEFAULT_GROUPS_STORAGE: GroupsStorageConfig = {
+  backend: 'chrome-sync',
+  repo: '',
+  path: DEFAULT_REPO_PATH,
+  branch: DEFAULT_REPO_BRANCH
+}
+
+/** 存储方式随浏览器账号同步：另一台设备也改用同一个配置仓库（数据在下次拉取时取回） */
+export const groupsStorageItem = storage.defineItem<Partial<GroupsStorageConfig>>('sync:groupsStorage', {
+  fallback: DEFAULT_GROUPS_STORAGE
+})
+
+const REPO_FULL_NAME = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9_.-]{1,100}$/
+// eslint-disable-next-line no-control-regex
+const BAD_REF_CHARS = /[\u0000-\u0020\u007f~^:?*[\\]/
+
+/** 「owner/name」写法；也接受粘贴的 https://github.com/owner/name 地址。不符时为 undefined，空串为空串 */
+export function normalizeRepoName(value: string): string | undefined {
+  let text = value.trim()
+  if (text === '') return ''
+  text = text
+    .replace(/^https?:\/\/github\.com\//i, '')
+    .replace(/\.git$/i, '')
+    .replace(/\/+$/, '')
+  return REPO_FULL_NAME.test(text) && !text.endsWith('/.') && !text.endsWith('/..') ? text : undefined
+}
+
+/** 仓库内的文件路径：不以 / 开头，不含 .. 段与空段。不符时为 undefined */
+export function normalizeRepoPath(value: string): string | undefined {
+  const text = value.trim().replace(/^\/+/, '')
+  if (text === '' || text.length > 255) return undefined
+  const parts = text.split('/')
+  // eslint-disable-next-line no-control-regex
+  if (parts.some(p => p === '' || p === '.' || p === '..' || /[\u0000-\u001f\u007f\\]/.test(p))) return undefined
+  return text
+}
+
+/** 分支名：Git 引用名的常见限制。不符时为 undefined */
+export function normalizeRepoBranch(value: string): string | undefined {
+  const text = value.trim()
+  if (text === '' || text.length > 255 || BAD_REF_CHARS.test(text)) return undefined
+  if (
+    text.startsWith('/') ||
+    text.endsWith('/') ||
+    text.endsWith('.') ||
+    text.includes('..') ||
+    text.includes('//') ||
+    text.endsWith('.lock')
+  )
+    return undefined
+  return text
+}
+
+export function mergeGroupsStorage(value: unknown): GroupsStorageConfig {
+  if (typeof value !== 'object' || value === null) return DEFAULT_GROUPS_STORAGE
+  const v = value as Record<string, unknown>
+  const str = (x: unknown): string => (typeof x === 'string' ? x : '')
+  return {
+    backend: v.backend === 'config-repo' ? 'config-repo' : 'chrome-sync',
+    repo: normalizeRepoName(str(v.repo)) ?? '',
+    path: normalizeRepoPath(str(v.path)) ?? DEFAULT_REPO_PATH,
+    branch: normalizeRepoBranch(str(v.branch)) ?? DEFAULT_REPO_BRANCH
+  }
+}
+
+export async function getGroupsStorage(): Promise<GroupsStorageConfig> {
+  return mergeGroupsStorage(await groupsStorageItem.getValue())
+}
+
+export async function setGroupsStorage(next: GroupsStorageConfig): Promise<GroupsStorageConfig> {
+  const merged = mergeGroupsStorage(next)
+  await groupsStorageItem.setValue(merged)
+  return merged
+}
+
+export function watchGroupsStorage(callback: (config: GroupsStorageConfig) => void): () => void {
+  return groupsStorageItem.watch(value => callback(mergeGroupsStorage(value)))
+}
