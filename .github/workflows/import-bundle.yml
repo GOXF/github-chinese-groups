@@ -1,0 +1,15 @@
+name: import-bundle
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Import bundle into feat/repo-groups
+        run: |
+          git fetch ./groups.bundle HEAD:refs/heads/feat/repo-groups
+          git push origin feat/repo-groups
