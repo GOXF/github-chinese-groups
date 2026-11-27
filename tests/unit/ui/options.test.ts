@@ -127,11 +127,11 @@ describe.skipIf(!App)('设置页组件', () => {
   })
 
   describe('布局', () => {
-    it('先是汉化设置（汉化开关、汉化付款表单开关、排除路径；自定义词库、内置词库两个标签）、加速设置、净化设置、增强设置（自动加载、下载次数、新标签页打开、更新时间着色、时间格式五个标签）、企业版设置五个标签页，再是关于；常规开关、语言下拉、快捷键都不在这里', async () => {
+    it('先是汉化设置（汉化开关、汉化付款表单开关、排除路径；自定义词库、内置词库两个标签）、加速设置、净化设置、增强设置（自动加载、下载次数、新标签页打开、更新时间着色、时间格式五个标签）、企业版设置、分组六个标签页，再是关于；常规开关、语言下拉、快捷键都不在这里', async () => {
       const wrapper = await render()
       expect(wrapper.get('h1').text()).toBe('GitHub 中文化')
       expect(wrapper.get('[role="tablist"]').attributes('aria-label')).toBe('设置')
-      expect(tabLabels(wrapper)).toEqual(['汉化设置', '加速设置', '净化设置', '增强设置', '企业版设置'])
+      expect(tabLabels(wrapper)).toEqual(['汉化设置', '加速设置', '净化设置', '增强设置', '企业版设置', '分组'])
       expect(headings(wrapper)).toEqual([
         '排除路径',
         '加速源',
@@ -145,6 +145,9 @@ describe.skipIf(!App)('设置页组件', () => {
         '文字颜色',
         '背景颜色',
         '时间格式',
+        '说明',
+        '读取存储库列表的令牌',
+        '分组数据',
         '更新',
         '关于'
       ])
@@ -205,6 +208,9 @@ describe.skipIf(!App)('设置页组件', () => {
         '探索',
         '更新时间着色',
         '启用',
+        '存储库分组',
+        '在组织的存储库页启用',
+        '在他人主页的存储库页启用',
         '自动检查更新'
       ])
       // 下拉只有时间格式、内置词库的翻译语言、加速设置的替换原链接与检查频率；没有界面语言下拉
@@ -289,7 +295,7 @@ describe.skipIf(!App)('设置页组件', () => {
         'en',
         'GitHub Chinese',
         'Settings',
-        ['Translation', 'Acceleration', 'Search filter', 'Enhancements', 'Enterprise'],
+        ['Translation', 'Acceleration', 'Search filter', 'Enhancements', 'Enterprise', 'Groups'],
         [
           'Excluded paths',
           'Sources',
@@ -303,6 +309,9 @@ describe.skipIf(!App)('设置页组件', () => {
           'Text colors',
           'Background colors',
           'Time format',
+          'About',
+          'Token for reading repository lists',
+          'Group data',
           'Updates',
           'About'
         ],
@@ -312,7 +321,7 @@ describe.skipIf(!App)('设置页组件', () => {
         'zh-TW',
         'GitHub 中文化',
         '設定',
-        ['中文化設定', '加速設定', '淨化設定', '增強設定', '企業版設定'],
+        ['中文化設定', '加速設定', '淨化設定', '增強設定', '企業版設定', '分組'],
         [
           '排除路徑',
           '加速來源',
@@ -326,6 +335,9 @@ describe.skipIf(!App)('设置页组件', () => {
           '文字顏色',
           '背景顏色',
           '時間格式',
+          '說明',
+          '讀取儲存庫清單的權杖',
+          '分組資料',
           '更新',
           '關於'
         ],

@@ -6,6 +6,7 @@
  * 企业版站点要授权，由企业版设置另行处理。
  * 个人访问令牌只在下载次数处导出、导入：全部的导出不含令牌，导入全部时忽略文件中的令牌
  */
+import { buildExport, parseImport, type ExportFile } from '../core/groups/model'
 import { mergeEntries, normalizeEntry } from './custom-entries'
 import { normalizeEnterpriseHost } from './enterprise'
 import { normalizeToken } from './github-api'
@@ -33,6 +34,8 @@ export interface BackupData {
   readonly enterpriseSites?: readonly string[]
   /** 个人访问令牌（只在下载次数的范围内） */
   readonly githubToken?: string
+  /** 存储库分组（只在全部的范围内；格式见 core/groups/model 的 ExportFile） */
+  readonly groups?: ExportFile
 }
 
 /** 分类、分类的顺序、加速源与替换原链接：互相关联，文件中有其中一项时一并导入 */
@@ -133,14 +136,16 @@ export function parseBackup(text: string): BackupData | undefined {
   }
   if (!isRecord(parsed) || parsed.format !== BACKUP_FORMAT) return undefined
   if (typeof parsed.version !== 'number' || parsed.version > BACKUP_VERSION) return undefined
-  const { settings, customEntries, searchBlockRules, enterpriseSites, githubToken } = parsed
+  const { settings, customEntries, searchBlockRules, enterpriseSites, githubToken, groups } = parsed
   const token = typeof githubToken === 'string' ? normalizeToken(githubToken) : undefined
+  const groupsPart = groups === undefined ? undefined : parseImport(groups)
   return {
     ...(isRecord(settings) ? { settings: sanitizeSettingsPart(settings) } : {}),
     ...(isRecord(customEntries) ? { customEntries: sanitizeEntriesPart(customEntries) } : {}),
     ...(Array.isArray(searchBlockRules) ? { searchBlockRules: sanitizeList(searchBlockRules, normalizeRule, ruleKeyOf) } : {}),
     ...(Array.isArray(enterpriseSites) ? { enterpriseSites: sanitizeList(enterpriseSites, normalizeEnterpriseHost, host => host) } : {}),
-    ...(token ? { githubToken: token } : {})
+    ...(token ? { githubToken: token } : {}),
+    ...(groupsPart?.ok ? { groups: buildExport(groupsPart.owners, new Date()) } : {})
   }
 }
 
@@ -162,7 +167,7 @@ export function scopeBackup(data: BackupData, scope: BackupScope): BackupData {
 /** 没有可导入的内容 */
 export function isEmptyBackup(data: BackupData): boolean {
   const settings = data.settings ? Object.keys(data.settings).length : 0
-  return settings === 0 && !data.customEntries && !data.searchBlockRules && !data.enterpriseSites && !data.githubToken
+  return settings === 0 && !data.customEntries && !data.searchBlockRules && !data.enterpriseSites && !data.githubToken && !data.groups
 }
 
 /** 导出的文件内容 */

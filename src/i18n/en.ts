@@ -278,5 +278,34 @@ export default {
   about: 'About',
   githubRepository: 'GitHub repository',
 
+  groupsSection: 'Groups',
+  groupsEnable: 'Repository groups',
+  groupsOrgs: 'Enable on organization repository pages',
+  groupsOthers: "Enable on other people's repository tabs",
+  groupsAbout: 'About',
+  groupsNoteWhere:
+    "Shows repositories in collapsible groups on your own Repositories tab and on organization repository pages; the Grouped / Original switch brings GitHub's list back at any time.",
+  groupsNoteNest:
+    'Groups nest up to 3 levels; drag the grip on the left to move a repository or a group, and Undo (Ctrl+Z) takes back the last change.',
+  groupsNoteStorage:
+    "Groups live only in the browser's sync storage (synced with your browser account) and are never written to GitHub; repositories are tracked by numeric ID, so renames do not matter.",
+  groupsNoteAutoLoad: 'While the grouped view is shown, auto-load is paused on that page.',
+  groupsToken: 'Token for reading repository lists',
+  groupsTokenEmpty: 'Empty: the token from Download count is used; without any token only public repositories can be read',
+  groupsTokenSaved: 'Saved, kept on this device only',
+  groupsTokenInvalid: 'Invalid token format',
+  groupsTokenGuide:
+    "Read-only is enough: give a fine-grained token Metadata (read-only); to read an organization's private repositories, choose that organization as resource owner.",
+  groupsData: 'Group data',
+  groupsUsage: '{owners} accounts · {groups} groups · {repos} grouped repositories',
+  groupsQuota: 'Sync storage used {used} / {quota} KB',
+  groupsImport: 'Import groups',
+  groupsExport: 'Export groups',
+  groupsImported: 'Imported {groups} groups for {owners} accounts',
+  groupsClear: 'Delete all groups',
+  groupsClearConfirm:
+    'Delete the groups of every account? Repositories are not touched; the groups are also removed on your other synced devices.',
+  groupsCleared: 'All groups deleted',
+
   badgeOff: 'OFF'
 } satisfies Messages

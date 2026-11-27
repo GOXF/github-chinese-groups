@@ -276,6 +276,30 @@ const zhCN = {
   about: '关于',
   githubRepository: 'GitHub',
 
+  groupsSection: '分组',
+  groupsEnable: '存储库分组',
+  groupsOrgs: '在组织的存储库页启用',
+  groupsOthers: '在他人主页的存储库页启用',
+  groupsAbout: '说明',
+  groupsNoteWhere: '在自己主页的「存储库」标签页与组织的存储库页，以可折叠的分组显示存储库；「分组 / 原始」可随时切回 GitHub 的列表。',
+  groupsNoteNest: '分组最多嵌套 3 层；拖动左侧手柄移动存储库或分组，工具栏的撤销（Ctrl+Z）可撤回最近一次修改。',
+  groupsNoteStorage: '分组只存在浏览器的同步存储中（随浏览器账号同步），不写入 GitHub；存储库按数字 ID 归属，改名不影响。',
+  groupsNoteAutoLoad: '分组视图显示时，该页的自动加载暂停。',
+  groupsToken: '读取存储库列表的令牌',
+  groupsTokenEmpty: '未填写：使用「下载次数」处的令牌；都没有时只能读取公开存储库',
+  groupsTokenSaved: '已保存，只存在本机',
+  groupsTokenInvalid: '令牌格式不对',
+  groupsTokenGuide: '只需只读权限：精细令牌的存储库权限选 Metadata（只读）；要读组织的私有存储库，资源所有者选该组织。',
+  groupsData: '分组数据',
+  groupsUsage: '{owners} 个帐户 · {groups} 个分组 · {repos} 个已分组的存储库',
+  groupsQuota: '同步存储已用 {used} / {quota} KB',
+  groupsImport: '导入分组',
+  groupsExport: '导出分组',
+  groupsImported: '已导入 {owners} 个帐户的 {groups} 个分组',
+  groupsClear: '删除全部分组',
+  groupsClearConfirm: '删除全部帐户的分组？存储库不受影响，同步到的其他设备上的分组也会删除。',
+  groupsCleared: '已删除全部分组',
+
   badgeOff: '关'
 }
 

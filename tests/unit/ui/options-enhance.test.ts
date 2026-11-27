@@ -94,7 +94,7 @@ describe.skipIf(!App)('设置页：自动加载、新标签页打开', () => {
 
   it('在增强设置（排在净化设置之后）中各一个子标签：自动加载、下载次数、新标签页打开、更新时间着色；图片预览只在弹出页开关', async () => {
     const wrapper = await render('自动加载')
-    expect(tabLabels(wrapper, '[role="tablist"]')).toEqual(['汉化设置', '加速设置', '净化设置', '增强设置', '企业版设置'])
+    expect(tabLabels(wrapper, '[role="tablist"]')).toEqual(['汉化设置', '加速设置', '净化设置', '增强设置', '企业版设置', '分组'])
     const enhance = panel(wrapper, '增强设置')
     expect(enhance.get('[role="tablist"]').attributes('aria-label')).toBe('增强设置')
     expect(tabLabels(enhance, '[role="tablist"]')).toEqual(ENHANCE_LABELS)
