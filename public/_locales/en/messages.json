@@ -1,4 +1,8 @@
 {
-  "extName": { "message": "GitHub Chinese" },
-  "extDescription": { "message": "Translates the GitHub interface into Chinese (Simplified and Traditional)" }
+  "extName": {
+    "message": "GitHub Chinese + Groups"
+  },
+  "extDescription": {
+    "message": "Translates GitHub into Chinese and groups your repositories into folders"
+  }
 }

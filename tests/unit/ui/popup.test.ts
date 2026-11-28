@@ -130,7 +130,7 @@ describe.skipIf(!App)('弹出页组件', () => {
     const wrapper = await render()
     const title = wrapper.get('h1')
     const version = wrapper.get('[data-test="version"]')
-    expect(title.text()).toBe('GitHub 中文化')
+    expect(title.text()).toBe('GitHub 中文化 + 仓库分组')
     expect(version.text()).toBe('v1.2.3')
     expect(title.element.nextElementSibling).toBe(version.element)
   })
@@ -644,7 +644,7 @@ describe.skipIf(!App)('弹出页组件', () => {
       expect((await getSettings()).uiLanguage).toBe('en')
       expect(shownLabel(wrapper, 'ui-language')).toBe('English')
       expect(headings(wrapper)).toEqual(['General', 'Language'])
-      expect(wrapper.get('h1').text()).toBe('GitHub Chinese')
+      expect(wrapper.get('h1').text()).toBe('GitHub Chinese + Groups')
       expect(document.documentElement.lang).toBe('en')
     })
 
@@ -768,8 +768,8 @@ describe.skipIf(!App)('弹出页组件', () => {
 
   describe('界面语言', () => {
     it.each([
-      ['en', 'GitHub Chinese', 'Enable', 'Status', 'Translated', ['General', 'Language'], 'Settings', 'GitHub repository'],
-      ['zh-TW', 'GitHub 中文化', '啟用', '狀態', '已翻譯', ['一般', '語言'], '設定', 'GitHub']
+      ['en', 'GitHub Chinese + Groups', 'Enable', 'Status', 'Translated', ['General', 'Language'], 'Settings', 'GitHub repository'],
+      ['zh-TW', 'GitHub 中文化 + 存放庫分組', '啟用', '狀態', '已翻譯', ['一般', '語言'], '設定', 'GitHub']
     ] as const)('%s', async (uiLanguage, title, enable, status, state, sections, settingsButton, repository) => {
       await settingsItem.setValue({ ...ZH_SETTINGS, uiLanguage })
       await openTab(REPO_URL)

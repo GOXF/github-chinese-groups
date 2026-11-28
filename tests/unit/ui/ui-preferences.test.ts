@@ -31,7 +31,7 @@ describe('initUiPreferences', () => {
     initUiPreferences()
     expect(root.dataset.theme).toBe('dark')
     expect(root.lang).toBe('zh-TW')
-    expect(document.title).toBe('GitHub 中文化')
+    expect(document.title).toBe('GitHub 中文化 + 存放庫分組')
     expect(useI18n().t('enable')).toBe('啟用')
   })
 
@@ -46,7 +46,7 @@ describe('initUiPreferences', () => {
     expect(root.dataset.theme).toBeUndefined()
     expect(useUiPreferences().value).toEqual({ uiLanguage: 'auto', theme: 'auto' })
     expect(useI18n().language.value).toBe('en')
-    expect(document.title).toBe('GitHub Chinese')
+    expect(document.title).toBe('GitHub Chinese + Groups')
   })
 
   it('自动：浏览器语言为中文时用中文', async () => {

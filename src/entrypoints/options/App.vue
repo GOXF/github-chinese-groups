@@ -50,6 +50,7 @@
           </UiTabs>
         </template>
         <template #enterprise><EnterpriseSection /></template>
+        <template #groups><GroupsSection /></template>
       </UiTabs>
 
       <UpdateSection />
@@ -74,6 +75,7 @@
 
 <script setup lang="ts">
   import { computed, ref } from 'vue'
+  import GroupsSection from '../../components/groups/GroupsSection.vue'
   import ToastHost from '../../components/ToastHost.vue'
   import type { UiTab } from '../../components/ui/types'
   import UiBackToTop from '../../components/ui/UiBackToTop.vue'
@@ -118,7 +120,8 @@
     { value: 'accelerate', label: 'accelerateSection' },
     { value: 'purify', label: 'purifySection' },
     { value: 'enhance', label: 'enhanceSection' },
-    { value: 'enterprise', label: 'enterpriseSection' }
+    { value: 'enterprise', label: 'enterpriseSection' },
+    { value: 'groups', label: 'groupsSection' }
   ]
   /** 汉化设置里的词库：自定义词库、内置词库 */
   const DICTIONARY_TABS: readonly TabDef[] = [
@@ -143,7 +146,8 @@
   const version = getExtensionVersion()
   const { exportScope, importScope } = useBackup()
   const labelled = (defs: readonly TabDef[]): UiTab[] => defs.map(({ value, label }) => ({ value, label: t(label) }))
-  const tab = ref('translation')
+  // 地址带 #groups 时（分组视图的「打开分组设置」）直接显示分组标签
+  const tab = ref(location.hash === '#groups' ? 'groups' : 'translation')
   const tabs = computed(() => labelled(TABS))
   const dictionaryTab = ref('custom')
   const dictionaryTabs = computed(() => labelled(DICTIONARY_TABS))

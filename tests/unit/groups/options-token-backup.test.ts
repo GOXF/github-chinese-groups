@@ -1,0 +1,320 @@
+import { enableAutoUnmount, mount, type VueWrapper } from '@vue/test-utils'
+import { fakeBrowser } from 'wxt/testing/fake-browser'
+import { clearToasts } from '../../../src/components/toast'
+import { handleRepoRequest } from '../../../src/core/groups/background'
+import {
+  getGroupsStorage,
+  groupsTokenBackupItem,
+  groupsTokenItem,
+  readGroupsToken,
+  setGroupsStorage
+} from '../../../src/core/groups/config'
+import type { RepoResponse } from '../../../src/core/groups/extension'
+import type { RepoRequest } from '../../../src/core/groups/messages'
+import { EXPORT_FORMAT } from '../../../src/core/groups/model'
+import { createRepoGroupStore } from '../../../src/core/groups/repo-store'
+import { createRepoSyncEngine } from '../../../src/core/groups/repo-sync'
+import { createSyncGroupStore, type StorageAreaLike, type StorageChangeEvent } from '../../../src/core/groups/sync-store'
+import { decryptToken, encryptToken, parseTokenFile, serializeTokenFile } from '../../../src/core/groups/token-crypto'
+import { seedChineseUi, settle, shownToasts } from '../ui/helpers'
+import { importSfc, required } from '../ui/sfc'
+import { FakeGitHub } from './fake-github'
+import { memoryStorage, sequentialIds } from './memory-storage'
+
+const GroupsSection = await importSfc(() => import('../../../src/components/groups/GroupsSection.vue'))
+
+enableAutoUnmount(afterEach)
+
+const TOKEN = `github_pat_${'t'.repeat(82)}`
+const OTHER = `github_pat_${'o'.repeat(82)}`
+const PASS = 'purple elephant dances slowly'
+const REPO = 'octo/github-groups-config'
+const TOKEN_PATH = 'token.enc.json'
+
+function harness() {
+  const gh = new FakeGitHub()
+  gh.addRepo(REPO, { writers: new Set([TOKEN, OTHER]) })
+  gh.logins.set(TOKEN, 'octo')
+  gh.logins.set(OTHER, 'octo')
+  const local = fakeBrowser.storage.local as unknown as StorageAreaLike
+  const onChanged = fakeBrowser.storage.onChanged as unknown as StorageChangeEvent
+  // 与后台相同：令牌每次从 storage.local 读
+  const engine = createRepoSyncEngine({ local, fetch: gh.fetch, token: readGroupsToken, settings: getGroupsStorage })
+  const mem = memoryStorage()
+  const syncStore = createSyncGroupStore({ sync: mem.sync, local: mem.local, onChanged: mem.events, newId: sequentialIds() })
+  const repoStore = createRepoGroupStore({
+    local,
+    onChanged,
+    client: { kick: () => engine.kick(), pull: () => void engine.pull(), clearAll: () => engine.clearAll() },
+    newId: sequentialIds()
+  })
+  let sendRepo = <T>(request: RepoRequest): Promise<RepoResponse<T>> => handleRepoRequest(engine, request) as Promise<RepoResponse<T>>
+  const requests: RepoRequest[] = []
+  const spy = <T>(request: RepoRequest): Promise<RepoResponse<T>> => {
+    requests.push(request)
+    return sendRepo<T>(request)
+  }
+  return {
+    gh,
+    engine,
+    syncStore,
+    repoStore,
+    requests,
+    sendRepo: spy,
+    replaceSend(fn: typeof sendRepo) {
+      sendRepo = fn
+    }
+  }
+}
+
+async function render(h: ReturnType<typeof harness>): Promise<VueWrapper> {
+  const wrapper = mount(required(GroupsSection), {
+    attachTo: document.body,
+    props: { groupStore: h.syncStore, syncStore: h.syncStore, repoStore: h.repoStore, sendRepo: h.sendRepo }
+  })
+  await settle()
+  return wrapper
+}
+
+/** 等到条件成立（PBKDF2 用真实的 WebCrypto，要几十到几百毫秒；检查文件有 300 毫秒防抖） */
+async function until(wrapper: VueWrapper, check: () => boolean, timeout = 8000): Promise<void> {
+  const start = Date.now()
+  while (!check()) {
+    if (Date.now() - start > timeout) throw new Error(`timed out; text: ${wrapper.text()}`)
+    await new Promise(resolve => setTimeout(resolve, 20))
+    await settle()
+  }
+}
+
+const status = (w: VueWrapper): string => w.find('[data-test="groups-token-backup-status"]').text()
+const has = (w: VueWrapper, test: string): boolean => w.find(`[data-test="${test}"]`).exists()
+const input = (w: VueWrapper, test: string) => w.get<HTMLInputElement>(`input[data-test="${test}"]`)
+
+async function useRepo(): Promise<void> {
+  await setGroupsStorage({ backend: 'config-repo', repo: REPO, path: 'groups.json', branch: 'main' })
+}
+
+describe.skipIf(!GroupsSection)('设置页「分组」：令牌的加密备份', () => {
+  beforeEach(async () => {
+    fakeBrowser.reset()
+    await seedChineseUi()
+  })
+  afterEach(() => clearToasts())
+
+  it('浏览器同步时不显示；选配置仓库后显示公开仓库的口令警告', async () => {
+    const h = harness()
+    await groupsTokenItem.setValue(TOKEN)
+    const wrapper = await render(h)
+    expect(has(wrapper, 'groups-token-backup')).toBe(false)
+    await useRepo()
+    await until(wrapper, () => has(wrapper, 'groups-token-backup') && status(wrapper).includes('还没有'))
+    const warn = wrapper.get('[data-test="groups-token-backup-warn"]').text()
+    expect(warn).toContain('公开')
+    expect(warn).toContain('离线猜口令')
+    expect(warn).toContain('12 个字符')
+    expect(status(wrapper)).toBe('配置仓库中还没有加密令牌')
+  })
+
+  it('加密保存：口令输两次，太短、不一致时提示；成功后仓库中只有密文，可用同一口令解开', async () => {
+    const h = harness()
+    await groupsTokenItem.setValue(TOKEN)
+    await useRepo()
+    const wrapper = await render(h)
+    await until(wrapper, () => status(wrapper).includes('还没有'))
+    const save = wrapper.get('[data-test="groups-token-backup-save"]')
+    expect(save.text()).toBe('加密保存令牌到配置仓库')
+    await save.trigger('click')
+    await settle()
+    expect(has(wrapper, 'groups-token-backup-form')).toBe(true)
+
+    await input(wrapper, 'groups-token-pass1').setValue('too short')
+    await input(wrapper, 'groups-token-pass2').setValue('too short')
+    await wrapper.get('[data-test="groups-token-backup-confirm"]').trigger('click')
+    await settle()
+    expect(wrapper.get('[data-test="groups-token-backup-error"]').text()).toBe('口令至少 12 个字符')
+
+    await input(wrapper, 'groups-token-pass1').setValue(PASS)
+    await input(wrapper, 'groups-token-pass2').setValue(`${PASS}x`)
+    await wrapper.get('[data-test="groups-token-backup-confirm"]').trigger('click')
+    await settle()
+    expect(wrapper.get('[data-test="groups-token-backup-error"]').text()).toBe('两次输入的口令不一致')
+    expect(h.gh.puts()).toHaveLength(0)
+
+    await input(wrapper, 'groups-token-pass2').setValue(PASS)
+    await wrapper.get('[data-test="groups-token-backup-confirm"]').trigger('click')
+    await until(wrapper, () => status(wrapper).startsWith('配置仓库中已有加密令牌'))
+    expect(has(wrapper, 'groups-token-backup-form')).toBe(false)
+    expect(shownToasts()).toContainEqual({ tone: 'success', key: 'groupsTokenBackupSaved' })
+
+    const remote = h.gh.getFile(REPO, TOKEN_PATH)
+    expect(remote).toBeDefined()
+    expect(remote!.text).not.toContain(TOKEN)
+    expect(await decryptToken(parseTokenFile(remote!.text), PASS)).toBe(TOKEN)
+    expect(h.gh.commits.at(-1)?.message).toBe('groups: 保存加密令牌')
+    // groups.json 不动；口令从未出现在发往后台的消息与远端请求里
+    expect(h.gh.getFile(REPO)).toBeUndefined()
+    expect(JSON.stringify(h.requests)).not.toContain(PASS)
+    expect(JSON.stringify(h.gh.calls.map(c => c.body ?? null))).not.toContain(PASS)
+    // 本机只记指纹
+    const record = await groupsTokenBackupItem.getValue()
+    expect(record?.sha).toBe(remote!.sha)
+    expect(JSON.stringify(record)).not.toContain(TOKEN)
+  })
+
+  it('本机令牌换了：提示仓库中的加密令牌已过期', async () => {
+    const h = harness()
+    await groupsTokenItem.setValue(TOKEN)
+    await useRepo()
+    const wrapper = await render(h)
+    await until(wrapper, () => status(wrapper).includes('还没有'))
+    await wrapper.get('[data-test="groups-token-backup-save"]').trigger('click')
+    await settle()
+    await input(wrapper, 'groups-token-pass1').setValue(PASS)
+    await input(wrapper, 'groups-token-pass2').setValue(PASS)
+    await wrapper.get('[data-test="groups-token-backup-confirm"]').trigger('click')
+    await until(wrapper, () => status(wrapper).startsWith('配置仓库中已有'))
+    expect(has(wrapper, 'groups-token-backup-outdated')).toBe(false)
+
+    await groupsTokenItem.setValue(OTHER)
+    await until(wrapper, () => has(wrapper, 'groups-token-backup-outdated'))
+    expect(wrapper.get('[data-test="groups-token-backup-outdated"]').text()).toContain('还是旧的')
+  })
+
+  it('用口令解锁：本机没有令牌、仓库中有加密令牌时显示；口令不对时提示，正确时存到本机', async () => {
+    const h = harness()
+    h.gh.setFile(REPO, serializeTokenFile(await encryptToken(TOKEN, PASS)), TOKEN_PATH)
+    await useRepo()
+    const wrapper = await render(h)
+    await until(wrapper, () => has(wrapper, 'groups-token-unlock-input'))
+    expect(wrapper.text()).toContain('用口令解锁令牌')
+    // 匿名读取公开仓库
+    expect(h.gh.calls.every(c => !c.headers.Authorization)).toBe(true)
+    expect(wrapper.get('[data-test="groups-token-backup-save"]').attributes('disabled')).toBeDefined()
+
+    await input(wrapper, 'groups-token-unlock-input').setValue('wrong passphrase here')
+    await wrapper.get('[data-test="groups-token-unlock"]').trigger('click')
+    await until(wrapper, () => has(wrapper, 'groups-token-backup-error'))
+    expect(wrapper.get('[data-test="groups-token-backup-error"]').text()).toContain('口令不对')
+    expect(await groupsTokenItem.getValue()).toBe('')
+    // 口令输入框已清空
+    expect(input(wrapper, 'groups-token-unlock-input').element.value).toBe('')
+
+    await input(wrapper, 'groups-token-unlock-input').setValue(PASS)
+    await input(wrapper, 'groups-token-unlock-input').trigger('keydown', { key: 'Enter' })
+    await until(wrapper, () => !has(wrapper, 'groups-token-unlock-input'))
+    expect(await groupsTokenItem.getValue()).toBe(TOKEN)
+    expect(shownToasts()).toContainEqual({ tone: 'success', key: 'groupsTokenUnlocked' })
+    expect(wrapper.get('[data-test="groups-token-status"]').text()).toBe('已保存，只存在本机')
+    expect(input(wrapper, 'groups-token').element.value).toBe(TOKEN)
+    // 解锁后有了令牌：可写，能重新保存、删除
+    await until(wrapper, () => wrapper.get('[data-test="groups-token-backup-delete"]').attributes('disabled') === undefined)
+    expect(has(wrapper, 'groups-token-backup-outdated')).toBe(false)
+  })
+
+  it('仓库中的文件无效：提示，不显示解锁', async () => {
+    const h = harness()
+    h.gh.setFile(REPO, '{"token": "nope"}', TOKEN_PATH)
+    await useRepo()
+    const wrapper = await render(h)
+    await until(wrapper, () => status(wrapper).includes('不是有效的加密令牌文件'))
+    expect(has(wrapper, 'groups-token-unlock-input')).toBe(false)
+  })
+
+  it('没有令牌也没填仓库：提示须填写仓库', async () => {
+    const h = harness()
+    await setGroupsStorage({ backend: 'config-repo', repo: '', path: 'groups.json', branch: 'main' })
+    const wrapper = await render(h)
+    await until(wrapper, () => status(wrapper).includes('须填写仓库'))
+    expect(has(wrapper, 'groups-token-backup-need-token')).toBe(true)
+  })
+
+  it('删除仓库中的加密令牌：确认后删除，提交信息「groups: 删除加密令牌」', async () => {
+    const h = harness()
+    await groupsTokenItem.setValue(TOKEN)
+    h.gh.setFile(REPO, serializeTokenFile(await encryptToken(TOKEN, PASS)), TOKEN_PATH)
+    await useRepo()
+    const wrapper = await render(h)
+    await until(wrapper, () => status(wrapper).startsWith('配置仓库中已有'))
+    await wrapper.get('[data-test="groups-token-backup-delete"]').trigger('click')
+    await settle()
+    // 第二个确认框是删除加密令牌的
+    const dialogs = wrapper.findAll('[data-test="confirm"]')
+    expect(dialogs[1]!.text()).toContain('删除配置仓库中的加密令牌')
+    await wrapper.findAll('[data-test="confirm-ok"]')[1]!.trigger('click')
+    await until(wrapper, () => status(wrapper) === '配置仓库中还没有加密令牌')
+    expect(h.gh.getFile(REPO, TOKEN_PATH)).toBeUndefined()
+    expect(h.gh.commits.at(-1)?.message).toBe('groups: 删除加密令牌')
+    expect(await groupsTokenItem.getValue()).toBe(TOKEN)
+    expect(has(wrapper, 'groups-token-backup-delete')).toBe(false)
+  })
+
+  it('令牌没有写入权限：保存不可用并提示', async () => {
+    const h = harness()
+    const reader = `github_pat_${'q'.repeat(82)}`
+    h.gh.logins.set(reader, 'octo')
+    await groupsTokenItem.setValue(reader)
+    await useRepo()
+    const wrapper = await render(h)
+    await until(wrapper, () => status(wrapper).includes('还没有'))
+    expect(has(wrapper, 'groups-token-backup-nowrite')).toBe(true)
+    expect(wrapper.get('[data-test="groups-token-backup-save"]').attributes('disabled')).toBeDefined()
+  })
+})
+
+describe.skipIf(!GroupsSection)('设置页「分组」：迁移询问不会让表单一直灰着', () => {
+  beforeEach(async () => {
+    fakeBrowser.reset()
+    await seedChineseUi()
+  })
+  afterEach(() => clearToasts())
+
+  async function startAsk(h: ReturnType<typeof harness>): Promise<VueWrapper> {
+    await groupsTokenItem.setValue(TOKEN)
+    await h.syncStore.createGroup('me', '本机')
+    h.gh.setFile(
+      REPO,
+      JSON.stringify({ format: EXPORT_FORMAT, version: 2, owners: { octo: { groups: [{ id: 'remote01', name: 'R' }], assign: {} } } })
+    )
+    const wrapper = await render(h)
+    await wrapper.get('[data-test="groups-backend"]').trigger('click')
+    await wrapper.findAll('.ui-select [role="option"]')[1]!.trigger('click')
+    await settle()
+    await wrapper.get('input[data-test="groups-repo"]').setValue(REPO)
+    await settle()
+    await wrapper.get('[data-test="groups-switch"]').trigger('click')
+    await until(wrapper, () => has(wrapper, 'groups-migrate-ask'))
+    expect(wrapper.get('[data-test="groups-switch"]').attributes('disabled')).toBeDefined()
+    return wrapper
+  }
+
+  it('按 Escape 收起询问：当作取消，表单恢复可用', async () => {
+    const h = harness()
+    const wrapper = await startAsk(h)
+    await wrapper.get('[data-test="groups-migrate-ask"]').trigger('keydown', { key: 'Escape' })
+    await until(wrapper, () => !has(wrapper, 'groups-migrate-ask'))
+    await until(wrapper, () => wrapper.get('[data-test="groups-switch"]').attributes('disabled') === undefined)
+    expect(input(wrapper, 'groups-repo').attributes('disabled')).toBeUndefined()
+    expect((await getGroupsStorage()).backend).toBe('chrome-sync')
+    expect(h.gh.puts()).toHaveLength(0)
+  })
+
+  it('回答后写入出错：询问收起，表单恢复可用，提示错误', async () => {
+    const h = harness()
+    const wrapper = await startAsk(h)
+    h.replaceSend(() => Promise.reject(new Error('后台崩溃')))
+    await wrapper.get('[data-test="groups-migrate-merge"]').trigger('click')
+    await until(wrapper, () => wrapper.get('[data-test="groups-switch"]').attributes('disabled') === undefined)
+    expect(has(wrapper, 'groups-migrate-ask')).toBe(false)
+    expect(shownToasts()).toContainEqual({ tone: 'danger', key: 'groupsMigrateFailed', params: { message: '后台崩溃' } })
+    expect((await getGroupsStorage()).backend).toBe('chrome-sync')
+  })
+
+  it('询问时卸载（切走标签页）：挂起的迁移结束，不切换', async () => {
+    const h = harness()
+    const wrapper = await startAsk(h)
+    wrapper.unmount()
+    await new Promise(resolve => setTimeout(resolve, 50))
+    expect((await getGroupsStorage()).backend).toBe('chrome-sync')
+    expect(h.gh.puts()).toHaveLength(0)
+  })
+})
