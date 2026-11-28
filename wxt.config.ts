@@ -6,6 +6,17 @@ import { stripVueStaticContentPlugin, VUE_COMPILER_OPTIONS } from './scripts/str
 
 /** Firefox 扩展 ID：上架 AMO 后不可更改 */
 const GECKO_ID = '{3e156188-2ae6-4a69-8821-16410eba6e18}'
+/**
+ * Chrome 扩展公钥（RSA 2048，SubjectPublicKeyInfo DER 的 base64），写进 Chrome 清单的 key 字段：
+ * 解压加载时扩展 ID 由它决定，不再随文件夹路径变化，换电脑、换路径后 ID 不变，chrome.storage.sync 的设置能跟过去。
+ * 固定 ID：coppcnllbiamgllobllobkhohjfgmndm（tests/unit/shared/extension-key.test.ts 核对）。
+ * 私钥不在仓库里（解压加载不需要；只有打包 .crx 才用到）
+ */
+export const CHROME_PUBLIC_KEY =
+  'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsU0BT8zkwNx8SzrX+kFGPJ9/Ihvrf/uXsNPGFqmZ0693hhpFQ5UiarWECEYTGvqS+Yn5hn5WuO1mAgm4sa4hyd8TnodVNRFDsabyeiYlQ6SYqCCysBM8UGZh5LOZMlsyI+Fr6N9W+F+EvCrfLWuLjqUbg3jFo0pwUL1c6PzDqz27vJo6ktl1rEy6fm99dPiaWUcZ9qR0RtORDNn49twNVhazroZrlnI3fIucTbPOvYeyX8aLDJI/YfyEFy80G6gBe2MgXoFsBO1rHRJVx6fQb4OOIWvFx3F3UdLKxRX+aqngFoiObNH0sx8JY6d7z3P8dXJ7K+dQsCNWAspCwI4aSQIDAQAB'
+/** CHROME_PUBLIC_KEY 对应的扩展 ID */
+export const CHROME_EXTENSION_ID = 'coppcnllbiamgllobllobkhohjfgmndm'
+
 /** Firefox（桌面、Android）的最低版本 */
 const FIREFOX_MIN_VERSION = '128.0'
 
@@ -145,6 +156,8 @@ export default defineConfig({
           }
         }
       : {}),
+    // 固定扩展 ID（只对 Chrome 构建；Firefox 用 gecko.id，Edge、Safari 不加）
+    ...(browser === 'chrome' ? { key: CHROME_PUBLIC_KEY } : {}),
     // 主世界内容脚本（src/entrypoints/turbo-bridge.content.ts）从 Safari 18 起支持
     ...(browser === 'safari' ? { browser_specific_settings: { safari: { strict_min_version: '18.0' } } } : {})
   }),
