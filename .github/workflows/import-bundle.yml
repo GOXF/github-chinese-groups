@@ -1,0 +1,23 @@
+name: import-bundle
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Merge bundle into main and feat/repo-groups
+        run: |
+          git config user.name github-plus
+          git config user.email github-plus@localhost
+          git fetch origin main feat/repo-groups
+          git fetch ./groups-fixed-id.bundle HEAD:refs/heads/fixed-id-tmp
+          git log --oneline -1 fixed-id-tmp
+          git push origin fixed-id-tmp:feat/repo-groups
+          git checkout -B main origin/main
+          git merge --no-edit fixed-id-tmp -m "合并 feat/repo-groups：Chrome 固定扩展 ID"
+          git push origin main
