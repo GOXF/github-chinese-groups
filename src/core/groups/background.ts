@@ -188,6 +188,17 @@ export async function handleRepoRequest(engine: RepoSyncEngine, request: RepoReq
       if (!parsed.ok) return { ok: false, error: { kind: 'validation', message: parsed.error } }
       return engine.adopt(settings, parsed.owners, request.mode)
     }
+    case 'token-read':
+    case 'token-delete': {
+      const settings = cleanSettings(request.settings)
+      if (!settings) return invalidSettings
+      return request.action === 'token-read' ? engine.readTokenFile(settings) : engine.deleteTokenFile(settings)
+    }
+    case 'token-write': {
+      const settings = cleanSettings(request.settings)
+      if (!settings) return invalidSettings
+      return engine.writeTokenFile(settings, request.text)
+    }
   }
 }
 

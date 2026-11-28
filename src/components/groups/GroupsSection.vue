@@ -107,7 +107,7 @@
       <p v-if="testText" class="hint" :class="{ 'hint-danger': testFailed }" role="status" data-test="groups-repo-test-result">
         {{ testText }}
       </p>
-      <div v-if="asking" class="ask" role="group" data-test="groups-migrate-ask">
+      <div v-if="asking" class="ask" role="group" data-test="groups-migrate-ask" @keydown.esc="answer(null)">
         <p class="ask-text">{{ askText }}</p>
         <div class="row">
           <UiButton size="sm" variant="primary" data-test="groups-migrate-merge" @click="answer('merge')">
@@ -143,6 +143,106 @@
             <UiButton size="sm" data-test="groups-backups-download" @click="downloadBackups">{{ t('groupsBackupsDownload') }}</UiButton>
             <UiButton size="sm" data-test="groups-backups-clear" @click="clearBackups">{{ t('groupsBackupsClear') }}</UiButton>
           </template>
+        </div>
+      </div>
+
+      <div v-if="backendDraft === 'config-repo' && draftSettings" class="sync" data-test="groups-token-backup">
+        <h3 class="sync-title">{{ t('groupsTokenBackup') }}</h3>
+        <p class="hint">{{ t('groupsTokenBackupHint', { path: encPath }) }}</p>
+        <p class="hint hint-warn" data-test="groups-token-backup-warn">{{ t('groupsTokenBackupWarn', { min: PASSPHRASE_MIN_LENGTH }) }}</p>
+        <p
+          class="hint"
+          :class="{ 'hint-danger': enc.phase === 'error' || enc.invalid }"
+          role="status"
+          data-test="groups-token-backup-status"
+        >
+          {{ encStatusText }}
+        </p>
+        <p v-if="encOutdated" class="hint hint-warn" data-test="groups-token-backup-outdated">{{ t('groupsTokenBackupOutdated') }}</p>
+
+        <template v-if="encUnlockable">
+          <label class="field">
+            <span class="field-label">{{ t('groupsTokenUnlock') }}</span>
+            <span class="hint">{{ t('groupsTokenUnlockHint') }}</span>
+          </label>
+          <div class="token">
+            <UiInput
+              v-model="unlockPass"
+              class="token-input"
+              type="password"
+              :placeholder="t('groupsPassphrase')"
+              :aria-label="t('groupsPassphrase')"
+              :disabled="encBusy"
+              autocomplete="off"
+              spellcheck="false"
+              data-test="groups-token-unlock-input"
+              @keydown.enter="unlock"
+            />
+            <UiButton variant="primary" :disabled="encBusy || unlockPass === ''" data-test="groups-token-unlock" @click="unlock">
+              {{ encBusy ? t('groupsTokenUnlocking') : t('groupsTokenUnlockButton') }}
+            </UiButton>
+          </div>
+        </template>
+
+        <div v-if="encForm" class="pass-fields" data-test="groups-token-backup-form">
+          <label class="field">
+            <span class="field-label">{{ t('groupsPassphrase') }}</span>
+            <UiInput
+              v-model="pass1"
+              type="password"
+              :disabled="encBusy"
+              autocomplete="off"
+              spellcheck="false"
+              data-test="groups-token-pass1"
+              @update:model-value="encError = ''"
+            />
+          </label>
+          <label class="field">
+            <span class="field-label">{{ t('groupsPassphraseAgain') }}</span>
+            <UiInput
+              v-model="pass2"
+              type="password"
+              :disabled="encBusy"
+              autocomplete="off"
+              spellcheck="false"
+              data-test="groups-token-pass2"
+              @update:model-value="encError = ''"
+              @keydown.enter="saveEncrypted"
+            />
+          </label>
+        </div>
+        <p v-if="encError" class="hint hint-danger" role="alert" data-test="groups-token-backup-error">{{ encError }}</p>
+        <p v-if="encBusy && encForm" class="hint" data-test="groups-token-backup-saving">{{ t('groupsTokenBackupSaving') }}</p>
+        <p v-if="!saved && !encUnlockable" class="hint" data-test="groups-token-backup-need-token">{{ t('groupsTokenBackupNeedToken') }}</p>
+        <p
+          v-else-if="saved && enc.phase === 'ready' && enc.info && !enc.info.canWrite"
+          class="hint hint-danger"
+          data-test="groups-token-backup-nowrite"
+        >
+          {{ t('groupsTokenBackupNoWrite') }}
+        </p>
+        <div class="row">
+          <template v-if="encForm">
+            <UiButton size="sm" variant="primary" :disabled="encBusy" data-test="groups-token-backup-confirm" @click="saveEncrypted">
+              {{ t('groupsTokenBackupConfirmSave') }}
+            </UiButton>
+            <UiButton size="sm" :disabled="encBusy" data-test="groups-token-backup-cancel" @click="closeEncForm">
+              {{ t('cancel') }}
+            </UiButton>
+          </template>
+          <UiButton v-else size="sm" :disabled="!encCanSave" data-test="groups-token-backup-save" @click="openEncForm">
+            {{ t('groupsTokenBackupSave') }}
+          </UiButton>
+          <UiButton
+            v-if="enc.info?.exists"
+            size="sm"
+            variant="danger"
+            :disabled="!encCanDelete"
+            data-test="groups-token-backup-delete"
+            @click="encConfirming = true"
+          >
+            {{ t('groupsTokenBackupDelete') }}
+          </UiButton>
         </div>
       </div>
     </section>
@@ -201,11 +301,18 @@
       :cancel-label="t('cancel')"
       @confirm="clearAll"
     />
+    <UiConfirm
+      v-model:open="encConfirming"
+      :title="t('groupsTokenBackupDeleteConfirm')"
+      :confirm-label="t('groupsTokenBackupDelete')"
+      :cancel-label="t('cancel')"
+      @confirm="deleteEncrypted"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
+  import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
   import {
     DEFAULT_GROUPS_CONFIG,
     getGroupsConfig,
@@ -222,9 +329,12 @@
     normalizeRepoPath,
     setGroupsStorage,
     watchGroupsStorage,
+    groupsTokenBackupItem,
+    readTokenBackupRecord,
     type GroupsBackendChoice,
     type GroupsStorageConfig,
-    type RepoSettings
+    type RepoSettings,
+    type TokenBackupRecord
   } from '../../core/groups/config'
   import { getGroupStore, getRepoGroupStore, getSyncGroupStore, sendRepoRequest, type RepoResponse } from '../../core/groups/extension'
   import type { RepoRequest } from '../../core/groups/messages'
@@ -239,10 +349,22 @@
     type RepoBackup,
     type RepoSyncStatus
   } from '../../core/groups/repo-store'
-  import type { RepoProbe } from '../../core/groups/repo-sync'
+  import type { RepoProbe, TokenFileInfo, TokenWriteResult } from '../../core/groups/repo-sync'
   import { normalizeGroupsToken } from '../../core/groups/repos'
   import type { GroupStore, GroupsUsage } from '../../core/groups/store'
   import type { StorageAreaLike, StorageChange, StorageChangeEvent } from '../../core/groups/sync-store'
+  import {
+    checkPassphrase,
+    decryptToken,
+    encryptToken,
+    parseTokenFile,
+    PASSPHRASE_MIN_LENGTH,
+    serializeTokenFile,
+    TokenCryptoError,
+    tokenFilePath,
+    tokenFingerprint,
+    type EncryptedTokenFile
+  } from '../../core/groups/token-crypto'
   import { browser } from 'wxt/browser'
   import TransferTools from '../../entrypoints/options/TransferTools.vue'
   import type { MessageKey } from '../../i18n'
@@ -317,6 +439,13 @@
   const unwatchToken = groupsTokenItem.watch(adopt)
 
   onBeforeUnmount(() => {
+    settleAsk(null)
+    clearTimeout(encTimer)
+    encSeq++
+    pass1.value = ''
+    pass2.value = ''
+    unlockPass.value = ''
+    unwatchRecord()
     unwatchStorage()
     changes().removeListener(onLocalChange)
     unwatchConfig()
@@ -477,6 +606,9 @@
     testFailed.value = false
     try {
       await probe(settings)
+    } catch (error) {
+      testFailed.value = true
+      testText.value = error instanceof Error ? error.message : String(error)
     } finally {
       busy.value = false
     }
@@ -487,14 +619,21 @@
   const askText = ref('')
   let answerWith: ((mode: 'merge' | 'overwrite' | null) => void) | null = null
   function ask(target: MessageKey, owners: number): Promise<'merge' | 'overwrite' | null> {
+    // 上一次的询问还没回答（不应出现）：当作取消，不留悬空的 Promise
+    settleAsk(null)
     askText.value = t('groupsMigrateAsk', { target: t(target), owners })
     asking.value = true
     return new Promise(resolve => (answerWith = resolve))
   }
-  function answer(mode: 'merge' | 'overwrite' | null): void {
+  /** 收起询问并给出答案；没有在等的询问时只收起。迁移结束（含出错）、卸载时都调用，表单不会一直灰着 */
+  function settleAsk(mode: 'merge' | 'overwrite' | null): void {
     asking.value = false
-    answerWith?.(mode)
+    const resolve = answerWith
     answerWith = null
+    resolve?.(mode)
+  }
+  function answer(mode: 'merge' | 'overwrite' | null): void {
+    settleAsk(mode)
   }
 
   const ownerCount = (file: ExportFile): number => Object.keys(file.owners).length
@@ -509,7 +648,7 @@
       toast.show('danger', 'groupsMigrateFailed', { message: error instanceof Error ? error.message : String(error) })
     } finally {
       busy.value = false
-      asking.value = false
+      settleAsk(null)
     }
     await Promise.all([refreshUsage(), loadSyncState()])
   }
@@ -574,6 +713,262 @@
     toast.show('success', 'groupsMigrateDone', { target: t('groupsTargetSync') })
   }
 
+  // ---- 令牌的加密备份（配置仓库中的 token.enc.json）：口令只在本页内存里用于这一次操作 ----
+
+  interface EncState {
+    readonly phase: 'idle' | 'loading' | 'ready' | 'error'
+    readonly info: TokenFileInfo | null
+    /** 解析好的文件；文件存在但无效时为 null 且 invalid */
+    readonly file: EncryptedTokenFile | null
+    readonly invalid: boolean
+    readonly error: string
+  }
+  const ENC_IDLE: EncState = { phase: 'idle', info: null, file: null, invalid: false, error: '' }
+  /** 改仓库设置、换令牌后重新检查的防抖 */
+  const ENC_DEBOUNCE_MS = 300
+
+  const enc = shallowRef<EncState>(ENC_IDLE)
+  const encBusy = ref(false)
+  const encForm = ref(false)
+  const encConfirming = ref(false)
+  const encError = ref('')
+  const pass1 = ref('')
+  const pass2 = ref('')
+  const unlockPass = ref('')
+  const record = shallowRef<TokenBackupRecord | null>(null)
+  const fingerprint = ref('')
+  let encSeq = 0
+  let encTimer: ReturnType<typeof setTimeout> | undefined
+
+  const failMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error))
+  const encTargetKey = (info: { repo: string; branch: string; path: string }): string =>
+    `${info.repo}@${info.branch}:${info.path}`.toLowerCase()
+
+  const encPath = computed(() => enc.value.info?.path ?? tokenFilePath(draftSettings.value?.path ?? DEFAULT_GROUPS_STORAGE.path))
+
+  const encStatusText = computed(() => {
+    const state = enc.value
+    if (state.phase === 'loading' || state.phase === 'idle') return t('groupsTokenBackupChecking')
+    if (state.phase === 'error') return state.error
+    if (!state.info?.exists) return t('groupsTokenBackupMissing')
+    if (state.invalid || !state.file) return t('groupsTokenBackupInvalid', { path: state.info.path })
+    const at = Date.parse(state.file.savedAt)
+    return Number.isNaN(at) ? t('groupsTokenBackupFoundNoTime') : t('groupsTokenBackupFound', { time: timeText(at) })
+  })
+
+  /** 本机没有令牌，仓库中有有效的加密令牌：可用口令解锁 */
+  const encUnlockable = computed(() => !saved.value && enc.value.phase === 'ready' && enc.value.file !== null)
+  const encCanSave = computed(
+    () => !encBusy.value && saved.value !== '' && enc.value.phase === 'ready' && enc.value.info?.canWrite === true
+  )
+  const encCanDelete = computed(() => !encBusy.value && saved.value !== '' && enc.value.info?.exists === true && enc.value.info.canWrite)
+  /** 本机令牌换了，而仓库中的文件还是上次本机保存（解锁）的那份 */
+  const encOutdated = computed(() => {
+    const info = enc.value.info
+    const last = record.value
+    return Boolean(
+      info?.exists &&
+      saved.value &&
+      fingerprint.value &&
+      last &&
+      last.target === encTargetKey(info) &&
+      last.sha === info.sha &&
+      last.fingerprint !== fingerprint.value
+    )
+  })
+
+  async function loadTokenFile(): Promise<void> {
+    clearTimeout(encTimer)
+    const settings = backendDraft.value === 'config-repo' ? draftSettings.value : null
+    const seq = ++encSeq
+    if (!settings) {
+      enc.value = ENC_IDLE
+      return
+    }
+    enc.value = { ...enc.value, phase: 'loading' }
+    let result: RepoResponse<TokenFileInfo>
+    try {
+      result = await sendRepo<TokenFileInfo>({ type: 'ghp:groups-repo', action: 'token-read', settings })
+    } catch (error) {
+      result = { ok: false, error: { kind: 'other', message: failMessage(error) } }
+    }
+    if (seq !== encSeq) return
+    if (!result.ok) {
+      const error = result.error.kind === 'no_repo' ? t('groupsTokenBackupNoRepo') : result.error.message
+      enc.value = { ...ENC_IDLE, phase: 'error', error }
+      return
+    }
+    let file: EncryptedTokenFile | null = null
+    if (result.data.text !== null) {
+      try {
+        file = parseTokenFile(result.data.text)
+      } catch {
+        file = null
+      }
+    }
+    enc.value = { phase: 'ready', info: result.data, file, invalid: result.data.exists && file === null, error: '' }
+  }
+
+  function scheduleTokenFile(): void {
+    clearTimeout(encTimer)
+    encTimer = setTimeout(() => void loadTokenFile(), ENC_DEBOUNCE_MS)
+  }
+  watch(
+    () => [backendDraft.value, JSON.stringify(draftSettings.value), saved.value, tokenReady.value, storageReady.value] as const,
+    () => {
+      if (tokenReady.value && storageReady.value) scheduleTokenFile()
+    }
+  )
+  watch(
+    saved,
+    token => {
+      fingerprint.value = ''
+      if (token)
+        void tokenFingerprint(token).then(
+          value => saved.value === token && (fingerprint.value = value),
+          () => undefined
+        )
+    },
+    { immediate: true }
+  )
+  void groupsTokenBackupItem.getValue().then(
+    value => (record.value = readTokenBackupRecord(value)),
+    () => undefined
+  )
+  const unwatchRecord = groupsTokenBackupItem.watch(value => (record.value = readTokenBackupRecord(value)))
+
+  /** 记下这份加密文件对应的令牌指纹（只在本机），用来提示过期 */
+  async function rememberBackup(at: { repo: string; branch: string; path: string }, sha: string | null, token: string): Promise<void> {
+    try {
+      if (sha === null) {
+        await groupsTokenBackupItem.setValue(null)
+        return
+      }
+      const next: TokenBackupRecord = { target: encTargetKey(at), sha, fingerprint: await tokenFingerprint(token) }
+      await groupsTokenBackupItem.setValue(next)
+      record.value = next
+    } catch {
+      // 只影响过期提示
+    }
+  }
+
+  function openEncForm(): void {
+    encError.value = ''
+    pass1.value = ''
+    pass2.value = ''
+    encForm.value = true
+  }
+
+  function closeEncForm(): void {
+    encForm.value = false
+    encError.value = ''
+    pass1.value = ''
+    pass2.value = ''
+  }
+
+  /** 加密（口令输两次）→ 本页先解密核对 → 交给后台写入 token.enc.json */
+  async function saveEncrypted(): Promise<void> {
+    const settings = draftSettings.value
+    const token = saved.value
+    if (!settings || !token || encBusy.value) return
+    if (checkPassphrase(pass1.value)) {
+      encError.value = t('groupsPassphraseTooShort', { min: PASSPHRASE_MIN_LENGTH })
+      return
+    }
+    if (pass1.value !== pass2.value) {
+      encError.value = t('groupsPassphraseMismatch')
+      return
+    }
+    encBusy.value = true
+    encError.value = ''
+    let done = false
+    try {
+      const file = await encryptToken(token, pass1.value)
+      const text = serializeTokenFile(file)
+      // 上传前核对：同一口令能从写出的文本解出同一令牌
+      if ((await decryptToken(parseTokenFile(text), pass1.value)) !== token) throw new Error('round-trip check failed')
+      const result = await sendRepo<TokenWriteResult>({ type: 'ghp:groups-repo', action: 'token-write', settings, text })
+      if (!result.ok) {
+        encError.value = result.error.message
+        return
+      }
+      await rememberBackup(result.data, result.data.sha, token)
+      done = true
+      toast.show('success', 'groupsTokenBackupSaved')
+    } catch (error) {
+      encError.value = t('groupsMigrateFailed', { message: failMessage(error) })
+    } finally {
+      pass1.value = ''
+      pass2.value = ''
+      encBusy.value = false
+    }
+    if (done) {
+      closeEncForm()
+      await loadTokenFile()
+    }
+  }
+
+  /** 用口令解密仓库中的令牌，存到本机（与手动填写令牌相同） */
+  async function unlock(): Promise<void> {
+    const { file, info } = enc.value
+    if (!file || !info || encBusy.value || unlockPass.value === '') return
+    encBusy.value = true
+    encError.value = ''
+    try {
+      let plain: string
+      try {
+        plain = await decryptToken(file, unlockPass.value)
+      } catch (error) {
+        encError.value =
+          error instanceof TokenCryptoError && error.kind === 'wrong_passphrase'
+            ? t('groupsTokenUnlockWrong')
+            : t('groupsTokenBackupInvalid', { path: info.path })
+        return
+      }
+      const token = normalizeGroupsToken(plain)
+      if (!token) {
+        encError.value = t('groupsTokenUnlockBadToken')
+        return
+      }
+      try {
+        await groupsTokenItem.setValue(token)
+      } catch {
+        toast.show('danger', 'saveFailed')
+        return
+      }
+      adopt(token)
+      await rememberBackup(info, info.sha, token)
+      toast.show('success', 'groupsTokenUnlocked')
+    } finally {
+      unlockPass.value = ''
+      encBusy.value = false
+    }
+    // 只有成功时走到这里（失败都在上面 return 了）
+    await loadTokenFile()
+  }
+
+  async function deleteEncrypted(): Promise<void> {
+    const settings = draftSettings.value
+    if (!settings || encBusy.value) return
+    encBusy.value = true
+    encError.value = ''
+    try {
+      const result = await sendRepo<TokenWriteResult>({ type: 'ghp:groups-repo', action: 'token-delete', settings })
+      if (!result.ok) {
+        encError.value = result.error.message
+        return
+      }
+      await rememberBackup(result.data, null, '')
+      record.value = null
+      toast.show('success', 'groupsTokenBackupDeleted')
+    } catch (error) {
+      encError.value = t('groupsMigrateFailed', { message: failMessage(error) })
+    } finally {
+      encBusy.value = false
+    }
+    await loadTokenFile()
+  }
+
   async function syncNow(): Promise<void> {
     busy.value = true
     try {
@@ -585,6 +980,8 @@
       } else {
         toast.show('danger', 'groupsMigrateFailed', { message: result.error.message })
       }
+    } catch (error) {
+      toast.show('danger', 'groupsMigrateFailed', { message: error instanceof Error ? error.message : String(error) })
     } finally {
       busy.value = false
     }
@@ -681,6 +1078,12 @@
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
+  }
+
+  .pass-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
 
   .repo-fields {

@@ -185,3 +185,26 @@ export async function setGroupsStorage(next: GroupsStorageConfig): Promise<Group
 export function watchGroupsStorage(callback: (config: GroupsStorageConfig) => void): () => void {
   return groupsStorageItem.watch(value => callback(mergeGroupsStorage(value)))
 }
+
+// ---- 阶段 2c：令牌的加密备份（配置仓库中的 token.enc.json） ----
+
+/**
+ * 本机记下最近一次保存（或解锁）的加密令牌：所在位置、文件 sha、令牌指纹（SHA-256，不是令牌本身）。
+ * 本机令牌换了而仓库中的文件没变时，设置页提示加密副本已过期。只在本机
+ */
+export interface TokenBackupRecord {
+  /** `owner/repo@branch:path`（小写） */
+  readonly target: string
+  readonly sha: string
+  readonly fingerprint: string
+}
+
+export const groupsTokenBackupItem = storage.defineItem<TokenBackupRecord | null>('local:groupsTokenBackup', { fallback: null })
+
+export function readTokenBackupRecord(value: unknown): TokenBackupRecord | null {
+  if (typeof value !== 'object' || value === null) return null
+  const v = value as Record<string, unknown>
+  return typeof v.target === 'string' && typeof v.sha === 'string' && typeof v.fingerprint === 'string'
+    ? { target: v.target, sha: v.sha, fingerprint: v.fingerprint }
+    : null
+}

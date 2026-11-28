@@ -248,6 +248,90 @@ test.describe('存储库分组', () => {
     expect(puts).toHaveLength(1)
   })
 
+  test('加密令牌（设置页为英文界面）：用口令加密后写入 token.enc.json（不含明文）；本机没有令牌时用口令解锁取回', async ({ extension }) => {
+    const TOKEN = `github_pat_${'k'.repeat(82)}`
+    const PASS = 'seven quiet harbours at dawn'
+    const options = extension.page
+    await options.evaluate(async token => {
+      const { chrome } = globalThis as unknown as {
+        chrome: { storage: { sync: { set(v: unknown): Promise<void> }; local: { set(v: unknown): Promise<void> } } }
+      }
+      await chrome.storage.local.set({ groupsToken: token })
+      await chrome.storage.sync.set({
+        groupsStorage: { backend: 'config-repo', repo: 'octo-user/github-groups-config', path: 'groups.json', branch: 'main' }
+      })
+    }, TOKEN)
+    let file: { text: string; sha: string } | null = null
+    const puts: { message: string; text: string; auth: string | null }[] = []
+    const bodies: string[] = []
+    await options.context().route('https://api.github.com/**', async route => {
+      const request = route.request()
+      const url = new URL(request.url())
+      bodies.push(request.postData() ?? '')
+      const json = (status: number, body: unknown) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+      const auth = request.headers()['authorization'] ?? null
+      if (url.pathname === '/repos/octo-user/github-groups-config')
+        return json(200, { private: false, default_branch: 'main', size: 1, ...(auth ? { permissions: { push: true } } : {}) })
+      if (url.pathname === '/repos/octo-user/github-groups-config/branches/main') return json(200, { name: 'main' })
+      if (url.pathname === '/repos/octo-user/github-groups-config/contents/token.enc.json') {
+        if (request.method() === 'GET') {
+          if (!file) return json(404, { message: 'Not Found' })
+          return json(200, { type: 'file', encoding: 'base64', sha: file.sha, content: Buffer.from(file.text, 'utf8').toString('base64') })
+        }
+        if (request.method() === 'PUT') {
+          const body = request.postDataJSON() as { message: string; content: string; sha?: string }
+          const text = Buffer.from(body.content, 'base64').toString('utf8')
+          file = { text, sha: `sha${puts.length + 1}` }
+          puts.push({ message: body.message, text, auth })
+          return json(201, { content: { sha: file.sha } })
+        }
+      }
+      if (url.pathname.includes('/contents/')) return json(404, { message: 'Not Found' })
+      return json(404, { message: 'Not Found' })
+    })
+
+    await options.goto(options.url().replace(/[^/]*$/, 'options.html#groups'))
+    const box = options.locator('[data-test="groups-token-backup"]')
+    await expect(box.locator('[data-test="groups-token-backup-status"]')).toHaveText('No encrypted token in the config repository yet')
+    await expect(box.locator('[data-test="groups-token-backup-warn"]')).toContainText('guess the passphrase offline')
+    await box.locator('[data-test="groups-token-backup-save"]').click()
+    await box.locator('input[data-test="groups-token-pass1"]').fill(PASS)
+    await box.locator('input[data-test="groups-token-pass2"]').fill(PASS)
+    await box.locator('[data-test="groups-token-backup-confirm"]').click()
+    await expect(box.locator('[data-test="groups-token-backup-status"]')).toContainText('The config repository has an encrypted token', { timeout: 15_000 })
+    expect(puts).toHaveLength(1)
+    expect(puts[0]!.message).toBe('groups: 保存加密令牌')
+    expect(puts[0]!.auth).toBe(`Bearer ${TOKEN}`)
+    const saved = JSON.parse(puts[0]!.text) as Record<string, unknown>
+    expect(saved).toMatchObject({ version: 1, kdf: 'PBKDF2-SHA256', iterations: 600000 })
+    expect(puts[0]!.text).not.toContain(TOKEN)
+    for (const body of bodies) {
+      expect(body).not.toContain(TOKEN)
+      expect(body).not.toContain(PASS)
+    }
+
+    // 新浏览器：本机没有令牌 → 用口令解锁
+    await options.evaluate(async () => {
+      const { chrome } = globalThis as unknown as { chrome: { storage: { local: { remove(k: string[]): Promise<void> } } } }
+      await chrome.storage.local.remove(['groupsToken', 'groupsTokenBackup'])
+    })
+    await options.reload()
+    const unlock = box.locator('input[data-test="groups-token-unlock-input"]')
+    await expect(unlock).toBeVisible()
+    await unlock.fill('not the right passphrase')
+    await box.locator('[data-test="groups-token-unlock"]').click()
+    await expect(box.locator('[data-test="groups-token-backup-error"]')).toContainText('Wrong passphrase', { timeout: 15_000 })
+    await unlock.fill(PASS)
+    await box.locator('[data-test="groups-token-unlock"]').click()
+    await expect(unlock).toBeHidden({ timeout: 15_000 })
+    await expect(options.locator('[data-test="groups-token-status"]')).toHaveText('Saved, kept on this device only')
+    const stored = await options.evaluate(async () => {
+      const { chrome } = globalThis as unknown as { chrome: { storage: { local: { get(k: string): Promise<Record<string, unknown>> } } } }
+      return (await chrome.storage.local.get('groupsToken')).groupsToken
+    })
+    expect(stored).toBe(TOKEN)
+  })
+
   test('新版仓库页 /repos（React 列表、混合多个所有者）：挂载分组视图；他人存储库按全名、自己的按 ID 存在登录帐户名下；搜索、侧栏重绘后跟随', async ({
     page,
     extension

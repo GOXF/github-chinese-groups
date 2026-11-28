@@ -41,7 +41,7 @@ export function isReposResponse(value: unknown): value is ReposResponse {
 
 // ---- 阶段 2：配置仓库同步（页面 → 后台的同步引擎） ----
 
-export type RepoAction = 'kick' | 'pull' | 'sync' | 'status' | 'clear' | 'probe' | 'adopt'
+export type RepoAction = 'kick' | 'pull' | 'sync' | 'status' | 'clear' | 'probe' | 'adopt' | 'token-read' | 'token-write' | 'token-delete'
 
 /** 内容脚本只能发这几种（通知改动、顺便拉取、读状态）；其余只接受扩展自己的页面（设置页） */
 export const PAGE_REPO_ACTIONS: ReadonlySet<RepoAction> = new Set(['kick', 'pull', 'status'])
@@ -63,6 +63,15 @@ export type RepoRequest =
       readonly data: unknown
       readonly mode: 'merge' | 'overwrite'
     }
+  /** 加密令牌文件（token.enc.json）：只接受设置页；口令不经过消息，设置页自己加密、解密 */
+  | { readonly type: 'ghp:groups-repo'; readonly action: 'token-read' | 'token-delete'; readonly settings: RepoSettingsPayload }
+  | {
+      readonly type: 'ghp:groups-repo'
+      readonly action: 'token-write'
+      readonly settings: RepoSettingsPayload
+      /** 加密后的文件内容（后台再校验一次格式） */
+      readonly text: string
+    }
 
 const isSettings = (v: unknown): v is RepoSettingsPayload => {
   if (typeof v !== 'object' || v === null) return false
@@ -82,7 +91,11 @@ export function isRepoRequest(value: unknown): value is RepoRequest {
     case 'clear':
       return true
     case 'probe':
+    case 'token-read':
+    case 'token-delete':
       return isSettings(v.settings)
+    case 'token-write':
+      return isSettings(v.settings) && typeof v.text === 'string' && v.text.length <= 16384
     case 'adopt':
       return isSettings(v.settings) && (v.mode === 'merge' || v.mode === 'overwrite') && typeof v.data === 'object' && v.data !== null
     default:

@@ -351,6 +351,41 @@ export default {
   groupsBackups: '{count} conflict backups',
   groupsBackupsDownload: 'Download backups',
   groupsBackupsClear: 'Clear backups',
+  groupsTokenBackup: 'Encrypted token backup',
+  groupsTokenBackupHint:
+    'Encrypt the token below with a passphrase and store it as {path} in the config repository; on a new browser you only need the passphrase to get the token back. The passphrase is never saved or uploaded.',
+  groupsTokenBackupWarn:
+    '⚠️ If the config repository is public, anyone can download the encrypted file and guess the passphrase offline: use a long, hard-to-guess passphrase of at least {min} characters (for example several unrelated words) that you use nowhere else. A forgotten passphrase cannot be recovered; save again with a new one.',
+  groupsTokenBackupChecking: 'Checking the config repository for an encrypted token…',
+  groupsTokenBackupFound: 'The config repository has an encrypted token (saved {time})',
+  groupsTokenBackupFoundNoTime: 'The config repository has an encrypted token',
+  groupsTokenBackupMissing: 'No encrypted token in the config repository yet',
+  groupsTokenBackupInvalid: '{path} in the config repository is not a valid encrypted token file; delete it and save again',
+  groupsTokenBackupNoRepo: 'Without a token, enter the repository (owner/name) to check for an encrypted token',
+  groupsTokenBackupSave: 'Save token encrypted to config repository',
+  groupsTokenBackupNeedToken: 'Enter a token below first to save it encrypted',
+  groupsTokenBackupNoWrite: 'The token cannot write to this repository (Contents: Read and write is required)',
+  groupsTokenBackupOutdated:
+    'The token on this device has changed; the encrypted token in the config repository is the old one. You can save it again.',
+  groupsPassphrase: 'Passphrase',
+  groupsPassphraseAgain: 'Repeat passphrase',
+  groupsPassphraseTooShort: 'The passphrase needs at least {min} characters',
+  groupsPassphraseMismatch: 'The passphrases do not match',
+  groupsTokenBackupConfirmSave: 'Encrypt and save',
+  groupsTokenBackupSaving: 'Encrypting and saving…',
+  groupsTokenBackupSaved: 'Encrypted token saved to the config repository',
+  groupsTokenBackupDelete: 'Delete encrypted token from repository',
+  groupsTokenBackupDeleteConfirm:
+    'Delete the encrypted token from the config repository? This makes a commit; the old file stays in the commit history. The token on this device is not affected.',
+  groupsTokenBackupDeleted: 'Encrypted token deleted from the repository',
+  groupsTokenUnlock: 'Unlock token with passphrase',
+  groupsTokenUnlockHint:
+    'There is no token on this device, but the config repository has an encrypted one: enter the passphrase you saved it with.',
+  groupsTokenUnlockButton: 'Unlock',
+  groupsTokenUnlocking: 'Unlocking…',
+  groupsTokenUnlocked: 'Token unlocked and saved on this device',
+  groupsTokenUnlockWrong: 'Wrong passphrase (or the encrypted file was modified); try again',
+  groupsTokenUnlockBadToken: 'The decrypted content is not a valid token',
 
   badgeOff: 'OFF'
 } satisfies Messages

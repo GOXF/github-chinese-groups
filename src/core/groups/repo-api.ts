@@ -84,6 +84,8 @@ export interface ContentsApi {
   readFile(target: RepoTarget, etag?: string | null): Promise<FileRead>
   /** 写入文件；sha 为 null 时新建。返回新的 blob sha */
   writeFile(target: RepoTarget, text: string, sha: string | null, message: string): Promise<string>
+  /** 删除文件（须带当前 sha）；文件已不存在时返回 false */
+  deleteFile(target: RepoTarget, sha: string, message: string): Promise<boolean>
 }
 
 /** UTF-8 文本 ↔ base64（Contents API 的 content 字段） */
@@ -198,7 +200,7 @@ export function createContentsApi(deps: { readonly token: string; readonly fetch
     return { kind: 'absent' }
   }
 
-  return {
+  const api: ContentsApi = {
     async whoami() {
       const res = await request('GET', '/user')
       if (!res.ok) return fail(res)
@@ -262,6 +264,28 @@ export function createContentsApi(deps: { readonly token: string; readonly fetch
         )
       }
       return fail(res, target)
+    },
+    async deleteFile(target, sha, message) {
+      const res = await request('DELETE', contentsPath(target), { body: { message, sha, branch: target.branch } })
+      if (res.ok) return true
+      if (res.status === 409) throw new RepoSyncError('conflict', '远端文件已被修改（sha 冲突）。', 409)
+      if (res.status === 422) {
+        const detail = await bodyMessage(res)
+        if (/sha/i.test(detail)) throw new RepoSyncError('conflict', `远端文件已被修改（sha 冲突：${detail}）。`, 422)
+        throw new RepoSyncError('other', `删除配置仓库中的文件失败（HTTP 422：${detail}）。`, 422)
+      }
+      if (res.status === 404) {
+        // 文件已不存在，或仓库不存在 / 令牌无权访问：用读取区分
+        const read = await api.readFile(target)
+        if (read.kind === 'absent') return false
+        throw new RepoSyncError(
+          'repo_not_found',
+          `无法删除配置仓库 ${targetName(target)} 中的文件：令牌无权写入（精细令牌须选中该仓库并授予「Contents：Read and write」）。`,
+          404
+        )
+      }
+      return fail(res, target)
     }
   }
+  return api
 }

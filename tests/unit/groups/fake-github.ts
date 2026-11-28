@@ -1,6 +1,6 @@
 /**
  * 内存里的 GitHub Contents API（mock fetch）：GET / PUT /repos/{o}/{r}/contents/{path}、GET /repos/{o}/{r}、
- * GET /repos/{o}/{r}/branches/{b}、GET /user。行为按 GitHub 文档：sha 过期 409、存在时不带 sha 422、
+ * DELETE 同一地址（须带 sha）、GET /repos/{o}/{r}/branches/{b}、GET /user。行为按 GitHub 文档：sha 过期 409、存在时不带 sha 422、
  * ETag + If-None-Match 304、私有仓库匿名 404、无写权限 403、无令牌写入 401
  */
 import { decodeBase64, encodeBase64 } from '../../../src/core/groups/repo-api'
@@ -138,6 +138,19 @@ export class FakeGitHub {
       this.files.set(key, { text, sha })
       this.commits.push({ message: String(body?.message), text })
       return json(current ? 200 : 201, { content: { sha, path }, commit: { sha: `c${sha}` } })
+    }
+    if (method === 'DELETE') {
+      if (!token) return json(401, { message: 'Requires authentication' })
+      if (!repo.writers.has(token)) return json(403, { message: 'Resource not accessible by personal access token' })
+      const branch = typeof body?.branch === 'string' ? body.branch : repo.defaultBranch
+      const key = `${full}@${branch}:${path}`
+      const current = this.files.get(key)
+      if (!current) return json(404, { message: 'Not Found' })
+      if (body?.sha === undefined) return json(422, { message: 'Invalid request.\n\n"sha" wasn\'t supplied.' })
+      if (body.sha !== current.sha) return json(409, { message: `${path} does not match ${String(body.sha)}` })
+      this.files.delete(key)
+      this.commits.push({ message: String(body.message), text: '' })
+      return json(200, { content: null, commit: { sha: `cdel${this.nextSha++}` } })
     }
     return json(405, { message: 'Method not allowed' })
   }

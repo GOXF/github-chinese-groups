@@ -43,6 +43,7 @@ import {
 } from './repo-store'
 import type { RepoFetch } from './repos'
 import type { StorageAreaLike } from './sync-store'
+import { parseTokenFile, TokenCryptoError, tokenFilePath } from './token-crypto'
 
 /** 本地数据须整体覆盖远端（「删除全部」、迁移时选「覆盖」）：下次同步不合并，直接写入（允许空数据） */
 export const OVERWRITE_KEY = `${REPO_KEY_PREFIX}overwrite`
@@ -50,6 +51,8 @@ export const OVERWRITE_KEY = `${REPO_KEY_PREFIX}overwrite`
 export const COMMIT_MESSAGE = 'groups: 更新分组'
 export const COMMIT_MESSAGE_CREATE = 'groups: 新建分组配置'
 export const COMMIT_MESSAGE_CLEAR = 'groups: 删除全部分组'
+export const COMMIT_MESSAGE_TOKEN_SAVE = 'groups: 保存加密令牌'
+export const COMMIT_MESSAGE_TOKEN_DELETE = 'groups: 删除加密令牌'
 
 export const DEBOUNCE_MS = 2000
 /** 读取时顺便拉取的最短间隔 */
@@ -88,6 +91,27 @@ export interface RepoProbe {
   readonly data: OwnersMap
 }
 
+/** 配置仓库中的加密令牌文件（token.enc.json，与分组文件同目录） */
+export interface TokenFileInfo {
+  readonly repo: string
+  readonly path: string
+  readonly branch: string
+  readonly exists: boolean
+  /** 文件内容（只含密文与参数；设置页用口令解密） */
+  readonly text: string | null
+  readonly sha: string | null
+  /** 有令牌且对仓库有写权限 */
+  readonly canWrite: boolean
+  readonly readOnly: boolean
+}
+
+export interface TokenWriteResult {
+  readonly repo: string
+  readonly path: string
+  readonly branch: string
+  readonly sha: string | null
+}
+
 export type EngineResult<T> = { readonly ok: true; readonly data: T } | { readonly ok: false; readonly error: RepoSyncErrorInfo }
 
 export type AdoptMode = 'merge' | 'overwrite'
@@ -110,6 +134,12 @@ export interface RepoSyncEngine {
   /** 迁移：把 data 作为本地数据接入配置仓库（merge：与远端三方合并；overwrite：覆盖远端），并立即同步 */
   adopt(settings: RepoSettings, data: OwnersMap, mode: AdoptMode): Promise<EngineResult<RepoSyncStatus>>
   status(): Promise<RepoSyncStatus>
+  /** 读取加密令牌文件（公开仓库可匿名读取） */
+  readTokenFile(settings: RepoSettings): Promise<EngineResult<TokenFileInfo>>
+  /** 写入加密令牌文件：text 须是有效的加密文件，且不含当前令牌的明文 */
+  writeTokenFile(settings: RepoSettings, text: string): Promise<EngineResult<TokenWriteResult>>
+  /** 删除加密令牌文件（不存在时也算成功，sha 为 null） */
+  deleteTokenFile(settings: RepoSettings): Promise<EngineResult<TokenWriteResult>>
   /** 测试用：等全部排队的同步做完 */
   idle(): Promise<void>
 }
@@ -257,6 +287,16 @@ export function createRepoSyncEngine(deps: RepoEngineDeps): RepoSyncEngine {
     const token = await deps.token().catch(() => '')
     const api = createContentsApi({ token, fetch: deps.fetch, ...(deps.baseUrl ? { baseUrl: deps.baseUrl } : {}) })
     return { token, api, target: await resolveTarget(settings, token, api) }
+  }
+
+  /** 加密令牌文件的位置：与分组文件同仓库、同分支、同目录 */
+  async function tokenContext(settings: RepoSettings): Promise<{ ctx: Context; target: RepoTarget }> {
+    const ctx = await context(settings)
+    const target: RepoTarget = { ...ctx.target, path: tokenFilePath(ctx.target.path) }
+    if (target.path === ctx.target.path) {
+      throw new RepoSyncError('validation', `分组文件路径不能是 ${target.path}（这是加密令牌文件的名字）。`)
+    }
+    return { ctx, target }
   }
 
   /** 拉取并合并；返回合并后的远端基准 */
@@ -534,6 +574,79 @@ export function createRepoSyncEngine(deps: RepoEngineDeps): RepoSyncEngine {
       })
     },
     status: readStatus,
+    readTokenFile(settings) {
+      return serialized(async (): Promise<EngineResult<TokenFileInfo>> => {
+        try {
+          const { ctx, target } = await tokenContext(settings)
+          const read = await ctx.api.readFile(target)
+          const exists = read.kind === 'file'
+          let canWrite = false
+          if (ctx.token) canWrite = (await ctx.api.repoInfo(target)).canWrite
+          return {
+            ok: true,
+            data: {
+              repo: targetName(target),
+              path: target.path,
+              branch: target.branch,
+              exists,
+              text: read.kind === 'file' ? read.text : null,
+              sha: read.kind === 'file' ? read.sha : null,
+              canWrite,
+              readOnly: ctx.token === ''
+            }
+          }
+        } catch (error) {
+          return { ok: false, error: toInfo(error) }
+        }
+      })
+    },
+    writeTokenFile(settings, text) {
+      return serialized(async (): Promise<EngineResult<TokenWriteResult>> => {
+        try {
+          const { ctx, target } = await tokenContext(settings)
+          try {
+            parseTokenFile(text)
+          } catch (error) {
+            throw new RepoSyncError('validation', error instanceof TokenCryptoError ? error.message : '加密令牌文件无效。')
+          }
+          // 双保险：内容里出现令牌明文时绝不写入
+          if (ctx.token && text.includes(ctx.token)) throw new RepoSyncError('validation', '内容含有令牌明文，已拒绝写入。')
+          if (!ctx.token) throw new RepoSyncError('no_token', '没有令牌，无法写入配置仓库。')
+          for (let attempt = 0; ; attempt++) {
+            const read = await ctx.api.readFile(target)
+            try {
+              const sha = await ctx.api.writeFile(target, text, read.kind === 'file' ? read.sha : null, COMMIT_MESSAGE_TOKEN_SAVE)
+              return { ok: true, data: { repo: targetName(target), path: target.path, branch: target.branch, sha } }
+            } catch (error) {
+              if (!(error instanceof RepoSyncError && error.kind === 'conflict') || attempt + 1 >= CONFLICT_RETRIES) throw error
+            }
+          }
+        } catch (error) {
+          return { ok: false, error: toInfo(error) }
+        }
+      })
+    },
+    deleteTokenFile(settings) {
+      return serialized(async (): Promise<EngineResult<TokenWriteResult>> => {
+        try {
+          const { ctx, target } = await tokenContext(settings)
+          if (!ctx.token) throw new RepoSyncError('no_token', '没有令牌，无法修改配置仓库。')
+          const done = { repo: targetName(target), path: target.path, branch: target.branch, sha: null }
+          for (let attempt = 0; ; attempt++) {
+            const read = await ctx.api.readFile(target)
+            if (read.kind !== 'file') return { ok: true, data: done }
+            try {
+              await ctx.api.deleteFile(target, read.sha, COMMIT_MESSAGE_TOKEN_DELETE)
+              return { ok: true, data: done }
+            } catch (error) {
+              if (!(error instanceof RepoSyncError && error.kind === 'conflict') || attempt + 1 >= CONFLICT_RETRIES) throw error
+            }
+          }
+        } catch (error) {
+          return { ok: false, error: toInfo(error) }
+        }
+      })
+    },
     idle: () => chain.then(() => undefined)
   }
 }
