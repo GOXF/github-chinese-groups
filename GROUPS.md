@@ -125,6 +125,46 @@ GitHub 2026-02 正式发布的「存储库仪表板」：左侧栏「我的贡�
 - **远端文件被删除**：用本机数据重新创建并提示。
 - **同步状态**：设置页显示仓库、上次同步时间、待写入的帐户数、错误、下次重试时间，以及「立即同步」按钮。
 
+### 令牌的加密备份（`token.enc.json`）
+
+换浏览器、换电脑时不必重新建令牌：把令牌用口令加密后存进配置仓库，在新浏览器上输入口令即可取回。
+
+- **位置**：与分组文件同目录的 `token.enc.json`（默认即配置仓库根目录），提交信息为 `groups: 保存加密令牌` / `groups: 删除加密令牌`。
+- **算法**：口令（NFC 规范化）→ PBKDF2-SHA256（600000 次迭代、16 字节随机盐）→ AES-GCM-256 密钥；每次加密用新的 12 字节随机 IV，
+  附加数据绑定格式名与版本。文件里只有盐、IV、密文（base64）和参数，**没有令牌明文，也没有令牌的哈希**。全部用浏览器的 WebCrypto。
+- **口令**：至少 12 个字符；不保存、不发给后台，只在设置页内存里用于这一次加密或解锁。
+- **保存**：设置页「分组」→「令牌的加密备份」→「加密保存令牌到配置仓库」，输入两次口令。需要令牌有该仓库的 Contents：Read and write。
+  本机令牌换过之后，设置页提示仓库里的加密令牌还是旧的，可重新保存。
+- **解锁**：新浏览器上先把「存储方式」设为同一个配置仓库（`sync:groupsStorage` 随 Chrome 账号同步时会自动带过来），
+  本机还没有令牌而仓库里有加密令牌时，出现「用口令解锁令牌」：输入口令 → 解密 → 校验是令牌格式 → 存进本机 `storage.local`。
+  读取公开仓库不需要令牌，所以没有令牌也能取到加密文件；私有仓库则做不到（先得有令牌才能读），这是选公开仓库的又一个原因。
+- **防误写**：后台写任何文件前检查内容里是否含有令牌明文，含有即拒绝。
+- ⚠️ **安全提醒**：
+  - 公开仓库里任何人都能下载这个文件、离线无限次猜口令；600000 次迭代只能拖慢，不能挡住弱口令。**请用长口令**（如四五个不相关的词或 16 位以上随机字符），
+    不要与其他地方的密码相同。
+  - 「删除仓库中的加密令牌」或重新保存只是新增一次提交，**旧的密文仍留在 git 历史里**。口令若泄露或怀疑被猜中，应到 GitHub 上**作废这个令牌、换新令牌**，
+    再用新口令重新保存；只改口令不换令牌没有用。
+  - 令牌建议只授权配置仓库（Contents：Read and write），泄露时损失最小。
+
+## 固定扩展 ID
+
+解压加载（「加载已解压的扩展程序」）时，Chrome 默认按**文件夹路径**生成扩展 ID：换电脑、换浏览器、换解压目录，ID 就变，
+在 Chrome 眼里就是另一个扩展，`chrome.storage.sync` 里的设置（包括存储方式）不会跟过去。
+
+所以 Chrome 构建在清单里写了 `key`（RSA 2048 公钥，见 `wxt.config.ts` 的 `CHROME_PUBLIC_KEY`），扩展 ID 固定为：
+
+```
+coppcnllbiamgllobllobkhohjfgmndm
+```
+
+- 只对 Chrome 构建加 `key`（`bun run build` / `bun run zip`）；Firefox 仍用 `gecko.id`，Edge、Safari 构建不加。
+- 公钥可以公开；对应的**私钥不在仓库里**（解压加载用不到，只有打包自签名 `.crx` 时才需要），`.gitignore` 忽略 `*.pem`。
+- `tests/unit/shared/extension-key.test.ts` 核对公钥格式、由公钥算出的 ID，以及只有 Chrome 清单带 `key`。
+- **从没有固定 ID 的旧版升级（v1.7.5-groups.2 起）时 ID 会变一次**：旧安装里只存在本机的东西（令牌、本机设置、冲突备份）不会自动带过来；
+  配置仓库里的分组不受影响。升级前先在旧版里「加密保存令牌到配置仓库」，装好新版后用口令解锁；旧版确认无误后再移除。
+  用浏览器同步存分组的，旧 ID 下 `chrome.storage.sync` 里的分组也带不过来，升级前先「导出分组」，新版里再「导入分组」。
+- 以后换电脑：登录同一个 Chrome 账号并开启「扩展程序」同步，解压加载同一个包，ID 相同，同步的设置会跟过去；令牌用口令解锁。
+
 ## 文件清单
 
 新增（全部是新文件）：
@@ -142,6 +182,7 @@ src/core/groups/
   repo-api.ts       配置仓库的 Contents API 读写与中文错误（阶段 2）
   repo-merge.ts     配置仓库的三方合并（纯函数，阶段 2）
   repo-store.ts     配置仓库后端（页面一侧：storage.local 本地副本、通知后台；阶段 2）
+  token-crypto.ts   令牌的加密备份（token.enc.json）：PBKDF2 + AES-GCM、文件格式校验
   repo-sync.ts      配置仓库的同步引擎（后台：防抖、拉取合并、写前校验、空数据保护、退避重试；阶段 2）
   config.ts         分组设置（sync:groupsConfig）、界面偏好（local:groupsPrefs）、令牌（local:groupsToken）、存储方式（sync:groupsStorage）
   repos.ts          GitHub REST 只读请求（/user、/user/repos、/users/{u}/repos、/orgs/{o}/repos）
@@ -156,6 +197,7 @@ src/core/groups/
 src/components/groups/GroupsSection.vue   设置页「分组」标签
 tests/unit/groups/                        单元测试（模型、树与筛选、分块布局与存储后端、API 与后台服务、视图、设置页、备份；
                                           阶段 2：repo-store / repo-merge / switch-store / options-repo，fake-github.ts 为内存里的 Contents API）
+tests/unit/shared/extension-key.test.ts   固定扩展 ID：公钥、ID、只有 Chrome 清单带 key
 tests/e2e/groups.spec.ts                  Playwright 离线测试（加载构建产物，github.com 与 api.github.com 由夹具应答）
 tests/e2e/fixtures/groups-profile.html    个人主页「存储库」标签页的离线夹具
 tests/e2e/fixtures/groups-repos.html      新版仓库页 /repos 的离线夹具（按截图仿造，带模拟 React 重绘的脚本）
@@ -176,6 +218,7 @@ GROUPS.md                                 本文件
 | `src/entrypoints/popup/App.vue`                                            | 标题变长：放不下时在词间换行（`overflow-wrap: anywhere`），不撑宽 300px 的弹出页                                                          |
 | `tests/unit/ui/options.test.ts`、`popup.test.ts`、`ui-preferences.test.ts` | 断言的标题改为新的 `appName`                                                                                                              |
 | `wxt.config.ts`                                                            | 阶段 2：`permissions` 增加 `alarms`（配置仓库写入失败后的退避重试；无安装提示）                                                           |
+| `wxt.config.ts`                                                            | 固定扩展 ID：Chrome 清单加 `key`（`CHROME_PUBLIC_KEY`、`CHROME_EXTENSION_ID`）                                                            |
 | `tests/unit/ui/options.test.ts`、`options-enhance.test.ts`                 | 断言的标签、标题、开关列表加上「分组」；阶段 2 加上「存储方式」标题与下拉                                                                 |
 | `tests/unit/shared/build-id.test.ts`                                       | 阶段 2：清单权限断言加上 `alarms`                                                                                                         |
 
@@ -183,7 +226,8 @@ GROUPS.md                                 本文件
 
 1. 解压 `github-plus-chrome.zip`（或自己构建：`bun install && bun run build`，产物在 `.output/chrome-mv3`）。
 2. 打开 `chrome://extensions`，打开右上角「开发者模式」。
-3. 点「加载已解压的扩展程序」，选择解压后的目录（含 `manifest.json` 的那一层）。
+3. 点「加载已解压的扩展程序」，选择解压后的目录（含 `manifest.json` 的那一层）。扩展 ID 应为 `coppcnllbiamgllobllobkhohjfgmndm`（见「固定扩展 ID」）。
+   升级时把新包解压**覆盖**同一目录，再点该扩展的「重新加载」。
 4. 若同时装着商店版「GitHub 中文化」或「Repository Groups」，请先停用它们，避免同一页面被处理两次。
 5. 可选：扩展的设置页 → 「分组」标签 → 填写令牌。只读取存储库列表时精细个人访问令牌只需 **Metadata：只读**（用配置仓库时见上文）；
    要读组织的私有存储库，资源所有者选该组织。不填时使用「下载次数」处的令牌；都没有时只能读取公开存储库（匿名，每 IP 每小时 60 次）。
