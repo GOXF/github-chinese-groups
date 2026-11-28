@@ -295,7 +295,7 @@ export default {
   groupsTokenSaved: 'Saved, kept on this device only',
   groupsTokenInvalid: 'Invalid token format',
   groupsTokenGuide:
-    "Reading repository lists needs only Metadata (read-only); with a config repository the token also needs Contents (Read and write) on that repository. To read an organization's private repositories, choose that organization as resource owner.",
+    'Reading repository lists needs only Metadata (read-only); for private repositories of an organization, choose that organization as resource owner.',
   groupsData: 'Group data',
   groupsUsage: '{owners} accounts · {groups} groups · {repos} grouped repositories',
   groupsQuota: 'Sync storage used {used} / {quota} KB',
@@ -311,12 +311,16 @@ export default {
   groupsBackendRepo: 'GitHub config repository (JSON file)',
   groupsRepo: 'Repository (owner/name)',
   groupsRepoPlaceholder: 'Empty: <login>/github-groups-config',
+  groupsLoginSeen:
+    'Detected your GitHub account. With the repository field empty, {repo} is used (with a token, the token’s account wins).',
+  groupsNeedGithubPage:
+    'Your GitHub account isn’t known yet: open github.com once in this browser while signed in, or enter the repository under Advanced.',
+  groupsOpenGithub: 'Open github.com',
   groupsRepoPath: 'File path',
   groupsRepoBranch: 'Branch',
   groupsRepoHint:
-    'Groups are stored as one JSON file in the config repository (same format as the export file); changes are batched into one commit about 2 seconds later, so you can browse the history and edit the file on GitHub. Reading a public repository needs no token; writing needs the token below to have "Contents: Read and write" on that repository, otherwise it is read-only.',
-  groupsRepoPublicNote:
-    'A public config repository is easiest to view and edit by hand; note that account names, group names and repository IDs in it are visible to everyone.',
+    'Groups are one JSON file in the repository; changes are batched into one commit about 2 seconds later, with history you can browse and edit on GitHub.',
+  groupsRepoPublicNote: 'Public repository: group names and repository IDs are visible to everyone.',
   groupsRepoInvalid: 'Repository, file path or branch is not valid',
   groupsRepoTest: 'Test connection',
   groupsRepoTesting: 'Connecting…',
@@ -353,9 +357,9 @@ export default {
   groupsBackupsClear: 'Clear backups',
   groupsTokenBackup: 'Encrypted token backup',
   groupsTokenBackupHint:
-    'Encrypt the token below with a passphrase and store it as {path} in the config repository; on a new browser you only need the passphrase to get the token back. The passphrase is never saved or uploaded.',
+    'Encrypt the token with a passphrase and store it as {path} in the config repository; on another browser, the passphrase gets it back. The passphrase is never saved or uploaded.',
   groupsTokenBackupWarn:
-    '⚠️ If the config repository is public, anyone can download the encrypted file and guess the passphrase offline: use a long, hard-to-guess passphrase of at least {min} characters (for example several unrelated words) that you use nowhere else. A forgotten passphrase cannot be recovered; save again with a new one.',
+    '⚠️ The repository is public: anyone can download the ciphertext and guess the passphrase offline. Use at least {min} characters, or at least {minComplex} with uppercase letters, lowercase letters, digits and symbols; a 9–11 character passphrase must be randomly generated, not a pattern like Abc12345!. Use it nowhere else.',
   groupsTokenBackupChecking: 'Checking the config repository for an encrypted token…',
   groupsTokenBackupFound: 'The config repository has an encrypted token (saved {time})',
   groupsTokenBackupFoundNoTime: 'The config repository has an encrypted token',
@@ -369,7 +373,15 @@ export default {
     'The token on this device has changed; the encrypted token in the config repository is the old one. You can save it again.',
   groupsPassphrase: 'Passphrase',
   groupsPassphraseAgain: 'Repeat passphrase',
-  groupsPassphraseTooShort: 'The passphrase needs at least {min} characters',
+  groupsPassphraseTooShort:
+    'The passphrase is too short: use at least {min} characters, or at least {minComplex} with uppercase, lowercase, digits and symbols',
+  groupsPassphraseTooSimple:
+    'A passphrase shorter than {min} characters needs uppercase, lowercase, digits and symbols. Missing: {missing}',
+  groupsPassphraseClassUpper: 'uppercase letters',
+  groupsPassphraseClassLower: 'lowercase letters',
+  groupsPassphraseClassDigit: 'digits',
+  groupsPassphraseClassSymbol: 'symbols',
+  groupsPassphraseClassSeparator: ', ',
   groupsPassphraseMismatch: 'The passphrases do not match',
   groupsTokenBackupConfirmSave: 'Encrypt and save',
   groupsTokenBackupSaving: 'Encrypting and saving…',
@@ -386,6 +398,21 @@ export default {
   groupsTokenUnlocked: 'Token unlocked and saved on this device',
   groupsTokenUnlockWrong: 'Wrong passphrase (or the encrypted file was modified); try again',
   groupsTokenUnlockBadToken: 'The decrypted content is not a valid token',
+
+  groupsSetup: 'Set up the config repository',
+  groupsSetupDone: 'Setup steps (done)',
+  groupsStepDone: 'Done',
+  groupsStepRepo: 'Create the repository',
+  groupsStepRepoHint:
+    'Opens a prefilled GitHub page (public, named github-groups-config); click Create repository. Skip if you already have one.',
+  groupsStepRepoButton: 'Create config repository',
+  groupsStepToken: 'Create and paste a token',
+  groupsStepTokenHint:
+    'Name, expiry and permission (Contents read and write) are prefilled; under Repository access choose Only select repositories → the config repository, then paste the token below. It stays on this device.',
+  groupsStepTokenButton: 'Create fine-grained token',
+  groupsStepSwitch: 'Test and switch',
+  groupsStepBackup: 'Back up the token (encrypted)',
+  groupsAdvanced: 'Advanced',
 
   badgeOff: 'OFF'
 } satisfies Messages

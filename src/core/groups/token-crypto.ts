@@ -5,7 +5,9 @@
  * - 每次加密用新的 12 字节随机 IV；附加数据（AAD）绑定格式名与版本，防止拼接别的密文；
  * - 文件里只有盐、IV、密文（base64）与参数，没有令牌明文，也没有令牌的哈希；
  * - 口令不保存、不发给后台，只在设置页内存中用于这一次操作；
- * - 配置仓库通常是公开的：任何人都能下载这个文件离线猜口令，所以口令至少 12 个字符，界面上提示用长口令。
+ * - 配置仓库通常是公开的：任何人都能下载这个文件离线猜口令，所以保存时口令须满足其一：至少 12 个字符；
+ *   或至少 9 个字符且同时含大写字母、小写字母、数字、符号。界面上提示用长口令、短口令要随机。
+ *   只在加密（保存）时检查，解密（解锁）不检查，按旧规则设的口令照样能解锁。
  * 全部用 WebCrypto（设置页与测试环境都有 crypto.subtle）
  */
 
@@ -19,6 +21,8 @@ export const TOKEN_ITERATIONS = 600_000
 /** 读取别处写的文件时接受的迭代次数上限（防止恶意文件让设置页卡死） */
 export const TOKEN_MAX_ITERATIONS = 10_000_000
 export const PASSPHRASE_MIN_LENGTH = 12
+/** 同时含大写字母、小写字母、数字、符号四类时允许的最短长度 */
+export const PASSPHRASE_MIN_LENGTH_COMPLEX = 9
 const SALT_BYTES = 16
 const IV_BYTES = 12
 const AAD = `${TOKEN_FILE_FORMAT}:v${TOKEN_FILE_VERSION}`
@@ -66,9 +70,36 @@ export function passphraseLength(passphrase: string): number {
   return [...normalizePassphrase(passphrase)].length
 }
 
-/** 口令是否够长；不够时为 'too_short' */
-export function checkPassphrase(passphrase: string): 'too_short' | null {
-  return passphraseLength(passphrase) < PASSPHRASE_MIN_LENGTH ? 'too_short' : null
+/** 字符类别：大写字母、小写字母、数字、符号（除字母、数字、空白以外的字符；汉字等无大小写的字母不算任何一类） */
+export type PassphraseClass = 'upper' | 'lower' | 'digit' | 'symbol'
+export const PASSPHRASE_CLASSES: readonly PassphraseClass[] = ['upper', 'lower', 'digit', 'symbol']
+
+/** 口令含有的字符类别（按 NFC 规范化后的口令） */
+export function passphraseClasses(passphrase: string): Set<PassphraseClass> {
+  const text = normalizePassphrase(passphrase)
+  const found = new Set<PassphraseClass>()
+  if (/\p{Lu}/u.test(text)) found.add('upper')
+  if (/\p{Ll}/u.test(text)) found.add('lower')
+  if (/\p{Nd}/u.test(text)) found.add('digit')
+  if (/[^\p{L}\p{N}\p{White_Space}]/u.test(text)) found.add('symbol')
+  return found
+}
+
+/** 口令不合规时的原因：too_short（少于 9 个字符），too_simple（9–11 个字符但缺某些类别，missing 为缺的类别） */
+export type PassphraseProblem =
+  { readonly kind: 'too_short' } | { readonly kind: 'too_simple'; readonly missing: readonly PassphraseClass[] }
+
+/**
+ * 保存时的口令规则，满足其一即可：① 至少 12 个字符；② 至少 9 个字符且同时含大写字母、小写字母、数字、符号。
+ * 合规时为 null。只用于加密，解密不检查
+ */
+export function checkPassphrase(passphrase: string): PassphraseProblem | null {
+  const length = passphraseLength(passphrase)
+  if (length >= PASSPHRASE_MIN_LENGTH) return null
+  if (length < PASSPHRASE_MIN_LENGTH_COMPLEX) return { kind: 'too_short' }
+  const found = passphraseClasses(passphrase)
+  const missing = PASSPHRASE_CLASSES.filter(item => !found.has(item))
+  return missing.length === 0 ? null : { kind: 'too_simple', missing }
 }
 
 export function bytesToBase64(bytes: Uint8Array): string {
@@ -119,10 +150,13 @@ export interface EncryptOptions {
   readonly now?: Date
 }
 
-/** 加密令牌。口令不够长时抛 weak_passphrase */
+/** 加密令牌。口令不合规（见 checkPassphrase）时抛 weak_passphrase */
 export async function encryptToken(token: string, passphrase: string, options: EncryptOptions = {}): Promise<EncryptedTokenFile> {
   if (checkPassphrase(passphrase)) {
-    throw new TokenCryptoError('weak_passphrase', `口令至少 ${PASSPHRASE_MIN_LENGTH} 个字符。`)
+    throw new TokenCryptoError(
+      'weak_passphrase',
+      `口令须至少 ${PASSPHRASE_MIN_LENGTH} 个字符，或至少 ${PASSPHRASE_MIN_LENGTH_COMPLEX} 个字符且同时含大写字母、小写字母、数字、符号。`
+    )
   }
   if (token === '') throw new TokenCryptoError('invalid_token', '没有要加密的令牌。')
   const iterations = options.iterations ?? TOKEN_ITERATIONS

@@ -5,6 +5,7 @@
 import { browser, type Browser } from 'wxt/browser'
 import {
   getGroupsStorage,
+  githubLoginItem,
   groupsTokenItem,
   mergeGroupsStorage,
   normalizeRepoBranch,
@@ -221,6 +222,7 @@ export function registerGroupsBackground(): void {
     fetch: (url, init) => fetch(url, init),
     token: readGroupsToken,
     settings: getGroupsStorage,
+    seenLogin: () => githubLoginItem.getValue(),
     alarm: alarms
       ? {
           set: when => void alarms.create(RETRY_ALARM, { when }),
@@ -236,6 +238,8 @@ export function registerGroupsBackground(): void {
   browser.runtime.onStartup?.addListener(() => void engine.resume().catch(() => undefined))
   // 填了（换了）令牌：待写的改动马上试一次
   groupsTokenItem.watch(() => engine.kick())
+  // 在 github.com 上识别到（换了）登录名：仓库栏留空时目标随之确定
+  githubLoginItem.watch(() => engine.kick())
 
   browser.runtime.onMessage.addListener((message: unknown, sender: Browser.runtime.MessageSender, sendResponse) => {
     if (!isRepoRequest(message)) return undefined

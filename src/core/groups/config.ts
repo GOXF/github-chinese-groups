@@ -35,6 +35,27 @@ export const UNGROUPED_KEY = '__ungrouped'
 export const groupsConfigItem = storage.defineItem<Partial<GroupsConfig>>('sync:groupsConfig', { fallback: DEFAULT_GROUPS_CONFIG })
 export const groupsPrefsItem = storage.defineItem<Partial<GroupsPrefs>>('local:groupsPrefs', { fallback: DEFAULT_GROUPS_PREFS })
 export const groupsTokenItem = storage.defineItem<string>('local:groupsToken', { fallback: '' })
+/**
+ * 最近一次在 github.com 页面上看到的登录名（meta[name=user-login]），由 content script 写入。
+ * 仓库栏留空、又没有令牌时用它确定 <登录名>/github-groups-config；有令牌时仍以 API 返回的登录名为准。
+ * 退出登录的页面不清除（上次的帐户仍是最可能的配置仓库所有者）。
+ */
+export const githubLoginItem = storage.defineItem<string>('local:githubLogin', { fallback: '' })
+
+const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/
+
+/** 合法的 GitHub 登录名，否则为空字符串 */
+export function normalizeGithubLogin(value: unknown): string {
+  const text = typeof value === 'string' ? value.trim() : ''
+  return GITHUB_LOGIN.test(text) ? text : ''
+}
+
+/** content script：记下页面的登录名（未登录、未变时不写） */
+export async function rememberGithubLogin(login: string | null): Promise<void> {
+  const value = normalizeGithubLogin(login)
+  if (!value) return
+  if (normalizeGithubLogin(await githubLoginItem.getValue()) !== value) await githubLoginItem.setValue(value)
+}
 
 export function mergeGroupsConfig(value: unknown): GroupsConfig {
   if (typeof value !== 'object' || value === null) return DEFAULT_GROUPS_CONFIG

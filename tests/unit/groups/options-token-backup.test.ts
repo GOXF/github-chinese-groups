@@ -5,6 +5,7 @@ import { handleRepoRequest } from '../../../src/core/groups/background'
 import {
   getGroupsStorage,
   groupsTokenBackupItem,
+  githubLoginItem,
   groupsTokenItem,
   readGroupsToken,
   setGroupsStorage
@@ -39,7 +40,13 @@ function harness() {
   const local = fakeBrowser.storage.local as unknown as StorageAreaLike
   const onChanged = fakeBrowser.storage.onChanged as unknown as StorageChangeEvent
   // 与后台相同：令牌每次从 storage.local 读
-  const engine = createRepoSyncEngine({ local, fetch: gh.fetch, token: readGroupsToken, settings: getGroupsStorage })
+  const engine = createRepoSyncEngine({
+    local,
+    fetch: gh.fetch,
+    token: readGroupsToken,
+    settings: getGroupsStorage,
+    seenLogin: () => githubLoginItem.getValue()
+  })
   const mem = memoryStorage()
   const syncStore = createSyncGroupStore({ sync: mem.sync, local: mem.local, onChanged: mem.events, newId: sequentialIds() })
   const repoStore = createRepoGroupStore({
@@ -111,7 +118,9 @@ describe.skipIf(!GroupsSection)('设置页「分组」：令牌的加密备份',
     const warn = wrapper.get('[data-test="groups-token-backup-warn"]').text()
     expect(warn).toContain('公开')
     expect(warn).toContain('离线猜口令')
-    expect(warn).toContain('12 个字符')
+    expect(warn).toContain('至少 12 个字符')
+    expect(warn).toContain('至少 9 个字符且同时含大写字母、小写字母、数字、符号')
+    expect(warn).toContain('Abc12345!')
     expect(status(wrapper)).toBe('配置仓库中还没有加密令牌')
   })
 
@@ -127,11 +136,21 @@ describe.skipIf(!GroupsSection)('设置页「分组」：令牌的加密备份',
     await settle()
     expect(has(wrapper, 'groups-token-backup-form')).toBe(true)
 
+    await input(wrapper, 'groups-token-pass1').setValue('Kx7#mQ2!')
+    await input(wrapper, 'groups-token-pass2').setValue('Kx7#mQ2!')
+    await wrapper.get('[data-test="groups-token-backup-confirm"]').trigger('click')
+    await settle()
+    expect(wrapper.get('[data-test="groups-token-backup-error"]').text()).toBe(
+      '口令太短：至少 12 个字符，或至少 9 个字符且同时含大写字母、小写字母、数字、符号'
+    )
+
     await input(wrapper, 'groups-token-pass1').setValue('too short')
     await input(wrapper, 'groups-token-pass2').setValue('too short')
     await wrapper.get('[data-test="groups-token-backup-confirm"]').trigger('click')
     await settle()
-    expect(wrapper.get('[data-test="groups-token-backup-error"]').text()).toBe('口令至少 12 个字符')
+    expect(wrapper.get('[data-test="groups-token-backup-error"]').text()).toBe(
+      '少于 12 个字符的口令须同时含大写字母、小写字母、数字、符号，还缺：大写字母、数字、符号'
+    )
 
     await input(wrapper, 'groups-token-pass1').setValue(PASS)
     await input(wrapper, 'groups-token-pass2').setValue(`${PASS}x`)
@@ -220,12 +239,31 @@ describe.skipIf(!GroupsSection)('设置页「分组」：令牌的加密备份',
     expect(has(wrapper, 'groups-token-unlock-input')).toBe(false)
   })
 
-  it('没有令牌也没填仓库：提示须填写仓库', async () => {
+  it('没有令牌也没填仓库：没打开过 github.com 时提示去打开（不是错误）；识别到登录名后用 <登录名>/github-groups-config，可直接解锁', async () => {
     const h = harness()
+    h.gh.setFile(REPO, serializeTokenFile(await encryptToken(TOKEN, PASS)), TOKEN_PATH)
     await setGroupsStorage({ backend: 'config-repo', repo: '', path: 'groups.json', branch: 'main' })
     const wrapper = await render(h)
-    await until(wrapper, () => status(wrapper).includes('须填写仓库'))
-    expect(has(wrapper, 'groups-token-backup-need-token')).toBe(true)
+    await until(wrapper, () => status(wrapper).includes('先在这个浏览器里打开一次 github.com'))
+    const statusClasses = wrapper.get('[data-test="groups-token-backup-status"]').classes()
+    expect(statusClasses).not.toContain('hint-danger')
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    const open = wrapper.get('a[data-test="groups-open-github"]')
+    expect(open.attributes('href')).toBe('https://github.com/')
+    expect(open.attributes('target')).toBe('_blank')
+    expect(has(wrapper, 'groups-token-unlock-input')).toBe(false)
+
+    // content script 在 github.com 上记下了登录名：设置页跟着更新
+    await githubLoginItem.setValue('octo')
+    await until(wrapper, () => has(wrapper, 'groups-token-unlock-input'))
+    expect(has(wrapper, 'groups-login-need')).toBe(false)
+    expect(wrapper.get('[data-test="groups-login-seen"]').text()).toContain(REPO)
+    expect(input(wrapper, 'groups-repo').attributes('placeholder')).toBe(REPO)
+    expect(h.gh.calls.every(c => !c.headers.Authorization)).toBe(true)
+    await input(wrapper, 'groups-token-unlock-input').setValue(PASS)
+    await wrapper.get('[data-test="groups-token-unlock"]').trigger('click')
+    await until(wrapper, () => !has(wrapper, 'groups-token-unlock-input'))
+    expect(await groupsTokenItem.getValue()).toBe(TOKEN)
   })
 
   it('删除仓库中的加密令牌：确认后删除，提交信息「groups: 删除加密令牌」', async () => {
@@ -316,5 +354,74 @@ describe.skipIf(!GroupsSection)('设置页「分组」：迁移询问不会让�
     await new Promise(resolve => setTimeout(resolve, 50))
     expect((await getGroupsStorage()).backend).toBe('chrome-sync')
     expect(h.gh.puts()).toHaveLength(0)
+  })
+
+  it('设置步骤：① 建仓库 ② 建令牌 ③ 测试并切换 ④ 加密备份；完成的打勾折叠，全部完成后整体折叠，仓库设置在「高级」里', async () => {
+    const h = harness()
+    const wrapper = await render(h)
+    expect(has(wrapper, 'groups-setup')).toBe(false)
+    expect(has(wrapper, 'groups-advanced')).toBe(true)
+    // 浏览器同步时令牌框在「高级」里
+    expect(wrapper.get('[data-test="groups-advanced"]').find('[data-test="groups-token"]').exists()).toBe(true)
+
+    await wrapper.get('[data-test="groups-backend"]').trigger('click')
+    await settle()
+    await wrapper.findAll('.ui-select [role="option"]')[1]!.trigger('click')
+    await settle()
+    const setup = () => wrapper.get<HTMLDetailsElement>('[data-test="groups-setup"]')
+    const step = (key: string) => wrapper.get(`[data-test="groups-step-${key}"]`)
+    const open = (key: string) => step(key).get<HTMLDetailsElement>('details').element.open
+    const done = (key: string) => step(key).classes().includes('step-done')
+    expect(setup().element.open).toBe(true)
+    expect(wrapper.findAll('[data-test^="groups-step-"]').map(item => item.attributes('data-test'))).toEqual([
+      'groups-step-repo',
+      'groups-step-token',
+      'groups-step-switch',
+      'groups-step-backup'
+    ])
+    expect(open('repo')).toBe(true)
+    // 两个快捷按钮：预填好的 GitHub 页面
+    const repoLink = wrapper.get('a[data-test="groups-new-repo"]')
+    expect(repoLink.text()).toBe('新建配置仓库')
+    expect(repoLink.attributes('target')).toBe('_blank')
+    const repoUrl = new URL(repoLink.attributes('href') ?? '')
+    expect(`${repoUrl.origin}${repoUrl.pathname}`).toBe('https://github.com/new')
+    expect(repoUrl.searchParams.get('name')).toBe('github-groups-config')
+    expect(repoUrl.searchParams.get('visibility')).toBe('public')
+    const tokenUrl = new URL(wrapper.get('a[data-test="groups-new-token"]').attributes('href') ?? '')
+    expect(tokenUrl.pathname).toBe('/settings/personal-access-tokens/new')
+    expect(tokenUrl.searchParams.get('contents')).toBe('write')
+    // 仓库设置在「高级」里；填了仓库后两个链接跟着变
+    await input(wrapper, 'groups-repo').setValue(REPO)
+    await settle()
+    expect(wrapper.get('[data-test="groups-advanced"]').find('[data-test="groups-repo"]').exists()).toBe(true)
+    expect(new URL(wrapper.get('a[data-test="groups-new-repo"]').attributes('href') ?? '').searchParams.get('owner')).toBe('octo')
+    expect(new URL(wrapper.get('a[data-test="groups-new-token"]').attributes('href') ?? '').searchParams.get('target_name')).toBe('octo')
+
+    // ② 粘贴令牌（令牌框在步骤 ② 里）
+    expect(step('token').find('[data-test="groups-token"]').exists()).toBe(true)
+    await input(wrapper, 'groups-token').setValue(TOKEN)
+    await input(wrapper, 'groups-token').trigger('change')
+    await until(wrapper, () => done('token'))
+
+    // ③ 测试并切换
+    await wrapper.get('[data-test="groups-repo-test"]').trigger('click')
+    await until(wrapper, () => done('repo'))
+    await wrapper.get('[data-test="groups-switch"]').trigger('click')
+    await until(wrapper, () => done('switch'))
+    expect(has(wrapper, 'groups-sync-status')).toBe(true)
+    expect(done('backup')).toBe(false)
+    expect(setup().element.open).toBe(true)
+
+    // ④ 加密备份令牌 → 全部完成：标题变为「已完成」
+    await until(wrapper, () => status(wrapper).includes('还没有'))
+    await wrapper.get('[data-test="groups-token-backup-save"]').trigger('click')
+    await settle()
+    await input(wrapper, 'groups-token-pass1').setValue(PASS)
+    await input(wrapper, 'groups-token-pass2').setValue(PASS)
+    await wrapper.get('[data-test="groups-token-backup-confirm"]').trigger('click')
+    await until(wrapper, () => done('backup'))
+    expect(wrapper.get('.setup-title').text()).toContain('设置步骤（已完成）')
+    expect(setup().element.open).toBe(false)
   })
 })

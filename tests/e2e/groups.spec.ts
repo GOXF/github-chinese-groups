@@ -53,6 +53,15 @@ test.describe('存储库分组', () => {
     await expect(root(page)).toHaveAttribute('translate', 'no')
     await expect(root(page).locator('.gtf-repo-name')).toHaveText(['api-server', 'dotfiles', 'web-app'])
     expect(apiCalls.some(url => url.includes('/users/octo-user/repos'))).toBe(true)
+    // content script 记下页面的登录名（设置页仓库栏留空时用）
+    await expect
+      .poll(() =>
+        extension.page.evaluate(async () => {
+          const { chrome } = globalThis as unknown as { chrome: { storage: { local: { get(k: string): Promise<Record<string, unknown>> } } } }
+          return (await chrome.storage.local.get('githubLogin')).githubLogin
+        })
+      )
+      .toBe('octo-user')
     await expect(page.locator('#user-repositories-list')).toBeHidden()
     // 汉化引擎在工作（页面上的 Sort 按钮被翻译）；分组视图带不翻译标记，插入其中的同样英文保持原样
     await expect(page.locator('[data-fx="filters"] button').last()).toHaveText('排序')
@@ -299,6 +308,10 @@ test.describe('存储库分组', () => {
     await box.locator('input[data-test="groups-token-pass2"]').fill(PASS)
     await box.locator('[data-test="groups-token-backup-confirm"]').click()
     await expect(box.locator('[data-test="groups-token-backup-status"]')).toContainText('The config repository has an encrypted token', { timeout: 15_000 })
+    // 四步都完成：设置步骤整体折叠，只留同步状态
+    await expect(options.locator('[data-test="groups-setup"] .setup-title')).toContainText('Setup steps (done)')
+    await expect(box).toBeHidden()
+    await expect(options.locator('[data-test="groups-sync-status"]')).toBeVisible()
     expect(puts).toHaveLength(1)
     expect(puts[0]!.message).toBe('groups: 保存加密令牌')
     expect(puts[0]!.auth).toBe(`Bearer ${TOKEN}`)
@@ -316,13 +329,15 @@ test.describe('存储库分组', () => {
       await chrome.storage.local.remove(['groupsToken', 'groupsTokenBackup'])
     })
     await options.reload()
-    const unlock = box.locator('input[data-test="groups-token-unlock-input"]')
+    // 解锁在设置步骤 ②（建令牌）里：本机没有令牌时该步骤展开
+    const tokenStep = options.locator('[data-test="groups-step-token"]')
+    const unlock = tokenStep.locator('input[data-test="groups-token-unlock-input"]')
     await expect(unlock).toBeVisible()
     await unlock.fill('not the right passphrase')
-    await box.locator('[data-test="groups-token-unlock"]').click()
-    await expect(box.locator('[data-test="groups-token-backup-error"]')).toContainText('Wrong passphrase', { timeout: 15_000 })
+    await tokenStep.locator('[data-test="groups-token-unlock"]').click()
+    await expect(tokenStep.locator('[data-test="groups-token-backup-error"]')).toContainText('Wrong passphrase', { timeout: 15_000 })
     await unlock.fill(PASS)
-    await box.locator('[data-test="groups-token-unlock"]').click()
+    await tokenStep.locator('[data-test="groups-token-unlock"]').click()
     await expect(unlock).toBeHidden({ timeout: 15_000 })
     await expect(options.locator('[data-test="groups-token-status"]')).toHaveText('Saved, kept on this device only')
     const stored = await options.evaluate(async () => {

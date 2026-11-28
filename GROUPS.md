@@ -59,17 +59,28 @@ GitHub 2026-02 正式发布的「存储库仪表板」：左侧栏「我的贡�
 
 ## 配置仓库（阶段 2）
 
-### 建仓库与令牌
+### 建仓库与令牌（设置页的分步引导）
 
-1. 在 GitHub 新建仓库 `github-groups-config`（名字可自定，设置页填 `owner/name` 即可）。**建议设为公开**：方便自己查看历史、直接手改
-   `groups.json`；读取公开仓库不需要令牌。⚠️ 公开仓库的内容所有人可见——其中有帐户名、分组名和存储库的数字 ID（不含私有存储库的名称）。
-   不想公开也可以建私有仓库，用法相同（读取也需要令牌）。可以勾选「Add a README」，也可以是空仓库；`groups.json` 不必手动创建，首次写入时自动创建。
-2. 新建精细个人访问令牌（Settings → Developer settings → Personal access tokens → Fine-grained tokens）：
-   - Repository access：Only select repositories → 选中这个配置仓库（读取组织私有存储库列表时另需对应的资源所有者，见上文）；
-   - Repository permissions：**Contents：Read and write**（Metadata：Read-only 会自动带上）。
-   - 填到设置页「分组」标签的令牌框（只存本机 `storage.local`，不同步）。没有令牌时配置仓库只读：改动暂存本机，填了令牌后自动写入。
-3. 设置页「分组」→「存储方式」选「GitHub 配置仓库」，按需改仓库、文件路径、分支，点「测试连接」确认（显示公开 / 私有、文件里已有多少分组、令牌能否写入），
-   再点「切换到配置仓库」。
+设置页「分组」→「存储位置」选「GitHub 配置仓库」后，按四步引导设置；完成的步骤打勾并折叠，四步都完成后整个「设置步骤」折叠，
+只留同步状态（仓库、上次同步、待写入、立即同步）。仓库 / 路径 / 分支、导入导出、冲突备份、删除加密令牌、删除全部分组、说明都在「高级」里。
+
+1. **建仓库**：「新建配置仓库」打开预填好的 GitHub 新建仓库页（`github.com/new?name=github-groups-config&owner=@me&visibility=public&description=…`，
+   「高级」里填了 `owner/name` 时用它），点「Create repository」即可。⚠️ 公开仓库的内容所有人可见（帐户名、分组名、存储库数字 ID，不含私有存储库名称）。
+   扩展**不**调用建仓库的 API（那需要 Administration 权限）。也可以建私有仓库，用法相同（但读取也需要令牌，换浏览器时无法先用口令解锁）。
+2. **建令牌并粘贴**：「创建精细令牌」打开预填好的新建精细令牌页（GitHub 官方支持的 URL 参数：`name`、`description`、`expires_in=366`、
+   `contents=write`，Metadata 只读自动带上；「高级」里填了所有者时加 `target_name`）。**GitHub 不支持用 URL 预选存储库**：
+   「Repository access」需手动选 Only select repositories → 配置仓库。生成后粘贴到步骤里的令牌框（只存本机 `storage.local`，不同步）。
+   本机没有令牌而仓库里有加密令牌时，这一步里同时出现「用口令解锁令牌」。
+3. **测试并切换**：「测试连接」（显示公开 / 私有、文件里已有多少分组、令牌能否写入），再「切换到配置仓库」（见下文「迁移」）。
+4. **加密备份令牌**：见下文「令牌的加密备份」。
+
+**仓库栏留空时用哪个帐户**：content script 在 github.com 页面上读 `meta[name=user-login]`，记到 `storage.local` 的 `githubLogin`
+（未登录的页面不清除上次的）。仓库栏留空时：有令牌，以 API（`GET /user`）返回的登录名为准；没有令牌，用记下的登录名，
+即 `<登录名>/github-groups-config`——公开仓库可匿名读，所以换了浏览器、还没有令牌时也能直接检查 `token.enc.json` 并「用口令解锁」。
+设置页把识别到的仓库显示为仓库栏的占位和步骤上方的一行提示。还没打开过 GitHub 页面（也没有令牌、没填仓库）时，
+只提示「先在这个浏览器里打开一次 github.com」并给出按钮，不当错误显示；打开之后设置页与后台同步自动跟上。
+
+完成的判断：① 测试连接成功过、已切换到该仓库或读到了仓库里的加密令牌信息；② 本机有令牌；③ 已在用这个仓库；④ 仓库里有有效的加密令牌且不是旧令牌的。
 
 ### 迁移
 
@@ -132,15 +143,19 @@ GitHub 2026-02 正式发布的「存储库仪表板」：左侧栏「我的贡�
 - **位置**：与分组文件同目录的 `token.enc.json`（默认即配置仓库根目录），提交信息为 `groups: 保存加密令牌` / `groups: 删除加密令牌`。
 - **算法**：口令（NFC 规范化）→ PBKDF2-SHA256（600000 次迭代、16 字节随机盐）→ AES-GCM-256 密钥；每次加密用新的 12 字节随机 IV，
   附加数据绑定格式名与版本。文件里只有盐、IV、密文（base64）和参数，**没有令牌明文，也没有令牌的哈希**。全部用浏览器的 WebCrypto。
-- **口令**：至少 12 个字符；不保存、不发给后台，只在设置页内存里用于这一次加密或解锁。
-- **保存**：设置页「分组」→「令牌的加密备份」→「加密保存令牌到配置仓库」，输入两次口令。需要令牌有该仓库的 Contents：Read and write。
+- **口令**：保存时满足其一即可——① 至少 12 个字符（推荐，如几个不相关的词）；② 至少 9 个字符且**同时**含大写字母、小写字母、数字、符号
+  （符号指字母、数字、空白以外的字符，全角标点也算；空格不算；汉字不分大小写，只计长度）。不满足时提示缺哪几类。
+  9–11 位的短口令必须是**随机生成**的，`Abc12345!` 这类有规律的口令虽然符合规则，却很容易被猜中。
+  **只在保存（加密）时检查规则，解锁（解密）不检查**：按旧规则设的口令照样能解锁。
+  口令不保存、不发给后台，只在设置页内存里用于这一次加密或解锁。
+- **保存**：设置步骤 ④「加密备份令牌」→「加密保存令牌到配置仓库」，输入两次口令。需要令牌有该仓库的 Contents：Read and write。
   本机令牌换过之后，设置页提示仓库里的加密令牌还是旧的，可重新保存。
-- **解锁**：新浏览器上先把「存储方式」设为同一个配置仓库（`sync:groupsStorage` 随 Chrome 账号同步时会自动带过来），
-  本机还没有令牌而仓库里有加密令牌时，出现「用口令解锁令牌」：输入口令 → 解密 → 校验是令牌格式 → 存进本机 `storage.local`。
+- **解锁**：新浏览器上先把「存储位置」设为同一个配置仓库（`sync:groupsStorage` 随 Chrome 账号同步时会自动带过来），
+  本机还没有令牌而仓库里有加密令牌时，设置步骤 ② 里出现「用口令解锁令牌」：输入口令 → 解密 → 校验是令牌格式 → 存进本机 `storage.local`。
   读取公开仓库不需要令牌，所以没有令牌也能取到加密文件；私有仓库则做不到（先得有令牌才能读），这是选公开仓库的又一个原因。
 - **防误写**：后台写任何文件前检查内容里是否含有令牌明文，含有即拒绝。
 - ⚠️ **安全提醒**：
-  - 公开仓库里任何人都能下载这个文件、离线无限次猜口令；600000 次迭代只能拖慢，不能挡住弱口令。**请用长口令**（如四五个不相关的词或 16 位以上随机字符），
+  - 公开仓库里任何人都能下载这个文件、离线无限次猜口令；600000 次迭代只能拖慢，不能挡住弱口令。**请用长口令**（如四五个不相关的词或 16 位以上随机字符；用 9–11 位短口令时必须随机生成），
     不要与其他地方的密码相同。
   - 「删除仓库中的加密令牌」或重新保存只是新增一次提交，**旧的密文仍留在 git 历史里**。口令若泄露或怀疑被猜中，应到 GitHub 上**作废这个令牌、换新令牌**，
     再用新口令重新保存；只改口令不换令牌没有用。
@@ -182,6 +197,7 @@ src/core/groups/
   repo-api.ts       配置仓库的 Contents API 读写与中文错误（阶段 2）
   repo-merge.ts     配置仓库的三方合并（纯函数，阶段 2）
   repo-store.ts     配置仓库后端（页面一侧：storage.local 本地副本、通知后台；阶段 2）
+  setup-links.ts    设置页的两个快捷链接（预填好的新建仓库页、新建精细令牌页）
   token-crypto.ts   令牌的加密备份（token.enc.json）：PBKDF2 + AES-GCM、文件格式校验
   repo-sync.ts      配置仓库的同步引擎（后台：防抖、拉取合并、写前校验、空数据保护、退避重试；阶段 2）
   config.ts         分组设置（sync:groupsConfig）、界面偏好（local:groupsPrefs）、令牌（local:groupsToken）、存储方式（sync:groupsStorage）
@@ -194,7 +210,8 @@ src/core/groups/
   index.ts          内容脚本入口：createRepoGroups（挂载、软导航、blocksAutoLoad）
   ui/               h.ts、dialog.ts、dialogs.ts、menu.ts、toast.ts、layer.ts、render.ts、styles.ts、
                     format.ts、icons.ts、icon-font.ts（Bootstrap Icons 子集，MIT）、language-colors.ts（linguist 颜色）
-src/components/groups/GroupsSection.vue   设置页「分组」标签
+src/components/groups/GroupsSection.vue   设置页「分组」标签（分步引导、简洁状态、「高级」折叠区）
+src/components/groups/GroupsTokenField.vue 令牌框（配置仓库时在步骤 ② 里，浏览器同步时在「高级」里）
 tests/unit/groups/                        单元测试（模型、树与筛选、分块布局与存储后端、API 与后台服务、视图、设置页、备份；
                                           阶段 2：repo-store / repo-merge / switch-store / options-repo，fake-github.ts 为内存里的 Contents API）
 tests/unit/shared/extension-key.test.ts   固定扩展 ID：公钥、ID、只有 Chrome 清单带 key
@@ -229,7 +246,7 @@ GROUPS.md                                 本文件
 3. 点「加载已解压的扩展程序」，选择解压后的目录（含 `manifest.json` 的那一层）。扩展 ID 应为 `coppcnllbiamgllobllobkhohjfgmndm`（见「固定扩展 ID」）。
    升级时把新包解压**覆盖**同一目录，再点该扩展的「重新加载」。
 4. 若同时装着商店版「GitHub 中文化」或「Repository Groups」，请先停用它们，避免同一页面被处理两次。
-5. 可选：扩展的设置页 → 「分组」标签 → 填写令牌。只读取存储库列表时精细个人访问令牌只需 **Metadata：只读**（用配置仓库时见上文）；
+5. 可选：扩展的设置页 → 「分组」标签 →（浏览器同步时在「高级」里，配置仓库时在设置步骤 ② 里）填写令牌。只读取存储库列表时精细个人访问令牌只需 **Metadata：只读**（用配置仓库时见上文）；
    要读组织的私有存储库，资源所有者选该组织。不填时使用「下载次数」处的令牌；都没有时只能读取公开存储库（匿名，每 IP 每小时 60 次）。
 6. 从 Repository Groups 迁移：在它的设置页导出分组 JSON，再在本扩展「分组」标签点「导入分组」。
 
