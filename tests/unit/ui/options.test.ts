@@ -145,10 +145,7 @@ describe.skipIf(!App)('设置页组件', () => {
         '文字颜色',
         '背景颜色',
         '时间格式',
-        '说明',
-        '存储方式',
-        '读取存储库列表的令牌',
-        '分组数据',
+        '存储位置',
         '更新',
         '关于'
       ])
@@ -311,10 +308,7 @@ describe.skipIf(!App)('设置页组件', () => {
           'Text colors',
           'Background colors',
           'Time format',
-          'About',
           'Storage',
-          'Token for reading repository lists',
-          'Group data',
           'Updates',
           'About'
         ],
@@ -338,10 +332,7 @@ describe.skipIf(!App)('设置页组件', () => {
           '文字顏色',
           '背景顏色',
           '時間格式',
-          '說明',
-          '儲存方式',
-          '讀取儲存庫清單的權杖',
-          '分組資料',
+          '儲存位置',
           '更新',
           '關於'
         ],

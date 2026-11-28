@@ -12,7 +12,7 @@
  * 全部步骤串行执行
  */
 import type { GroupsStorageConfig, RepoSettings } from './config'
-import { DEFAULT_CONFIG_REPO_NAME } from './config'
+import { DEFAULT_CONFIG_REPO_NAME, normalizeGithubLogin } from './config'
 import { buildExport, parseImport, type OwnerGroups } from './model'
 import {
   createContentsApi,
@@ -68,6 +68,8 @@ export interface RepoEngineDeps {
   readonly fetch: RepoFetch
   readonly token: () => Promise<string>
   readonly settings: () => Promise<GroupsStorageConfig>
+  /** 在 github.com 页面上看到的登录名（没有令牌、仓库栏留空时用）；可省略 */
+  readonly seenLogin?: () => Promise<string>
   readonly now?: () => number
   readonly setTimer?: (fn: () => void, ms: number) => unknown
   readonly clearTimer?: (handle: unknown) => void
@@ -256,7 +258,16 @@ export function createRepoSyncEngine(deps: RepoEngineDeps): RepoSyncEngine {
     let full = settings.repo
     if (!full) {
       if (!token) {
-        throw new RepoSyncError('no_repo', '没有填写配置仓库，也没有令牌（无法确定你的登录名）。请在设置页填写仓库（owner/name）或令牌。')
+        // 没有令牌：用页面上看到的登录名（公开仓库可匿名读，如检查加密令牌）
+        const seen = normalizeGithubLogin(await (deps.seenLogin?.() ?? Promise.resolve('')).catch(() => ''))
+        if (!seen) {
+          throw new RepoSyncError(
+            'no_repo',
+            '还不知道你的 GitHub 帐户：请先打开一次 github.com（已登录），或在设置页填写仓库（owner/name）或令牌。'
+          )
+        }
+        const [owner = '', repo = ''] = `${seen}/${DEFAULT_CONFIG_REPO_NAME}`.split('/')
+        return { owner, repo, path: settings.path, branch: settings.branch }
       }
       let login = logins.get(token)
       if (login === undefined) {

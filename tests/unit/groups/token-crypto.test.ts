@@ -1,6 +1,6 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser'
 import { handleRepoRequest } from '../../../src/core/groups/background'
-import { getGroupsStorage } from '../../../src/core/groups/config'
+import { getGroupsStorage, githubLoginItem, normalizeGithubLogin, rememberGithubLogin } from '../../../src/core/groups/config'
 import { isRepoRequest } from '../../../src/core/groups/messages'
 import { COMMIT_MESSAGE_TOKEN_DELETE, COMMIT_MESSAGE_TOKEN_SAVE, createRepoSyncEngine } from '../../../src/core/groups/repo-sync'
 import type { StorageAreaLike } from '../../../src/core/groups/sync-store'
@@ -11,6 +11,7 @@ import {
   encryptToken,
   parseTokenFile,
   PASSPHRASE_MIN_LENGTH,
+  PASSPHRASE_MIN_LENGTH_COMPLEX,
   serializeTokenFile,
   TOKEN_FILE_FORMAT,
   TOKEN_ITERATIONS,
@@ -26,6 +27,38 @@ const TOKEN = `github_pat_${'s'.repeat(82)}`
 const PASS = 'correct horse battery staple'
 const REPO = 'octo/github-groups-config'
 const SETTINGS = { repo: REPO, path: 'groups.json', branch: 'main' }
+
+/** 不经口令规则直接加密（模拟旧版或别处写的文件），算法与 encryptToken 相同 */
+async function encryptWithRawPassphrase(token: string, passphrase: string): Promise<EncryptedTokenFile> {
+  const enc = new TextEncoder()
+  const salt = crypto.getRandomValues(new Uint8Array(16))
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const material = await crypto.subtle.importKey('raw', enc.encode(passphrase.normalize('NFC')), 'PBKDF2', false, ['deriveKey'])
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: TOKEN_ITERATIONS },
+    material,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt']
+  )
+  const sealed = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv, additionalData: enc.encode(`${TOKEN_FILE_FORMAT}:v1`), tagLength: 128 },
+    key,
+    enc.encode(token)
+  )
+  const b64 = (bytes: Uint8Array): string => btoa(String.fromCharCode(...bytes))
+  return {
+    format: TOKEN_FILE_FORMAT,
+    version: 1,
+    kdf: 'PBKDF2-SHA256',
+    iterations: TOKEN_ITERATIONS,
+    cipher: 'AES-GCM-256',
+    salt: b64(salt),
+    iv: b64(iv),
+    ciphertext: b64(new Uint8Array(sealed)),
+    savedAt: '2026-11-28T00:00:00.000Z'
+  }
+}
 
 async function rejection(promise: Promise<unknown>): Promise<TokenCryptoError> {
   try {
@@ -81,13 +114,34 @@ describe('令牌加密：口令与文件', () => {
     expect(other.ciphertext).not.toBe(file.ciphertext)
   })
 
-  it('口令至少 12 个字符（按字符计），不够时拒绝加密', async () => {
+  it('口令满足其一即可：至少 12 个字符；或至少 9 个字符且同时含大写、小写、数字、符号（按字符计）', async () => {
     expect(PASSPHRASE_MIN_LENGTH).toBe(12)
-    expect(checkPassphrase('a'.repeat(11))).toBe('too_short')
+    expect(PASSPHRASE_MIN_LENGTH_COMPLEX).toBe(9)
+    // ① 12 个字符起，类别不限
     expect(checkPassphrase('a'.repeat(12))).toBeNull()
-    // 中文按字符计：6 个汉字不够
-    expect(checkPassphrase('一二三四五六')).toBe('too_short')
+    expect(checkPassphrase('一二三四五六七八九十一二')).toBeNull()
+    // ② 9–11 个字符：四类齐全才行
+    expect(checkPassphrase('Kx7#mQ2!v')).toBeNull()
+    expect(checkPassphrase('Kx7 mQ2vP!x')).toBeNull()
+    expect(checkPassphrase('Kx7mQ2vPa')).toEqual({ kind: 'too_simple', missing: ['symbol'] })
+    expect(checkPassphrase('abcdefgh1')).toEqual({ kind: 'too_simple', missing: ['upper', 'symbol'] })
+    expect(checkPassphrase('a'.repeat(11))).toEqual({ kind: 'too_simple', missing: ['upper', 'digit', 'symbol'] })
+    // 空格不算符号；全角符号、标点算
+    expect(checkPassphrase('Kx7 mQ2vPa')).toEqual({ kind: 'too_simple', missing: ['symbol'] })
+    expect(checkPassphrase('Kx7。mQ2vPa')).toBeNull()
+    // 少于 9 个字符：四类齐全也不行
+    expect(checkPassphrase('Kx7#mQ2!')).toEqual({ kind: 'too_short' })
+    // 汉字不分大小写，按字符计：8 个汉字不够
+    expect(checkPassphrase('一二三四五六七八')).toEqual({ kind: 'too_short' })
     expect((await rejection(encryptToken(TOKEN, 'short'))).kind).toBe('weak_passphrase')
+    expect((await rejection(encryptToken(TOKEN, 'Kx7mQ2vPa'))).kind).toBe('weak_passphrase')
+    // 9 位四类齐全的口令可以加密，也能解开
+    expect(await decryptToken(await encryptToken(TOKEN, 'Kx7#mQ2!v'), 'Kx7#mQ2!v')).toBe(TOKEN)
+  })
+
+  it('解锁不检查口令规则：按别的规则加密的文件，短口令照样能解开', async () => {
+    const file = await encryptWithRawPassphrase(TOKEN, 'short')
+    expect(await decryptToken(file, 'short')).toBe(TOKEN)
   })
 
   it('口令按 NFC 规范化：组合字符与预组字符同一口令', async () => {
@@ -182,6 +236,39 @@ describe('后台：配置仓库中的加密令牌文件', () => {
     if (!result.ok) return
     expect(result.data).toMatchObject({ repo: REPO, path: 'token.enc.json', exists: true, text, readOnly: true, canWrite: false })
     expect(gh.calls.every(c => !c.headers.Authorization)).toBe(true)
+  })
+
+  it('读取：没有令牌、仓库栏留空时用页面上看到的登录名（<登录名>/github-groups-config）；没看到过时报 no_repo', async () => {
+    const { gh } = setup()
+    const text = serializeTokenFile(await encryptToken(TOKEN, PASS))
+    gh.setFile(REPO, text, 'token.enc.json')
+    const anonymous = (seenLogin?: () => Promise<string>) =>
+      createRepoSyncEngine({
+        local: fakeBrowser.storage.local as unknown as StorageAreaLike,
+        fetch: gh.fetch,
+        token: async () => '',
+        settings: getGroupsStorage,
+        ...(seenLogin ? { seenLogin } : {})
+      })
+    const seen = await anonymous(async () => 'octo').readTokenFile({ ...SETTINGS, repo: '' })
+    expect(seen.ok && seen.data).toMatchObject({ repo: REPO, exists: true, text })
+    const unknown = await anonymous(async () => '').readTokenFile({ ...SETTINGS, repo: '' })
+    expect(!unknown.ok && unknown.error.kind).toBe('no_repo')
+    const none = await anonymous().readTokenFile({ ...SETTINGS, repo: '' })
+    expect(!none.ok && none.error.kind).toBe('no_repo')
+    const bad = await anonymous(async () => 'not a login').readTokenFile({ ...SETTINGS, repo: '' })
+    expect(!bad.ok && bad.error.kind).toBe('no_repo')
+  })
+
+  it('页面登录名：只记合法登录名，未登录（null）不清除上次的', async () => {
+    await rememberGithubLogin('octo')
+    expect(await githubLoginItem.getValue()).toBe('octo')
+    await rememberGithubLogin(null)
+    await rememberGithubLogin('bad name')
+    expect(await githubLoginItem.getValue()).toBe('octo')
+    await rememberGithubLogin(' hubot ')
+    expect(await githubLoginItem.getValue()).toBe('hubot')
+    expect(normalizeGithubLogin('-x')).toBe('')
   })
 
   it('读取：文件不存在；有令牌时报告可写', async () => {
