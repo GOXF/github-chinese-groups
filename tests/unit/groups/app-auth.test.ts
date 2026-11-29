@@ -5,6 +5,11 @@ import {
   canRefresh,
   createAppTokenReader,
   DEVICE_CODE_URL,
+  effectiveClientId,
+  GROUPS_APP_CLIENT_ID,
+  groupsAppClientIdItem,
+  newAppUrl,
+  normalizeClientId,
   groupsAppAuthItem,
   needsRefresh,
   parseDeviceCode,
@@ -25,7 +30,17 @@ enableAutoUnmount(afterEach)
 const json = (body: unknown, status = 200): Response => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
 function record(patch: Partial<AppAuthRecord> = {}): AppAuthRecord {
-  return { accessToken: 'ghu_old', refreshToken: 'ghr_old', expiresAt: 10_000_000, refreshExpiresAt: 99_000_000, login: 'octo', ...patch }
+  return {
+    accessToken: 'ghu_old',
+    refreshToken: 'ghr_old',
+    expiresAt: 10_000_000,
+    refreshExpiresAt: 99_000_000,
+    login: 'octo',
+    clientId: 'Iv23liOwnApp0001',
+    appSlug: null,
+    installations: 1,
+    ...patch
+  }
 }
 
 describe('解析设备码与轮询应答', () => {
@@ -50,13 +65,36 @@ describe('解析设备码与轮询应答', () => {
     const result = parsePoll({ access_token: 'ghu_x', refresh_token: 'ghr_x', expires_in: 28800, refresh_token_expires_in: 15897600 }, 5)
     expect(result).toEqual({ kind: 'token', grant: { accessToken: 'ghu_x', refreshToken: 'ghr_x', expiresIn: 28800, refreshExpiresIn: 15897600 } })
     if (result.kind !== 'token') throw new Error('unreachable')
-    expect(toAppAuthRecord(result.grant, 1000, 'octo')).toEqual({
+    expect(toAppAuthRecord(result.grant, 1000, { login: 'octo', clientId: 'Iv23liOwnApp0001', appSlug: 'my-app', installations: 2 })).toEqual({
       accessToken: 'ghu_x',
       refreshToken: 'ghr_x',
       expiresAt: 1000 + 28800_000,
       refreshExpiresAt: 1000 + 15897600_000,
-      login: 'octo'
+      login: 'octo',
+      clientId: 'Iv23liOwnApp0001',
+      appSlug: 'my-app',
+      installations: 2
     })
+  })
+
+  it('Client ID：写法校验；自己填的优先，否则默认', () => {
+    expect(normalizeClientId(' Iv23liuAQ3dRhS4ZqeFf ')).toBe('Iv23liuAQ3dRhS4ZqeFf')
+    expect(normalizeClientId('0123456789abcdef0123')).toBe('0123456789abcdef0123')
+    expect(normalizeClientId('ghp_xxx')).toBeNull()
+    expect(effectiveClientId('')).toBe(GROUPS_APP_CLIENT_ID)
+    expect(effectiveClientId('bad id')).toBe(GROUPS_APP_CLIENT_ID)
+    expect(effectiveClientId('Iv23liOwnApp0001')).toBe('Iv23liOwnApp0001')
+  })
+
+  it('新建 App 链接：预填名称、Contents 读写、仅自己可用，不开 Webhook', () => {
+    const url = new URL(newAppUrl('octo'))
+    expect(url.origin + url.pathname).toBe('https://github.com/settings/apps/new')
+    expect(url.searchParams.get('name')).toBe('gh-groups-octo')
+    expect(url.searchParams.get('contents')).toBe('write')
+    expect(url.searchParams.get('metadata')).toBe('read')
+    expect(url.searchParams.get('public')).toBe('false')
+    expect(url.searchParams.has('webhook_active')).toBe(false)
+    expect(new URL(newAppUrl(null)).searchParams.get('name')).toBe('gh-groups-config')
   })
 
   it('存储值校验与刷新判断', () => {
@@ -67,7 +105,10 @@ describe('解析设备码与轮询应答', () => {
       refreshToken: null,
       expiresAt: null,
       refreshExpiresAt: null,
-      login: null
+      login: null,
+      clientId: GROUPS_APP_CLIENT_ID,
+      appSlug: null,
+      installations: null
     })
     expect(needsRefresh(record(), 10_000_000 - 61_000)).toBe(false)
     expect(needsRefresh(record(), 10_000_000 - 59_000)).toBe(true)
@@ -105,6 +146,8 @@ describe('后台取登录令牌', () => {
     const [url, init] = fetchImpl.mock.calls[0] ?? []
     expect(url).toBe(ACCESS_TOKEN_URL)
     expect(String(init?.body)).toContain('grant_type=refresh_token')
+    // 用登录时的 App 刷新
+    expect(String(init?.body)).toContain('client_id=Iv23liOwnApp0001')
     expect(String(init?.body)).not.toContain('client_secret')
     expect(stored()).toMatchObject({ accessToken: 'ghu_new', refreshToken: 'ghr_new', login: 'octo' })
   })
@@ -154,6 +197,8 @@ describe('设置页「用 GitHub 登录」', () => {
           polls++
           return polls === 1 ? json({ error: 'authorization_pending' }) : json({ access_token: 'ghu_ok', refresh_token: 'ghr_ok', expires_in: 28800 })
         }
+        if (url.startsWith('https://api.github.com/user/installations'))
+          return json({ total_count: 1, installations: [{ app_slug: 'gh-groups-goxf' }] })
         return json({ login: 'GOXF' })
       })
       const opened: string[] = []
@@ -169,7 +214,14 @@ describe('设置页「用 GitHub 登录」', () => {
       expect(wrapper.find('[data-test="groups-app-status"]').exists()).toBe(false)
       await vi.advanceTimersByTimeAsync(5000)
       await settle()
-      expect(await groupsAppAuthItem.getValue()).toMatchObject({ accessToken: 'ghu_ok', refreshToken: 'ghr_ok', login: 'GOXF' })
+      expect(await groupsAppAuthItem.getValue()).toMatchObject({
+        accessToken: 'ghu_ok',
+        refreshToken: 'ghr_ok',
+        login: 'GOXF',
+        clientId: GROUPS_APP_CLIENT_ID,
+        appSlug: 'gh-groups-goxf',
+        installations: 1
+      })
       expect(wrapper.get('[data-test="groups-app-status"]').text()).toContain('GOXF')
       expect(wrapper.emitted('signed-in')).toHaveLength(1)
 
@@ -197,6 +249,54 @@ describe('设置页「用 GitHub 登录」', () => {
       await settle()
       expect(wrapper.get('[data-test="groups-app-error"]').text()).toContain('取消了授权')
       expect(await groupsAppAuthItem.getValue()).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+describe('设置页「使用自己的 GitHub App」', () => {
+  beforeEach(async () => {
+    fakeBrowser.reset()
+    await seedChineseUi()
+  })
+
+  it('填 Client ID：写法不对时提示且不保存；正确时同步保存，登录用它；装到 0 处时提醒', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      const bodies: string[] = []
+      const fetchImpl = vi.fn<AuthFetch>(async (url, init) => {
+        bodies.push(String(init.body ?? ''))
+        if (url === DEVICE_CODE_URL)
+          return json({ device_code: 'dev', user_code: 'OWNN-APPP', verification_uri: 'https://github.com/login/device', interval: 5 })
+        if (url === ACCESS_TOKEN_URL) return json({ access_token: 'ghu_own', refresh_token: 'ghr_own', expires_in: 28800 })
+        if (url.startsWith('https://api.github.com/user/installations')) return json({ total_count: 0, installations: [] })
+        return json({ login: 'someone' })
+      })
+      const wrapper = mount(GroupsAppLogin, { props: { fetch: fetchImpl } })
+      await settle()
+      const input = wrapper.get('input[data-test="groups-app-client-id"]')
+      await input.setValue('not-a-client-id')
+      await input.trigger('change')
+      await settle()
+      expect(wrapper.get('[data-test="groups-app-client-status"]').text()).toContain('写法不对')
+      expect(await groupsAppClientIdItem.getValue()).toBe('')
+      await input.setValue('Iv23liOwnApp0001')
+      await input.trigger('change')
+      await settle()
+      expect(await groupsAppClientIdItem.getValue()).toBe('Iv23liOwnApp0001')
+      expect(wrapper.get('[data-test="groups-app-client-status"]').text()).toContain('自己的 App')
+      expect(wrapper.get('[data-test="groups-app-new"]').attributes('href')).toContain('/settings/apps/new?')
+
+      await wrapper.get('[data-test="groups-app-signin"]').trigger('click')
+      await settle()
+      expect(bodies[0]).toContain('client_id=Iv23liOwnApp0001')
+      await vi.advanceTimersByTimeAsync(5000)
+      await settle()
+      expect(bodies[1]).toContain('client_id=Iv23liOwnApp0001')
+      expect(await groupsAppAuthItem.getValue()).toMatchObject({ clientId: 'Iv23liOwnApp0001', installations: 0, appSlug: null })
+      expect(wrapper.find('[data-test="groups-app-not-installed"]').exists()).toBe(true)
+      expect(wrapper.get('[data-test="groups-app-install"]').attributes('href')).toBe('https://github.com/settings/apps')
     } finally {
       vi.useRealTimers()
     }

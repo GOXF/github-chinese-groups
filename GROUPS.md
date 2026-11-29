@@ -92,6 +92,7 @@ GitHub 2026-02 正式发布的「存储库仪表板」：左侧栏「我的贡�
 - 与精细令牌并存：登录有效时优先用登录，「退出登录」后用令牌。存在 `local:groupsAppAuth`，只在本机。
 - 用登录（没有精细令牌）时，第 ④ 步加密备份标为不需要：新浏览器再登录一次即可。本机没有令牌、也没登录时，「存储方式」下方同时显示「用 GitHub 登录」和「我之前设置过」；在那里登录后自动切到配置仓库（沿用合并/覆盖询问）。
 - 撤销授权：github.com/settings/apps/authorizations；改选可访问的存储库：设置页的「选择可访问的存储库」。
+- 使用自己的 App（groups.6）：「使用自己的 GitHub App」折叠区里有预填好的新建链接（名称 `gh-groups-<登录名>`、Contents 读写、Metadata 只读、仅自己可用、Webhook 关闭）。GitHub 不支持预填「Enable Device Flow」，需手动勾选；创建后 Install App，再把 Client ID（Iv 开头）粘贴到下方栏里。Client ID 存 `sync:groupsAppClientId`（公开值，随浏览器同步），清空即回到默认 App。登录记录里保存当时的 client id，刷新始终用同一个 App；登录后查 `/user/installations` 取 App 地址名与安装数，装到 0 处时提示。默认 client id 为空串时（`GROUPS_APP_CLIENT_ID`），登录按钮不可用，提示先建自己的 App。
 
 ### 新浏览器恢复（「我之前设置过」）
 

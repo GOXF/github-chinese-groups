@@ -445,6 +445,12 @@ test.describe('存储库分组', () => {
     await options.goto(options.url().replace(/[^/]*$/, 'options.html#groups'))
     const restore = options.locator('[data-test="groups-restore"]')
     await expect(restore.locator('[data-test="groups-restore-open"]')).toBeVisible()
+    // 「使用自己的 GitHub App」默认折叠（已有默认 App）；展开可见预填新建链接与 Client ID 栏
+    const own = restore.locator('[data-test="groups-app-own"]')
+    await own.locator('summary').click()
+    await expect(own.locator('[data-test="groups-app-new"]')).toHaveAttribute('href', /settings\/apps\/new\?.*contents=write/)
+    if (process.env.GROUPS_SHOTS) await options.screenshot({ path: `${process.env.GROUPS_SHOTS}/11-own-app.png`, fullPage: true })
+    await own.locator('summary').click()
     await restore.locator('[data-test="groups-app-signin"]').click()
     await expect(restore.locator('[data-test="groups-app-code"]')).toHaveText('WDJB-MJHT')
     if (process.env.GROUPS_SHOTS) await options.screenshot({ path: `${process.env.GROUPS_SHOTS}/9-app-code.png`, fullPage: true })

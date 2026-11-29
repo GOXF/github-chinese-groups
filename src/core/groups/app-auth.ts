@@ -8,18 +8,56 @@
  */
 import { storage } from 'wxt/utils/storage'
 
-/** GitHub App 的公开 client id（GOXF 帐户下的 gh-plus-groups-goxf，App ID 5973266；不是机密。只能装在 GOXF 帐户上） */
+/** 默认 GitHub App 的公开 client id（GOXF 帐户下的 gh-plus-groups-goxf，App ID 5973266；不是机密。只能装在 GOXF 帐户上） */
 export const GROUPS_APP_CLIENT_ID = 'Iv23liuAQ3dRhS4ZqeFf'
-/** App 的地址名：安装页、授权管理页用 */
+/** 默认 App 的地址名：安装页用 */
 export const GROUPS_APP_SLUG = 'gh-plus-groups-goxf'
+
+/**
+ * 用户自己的 App 的 client id（公开值，随浏览器账号同步）；空串时用默认 App。
+ * 默认 App 只能装在其所有者帐户上，别人要用登录就建自己的 App（设置页有预填好的新建链接）。
+ */
+export const groupsAppClientIdItem = storage.defineItem<string>('sync:groupsAppClientId', { fallback: '' })
+
+/** client id 的写法：GitHub App 为 Iv 开头，旧 OAuth App 为 20 位十六进制；否则为 null */
+export function normalizeClientId(value: unknown): string | null {
+  const text = typeof value === 'string' ? value.trim() : ''
+  return /^(?:Iv[\w.]{8,40}|[\da-f]{20})$/.test(text) ? text : null
+}
+
+/** 实际使用的 client id：自己填的（写法正确时），否则默认；默认也为空时为 '' */
+export function effectiveClientId(custom: unknown): string {
+  return normalizeClientId(custom) ?? GROUPS_APP_CLIENT_ID
+}
+
+export async function readClientId(): Promise<string> {
+  return effectiveClientId(await groupsAppClientIdItem.getValue().catch(() => ''))
+}
+
+/**
+ * 预填好的「新建 GitHub App」页（https://docs.github.com/en/apps/sharing-github-apps/registering-a-github-app-using-url-parameters）：
+ * 名称、说明、主页、仅自己可用、Contents 读写（Metadata 只读自动带上）；Webhook 默认关闭。
+ * 「Enable Device Flow」没有对应参数，需用户自己勾选
+ */
+export function newAppUrl(login: string | null): string {
+  const params = new URLSearchParams({
+    name: login ? `gh-groups-${login}`.slice(0, 34) : 'gh-groups-config',
+    description: 'Repository groups: sign in with device flow, read repository lists and write groups.json in your config repository.',
+    url: 'https://github.com/setube/github-chinese',
+    public: 'false',
+    contents: 'write',
+    metadata: 'read'
+  })
+  return `https://github.com/settings/apps/new?${params.toString()}`
+}
 
 export const DEVICE_CODE_URL = 'https://github.com/login/device/code'
 export const ACCESS_TOKEN_URL = 'https://github.com/login/oauth/access_token'
 export const DEVICE_GRANT_TYPE = 'urn:ietf:params:oauth:grant-type:device_code'
 
-/** 在 GitHub 上安装（或改选存储库）的页面 */
-export function appInstallUrl(): string {
-  return `https://github.com/apps/${GROUPS_APP_SLUG}/installations/new`
+/** 在 GitHub 上安装（或改选存储库）的页面；不知道 App 地址名时为自己的 App 列表 */
+export function appInstallUrl(slug: string | null): string {
+  return slug ? `https://github.com/apps/${slug}/installations/new` : 'https://github.com/settings/apps'
 }
 /** 在 GitHub 上撤销授权的页面 */
 export const APP_AUTHORIZATIONS_URL = 'https://github.com/settings/apps/authorizations'
@@ -32,6 +70,12 @@ export interface AppAuthRecord {
   readonly refreshExpiresAt: number | null
   /** 登录时 /user 取到的帐户名（显示用） */
   readonly login: string | null
+  /** 登录用的 client id：刷新必须用同一个 App；旧记录没有时为默认 App */
+  readonly clientId: string
+  /** 登录后从 /user/installations 取到的 App 地址名；没装到任何地方时为 null */
+  readonly appSlug: string | null
+  /** 这个 App 的安装数（登录时）；0 表示还没装，读不到私有仓库也写不了配置仓库 */
+  readonly installations: number | null
 }
 
 export const groupsAppAuthItem = storage.defineItem<AppAuthRecord | null>('local:groupsAppAuth', { fallback: null })
@@ -47,7 +91,10 @@ export function readAppAuthRecord(value: unknown): AppAuthRecord | null {
     refreshToken: typeof r.refreshToken === 'string' && r.refreshToken !== '' ? r.refreshToken : null,
     expiresAt: numOrNull(r.expiresAt),
     refreshExpiresAt: numOrNull(r.refreshExpiresAt),
-    login: typeof r.login === 'string' && r.login !== '' ? r.login : null
+    login: typeof r.login === 'string' && r.login !== '' ? r.login : null,
+    clientId: typeof r.clientId === 'string' && r.clientId !== '' ? r.clientId : GROUPS_APP_CLIENT_ID,
+    appSlug: typeof r.appSlug === 'string' && r.appSlug !== '' ? r.appSlug : null,
+    installations: numOrNull(r.installations)
   }
 }
 
@@ -133,13 +180,23 @@ export function parsePoll(json: unknown, currentInterval: number): PollResult {
   }
 }
 
-export function toAppAuthRecord(grant: TokenGrant, now: number, login: string | null): AppAuthRecord {
+export interface AppAuthExtra {
+  readonly login: string | null
+  readonly clientId: string
+  readonly appSlug?: string | null
+  readonly installations?: number | null
+}
+
+export function toAppAuthRecord(grant: TokenGrant, now: number, extra: AppAuthExtra): AppAuthRecord {
   return {
     accessToken: grant.accessToken,
     refreshToken: grant.refreshToken,
     expiresAt: grant.expiresIn !== null ? now + grant.expiresIn * 1000 : null,
     refreshExpiresAt: grant.refreshExpiresIn !== null ? now + grant.refreshExpiresIn * 1000 : null,
-    login
+    login: extra.login,
+    clientId: extra.clientId,
+    appSlug: extra.appSlug ?? null,
+    installations: extra.installations ?? null
   }
 }
 
@@ -174,7 +231,8 @@ async function postForm(fetchImpl: AuthFetch, url: string, params: Record<string
   }
 }
 
-export async function requestDeviceCode(fetchImpl: AuthFetch, clientId = GROUPS_APP_CLIENT_ID): Promise<DeviceCode> {
+export async function requestDeviceCode(fetchImpl: AuthFetch, clientId: string): Promise<DeviceCode> {
+  if (!clientId) throw new AppAuthError('还没有填 App 的 Client ID。', 'no_client_id')
   return parseDeviceCode(await postForm(fetchImpl, DEVICE_CODE_URL, { client_id: clientId }))
 }
 
@@ -183,7 +241,7 @@ export async function pollDeviceToken(
   fetchImpl: AuthFetch,
   deviceCode: string,
   currentInterval: number,
-  clientId = GROUPS_APP_CLIENT_ID
+  clientId: string
 ): Promise<PollResult> {
   return parsePoll(
     await postForm(fetchImpl, ACCESS_TOKEN_URL, { client_id: clientId, device_code: deviceCode, grant_type: DEVICE_GRANT_TYPE }),
@@ -191,7 +249,7 @@ export async function pollDeviceToken(
   )
 }
 
-export async function refreshAppToken(fetchImpl: AuthFetch, refreshToken: string, clientId = GROUPS_APP_CLIENT_ID): Promise<TokenGrant> {
+export async function refreshAppToken(fetchImpl: AuthFetch, refreshToken: string, clientId: string): Promise<TokenGrant> {
   const parsed = parsePoll(
     await postForm(fetchImpl, ACCESS_TOKEN_URL, { client_id: clientId, grant_type: 'refresh_token', refresh_token: refreshToken }),
     0
@@ -199,6 +257,23 @@ export async function refreshAppToken(fetchImpl: AuthFetch, refreshToken: string
   if (parsed.kind === 'token') return parsed.grant
   if (parsed.kind === 'error') throw new AppAuthError(parsed.message, parsed.code)
   throw new AppAuthError('刷新登录时 GitHub 的应答格式不对。', 'invalid_response')
+}
+
+/** 登录后查这个 App 的安装：用户令牌的 /user/installations 只列出这个 App 的、用户能访问的安装 */
+export async function fetchInstallations(fetchImpl: AuthFetch, token: string): Promise<{ slug: string | null; count: number } | null> {
+  try {
+    const res = await fetchImpl('https://api.github.com/user/installations?per_page=100', {
+      method: 'GET',
+      headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28' }
+    })
+    if (!res.ok) return null
+    const body = obj(await res.json())
+    const list = Array.isArray(body?.installations) ? body.installations : []
+    const slug = list.map(item => obj(item)?.app_slug).find((v): v is string => typeof v === 'string' && v !== '') ?? null
+    return { slug, count: numOrNull(body?.total_count) ?? list.length }
+  } catch {
+    return null
+  }
 }
 
 /** 刷新失败时登录已不可恢复（需重新登录）的错误码 */
@@ -227,8 +302,8 @@ export function createAppTokenReader(deps: AppTokenDeps): () => Promise<string> 
       return ''
     }
     try {
-      const grant = await refreshAppToken(deps.fetch, record.refreshToken as string)
-      const next = toAppAuthRecord(grant, deps.now(), record.login)
+      const grant = await refreshAppToken(deps.fetch, record.refreshToken as string, record.clientId)
+      const next = toAppAuthRecord(grant, deps.now(), record)
       await deps.set(next)
       return next.accessToken
     } catch (error) {
