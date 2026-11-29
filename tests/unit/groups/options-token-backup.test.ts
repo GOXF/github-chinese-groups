@@ -425,3 +425,129 @@ describe.skipIf(!GroupsSection)('设置页「分组」：迁移询问不会让�
     expect(setup().element.open).toBe(false)
   })
 })
+
+describe.skipIf(!GroupsSection)('设置页「分组」：「我之前设置过」新浏览器恢复', () => {
+  beforeEach(async () => {
+    fakeBrowser.reset()
+    await seedChineseUi()
+  })
+  afterEach(() => clearToasts())
+
+  const encrypted = async (): Promise<string> => serializeTokenFile(await encryptToken(TOKEN, PASS))
+  const msg = (w: VueWrapper): string => w.get('[data-test="groups-restore-msg"]').text()
+
+  async function openRestore(wrapper: VueWrapper): Promise<void> {
+    await until(wrapper, () => has(wrapper, 'groups-restore-open'))
+    const button = wrapper.get('[data-test="groups-restore-open"]')
+    expect(button.text()).toBe('我之前设置过')
+    await button.trigger('click')
+    await settle()
+  }
+
+  it('浏览器同步、没有令牌：显示按钮；填用户名 + 口令 → 解锁并切到 <用户名>/github-groups-config，无红字', async () => {
+    const h = harness()
+    h.gh.setFile(REPO, await encrypted(), TOKEN_PATH)
+    h.gh.setFile(
+      REPO,
+      JSON.stringify({ format: EXPORT_FORMAT, version: 2, owners: { octo: { groups: [{ id: 'remote01', name: 'R' }], assign: {} } } })
+    )
+    const wrapper = await render(h)
+    await openRestore(wrapper)
+    expect(wrapper.text()).toContain('在这个浏览器恢复分组')
+
+    // 口令不对：普通文字提示，令牌不变
+    await input(wrapper, 'groups-restore-who').setValue('octo')
+    await settle()
+    expect(wrapper.get('[data-test="groups-restore-target"]').text()).toContain(REPO)
+    await input(wrapper, 'groups-restore-pass').setValue('wrong passphrase here')
+    await wrapper.get('[data-test="groups-restore-go"]').trigger('click')
+    await until(wrapper, () => has(wrapper, 'groups-restore-msg') && msg(wrapper).includes('口令不对'))
+    expect(wrapper.get('[data-test="groups-restore-msg"]').classes()).not.toContain('hint-danger')
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(await groupsTokenItem.getValue()).toBe('')
+    expect(input(wrapper, 'groups-restore-pass').element.value).toBe('')
+
+    await input(wrapper, 'groups-restore-pass').setValue(PASS)
+    await input(wrapper, 'groups-restore-pass').trigger('keydown', { key: 'Enter' })
+    await until(wrapper, () => !has(wrapper, 'groups-restore'))
+    expect(await groupsTokenItem.getValue()).toBe(TOKEN)
+    const storage = await getGroupsStorage()
+    expect(storage.backend).toBe('config-repo')
+    expect(storage.repo).toBe(REPO)
+    expect(shownToasts()).toContainEqual({ tone: 'success', key: 'groupsRestoreDone', params: { repo: REPO } })
+    // 远端的分组保留（本机没有分组，不询问）
+    expect(Object.keys((await h.repoStore.exportAll()).owners)).toContain('octo')
+    expect(has(wrapper, 'groups-sync-status')).toBe(true)
+  })
+
+  it('用户名留空：用页面上识别到的登录名；仓库栏保持留空', async () => {
+    const h = harness()
+    h.gh.setFile(REPO, await encrypted(), TOKEN_PATH)
+    await githubLoginItem.setValue('octo')
+    const wrapper = await render(h)
+    await openRestore(wrapper)
+    expect(input(wrapper, 'groups-restore-who').attributes('placeholder')).toBe('octo')
+    expect(wrapper.get('[data-test="groups-restore-target"]').text()).toContain(REPO)
+    await input(wrapper, 'groups-restore-pass').setValue(PASS)
+    await wrapper.get('[data-test="groups-restore-go"]').trigger('click')
+    await until(wrapper, () => !has(wrapper, 'groups-restore'))
+    const storage = await getGroupsStorage()
+    expect(storage.backend).toBe('config-repo')
+    expect(storage.repo).toBe('')
+    expect(await groupsTokenItem.getValue()).toBe(TOKEN)
+  })
+
+  it('没识别到登录名又没填、仓库里没有加密令牌、写法不对：都是普通文字提示', async () => {
+    const h = harness()
+    const wrapper = await render(h)
+    await openRestore(wrapper)
+    await input(wrapper, 'groups-restore-pass').setValue(PASS)
+    await wrapper.get('[data-test="groups-restore-go"]').trigger('click')
+    await settle()
+    expect(msg(wrapper)).toContain('请填 GitHub 用户名')
+
+    await input(wrapper, 'groups-restore-who').setValue('bad name!')
+    await input(wrapper, 'groups-restore-pass').setValue(PASS)
+    await wrapper.get('[data-test="groups-restore-go"]').trigger('click')
+    await settle()
+    expect(msg(wrapper)).toContain('写法不对')
+
+    await input(wrapper, 'groups-restore-who').setValue(REPO)
+    await input(wrapper, 'groups-restore-pass').setValue(PASS)
+    await wrapper.get('[data-test="groups-restore-go"]').trigger('click')
+    await until(wrapper, () => msg(wrapper).includes('没有加密令牌'))
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect((await getGroupsStorage()).backend).toBe('chrome-sync')
+  })
+
+  it('本机已有分组：解锁后询问合并或覆盖；合并后两边的分组都在', async () => {
+    const h = harness()
+    h.gh.setFile(REPO, await encrypted(), TOKEN_PATH)
+    h.gh.setFile(
+      REPO,
+      JSON.stringify({ format: EXPORT_FORMAT, version: 2, owners: { octo: { groups: [{ id: 'remote01', name: 'R' }], assign: {} } } })
+    )
+    await h.syncStore.createGroup('me', '本机')
+    const wrapper = await render(h)
+    await openRestore(wrapper)
+    await input(wrapper, 'groups-restore-who').setValue(REPO)
+    await input(wrapper, 'groups-restore-pass').setValue(PASS)
+    await wrapper.get('[data-test="groups-restore-go"]').trigger('click')
+    await until(wrapper, () => has(wrapper, 'groups-migrate-ask'))
+    expect(wrapper.findAll('[data-test="groups-migrate-ask"]')).toHaveLength(1)
+    expect(wrapper.get('[data-test="groups-restore"]').find('[data-test="groups-migrate-ask"]').exists()).toBe(true)
+    await wrapper.get('[data-test="groups-migrate-merge"]').trigger('click')
+    await until(wrapper, () => !has(wrapper, 'groups-restore'))
+    expect((await getGroupsStorage()).repo).toBe(REPO)
+    const owners = Object.keys((await h.repoStore.exportAll()).owners)
+    expect(owners).toEqual(expect.arrayContaining(['octo', 'me']))
+  })
+
+  it('本机已有令牌：不显示恢复入口', async () => {
+    const h = harness()
+    await groupsTokenItem.setValue(TOKEN)
+    const wrapper = await render(h)
+    await settle()
+    expect(has(wrapper, 'groups-restore')).toBe(false)
+  })
+})

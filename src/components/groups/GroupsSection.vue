@@ -52,6 +52,83 @@
           {{ t(switchLabel) }}
         </UiButton>
       </div>
+      <!-- 新浏览器恢复：本机没有令牌时最显眼；填用户名或仓库 → 口令解锁 → 切到配置仓库 -->
+      <div v-if="restoreVisible" class="restore" data-test="groups-restore">
+        <UiButton
+          v-if="!restoreOpen"
+          class="restore-open"
+          variant="primary"
+          :disabled="busy"
+          data-test="groups-restore-open"
+          @click="openRestore"
+        >
+          {{ t('groupsRestoreOpen') }}
+        </UiButton>
+        <template v-else>
+          <h3 class="sync-title">{{ t('groupsRestoreTitle') }}</h3>
+          <p class="hint">{{ t('groupsRestoreHint') }}</p>
+          <div class="pass-fields">
+            <label class="field">
+              <span class="field-label">{{ t('groupsRestoreWho') }}</span>
+              <UiInput
+                v-model="restoreWho"
+                mono
+                :placeholder="seenLogin || t('groupsRestoreWhoPlaceholder')"
+                :disabled="restoreBusy"
+                spellcheck="false"
+                autocomplete="off"
+                data-test="groups-restore-who"
+                @update:model-value="restoreMsg = ''"
+              />
+            </label>
+            <label class="field">
+              <span class="field-label">{{ t('groupsPassphrase') }}</span>
+              <UiInput
+                v-model="restorePass"
+                type="password"
+                :disabled="restoreBusy"
+                autocomplete="off"
+                spellcheck="false"
+                data-test="groups-restore-pass"
+                @update:model-value="restoreMsg = ''"
+                @keydown.enter="restore"
+              />
+            </label>
+          </div>
+          <p v-if="restoreTarget" class="hint" data-test="groups-restore-target">
+            {{ t('groupsRestoreTarget', { repo: restoreTarget }) }}
+          </p>
+          <div class="row">
+            <UiButton
+              size="sm"
+              variant="primary"
+              :disabled="restoreBusy || busy || restorePass === ''"
+              data-test="groups-restore-go"
+              @click="restore"
+            >
+              {{ restoreBusy ? t('groupsTokenUnlocking') : t('groupsRestoreGo') }}
+            </UiButton>
+            <UiButton size="sm" :disabled="restoreBusy" data-test="groups-restore-cancel" @click="closeRestore">
+              {{ t('cancel') }}
+            </UiButton>
+          </div>
+          <p v-if="restoreMsg" class="hint" role="status" data-test="groups-restore-msg">{{ restoreMsg }}</p>
+          <div v-if="asking" class="ask" role="group" data-test="groups-migrate-ask" @keydown.esc="answer(null)">
+            <p class="ask-text">{{ askText }}</p>
+            <div class="row">
+              <UiButton size="sm" variant="primary" data-test="groups-migrate-merge" @click="answer('merge')">
+                {{ t('groupsMigrateMerge') }}
+              </UiButton>
+              <UiButton size="sm" variant="danger" data-test="groups-migrate-overwrite" @click="answer('overwrite')">
+                {{ t('groupsMigrateOverwrite') }}
+              </UiButton>
+              <UiButton size="sm" data-test="groups-migrate-cancel" @click="answer(null)">{{ t('cancel') }}</UiButton>
+            </div>
+            <p class="hint">{{ t('groupsMigrateExplain') }}</p>
+          </div>
+        </template>
+      </div>
+
       <p class="usage" data-test="groups-usage">{{ usageText }}</p>
       <p v-if="quotaText" class="usage" data-test="groups-quota">{{ quotaText }}</p>
 
@@ -192,7 +269,7 @@
                   <p v-if="testText" class="hint" :class="{ 'hint-danger': testFailed }" role="status" data-test="groups-repo-test-result">
                     {{ testText }}
                   </p>
-                  <div v-if="asking" class="ask" role="group" data-test="groups-migrate-ask" @keydown.esc="answer(null)">
+                  <div v-if="asking && !restoreOpen" class="ask" role="group" data-test="groups-migrate-ask" @keydown.esc="answer(null)">
                     <p class="ask-text">{{ askText }}</p>
                     <div class="row">
                       <UiButton size="sm" variant="primary" data-test="groups-migrate-merge" @click="answer('merge')">
@@ -549,6 +626,7 @@
     pass1.value = ''
     pass2.value = ''
     unlockPass.value = ''
+    restorePass.value = ''
     unwatchRecord()
     unwatchStorage()
     changes().removeListener(onLocalChange)
@@ -1103,6 +1181,136 @@
     await loadTokenFile()
   }
 
+  // ---- 「我之前设置过」：新浏览器上用口令恢复（解锁令牌 + 切到配置仓库） ----
+
+  const restoreOpen = ref(false)
+  const restoreBusy = ref(false)
+  const restoreWho = ref('')
+  const restorePass = ref('')
+  const restoreMsg = ref('')
+  /** 本机没有令牌（或正在恢复中途刚存了令牌）时显示 */
+  const restoreVisible = computed(() => storageReady.value && tokenReady.value && (!saved.value || restoreOpen.value))
+
+  /** 输入的用户名或仓库 → 配置仓库全名；留空用页面上识别到的登录名；写法不对时为 '' */
+  const restoreTarget = computed(() => {
+    const text = restoreWho.value.trim()
+    if (text.includes('/')) return normalizeRepoName(text) ?? ''
+    const login = text === '' ? seenLogin.value : normalizeGithubLogin(text.replace(/^@/, ''))
+    return login ? `${login}/${DEFAULT_CONFIG_REPO_NAME}` : ''
+  })
+
+  function openRestore(): void {
+    restoreWho.value = ''
+    restorePass.value = ''
+    restoreMsg.value = ''
+    restoreOpen.value = true
+  }
+
+  function closeRestore(): void {
+    settleAsk(null)
+    restoreOpen.value = false
+    restorePass.value = ''
+    restoreMsg.value = ''
+  }
+
+  /** 读仓库里的 token.enc.json → 口令解密 → 存令牌 → 切到该配置仓库（本机已有分组时询问合并或覆盖） */
+  async function restore(): Promise<void> {
+    if (restoreBusy.value || busy.value || restorePass.value === '') return
+    const repo = restoreTarget.value
+    if (!repo) {
+      restoreMsg.value = restoreWho.value.trim() === '' ? t('groupsRestoreNeedWho') : t('groupsRestoreBadWho')
+      return
+    }
+    const settings: RepoSettings = {
+      repo,
+      path: normalizeRepoPath(pathDraft.value) ?? DEFAULT_GROUPS_STORAGE.path,
+      branch: normalizeRepoBranch(branchDraft.value) ?? DEFAULT_GROUPS_STORAGE.branch
+    }
+    restoreBusy.value = true
+    restoreMsg.value = t('groupsRestoreLooking', { repo })
+    const pass = restorePass.value
+    let unlocked: boolean
+    try {
+      let result: RepoResponse<TokenFileInfo>
+      try {
+        result = await sendRepo<TokenFileInfo>({ type: 'ghp:groups-repo', action: 'token-read', settings })
+      } catch (error) {
+        result = { ok: false, error: { kind: 'other', message: failMessage(error) } }
+      }
+      if (!result.ok) {
+        restoreMsg.value = t('groupsRestoreReadFailed', { repo, message: result.error.message })
+        return
+      }
+      const info = result.data
+      if (!info.exists || info.text === null) {
+        restoreMsg.value = t('groupsRestoreNoFile', { repo, path: info.path })
+        return
+      }
+      let file: EncryptedTokenFile
+      try {
+        file = parseTokenFile(info.text)
+      } catch {
+        restoreMsg.value = t('groupsTokenBackupInvalid', { path: info.path })
+        return
+      }
+      let plain: string
+      try {
+        plain = await decryptToken(file, pass)
+      } catch (error) {
+        restoreMsg.value =
+          error instanceof TokenCryptoError && error.kind === 'wrong_passphrase'
+            ? t('groupsTokenUnlockWrong')
+            : t('groupsTokenBackupInvalid', { path: info.path })
+        return
+      }
+      const token = normalizeGroupsToken(plain)
+      if (!token) {
+        restoreMsg.value = t('groupsTokenUnlockBadToken')
+        return
+      }
+      try {
+        await groupsTokenItem.setValue(token)
+      } catch {
+        restoreMsg.value = t('saveFailed')
+        return
+      }
+      adopt(token)
+      await rememberBackup(info, info.sha, token)
+      unlocked = true
+      restorePass.value = ''
+      // 仓库栏：默认仓库（登录名/github-groups-config）留空，其余写上
+      repoDraft.value = restoreWho.value.trim() === '' && repo === repoPlaceholder.value ? '' : repo
+      pathDraft.value = settings.path
+      branchDraft.value = settings.branch
+      backendDraft.value = 'config-repo'
+      const same =
+        storage.value.backend === 'config-repo' &&
+        storage.value.repo.toLowerCase() === settings.repo.toLowerCase() &&
+        storage.value.path === settings.path &&
+        storage.value.branch === settings.branch
+      if (!same) {
+        restoreMsg.value = t('groupsRestoreSwitching', { repo })
+        await migrate()
+      }
+    } finally {
+      restorePass.value = ''
+      restoreBusy.value = false
+    }
+    if (!unlocked) return
+    if (storage.value.backend === 'config-repo') {
+      restoreOpen.value = false
+      restoreMsg.value = ''
+      toast.show('success', 'groupsRestoreDone', { repo })
+      void sendRepo({ type: 'ghp:groups-repo', action: 'pull' })
+    } else {
+      // 令牌已解锁，只是没切换（取消了询问或出错）：可在下方第 3 步再切换
+      restoreOpen.value = false
+      restoreMsg.value = ''
+      toast.show('success', 'groupsTokenUnlocked')
+    }
+    await loadTokenFile()
+  }
+
   async function deleteEncrypted(): Promise<void> {
     const settings = draftSettings.value
     if (!settings || encBusy.value) return
@@ -1271,7 +1479,8 @@
   }
 
   .ask,
-  .sync {
+  .sync,
+  .restore {
     display: grid;
     gap: 6px;
     padding: 10px 12px;
@@ -1281,6 +1490,10 @@
 
   .ask-text {
     color: var(--gcn-fg);
+  }
+
+  .restore-open {
+    justify-self: start;
   }
 
   .sync-title {
