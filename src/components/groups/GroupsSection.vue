@@ -54,6 +54,7 @@
       </div>
       <!-- 新浏览器恢复：本机没有令牌时最显眼；填用户名或仓库 → 口令解锁 → 切到配置仓库 -->
       <div v-if="restoreVisible" class="restore" data-test="groups-restore">
+        <GroupsAppLogin v-if="!restoreOpen" />
         <UiButton
           v-if="!restoreOpen"
           class="restore-open"
@@ -199,6 +200,8 @@
                 </template>
 
                 <template v-else-if="step.key === 'token'">
+                  <GroupsAppLogin />
+                  <h4 class="or-title">{{ t('groupsAppOrToken') }}</h4>
                   <p class="hint">{{ t('groupsStepTokenHint') }}</p>
                   <div class="row">
                     <UiButton
@@ -284,6 +287,7 @@
                   </div>
                 </template>
 
+                <p v-else-if="appSignedIn && !saved" class="hint" data-test="groups-token-backup-app">{{ t('groupsAppNoBackup') }}</p>
                 <div v-else-if="draftSettings" class="backup" data-test="groups-token-backup">
                   <p class="hint">{{ t('groupsTokenBackupHint', { path: encPath }) }}</p>
                   <p class="hint hint-warn" data-test="groups-token-backup-warn">
@@ -415,6 +419,8 @@
           </div>
         </template>
         <template v-else>
+          <h3 class="sync-title">{{ t('groupsAppTitle') }}</h3>
+          <GroupsAppLogin />
           <h3 class="sync-title">{{ t('groupsToken') }}</h3>
           <GroupsTokenField
             :draft="draft"
@@ -529,6 +535,8 @@
   import { browser } from 'wxt/browser'
   import TransferTools from '../../entrypoints/options/TransferTools.vue'
   import GroupsTokenField from './GroupsTokenField.vue'
+  import GroupsAppLogin from './GroupsAppLogin.vue'
+  import { groupsAppAuthItem, readAppAuthRecord } from '../../core/groups/app-auth'
   import { newConfigRepoUrl, newGroupsTokenUrl } from '../../core/groups/setup-links'
   import type { MessageKey } from '../../i18n'
   import { BACKUP_FORMAT } from '../../shared/backup'
@@ -608,6 +616,21 @@
     .finally(() => (tokenReady.value = true))
   const unwatchToken = groupsTokenItem.watch(adopt)
 
+  /** 「用 GitHub 登录」是否有效（与精细令牌并存，登录优先） */
+  const appSignedIn = ref(false)
+  const appReady = ref(false)
+  void groupsAppAuthItem
+    .getValue()
+    .then(value => (appSignedIn.value = readAppAuthRecord(value) !== null), () => undefined)
+    .finally(() => (appReady.value = true))
+  const unwatchApp = groupsAppAuthItem.watch(value => {
+    const was = appSignedIn.value
+    // 恢复区显示着（本机没有令牌、没登录）时登录成功：接着切到配置仓库
+    const fromRestore = restoreVisible.value && !restoreOpen.value
+    appSignedIn.value = readAppAuthRecord(value) !== null
+    if (!was && appSignedIn.value && fromRestore) void afterAppLogin()
+  })
+
   /** 在 github.com 页面上看到的登录名：仓库栏留空时的默认帐户（有令牌时后台以 API 的登录名为准） */
   const seenLogin = ref('')
   void githubLoginItem.getValue().then(
@@ -633,6 +656,7 @@
     unwatchConfig()
     unsubscribe()
     unwatchToken()
+    unwatchApp()
   })
 
   async function saveConfig(patch: Partial<GroupsConfig>): Promise<void> {
@@ -980,13 +1004,16 @@
   const steps = computed((): Step[] => [
     // 仓库存在：测试连接成功过、已切换过去，或读到了仓库里的加密令牌信息
     { key: 'repo', n: '1', title: 'groupsStepRepo', done: testOk.value || switched.value || enc.value.info !== null },
-    { key: 'token', n: '2', title: 'groupsStepToken', done: saved.value !== '' },
+    { key: 'token', n: '2', title: 'groupsStepToken', done: saved.value !== '' || appSignedIn.value },
     { key: 'switch', n: '3', title: 'groupsStepSwitch', done: switched.value },
     {
       key: 'backup',
       n: '4',
       title: 'groupsStepBackup',
-      done: enc.value.info?.exists === true && enc.value.file !== null && !enc.value.invalid && !encOutdated.value
+      // 用 GitHub 登录（没有精细令牌）时不需要备份：新浏览器再登录一次即可
+      done:
+        (appSignedIn.value && saved.value === '') ||
+        (enc.value.info?.exists === true && enc.value.file !== null && !enc.value.invalid && !encOutdated.value)
     }
   ])
   const setupDone = computed(() => steps.value.every(step => step.done))
@@ -1189,7 +1216,16 @@
   const restorePass = ref('')
   const restoreMsg = ref('')
   /** 本机没有令牌（或正在恢复中途刚存了令牌）时显示 */
-  const restoreVisible = computed(() => storageReady.value && tokenReady.value && (!saved.value || restoreOpen.value))
+  const restoreVisible = computed(
+    () => storageReady.value && tokenReady.value && appReady.value && ((!saved.value && !appSignedIn.value) || restoreOpen.value)
+  )
+
+  /** 恢复区里用 GitHub 登录成功：切到配置仓库（与口令恢复相同的迁移询问） */
+  async function afterAppLogin(): Promise<void> {
+    if (storage.value.backend === 'config-repo') return
+    backendDraft.value = 'config-repo'
+    if (switchLabel.value) await migrate()
+  }
 
   /** 输入的用户名或仓库 → 配置仓库全名；留空用页面上识别到的登录名；写法不对时为 '' */
   const restoreTarget = computed(() => {
@@ -1413,6 +1449,13 @@
 </script>
 
 <style scoped>
+  .or-title {
+    margin: 8px 0 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gcn-fg-muted);
+  }
+
   .token {
     display: flex;
     gap: 8px;
