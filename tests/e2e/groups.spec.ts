@@ -1,4 +1,5 @@
 import type { Page, Route } from '@playwright/test'
+import { encryptToken, serializeTokenFile } from '../../src/core/groups/token-crypto'
 import { expect, readFixture, offlineTest as test } from './fixtures'
 
 /**
@@ -345,6 +346,66 @@ test.describe('存储库分组', () => {
       return (await chrome.storage.local.get('groupsToken')).groupsToken
     })
     expect(stored).toBe(TOKEN)
+  })
+
+  test('新浏览器「我之前设置过」：填用户名和口令 → 解锁令牌并切到 <用户名>/github-groups-config，读到远端分组', async ({ extension }) => {
+    const TOKEN = `github_pat_${'r'.repeat(82)}`
+    const PASS = 'seven quiet harbours at dawn'
+    const encText = serializeTokenFile(await encryptToken(TOKEN, PASS))
+    const groupsText = JSON.stringify({
+      format: 'github-repository-groups',
+      version: 2,
+      owners: { 'octo-user': { groups: [{ id: 'remote01', name: 'Remote' }], assign: {} } }
+    })
+    const options = extension.page
+    await options.context().route('https://api.github.com/**', async route => {
+      const request = route.request()
+      const url = new URL(request.url())
+      const json = (status: number, body: unknown) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+      const auth = request.headers()['authorization'] ?? null
+      const file = (text: string, sha: string) =>
+        json(200, { type: 'file', encoding: 'base64', sha, content: Buffer.from(text, 'utf8').toString('base64') })
+      if (url.pathname === '/user') return auth ? json(200, { login: 'octo-user' }) : json(401, { message: 'Requires authentication' })
+      if (url.pathname === '/repos/octo-user/github-groups-config')
+        return json(200, { private: false, default_branch: 'main', size: 1, ...(auth ? { permissions: { push: true } } : {}) })
+      if (url.pathname === '/repos/octo-user/github-groups-config/branches/main') return json(200, { name: 'main' })
+      if (url.pathname === '/repos/octo-user/github-groups-config/contents/token.enc.json' && request.method() === 'GET')
+        return file(encText, 'encsha')
+      if (url.pathname === '/repos/octo-user/github-groups-config/contents/groups.json' && request.method() === 'GET')
+        return file(groupsText, 'groupssha')
+      return json(404, { message: 'Not Found' })
+    })
+
+    await options.goto(options.url().replace(/[^/]*$/, 'options.html#groups'))
+    const restore = options.locator('[data-test="groups-restore"]')
+    await restore.locator('[data-test="groups-restore-open"]').click()
+    await restore.locator('input[data-test="groups-restore-who"]').fill('octo-user')
+    await expect(restore.locator('[data-test="groups-restore-target"]')).toContainText('octo-user/github-groups-config')
+    await restore.locator('input[data-test="groups-restore-pass"]').fill('not the right passphrase')
+    await restore.locator('[data-test="groups-restore-go"]').click()
+    await expect(restore.locator('[data-test="groups-restore-msg"]')).toContainText('Wrong passphrase', { timeout: 15_000 })
+    await expect(restore.locator('[data-test="groups-restore-msg"]')).not.toHaveClass(/hint-danger/)
+    await restore.locator('input[data-test="groups-restore-pass"]').fill(PASS)
+    await restore.locator('[data-test="groups-restore-go"]').click()
+    await expect(restore).toBeHidden({ timeout: 15_000 })
+    await expect(options.locator('[data-test="groups-sync-status"]')).toBeVisible()
+    await expect(options.locator('[data-test="groups-usage"]')).toContainText('1 accounts · 1 groups', { timeout: 15_000 })
+    const state = await options.evaluate(async () => {
+      const { chrome } = globalThis as unknown as {
+        chrome: {
+          storage: {
+            local: { get(k: string): Promise<Record<string, unknown>> }
+            sync: { get(k: string): Promise<Record<string, unknown>> }
+          }
+        }
+      }
+      return {
+        token: (await chrome.storage.local.get('groupsToken')).groupsToken,
+        storage: (await chrome.storage.sync.get('groupsStorage')).groupsStorage
+      }
+    })
+    expect(state.token).toBe(TOKEN)
+    expect(state.storage).toMatchObject({ backend: 'config-repo', repo: 'octo-user/github-groups-config' })
   })
 
   test('新版仓库页 /repos（React 列表、混合多个所有者）：挂载分组视图；他人存储库按全名、自己的按 ID 存在登录帐户名下；搜索、侧栏重绘后跟随', async ({
