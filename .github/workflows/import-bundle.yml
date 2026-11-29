@@ -1,0 +1,25 @@
+name: import-bundle
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Import bundle
+        run: |
+          git config user.name github-plus
+          git config user.email github-plus@localhost
+          git fetch origin main feat/repo-groups
+          git bundle verify ./groups-6.bundle
+          git fetch ./groups-6.bundle HEAD:refs/heads/groups6-tmp
+          git push origin groups6-tmp:feat/repo-groups
+          git checkout -B main origin/main
+          git merge --no-edit groups6-tmp -m "合并 feat/repo-groups：登录可用自己的 GitHub App"
+          git push origin main
+          git log --oneline -3 main
