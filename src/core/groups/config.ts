@@ -7,6 +7,7 @@
  */
 import { storage } from 'wxt/utils/storage'
 import { githubTokenItem } from '../../shared/github-api'
+import { readAppToken } from './app-auth'
 import { normalizeGroupsToken } from './repos'
 
 export interface GroupsConfig {
@@ -98,9 +99,11 @@ export async function setGroupsPrefs(patch: Partial<GroupsPrefs>): Promise<Group
   return next
 }
 
-/** 读取分组用的令牌：分组自己的，没有时用下载次数处的；都没有、写法不符时为空串 */
+/** 读取分组用的令牌：「用 GitHub 登录」优先，其次分组自己的，再其次下载次数处的；都没有、写法不符时为空串 */
 export async function readGroupsToken(): Promise<string> {
   try {
+    const app = await readAppToken().catch(() => '')
+    if (app) return app
     const own = normalizeGroupsToken(String(await groupsTokenItem.getValue()))
     if (own) return own
     return normalizeGroupsToken(String(await githubTokenItem.getValue())) ?? ''

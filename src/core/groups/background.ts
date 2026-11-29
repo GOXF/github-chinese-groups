@@ -22,6 +22,7 @@ import {
   type RepoSettingsPayload,
   type ReposResponse
 } from './messages'
+import { groupsAppAuthItem } from './app-auth'
 import { parseImport } from './model'
 import { createRepoSyncEngine, type EngineResult, type RepoSyncEngine } from './repo-sync'
 import type { StorageAreaLike } from './sync-store'
@@ -238,6 +239,8 @@ export function registerGroupsBackground(): void {
   browser.runtime.onStartup?.addListener(() => void engine.resume().catch(() => undefined))
   // 填了（换了）令牌：待写的改动马上试一次
   groupsTokenItem.watch(() => engine.kick())
+  // 用 GitHub 登录 / 退出：同上
+  groupsAppAuthItem.watch(() => engine.kick())
   // 在 github.com 上识别到（换了）登录名：仓库栏留空时目标随之确定
   githubLoginItem.watch(() => engine.kick())
 
