@@ -2,9 +2,9 @@ name: 安全扫描
 
 on:
   push:
-    branches: [main]
+    branches: [main, goxf]
   pull_request:
-    branches: [main]
+    branches: [main, goxf]
   schedule:
     - cron: '26 19 * * 1'
   workflow_dispatch:
