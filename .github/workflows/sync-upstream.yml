@@ -68,6 +68,7 @@ jobs:
         if: steps.up.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ secrets.SYNC_PAT || github.token }}
+          GH_REPO: ${{ github.repository }}
           SHA: ${{ steps.up.outputs.sha }}
         run: |
           if git merge-base --is-ancestor "upstream/${UPSTREAM_BRANCH}" HEAD; then
