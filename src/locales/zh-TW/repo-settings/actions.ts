@@ -68,9 +68,11 @@ export default {
     'Cache retention': '快取保留',
     'Cache retention limit': '快取保留期限',
     'Save default cache retention.': '儲存預設快取保留期限。',
+    'Cache retention saved.': '已儲存快取保留期限。',
     'Retention can be set up to': '保留期限最多可設為',
     'Cache size eviction limit': '快取大小清除上限',
     'Save default cache size limit': '儲存預設快取大小上限',
+    'Cache size saved.': '已儲存快取大小。',
     'Use this limit to control when cache evictions occur. Exceeding this limit will trigger evictions of the least recently used cache. Note this limit should not be used for controlling costs.':
       '使用此上限控制何時清除快取。超過此上限會清除最久未使用的快取。請注意此上限不應用於控制費用。',
     'Total cache size can be set up to': '快取總大小最多可設為',
@@ -139,6 +141,7 @@ export default {
     'Learn more about allowing other repositories to access to Actions components in this repository.':
       '瞭解如何允許其他儲存庫存取此儲存庫中的動作元件。',
     'Save access setting': '儲存存取設定',
+    'Repository actions access settings saved.': '已儲存儲存庫動作存取設定。',
 
     // 运行器列表
     'Self-hosted runners were disabled by your organization admin.': '組織管理員已停用自架執行器。',
@@ -289,6 +292,10 @@ export default {
     [/^Accessible from repositories owned by the user ['‘’"“”]?([\w.-]+)['‘’"“”]?$/, '可從使用者 $1 擁有的儲存庫存取'],
     [/^Accessible from repositories in the ['‘’"“”]?([\w.-]+)['‘’"“”]? organization$/, '可從 $1 組織中的儲存庫存取'],
     [/^Accessible from repositories in the ['‘’"“”]?([\w.-]+)['‘’"“”]? enterprise$/, '可從 $1 企業中的儲存庫存取'],
+    [
+      /^Workflows in other repositories that are owned by the user ['‘’"“”]?([\w.-]+)['‘’"“”]? can access the actions and reusable workflows in this repository\. Access is allowed only from private repositories\.$/,
+      '使用者 $1 擁有的其他儲存庫中的工作流程可以存取此儲存庫中的動作和可重複使用的工作流程。僅允許從私人儲存庫存取。'
+    ],
     [
       /^Workflows in other repositories that are part of the ['‘’"“”]?([\w.-]+)['‘’"“”]? (organization|enterprise) can access the actions and reusable workflows in this repository\. Access is allowed only from private repositories\.$/,
       (_, owner: string, kind: string) =>

@@ -53,7 +53,11 @@ export default {
     'Part of an organization? Upgrade to': '属于某个组织？升级到',
     'to enable across teams.': '以在团队中启用。',
     'Copilot Pro checkout': 'Copilot 专业版结账',
+    'GitHub Copilot Pro Checkout': 'GitHub Copilot 专业版结账',
     'Subscribe to GitHub Copilot Pro': '订阅 GitHub Copilot 专业版',
+    'Subscribe to GitHub Copilot': '订阅 GitHub Copilot',
+    'Everything in Free, plus unlimited code completions, access to current premium models, and $15/month in Copilot agentic credits.':
+      '包含免费版的全部功能，另有无限次代码补全、当前高级模型的访问权限，以及每月 15 美元的 Copilot 智能体额度。',
     'Everything in Free, plus unlimited chats and code completions, premium model access (Claude 3.7/4 and more), and 6x more premium requests.':
       '包含免费版的全部功能，另有无限次聊天和代码补全、高级模型访问权限（Claude 3.7/4 等），以及多 6 倍的高级请求。',
     'To prevent abuse, we require billing information upfront. Your 30-day free trial will automatically convert to a paid plan after the trial ends. You can cancel anytime from settings before the trial expires to avoid being billed.':
@@ -96,6 +100,7 @@ export default {
       '开源维护者、教师和学生可免费使用 GitHub Copilot。我们会根据政策每月检查资格。'
   },
   scoped: {
+    'Subscribe to': '订阅',
     // 结账页的短词与链接（signing 是账单链接说明中的链接，整句见 inline）
     Account: '帐户',
     Switch: '切换',

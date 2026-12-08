@@ -38,7 +38,10 @@ export const SKIP_TAG_RELEASE_SELECTORS: readonly string[] = [
   'svg.js-activity-overview-graph',
   // Highcharts 图表（洞察页、规则集仪表板等）：图例、坐标轴标题、提示框（foreignObject 内的 HTML）、
   // 数据点与数据系列的无障碍名称都是界面文字；重绘时引擎按插入的文本重译
-  'svg.highcharts-root'
+  'svg.highcharts-root',
+  // 社区贡献图与讨论浏览量图使用独立 SVG；只放行 GitHub 固定图表容器，用户 SVG 仍跳过
+  '#community-insights-contributions svg.viz',
+  '#discussion-page-views svg.viz'
 ]
 
 /** 通用退出标记：其内不翻译，重新进入区域也不越过 */
@@ -87,6 +90,11 @@ export const LABEL_NAME_SELECTORS: readonly string[] = [
   '.label-select-menu-item .js-label-name-html'
 ]
 
+/** 新建议题 / 子议题的标签摘要：多个标签名与剩余数量共用一段文字，不能按单个标签名处理。 */
+export const LABEL_SUMMARY_SELECTORS: readonly string[] = [
+  '[class*="pickerContentContainer__"]:has([class*="labelDotsContainer__"]) > [class*="title__"] > [class*="prc-Truncate-Truncate-"]'
+]
+
 /** 标签说明区域：经典标签的提示、React 侧栏标签链接的提示与屏幕阅读器说明、标签页列表行的说明 */
 export const LABEL_DESCRIPTION_SELECTORS: readonly string[] = [
   'tool-tip[for^="label-"]',
@@ -111,13 +119,19 @@ export const LIST_NAME_SELECTORS: readonly string[] = [
 ]
 
 /**
- * 议题类型名称区域：议题类型令牌（议题列表行、议题页标题区、侧栏、时间线）与议题页置顶标题栏里的类型名
+ * 议题类型名称区域：议题类型令牌（议题列表行、议题页标题区、侧栏、时间线）、置顶标题栏与悬浮卡片里的类型名
  * （类型由组织定义，类型名是用户内容）。处理同标签名称区域：整段是默认类型名称表（PageDictionary.issueTypes）的原文时
  * 照常翻译，其余保持原文、不记未翻译
  */
 export const ISSUE_TYPE_NAME_SELECTORS: readonly string[] = [
+  // 经典悬浮卡片（包括发行版等页面）：类型徽章紧随原生 State 组件，正文摘要仍按用户内容保护。
+  '.js-hovercard-content .State[data-view-component] + span.d-inline-flex[data-view-component]',
   '[class*="issueTypeTokenContainer__"] [class*="prc-Token-TokenTextContainer-"]',
-  '[class*="smallMetadataRow__"] > [class*="smallToken__"]'
+  '[class*="smallMetadataRow__"] > [class*="smallToken__"]',
+  // 侧栏、创建弹窗与项目面板共用的类型选择器；不依赖会被翻译的 aria-label。
+  '[role="option"][data-id^="IT_"] [data-component="ActionList.Item.Label"]',
+  // 创建弹窗中已选择的类型名（不是带说明的菜单选项）。
+  '[class*="pickerContentContainer__"]:has([class*="issueTypeDot__"]) > [class*="title__"] > [class*="prc-Truncate-Truncate-"]'
 ]
 
 /**
@@ -134,6 +148,7 @@ export const PICKED_TEXT_FIELDS: readonly (readonly [item: string, field: string
  */
 export const LABEL_SELECTORS: readonly string[] = [
   ...LABEL_NAME_SELECTORS,
+  ...LABEL_SUMMARY_SELECTORS,
   ...LABEL_DESCRIPTION_SELECTORS,
   ...LIST_NAME_SELECTORS,
   ...ISSUE_TYPE_NAME_SELECTORS
@@ -150,6 +165,8 @@ export const IGNORE_SELECTORS: readonly string[] = [
   '.markdown-body:not(#sponsors-custom-amount-message):not(.Box-body.overflow-auto):not(.f5.color-fg-muted.mt-2)',
   '.markdown-title',
   '.comment-body:not(#sponsors-custom-amount-message)',
+  // Copilot 代码块语言名不属于界面操作；Code 等名字也可能与通用词条相同。
+  'figure[aria-labelledby] > div[class*="header__"] > span[class*="languageName__"]',
 
   // 代码与差异
   ...CODE_CONTAINER_SELECTORS,
@@ -382,7 +399,26 @@ export const PLACEHOLDER_LIST_SELECTOR = [
 ].join(', ')
 
 /** 占位段落所在的区域根：经典评论框（.js-previewable-comment-form）的预览区 .comment-body.markdown-body.js-preview-body */
-export const CLASSIC_PREVIEW_SELECTOR = '.js-preview-body'
+export const ADVISORY_DESCRIPTION_HINT_SELECTOR =
+  'form#new_repository_advisory :is(#description-summary, #description-details, #description-proof_of_concept, #description-impact).markdown-body.note'
+
+/** 这些段落由 GitHub 表单生成，不是公告作者填写的 Markdown。 */
+export const ADVISORY_DESCRIPTION_HINTS: Readonly<Record<string, string>> = {
+  'description-summary': 'A short summary of the problem. Make the impact and severity as clear as possible.',
+  'description-details':
+    'Give all details on the vulnerability. Pointing to the incriminated source code is very helpful for the maintainer.',
+  'description-proof_of_concept': 'Complete instructions, including specific configuration details, to reproduce the vulnerability.',
+  'description-impact': 'What kind of vulnerability is it? Who is impacted?'
+}
+
+export const CLASSIC_PREVIEW_SELECTOR = '.js-preview-body, ' + ADVISORY_DESCRIPTION_HINT_SELECTOR
+
+/** CodeMirror 的只读占位小部件；绝不放行 cm-content 中的文件内容。 */
+export const EDITOR_CONTENT_SELECTOR =
+  '.cm-editor[data-testid="codemirror-editor"] > .cm-scroller > .cm-content[contenteditable="true"][role="textbox"]'
+export const EDITOR_PLACEHOLDER_SELECTOR =
+  EDITOR_CONTENT_SELECTOR + ' > .cm-line > span.cm-placeholder[contenteditable="false"][aria-hidden="true"]'
+export const EDITOR_PLACEHOLDER_TEXT = 'Enter file contents here'
 
 /**
  * 表单空字段：议题表单、讨论表单提交时，GitHub 在正文里给未填的字段写入 _No response_，渲染为字段标题（h3）之后、
@@ -396,6 +432,56 @@ export const FORM_BODY_SELECTOR = '.markdown-body'
 
 /** 重新进入区域的容器类：REENTRY_SELECTORS 的目标都是它的直接子元素，引擎先按类名找容器 */
 export const REENTRY_CONTAINER_CLASS = 'js-suggested-changes-blob'
+
+/** 子议题树的原生操作提示；只放行按钮关联的固定提示，不翻译整块用户标题。 */
+export const SUB_ISSUE_ACTION_TOOLTIP_SELECTOR =
+  '[role="tree"] [role="treeitem"] .PRIVATE_TreeView-item-content-text ' +
+  '[class*="actionBar__"] > button[data-component="IconButton"][aria-haspopup="true"][aria-labelledby] + ' +
+  'span[data-component="Tooltip"][popover]'
+
+/** 代码扫描将诊断界面插入代码表格；只重入警报说明，代码行仍整块跳过 */
+export const SCANNING_REENTRY_CLASS = 'code-scanning-alert-warning-message'
+export const SCANNING_TIMELINE_SELECTOR = '.code-scanning-timeline'
+export const SCANNING_REENTRY_SELECTOR = `${SCANNING_TIMELINE_SELECTOR}, .js-file-line-container aside:is(.${SCANNING_REENTRY_CLASS}, :has(> .cs-message.code-scanning-font-size-inherit))`
+
+/** 扫描工具可自定义标题；仅放行已收录的标准诊断标题与 CWE 名称。 */
+export const SCANNING_TITLE_SELECTOR =
+  'react-partial[partial-name="code-scanning-alert-show-header"] h1.text-wrap-balance > span:first-child'
+/** 警报列表标题本身被 ListView 通用忽略规则跳过；只在扫描列表页按已知名称放行。 */
+export const SCANNING_LIST_TITLE_SELECTOR =
+  '[data-listview-component="items-list"] [data-listview-item-title-container] :is(h1, h2, h3, h4, h5, h6):not(react-partial[partial-name="integration-permission-selector"] *)'
+export const SCANNING_TITLES: ReadonlySet<string> = new Set([
+  'Unpinned tag for a non-immutable Action or reusable workflow',
+  'Application backup allowed',
+  'Remote property injection',
+  'action functionality is already included by the runner: use gh release in a script step',
+  'glob: glob: Denial of Service (DoS) via incomplete traversal cancellation',
+  'minimatch: minimatch: Denial of Service via crafted glob pattern expansion',
+  'Improper Restriction of Operations within the Bounds of a Memory Buffe ...',
+  'Missing origin verification in handler',
+  'Missing origin verification in `postMessage` handler',
+  'Workflow does not contain permissions',
+  'Bad HTML filtering regexp',
+  'Incomplete multi-character sanitization',
+  'Incomplete URL substring sanitization',
+  'Replacement of a substring with itself',
+  'Incomplete regular expression for hostnames',
+  'Incomplete string escaping or encoding',
+  'DOM text reinterpreted as HTML',
+  'CWE-23 - Relative Path Traversal',
+  'CWE-770 - Allocation of Resources Without Limits or Throttling'
+])
+
+/** PR 检查列表中的已知应用检查名称；只完整匹配，不翻译任意工作流或检查名。 */
+export const PULL_CHECK_TITLE_SELECTOR = '[data-listview-component="items-list"] [data-listview-item-title-container] > h4'
+export const PULL_CHECK_TITLES: ReadonlySet<string> = new Set([
+  'Cursor Security Agent: Security Reviewer',
+  'GitHub Advanced Security',
+  'GitHub Advanced Security / CodeQL',
+  'GitHub Advanced Security / Trivy',
+  'GitHub Advanced Security / zizmor',
+  'Dependabot config file validation'
+])
 
 /**
  * 重新进入区域：忽略区域内由 GitHub 生成的界面块，照常翻译（其中再命中忽略规则的仍跳过）。

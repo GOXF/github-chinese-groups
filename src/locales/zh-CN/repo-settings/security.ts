@@ -1,4 +1,4 @@
-import { TIME_SOURCE, joinCjk, translateTime } from '../helpers'
+import { RELATIVE_SOURCE, TIME_SOURCE, joinCjk, relativeTime, translateTime } from '../helpers'
 import type { PageDictionary } from '../../../core/types'
 import { BYPASS_ACTOR_ACTIONS_RULE, DEPENDABOT_RULES_REGEXP, DEPENDABOT_RULES_SCOPED } from '../org-settings/security'
 
@@ -32,6 +32,17 @@ export default {
       '允许社区向维护者和存储库所有者私下报告潜在的安全漏洞。',
     'Learn more about private vulnerability reporting': '了解专用漏洞报告',
     'Enable private vulnerability reporting': '启用专用漏洞报告',
+    'Submission requirements': '提交要求',
+    'Require a CWE assignment': '要求分配 CWE',
+    'Require at least one CWE before submission.': '提交前至少需要分配一个 CWE。',
+    'Daily advisory limit': '每日公告数量上限',
+    'Limit how many private vulnerability reports this repository can receive per day.': '限制此存储库每天可接收的专用漏洞报告数量。',
+    'Trusted reporters': '受信任的报告者',
+    'Find a trusted reporter...': '查找受信任的报告者...',
+    'Find a trusted reporter': '查找受信任的报告者',
+    'Add trusted reporter': '添加受信任的报告者',
+    'Trusted reporter added.': '已添加受信任的报告者。',
+    'Trusted reporter removed.': '已移除受信任的报告者。',
     'Understand your dependencies.': '了解你的依赖项。',
     'Dependency Scanning': '依赖项扫描',
     'Understand the packages this repository depends on and secure its': '了解此存储库依赖的软件包并保护其',
@@ -55,6 +66,9 @@ export default {
     'Learn more about Dependabot': '了解 Dependabot',
     'Learn more about Dependabot (opens in a new tab)': '了解 Dependabot（在新标签页中打开）',
     'Receive alerts when vulnerabilities are detected in your dependencies.': '依赖项中检测到漏洞时接收警报。',
+    'Receive alerts when malware is detected in your dependencies.': '依赖项中检测到恶意软件时接收警报。',
+    'Dependabot auto-triage rules': 'Dependabot 自动分类规则',
+    'Define rules for security updates and auto-dismissals on Dependabot alerts.': '为 Dependabot 警报的安全更新和自动消除定义规则。',
     "Dependabot alerts needs the dependency graph to be enabled, so we'll turn that on too.":
       'Dependabot 警报需要启用依赖项关系图，因此会一并开启。',
     'Dependabot alerts needs the dependency graph to be enabled, so we’ll turn that on too.':
@@ -65,6 +79,7 @@ export default {
     'Automatically open dependency update pull requests by': '通过以下方式自动创建依赖项更新拉取请求',
     'configuring dependabot.yml': '配置 dependabot.yml',
     'Create dependabot.yml': '创建 dependabot.yml',
+    'Edit dependabot.yml': '编辑 dependabot.yml',
     'Receive alerts for vulnerabilities that affect your dependencies and manually generate Dependabot pull requests to resolve these vulnerabilities.':
       '接收影响依赖项的漏洞警报，并手动生成 Dependabot 拉取请求来解决这些漏洞。',
     'Configure alert notifications': '配置警报通知',
@@ -129,6 +144,20 @@ export default {
     'supported languages and frameworks': '支持的语言和框架',
     'CodeQL default configuration': 'CodeQL 默认配置',
     'These languages were detected on the default branch of this repository.': '在此存储库的默认分支上检测到这些语言。',
+    'Select one or more languages detected on the default branch for CodeQL to scan.':
+      '选择默认分支上检测到的一种或多种语言，供 CodeQL 扫描。',
+    '* These languages may require a custom build configuration for a successful setup.': '* 这些语言可能需要自定义构建配置才能成功设置。',
+    'Scan settings': '扫描设置',
+    'Adjust the CodeQL scanning strategy to suit the needs of this application': '调整 CodeQL 扫描策略以满足此应用程序的需求',
+    'Select the runner used for default setup.': '选择默认设置使用的运行器。',
+    'Select the group of CodeQL queries to run against your code': '选择要对你的代码运行的 CodeQL 查询组',
+    'Threat model': '威胁模型',
+    'Select the sources of tainted data that may pose a risk to this application.': '选择可能对此应用程序构成风险的污点数据来源。',
+    'Remote and local sources': '远程和本地来源',
+    'Remote sources': '远程来源',
+    'For applications that do not trust data from remote sources such as the network': '适用于不信任网络等远程来源数据的应用程序',
+    'For applications that do not trust data from local sources such as files or CLI commands':
+      '适用于不信任文件或 CLI 命令等本地来源数据的应用程序',
     'No CodeQL supported languages to scan in this repository': '此存储库中没有 CodeQL 支持扫描的语言',
     'CodeQL will automatically perform the first scan when it detects': 'CodeQL 在默认分支上检测到',
     'a supported language': '受支持的语言',
@@ -151,7 +180,10 @@ export default {
     'View last scan log': '查看上次扫描日志',
     'View Code Scanning alerts': '查看代码扫描警报',
     'View CodeQL configuration': '查看 CodeQL 配置',
+    'View CodeQL workflow': '查看 CodeQL 工作流',
     'Switch to advanced': '切换到高级设置',
+    'Switch to default': '切换到默认设置',
+    'Overriding an existing advanced setup': '覆盖现有高级设置',
     'Switch to a CodeQL workflow?': '切换到 CodeQL 工作流？',
     'To switch to a workflow-based configuration, we must disable CodeQL first. CodeQL will stop analyzing code and resume once a valid workflow file is committed to the repository.':
       '要切换到基于工作流的配置，须先禁用 CodeQL。CodeQL 将停止分析代码，待有效的工作流文件提交到存储库后恢复。',
@@ -258,6 +290,8 @@ export default {
     'Scan for generic passwords': '扫描通用密码',
     'New pattern': '新建模式',
     'Default setup': '默认设置',
+    'Advanced setup': '高级设置',
+    'advanced setup': '高级设置',
     'Set up': '设置',
     Advanced: '高级',
     'Query suites': '查询套件',
@@ -302,10 +336,17 @@ export default {
     ...DEPENDABOT_RULES_SCOPED,
     // 「Dismiss alerts」的期限选项（组织设置由 moderation.ts 收录，不放进共用常量）
     Indefinitely: '无限期',
+    // CodeQL 默认设置说明中的文档链接，整句见 inline；技术配置值不作翻译。
+    'require a custom build configuration': '需要自定义构建配置',
+    'group of CodeQL queries': 'CodeQL 查询组',
+    'tainted data': '污点数据',
     // Dependabot 运行器类型：说明中的链接文字（整句见 inline）、编辑对话框的字段（同组织设置）
     'runner type': '运行器类型',
     'Runner label': '运行器标签',
-    'Runner group name': '运行器组名称'
+    'Runner group name': '运行器组名称',
+    // Dependabot 筛选规则的帮助说明：查询运算符保留原文，解释文字翻译。
+    'CVE exploitation likelihood. >n, <n, >=n, <=n, where n is a number from 0.0 to 1.0':
+      'CVE 被利用的可能性。>n、<n、>=n、<=n，其中 n 是 0.0 到 1.0 之间的数字'
   },
   regexp: [
     // 代码扫描：上次扫描 / 下次扫描时间
@@ -318,9 +359,34 @@ export default {
     // 绕过列表每行菜单按钮的读屏名称：「<名称> Bypass actor actions」（与组织设置共用）
     BYPASS_ACTOR_ACTIONS_RULE,
     // Dependabot 规则（与组织设置共用）；「Managed by <组织>」由 rulesets.ts 收录
-    ...DEPENDABOT_RULES_REGEXP
+    ...DEPENDABOT_RULES_REGEXP,
+    // 专用漏洞报告：动态计数和移除按钮中的用户名照原文保留。
+    [
+      /^([\d,]+) trusted reporters?(?: \(([\d,]+) selected\))?$/,
+      (_, count: string, selected: string | undefined) => `${count} 个受信任的报告者${selected ? `（已选择 ${selected} 个）` : ''}`
+    ],
+    [/^Remove ([\w-]+) from trusted reporters$/, '将 $1 从受信任的报告者中移除'],
+    [
+      new RegExp(`^Added (less than a minute ago|${RELATIVE_SOURCE})$`),
+      (_, time: string) =>
+        joinCjk('添加于', time === 'less than a minute ago' ? joinCjk('不到', relativeTime(-1, 'minute')) : translateTime(time))
+    ]
   ],
   inline: [
+    ['Added {}', '添加于{}'],
+    // 切换默认设置的警告：依次保留加粗的时间组件、高级设置链接及默认设置的斜体强调。
+    [
+      'The last CodeQL analysis was {} via an {}. If you continue, {} setup will disable the advanced setup.',
+      '上次 CodeQL 分析于{}通过{}运行。如果继续，{}设置将禁用高级设置。'
+    ],
+    // CodeQL 默认设置的真实宿主是带文档链接的 span，保留链接节点及其目标。
+    ['* These languages may {} for a successful setup.', '* 这些语言可能{}才能成功设置。'],
+    ['Select the {} to run against your code', '选择要对你的代码运行的 {}'],
+    ['Select the sources of {} that may pose a risk to this application.', '选择可能对此应用程序构成风险的{}来源。'],
+    [
+      'Automatically open pull requests for alerts with a patch. For advanced configuration, disable this setting and use {}.',
+      '自动为有可用补丁的警报创建拉取请求。如需高级配置，请禁用此设置并使用{}。'
+    ],
     // Dependabot 运行器类型：「Select the <a>runner type</a> used by …」「The <code>dependabot</code> label is used by default. …」
     ['Select the {} used by Dependabot for scans, versions and security updates.', '选择 Dependabot 用于扫描、版本更新和安全更新的{}。'],
     ['The {} label is used by default. Learn how to {}.', '默认使用 {} 标签。了解如何{}。']

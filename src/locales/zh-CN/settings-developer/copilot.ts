@@ -65,6 +65,17 @@ function enterpriseOwner(name: string): string {
  */
 export default {
   static: {
+    // 云端沙盒超额使用策略
+    'Cloud Sandbox paid usage': '云端沙盒付费使用量',
+    'When enabled, you will be charged for Cloud Sandbox usage that exceeds your included usage.':
+      '启用后，超出包含使用量的云端沙盒使用量将会收费。',
+    'Set a budget to control your maximum spend.': '设置预算以控制最高支出。',
+    'When enabled, you will be charged for Cloud Sandbox usage that exceeds your included usage. Set a budget to control your maximum spend.':
+      '启用后，超出包含使用量的云端沙盒使用量将会收费。设置预算以控制最高支出。',
+    'You will be charged for Cloud Sandbox usage that exceeds your included usage.': '超出包含使用量的云端沙盒使用量将会收费。',
+    'You cannot use Cloud Sandbox beyond your included usage.': '无法在超出包含使用量后继续使用云端沙盒。',
+    'Overage policy updated successfully.': '超额使用策略已更新。',
+    'More editors': '更多编辑器',
     // 计划状态
     'You are using Copilot for free': '你正在免费使用 Copilot',
     'Responses are limited to 2,000 code completions and 50 chat messages per month.': '每月限 2,000 次代码补全和 50 条聊天消息。',

@@ -7,6 +7,17 @@ const LINE_SOURCE = '[LR+-]?\\d+'
 const RESOURCE: Readonly<Record<string, string>> = { alert: '警示', finding: '發現項目' }
 const RESOURCE_SOURCE = Object.keys(RESOURCE).join('|')
 
+/** 新警报摘要仅接受 GitHub 的原生安全严重性等级。 */
+const SECURITY_SEVERITY: Readonly<Record<string, string>> = {
+  critical: '重大嚴重性',
+  high: '高嚴重性',
+  moderate: '中嚴重性',
+  medium: '中嚴重性',
+  low: '低嚴重性',
+  unknown: '未知嚴重性'
+}
+const SECURITY_SEVERITY_SOURCE = Object.keys(SECURITY_SEVERITY).join('|')
+
 /** 解除原因（与 code 词典机密推送保护的「誤報」「用於測試」同译） */
 const RESOLUTION: Readonly<Record<string, string>> = {
   'false positive': '誤報',
@@ -28,6 +39,14 @@ function reasonPrefix(reason: string | undefined): string {
  */
 export default {
   static: {
+    'What was wrong with this review?': '這次審查有什麼問題？',
+    "Shouldn't need a closer look": '不需要進一步檢查',
+    'Shouldn’t need a closer look': '不需要進一步檢查',
+    'Comment is too verbose': '留言過於冗長',
+    'Something else': '其他問題',
+    'No repositories match': '沒有符合的儲存庫',
+    "Please follow this repository's": '請遵守此儲存庫的',
+    'Please follow this repository’s': '請遵守此儲存庫的',
     // 提交审查
     'Review changes': '審查變更',
     'Submit review': '送出審查',
@@ -88,6 +107,7 @@ export default {
     'Changing the line number of a comment with a suggested change is not supported.': '不支援變更含有建議變更的留言行號。',
 
     // 审查讨论串
+    'No unresolved feedback': '沒有未解決的意見回饋',
     'Resolve conversation': '解決對話',
     Resolve: '解決',
     'Unresolve conversation': '取消解決對話',
@@ -253,6 +273,18 @@ export default {
     'from the batch.': '從批次中移除。'
   },
   regexp: [
+    // 概述页审查与安全反馈摘要，数量随面板更新。
+    [
+      /^(\d[\d,]*) reviews? recorded(?:\. (Expand|Collapse) approvals)?$/,
+      (_, count, action) => `已記錄 ${count} 個審查${action ? `。${action === 'Expand' ? '展開' : '摺疊'}核准` : ''}`
+    ],
+    [
+      new RegExp(
+        `^(— )?(\\d[\\d,]*) new alerts? including (\\d[\\d,]*) (${SECURITY_SEVERITY_SOURCE}) severity security vulnerabilit(?:y|ies)$`
+      ),
+      (_, prefix, alerts, vulnerabilities, severity) =>
+        `${prefix ?? ''}${alerts} 個新警示包含 ${vulnerabilities} 個${SECURITY_SEVERITY[severity]}安全性弱點`
+    ],
     // 待处理的留言数（pending review comments 按术语表作「待處理」，与 common-ui 的 Pending 徽章一致）
     [/^(\d+) pending comments?$/, '$1 則待處理的留言'],
     // 行留言表单：Comment on line R12 / Commenting on lines +12 to +14（与 commits 词典的「對第 N 行留言」同一写法）

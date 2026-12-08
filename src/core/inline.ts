@@ -19,6 +19,7 @@
  * 同一轮里同一节点不论经过几条路径都只取一次。全角标点两侧的空白见 fit.ts。
  */
 import { COMMENT_NODE, ELEMENT_NODE, isTextNode, textRun } from './dom'
+import type { BilingualTextOptions } from './bilingual'
 import { MAX_SENTENCE_CHILDREN, MAX_SENTENCE_KEY, NUM_SLOT, SLOT, sentenceKey, splitTemplate } from './inline-key'
 import { normalizeText, withLeading, withTrailing } from './matcher'
 import { CONTESTED, type Contested, type RecordStore } from './records'
@@ -373,8 +374,10 @@ export interface InlineHost {
   textSource(node: Text): string | Contested
   /** 翻译原始文本并保留首尾空白；未命中返回 undefined */
   translate(source: string): string | undefined
-  /** 译文的写入值：去掉紧邻全角标点一侧的空白（见 fit.ts） */
-  fit(node: Text, translated: string): string
+  /** 写入正文译文：保持节点原文记录，按对照模式展示并处理全角标点边界 */
+  writeTranslation(node: Text, source: string, translated: string, options?: BilingualTextOptions): void
+  /** 包括槽位在内的真实原文，供复杂句悬停对照 */
+  sourceTextOf(element: Element): string
   /** 按已取得的原文处理文本组；collect 为 false 时不记未翻译 */
   applyRun(run: readonly Text[], sources: readonly (string | Contested)[], collect: boolean): void
   /** 记录整句未翻译：nodes 为句中全部文本节点（记在第一个上），任一节点不可收集时整句不记 */
@@ -483,10 +486,15 @@ export function createInlineFragments(host: InlineHost): InlineFragments {
     const translated = host.translate(raw)
     const segments = translated === undefined ? undefined : splitByKeys(translated, keys)
     if (segments?.every((segment, i) => groups[i]!.length > 0 || !NON_SPACE_RE.test(segment))) {
+      const getHoverSource = (): string =>
+        spanTexts(span)
+          .map(node => records.peekText(node))
+          .join('')
+      const hoverSource = getHoverSource()
       groups.forEach((group, i) =>
         group.forEach((node, j) => {
           kbdNodes.add(node)
-          records.writeText(node, sources[i]![j]!, j === 0 ? host.fit(node, segments[i]!) : '')
+          host.writeTranslation(node, sources[i]![j]!, j === 0 ? segments[i]! : '', { hoverSource, getHoverSource, forceHover: true })
         })
       )
       return
@@ -519,11 +527,14 @@ export function createInlineFragments(host: InlineHost): InlineFragments {
    * 槽位两侧的空白按译文；原文与该段都只有空白的组照常处理（保持原文，紧邻全角标点时置空，见 fit.ts）
    */
   function writeSentence(
+    parent: Element,
     groups: readonly (readonly Text[])[],
     sources: readonly (readonly string[])[],
     texts: readonly string[],
     segments: readonly string[]
   ): void {
+    const getHoverSource = (): string => host.sourceTextOf(parent)
+    const hoverSource = getHoverSource()
     const last = groups.length - 1
     groups.forEach((group, i) => {
       if (!NON_SPACE_RE.test(texts[i]!) && !NON_SPACE_RE.test(segments[i]!)) {
@@ -536,7 +547,7 @@ export function createInlineFragments(host: InlineHost): InlineFragments {
       if (i === last) value = withTrailing(texts[i]!, value.trimEnd())
       group.forEach((node, j) => {
         sentenceNodes.add(node)
-        records.writeText(node, sources[i]![j]!, j === 0 ? host.fit(node, value) : '')
+        host.writeTranslation(node, sources[i]![j]!, j === 0 ? value : '', { hoverSource, getHoverSource, host: parent, forceHover: true })
       })
     })
   }
@@ -598,7 +609,7 @@ export function createInlineFragments(host: InlineHost): InlineFragments {
     const texts = sources.map(group => group.join(''))
     const segments = matchSentence(sentence, texts)
     if (segments) {
-      writeSentence(groups, sources, texts, segments)
+      writeSentence(parent, groups, sources, texts, segments)
       activeHosts.add(parent)
       return true
     }

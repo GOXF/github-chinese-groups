@@ -7,12 +7,14 @@ import type { PageDictionary, PageKey } from '../../../src/core/types'
 import common from '../../../src/locales/zh-CN/common'
 import commonUi from '../../../src/locales/zh-CN/common-ui'
 import newDictionary from '../../../src/locales/zh-CN/new'
+import newTwDictionary from '../../../src/locales/zh-TW/new'
 import plansDictionary from '../../../src/locales/zh-CN/new/plans'
 import repoSettings from '../../../src/locales/zh-CN/repo-settings'
 import settingsPlans from '../../../src/locales/zh-CN/settings-account/plans'
 
 const newPages: PageDictionary = newDictionary
 const matcher = createMatcher([['new', newPages]])
+const twMatcher = createMatcher([['new', newTwDictionary]])
 /** 含通用词典与 settings-account 的计划词条，与实际页面一致：通用字段、计划比较表的共用说明由它们翻译 */
 const fullMatcher = createMatcher([
   ['common', common],
@@ -206,6 +208,19 @@ const REGEXP_CASES: readonly RegExpCase[] = [
       ['Updating branches and 1 commit author...', '正在更新分支和 1 个提交作者...']
     ],
     misses: ['Updating branches and commit authors…']
+  },
+  {
+    hits: [
+      [
+        "Failed to clone source: Clone error: Cloning into bare repository './git-data/source.git'... fatal: unable to access 'https://git.example.org/code/git/': Could not resolve host: git.example.org **This could be due to IP allowlisting on the source.**",
+        '无法克隆源存储库：克隆错误：正在克隆到裸存储库“./git-data/source.git”... 严重错误：无法访问“https://git.example.org/code/git/”：无法解析主机：git.example.org。这可能是源站 IP 允许列表造成的。'
+      ],
+      [
+        'Job: "clone-and-push" Step: "Clone Source": Failed to clone source: Clone error: Cloning into bare repository \'./git-data/source.git\'... fatal: unable to access \'https://git.example.org/code/git/\': Could not resolve host: git.example.org',
+        '作业“clone-and-push”步骤“Clone Source”：无法克隆源存储库：克隆错误：正在克隆到裸存储库“./git-data/source.git”... 严重错误：无法访问“https://git.example.org/code/git/”：无法解析主机：git.example.org。这可能是源站 IP 允许列表造成的。'
+      ]
+    ],
+    misses: ['Failed to clone source: Clone error: permission denied']
   },
   {
     hits: [
@@ -408,9 +423,16 @@ describe('new 静态词条', () => {
     ["A license tells others what they can and can't do with your code.", '许可证说明他人可以和不可以用你的代码做什么。'],
     ['Create repository', '创建存储库'],
     ['Checking availability...', '正在检查可用性...'],
+    ["Couldn't check availability", '无法检查可用性'],
+    ['Members of that org can not create public repositories.', '该组织的成员不能创建公共存储库。'],
     ['Fetching templates...', '正在获取模板...'],
     ['Fetching templates…', '正在获取模板…'],
     ['Import your project to GitHub', '将你的项目导入到 GitHub'],
+    ['URL must not be blank', 'URL 不能为空'],
+    ['URL must be valid', 'URL 必须有效'],
+    ['We found an error during import', '导入过程中发生错误'],
+    ['We recommend restarting the import process, but if you are still having trouble', '我们建议重新开始导入流程；如果仍遇到问题'],
+    ['Error Details', '错误详情'],
     ['Begin import', '开始导入'],
     ['Create a new fork', '创建新复刻'],
     ['Create fork', '创建复刻'],
@@ -435,6 +457,23 @@ describe('new 静态词条', () => {
     ]
   ])('%s → %s', (input, expected) => {
     expect(translate(input)).toBe(expected)
+  })
+
+  it('翻译导入克隆失败的动态日志，同时保留路径、URL 和主机名', () => {
+    const error =
+      "Failed to clone source: Clone error: Cloning into bare repository './git-data/source.git'... fatal: unable to access 'https://git.example.org/code/git/': Could not resolve host: git.example.org **This could be due to IP allowlisting on the source.**"
+    expect(translate(error)).toBe(
+      '无法克隆源存储库：克隆错误：正在克隆到裸存储库“./git-data/source.git”... 严重错误：无法访问“https://git.example.org/code/git/”：无法解析主机：git.example.org。这可能是源站 IP 允许列表造成的。'
+    )
+
+    const jobError = 'Job: "clone-and-push" Step: "Clone Source": ' + error
+    expect(translate(jobError)).toBe(
+      '作业“clone-and-push”步骤“Clone Source”：无法克隆源存储库：克隆错误：正在克隆到裸存储库“./git-data/source.git”... 严重错误：无法访问“https://git.example.org/code/git/”：无法解析主机：git.example.org。这可能是源站 IP 允许列表造成的。'
+    )
+    expect(twMatcher.translate(error, ['common', 'new'])).toBe(
+      '無法複製來源儲存庫：複製錯誤：正在複製到裸儲存庫「./git-data/source.git」... 嚴重錯誤：無法存取「https://git.example.org/code/git/」：無法解析主機：git.example.org。這可能是來源 IP 允許清單造成的。'
+    )
+    expect(translate('Failed to clone source: Clone error: permission denied')).toBeUndefined()
   })
 
   it('日期与数字两侧加空格，缩写括号用半角', () => {

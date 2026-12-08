@@ -42,13 +42,15 @@
     readonly help?: MessageKey
   }
 
-  /** 总开关在弹出页顶部，这里不重复；时间本地化、翻译标题随汉化 */
+  /** 总开关在弹出页顶部，这里不重复；中英对照、时间本地化、翻译标题随汉化 */
   const OPTIONS: readonly ToggleOption[] = [
     { key: 'translation', label: 'translation' },
+    { key: 'bilingual', label: 'bilingual', requires: 'translation' },
     { key: 'translateTime', label: 'translateTime', requires: 'translation' },
     { key: 'translateTitle', label: 'translateTitle', requires: 'translation' },
     { key: 'accelerate', label: 'accelerate' },
     { key: 'purifySearch', label: 'purifySearch' },
+    { key: 'searchDropdownOptimization', label: 'searchDropdownOptimization' },
     { key: 'autoLoad', label: 'autoLoad' },
     { key: 'imagePreview', label: 'imagePreview' },
     { key: 'downloadCount', label: 'downloadCount' },
@@ -80,7 +82,7 @@
 <style scoped>
   /*
  * 两列并排：开关多，一行一个时弹出页过长。开启的描主题色边、浅主题色底。
- * 标签区约 81px（弹出页 300px）：中文标签最长 6 字，一行放得下；英文标签多数折成两行，同一行的格子等高
+ * 标签区约 81px（弹出页 330px）：中文标签最长 6 字，一行放得下；英文标签多数折成两行，同一行的格子等高
  */
   .toggle-grid {
     display: grid;

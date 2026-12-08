@@ -16,6 +16,12 @@ export default {
     ]
   ],
   static: {
+    'Checking if the dog ate your approvals...': '正在检查是不是狗狗吃掉了你的批准...',
+    'Checking if the dog ate your approvals…': '正在检查是不是狗狗吃掉了你的批准…',
+    'Convincing the merge conflicts to work it out...': '正在说服合并冲突自行解决...',
+    'Convincing the merge conflicts to work it out…': '正在说服合并冲突自行解决…',
+    'Garbage collecting stale opinions...': '正在清理过时的意见...',
+    'Garbage collecting stale opinions…': '正在清理过时的意见…',
     // 功能预览
     'Try the new pull requests Overview page!': '试用新的拉取请求概述页面！',
     'Focus on what matters most and take action with confidence.': '专注于最重要的事项并从容采取行动。',
@@ -51,6 +57,7 @@ export default {
     'No comments available': '无可用评论',
     'No checks have been reported for this pull request yet.': '此拉取请求尚未报告任何检查。',
     // 代码扫描摘要；计数由相邻节点提供
+    'No new alerts in code changed by this pull request': '此拉取请求更改的代码中没有新警报',
     'No new alerts in code changed by this pull request,': '此拉取请求更改的代码中没有新警报，',
     'other unresolved': '项其他未解决警报',
     '(since this pull request was created)': '（自此拉取请求创建以来）',
@@ -59,6 +66,7 @@ export default {
     // 概述页活动筛选器标题和辅助标签含有完整时间范围
     'Activity (since this pull request was created)': '活动（自拉取请求创建以来）',
     'Activity (since you last interacted)': '活动（自你上次互动以来）',
+    'Activity (since marked ready for review)': '活动（自标记为可供审查以来）',
     'Filter activity: Since this pull request was created': '筛选活动：自拉取请求创建以来',
     'Filter activity: Since you last interacted': '筛选活动：自你上次交互以来',
     // 连接两个分句的 - 译作——
@@ -67,6 +75,8 @@ export default {
     'Unresolved comments must be resolved': '必须解决所有未解决的评论',
     'Resolve all comments before merging.': '合并前请解决所有评论。',
     'Request another approving review before this can merge.': '还需要再获得一个批准审查才能合并。',
+    'Request another review before this can merge.': '合并前请再次请求审查。',
+    'No security issues detected': '未检测到安全问题',
     'Update your branch with the base branch before merging.': '合并前请使用基础分支更新你的分支。',
     'Update your branch with the base branch when convenient.': '方便时请使用基础分支更新你的分支。',
 
@@ -108,8 +118,24 @@ export default {
     // 活动摘要
     'Additional activity actions': '更多活动操作',
     'No new activity': '暂无新活动',
+    "Deserializing your pull request's destiny.": '正在解码你的拉取请求的命运。',
+    'Deserializing your pull request’s destiny.': '正在解码你的拉取请求的命运。',
+    "Deserializing your pull request's destiny...": '正在解码你的拉取请求的命运...',
+    'Deserializing your pull request’s destiny...': '正在解码你的拉取请求的命运...',
+    "Deserializing your pull request's destiny…": '正在解码你的拉取请求的命运…',
+    'Deserializing your pull request’s destiny…': '正在解码你的拉取请求的命运…',
+    'Traversing the commit graph...': '正在遍历提交图...',
+    'Traversing the commit graph…': '正在遍历提交图…',
     'Gathering the council of rubber ducks...': '正在召集橡皮鸭顾问团...',
     'Gathering the council of rubber ducks…': '正在召集橡皮鸭顾问团…',
+    'Checking if your PR is in another castle...': '正在检查你的 PR 是否在另一座城堡...',
+    'Checking if your PR is in another castle…': '正在检查你的 PR 是否在另一座城堡…',
+    'Consulting the commit council...': '正在征询提交顾问团...',
+    'Consulting the commit council…': '正在征询提交顾问团…',
+    'Reticulating CI pipelines...': '正在梳理 CI 流水线...',
+    'Reticulating CI pipelines…': '正在梳理 CI 流水线…',
+    'One does not simply merge into main...': '合并到 main 可没那么简单...',
+    'One does not simply merge into main…': '合并到 main 可没那么简单…',
     'Checking whether that test is flaky or just dramatic..': '正在检查这个测试是不稳定还是只是在闹脾气..',
     'Checking whether that test is flaky or just dramatic...': '正在检查这个测试是不稳定还是只是在闹脾气...',
     'Checking whether that test is flaky or just dramatic…': '正在检查这个测试是不稳定还是只是在闹脾气…',
@@ -154,6 +180,35 @@ export default {
     'Copilot couldn’t regenerate this summary. The previous summary is shown.': 'Copilot 无法重新生成此摘要。显示的是之前的摘要。'
   },
   scoped: {
+    'since your last review': '自你上次审查以来',
+    'Activity (since your last review)': '活动（自你上次审查以来）',
+    'Searching for the missing semicolon...': '正在寻找丢失的分号...',
+    'Searching for the missing semicolon…': '正在寻找丢失的分号…',
+    "These are not the commits you're looking for...": '这些不是你要找的提交...',
+    'These are not the commits you’re looking for...': '这些不是你要找的提交...',
+    "These are not the commits you're looking for…": '这些不是你要找的提交…',
+    'These are not the commits you’re looking for…': '这些不是你要找的提交…',
+    'Reading between the diffs...': '正在细读差异...',
+    'Reading between the diffs…': '正在细读差异…',
+    'Asking git log --oneline for the meaning of life...': '正在向 git log --oneline 询问生命的意义...',
+    'Asking git log --oneline for the meaning of life…': '正在向 git log --oneline 询问生命的意义…',
+    '(actions)': '（操作）',
+    '(pull_request)': '（拉取请求）',
+    'No findings': '未发现问题',
+    'There are no findings for this pull request': '此拉取请求未发现问题',
+    'No findings need your attention': '没有需要你关注的问题',
+    'There are no higher-severity findings for this pull request.': '此拉取请求中没有较高严重性的问题。',
+    'View other findings': '查看其他问题',
+    'Lower-severity': '较低严重性',
+    'Agentic Commands': '智能体命令',
+    'PR Specification Reviewer': 'PR 规范审查者',
+    'This finding has been addressed': '此发现已处理',
+    "This finding won't be addressed": '不会处理此发现',
+    'This finding is incorrect or unhelpful': '此发现不正确或没有帮助',
+    'May degrade maintainability or performance': '可能降低可维护性或性能',
+    'Not ready to approve': '尚不能批准',
+    'Block author': '阻止作者',
+    unresolved: '未解决',
     // 功能预览
     'Try Overview': '试用概述',
     'Not now': '暂不',
@@ -233,8 +288,35 @@ export default {
     'Failed to load comments': '加载评论失败',
     'refresh the page': '刷新页面'
   },
+  contextual: [
+    // 仅翻译通用状态说明与用户明确指定的 Cursor 检查名称，保留分隔符。
+    [
+      '[class*="titleDescription__"]',
+      {
+        '— No new alerts in code changed by this pull request': '— 此拉取请求更改的代码中没有新警报',
+        '— Supply chain scan completed': '— 供应链扫描已完成',
+        '— Security review completed': '— 安全审查已完成',
+        '— Waiting for status to be reported': '— 正在等待状态上报',
+        '— No security issues detected': '— 未检测到安全问题',
+        '— No secrets detected ✅': '— 未检测到机密 ✅',
+        '— All CLA requirements met.': '— 已满足所有 CLA 要求。',
+        '— Contributor License Agreement is not agreed yet.': '— 尚未同意贡献者许可协议。',
+        '— Cursor Security Agent: Security Reviewer': '— Cursor 安全智能体：安全审查者'
+      }
+    ]
+  ],
   regexp: [
+    // GitHub 的活动加载提示存在直引号与弯引号变体，按完整固定句匹配。
+    [/^Checking whether ["“”'‘’]works on my machine["“”'‘’] applies here(\.{2,3}|…)$/, '正在检查“在我机器上能运行”是否适用于此$1'],
+    [/^last updated ([\d,]+) threads?$/, '最近更新了 $1 个线程'],
+    [
+      /^([\d,]+) (?:unresolved(?: comments?)?|open comments?)(?:\. (Collapse|Expand) comments)?$/,
+      (_, count, action) => `${count} 条未解决的评论${action ? `。${action === 'Collapse' ? '折叠' : '展开'}评论` : ''}`
+    ],
     // 迷你合并状态
+    [/^(\d[\d,]*) approvals? received$/, '已获得 $1 个批准'],
+    [/^(\d[\d,]*) resolved comments?$/, '$1 条已解决的评论'],
+    [/^\(([\d,]+) comments?\)$/, '（$1 条评论）'],
     [/^(\d+) of (\d+) approvals$/, '$1/$2 个批准'],
     [/^(\d+) of (\d+) required approvals received$/, '已获得 $1/$2 个必需的批准'],
     [/^(\d+) of (\d+) reviews approved$/, '$1/$2 个审查已批准'],

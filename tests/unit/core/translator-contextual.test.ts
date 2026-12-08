@@ -74,6 +74,43 @@ describe('matcher：区域词条', () => {
 })
 
 describe('translator：区域词条', () => {
+  it('停用时一并还原尚未处理断连变动的区域文字', () => {
+    const t = start('<span class="ui" id="detached">React</span>', [['common', { contextual: [['.ui', { React: '添加反应' }]] }]])
+    const element = document.getElementById('detached')!
+    expect(element.textContent).toBe('添加反应')
+    element.remove()
+    t.stop()
+    expect(element.textContent).toBe('React')
+  })
+
+  it('已译节点断开后再插入代码区时保持原文', async () => {
+    start('<main><span class="ui" id="moved">React</span></main><pre></pre>', [
+      ['common', { contextual: [['.ui', { React: '添加反应' }]] }]
+    ])
+    const element = document.getElementById('moved')!
+    expect(element.textContent).toBe('添加反应')
+    element.remove()
+    await settle()
+    expect(element.textContent).toBe('React')
+    document.querySelector('pre')!.append(element)
+    await settle()
+    expect(element.textContent).toBe('React')
+  })
+
+  it('已译区域文字被拼成完整词条后，不被旧单节点命中覆盖', async () => {
+    const t = start('<span class="ui" id="sentence">React</span>', [
+      ['common', { static: { 'React docs': 'React 文档' }, contextual: [['.ui', { React: '添加反应' }]] }]
+    ])
+    const element = document.getElementById('sentence')!
+    expect(element.textContent).toBe('添加反应')
+    element.append(document.createTextNode(' docs'))
+    await settle()
+    await settle()
+    expect(element.textContent).toBe('React 文档')
+    t.stop()
+    expect(element.textContent).toBe('React docs')
+  })
+
   it('下拉框里的同形词按所在区域译出，区域外保持原文', async () => {
     start(FORM)
     await settle()

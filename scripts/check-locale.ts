@@ -157,10 +157,10 @@ const CJK_LATIN_RE = /[一-鿿][A-Za-z]|[A-Za-z][一-鿿]/
 /** 中文后接半角标点，其后是空白、结尾或槽位（行内句译文中的槽位换成了 SLOT） */
 const CJK_HALF_PUNCT_RE = new RegExp(`[一-鿿][,;:?!](?:\\s|$|${SLOT})`)
 /** 原文中的标点（撇号、引号、括号、破折号也算） */
-const SOURCE_PUNCT_RE = /[.,;:!?…"'“”‘’()—]/
+const SOURCE_PUNCT_RE = /[.,;:!?‽…"'“”‘’()—]/
 /** 译文中的标点 */
 const TARGET_PUNCT_RE = /[，。、；：？！“”‘’（）《》【】「」…—,.;:?!()"]/
-const SOURCE_END_RE = /[.;:!?…]$/
+const SOURCE_END_RE = /[.;:!?‽…]$/
 const TARGET_END_RE = /[。；：？！….;:!?]$/
 /** 正则以标点结尾（\.$、[.!?]$、:$、…$ 等）；只用于警告，宽松判断 */
 const PATTERN_END_PUNCT_RE = /(?:\\[.?!]|[.;:!?…\]])\)?[?*+]?\$$/
@@ -257,7 +257,7 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-function checkEntries(label: string, entries: unknown, report: Report): void {
+function checkEntries(label: string, entries: unknown, report: Report, contextual = false): void {
   if (entries === undefined) return
   if (typeof entries !== 'object' || entries === null || Array.isArray(entries)) {
     report.errors.push(`${label} 必须是对象`)
@@ -269,7 +269,7 @@ function checkEntries(label: string, entries: unknown, report: Report): void {
     else if (value !== value.trim()) report.errors.push(`${where}：译文首尾有空白`)
     else if (value === key) report.warnings.push(`${where}：译文与原文相同`)
     if (normalizeText(key) !== key) report.errors.push(`${where}：键未规范化（首尾空白 / 连续空白 / NBSP）`)
-    if (!hasLatin(key)) report.errors.push(`${where}：键不含英文字母，不会被匹配`)
+    if (!contextual && !hasLatin(key)) report.errors.push(`${where}：键不含英文字母，不会被匹配`)
     if (typeof value === 'string' && CJK_LATIN_RE.test(value)) report.warnings.push(`${where}：中英文之间缺空格 → ${value}`)
     if (typeof value === 'string' && CJK_HALF_PUNCT_RE.test(value)) report.warnings.push(`${where}：中文后接半角标点 → ${value}`)
     if (typeof value === 'string') checkPunctuation(where, key, value, report)
@@ -476,7 +476,7 @@ function checkShape(dict: unknown, report: Report): dict is PageDictionary {
   return true
 }
 
-/** 区域词条：[非空选择器, 词条表]；词条表的检查同 static */
+/** 区域词条：[非空选择器, 词条表]；区域限定的数字日期等也可匹配，不要求含英文。 */
 function checkContextualRule(where: string, rule: unknown, report: Report): void {
   if (!Array.isArray(rule) || rule.length !== 2) {
     report.errors.push(`${where}：必须是 [选择器, 词条表]`)
@@ -485,7 +485,7 @@ function checkContextualRule(where: string, rule: unknown, report: Report): void
   const [selector, table] = rule as unknown[]
   if (typeof selector !== 'string' || !selector.trim()) report.errors.push(`${where}：选择器为空`)
   if (typeof table !== 'object' || table === null || Array.isArray(table)) report.errors.push(`${where}：词条表必须是对象`)
-  else checkEntries(`${where} 词条表`, table as Record<string, string>, report)
+  else checkEntries(`${where} 词条表`, table as Record<string, string>, report, true)
 }
 
 function checkDictionary(value: PageDictionary, report: Report, redos: RedosTask[]): void {

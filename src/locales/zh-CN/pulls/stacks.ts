@@ -24,6 +24,20 @@ export default {
     // 列表项堆栈徽章打开的对话框：数据加载完成前标题只有 Stack（加载后为 Stack #N，见 header.ts）
     Stack: '堆栈'
   },
+  contextual: [
+    // 堆栈导航面板的复制菜单项：成功后同时显示可见反馈与读屏反馈。
+    [
+      '[data-telemetry-action="pull_requests.stack.copy"] [data-component="ActionList.Item.Label"]',
+      {
+        'Copy stack link': '复制堆栈链接',
+        'Link copied!': '链接已复制！',
+        'Stack link copied': '堆栈链接已复制'
+      }
+    ],
+    // 堆栈详情的作者说明：stacked <数量> pull requests targeting <BranchName>。
+    // 两个片段仅限目标分支链接之前的原生说明，分支名、作者名继续保持原文。
+    ['[class*="Meta__"] > span:has(+ a[data-component="BranchName"])', { stacked: '堆叠了', targeting: '目标分支为' }]
+  ],
   inline: [
     // 可堆叠横幅：句号与“了解堆栈”链接之间的空格是单独的文本节点，按片段会在“。”后留空格
     ['This pull request can be stacked with other pull requests. {}', '此拉取请求可以与其他拉取请求堆叠。{}'],

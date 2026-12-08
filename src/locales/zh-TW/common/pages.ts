@@ -46,6 +46,15 @@ function consentFields(list: string): string {
  */
 export default {
   static: {
+    'Thanks for joining!': '感謝加入！',
+    'You’re in! Here’s how to get started:': '你已加入！以下是入門方式：',
+    'Read our guide to getting started with the GitHub API.': '閱讀我們的 GitHub API 入門指南。',
+    'Check out some of the developer program benefits.': '瞭解部分開發人員計畫權益。',
+    'Tell us about an integration that works with GitHub.': '向我們介紹與 GitHub 整合的應用程式。',
+    'guide to getting started': '入門指南',
+    'developer program benefits': '開發人員計畫權益',
+    'Tell us about an integration': '向我們介紹',
+    Thanks: '感謝',
     // 地址与联系表单
     'Choose your country/region': '選擇你的國家/地區',
     'Select state': '選擇州',
@@ -495,6 +504,11 @@ export default {
     'Phone number': '電話號碼',
     'Describe your project, needs, and timeline.': '描述你的專案、需求和時程。',
     Country: '國家/地區',
+    'Search countries...': '搜尋國家/地區...',
+    'Search countries': '搜尋國家/地區',
+    'This field is required.': '此欄位為必填。',
+    'Please enter a valid work email address.': '請輸入有效的公司電子郵件地址。',
+    'Please select your country/region': '請選擇你的國家/地區',
     // “… See the <GitHub Privacy Statement 链接> for more details.”（列出示例字段时另有第二句，见 regexp）
     'Yes please, I’d like GitHub and affiliates to use my information for personalized communications, targeted advertising and campaign effectiveness. See the':
       '好的，我希望 GitHub 和關係企業使用我的資訊，用於個人化溝通、精準廣告和行銷活動成效評估。請參閱',
@@ -812,6 +826,13 @@ export default {
     'Upload assets here or in the Iterate panel. Assets support images, documents, audio, and video. Ask in the Iterate panel to add them to your app.':
       '在此處或迭代面板中上傳資產。資產支援圖片、文件、音訊和影片。在迭代面板中提出要求，將其加入你的應用程式。'
   },
+  contextual: [
+    // 高级支持计划选择、比较页签和粘性表头；套餐名称不作全站短词替换。
+    [
+      '.js-plans-dropdown, .js-plan, [data-default-plan], [data-plan], main.font-mktg .position-sticky',
+      { Standard: '標準', Premium: '進階', 'Premium Plus': '進階加強' }
+    ]
+  ],
   regexp: [
     // 电话号码区号选择器：Select country for phone number. Currently selected: US +1
     [/^Select country for phone number\. Currently selected: (.+)$/, '選擇電話號碼所屬國家/地區。目前選擇：$1'],
@@ -829,6 +850,9 @@ export default {
     ]
   ],
   inline: [
+    ['Read our {} with the GitHub API.', '閱讀我們的 GitHub API {}。'],
+    ['Check out some of the {}.', '瞭解部分{}。'],
+    ['{} that works with GitHub.', '{}與 GitHub 整合的應用程式。'],
     // 窄屏方案选择（/pricing、/organizations/plan、/account/organizations/new，页面类型都是 new）：
     // Features on <span>team</span>。方案名小写、由 CSS 首字母大写，由 new 的 scoped 译成「團隊版」等；
     // 译文把方案名移到句首，方案名是中文，后面不留空格

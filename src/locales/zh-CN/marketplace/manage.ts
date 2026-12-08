@@ -8,6 +8,14 @@ import type { PageDictionary } from '../../../core/types'
  */
 export default {
   static: {
+    'Publish your Action to GitHub Marketplace': '将你的操作发布到 GitHub 市场',
+    'Publish action': '发布操作',
+    'Load more GitHub Actions...': '加载更多 GitHub 操作...',
+    'Load more GitHub Actions…': '加载更多 GitHub 操作…',
+    'Loading more Actions...': '正在加载更多操作...',
+    'Loading more Actions…': '正在加载更多操作…',
+    'Could not create a Marketplace listing: Slug has already been taken, Name has already been taken, Name is unavailable. The listing name cannot be the same as an existing GitHub account unless it is your own user or organization name.':
+      '无法创建市场上架项：短名称已被占用，名称已被占用，名称不可用。上架项名称不能与你本人或你的组织以外的现有 GitHub 帐户同名。',
     // 截图说明的编辑按钮、上架项状态
     'Save caption': '保存说明',
     'Edit caption': '编辑说明',

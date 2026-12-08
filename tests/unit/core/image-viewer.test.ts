@@ -37,7 +37,7 @@ function counter(): string {
 
 function status(): { readonly text: string; readonly hidden: boolean } {
   const element = part('.status')
-  return { text: element.textContent ?? '', hidden: element.hidden }
+  return { text: element.textContent ?? '', hidden: element.hidden !== false }
 }
 
 /** 当前图片加载完成，固有尺寸 width×height */

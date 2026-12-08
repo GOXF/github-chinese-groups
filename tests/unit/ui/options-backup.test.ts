@@ -123,7 +123,7 @@ describe.skipIf(!App)('设置页：备份与导入导出', () => {
       header(wrapper)
         .findAll('button')
         .map(item => item.text())
-    ).toEqual(['检查更新', '导入备份', '导出备份'])
+    ).toEqual(['检查更新', '导入备份', '导出备份', '打赏作者'])
     expect(header(wrapper).get('[data-test="backup-file"]').attributes('accept')).toBe('.json,application/json')
     for (const label of ['净化设置', '下载次数', '新标签页打开', '企业版设置']) {
       const content = panel(wrapper, label).get('.section').element
@@ -264,7 +264,7 @@ describe.skipIf(!App)('设置页：备份与导入导出', () => {
       header(wrapper)
         .findAll('button')
         .map(item => item.text())
-    ).toEqual(['Check for updates', 'Import backup', 'Export backup'])
+    ).toEqual(['Check for updates', 'Import backup', 'Export backup', 'Donate to the author'])
   })
 
   it.each([

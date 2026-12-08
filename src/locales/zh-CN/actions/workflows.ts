@@ -84,6 +84,11 @@ function refreshInterval(label: string): string {
 
 export default {
   static: {
+    'Showing all updates from Dependabot. Learn about Dependabot updates.': '显示 Dependabot 的所有更新。了解 Dependabot 更新。',
+    'Showing all updates from Dependabot.': '显示 Dependabot 的所有更新。',
+    'Learn about Dependabot updates.': '了解 Dependabot 更新。',
+    'Showing all updates from Dependabot. Learn about': '显示 Dependabot 的所有更新。了解',
+    'Dependabot updates.': 'Dependabot 更新。',
     // 侧栏
     'Show more workflows...': '显示更多工作流...',
     'Show more workflows…': '显示更多工作流…',
@@ -151,7 +156,7 @@ export default {
     'filter or the other filters available.': '筛选器或其他可用筛选器缩小结果范围并查看更早的运行。',
     'Help us improve GitHub Actions': '帮助我们改进 GitHub 操作',
     'Tell us how to make GitHub Actions work better for you with three quick questions.': '通过三个简短问题告诉我们如何改进 GitHub 操作。',
-    'Codespaces Prebuilds': '代码空间预生成',
+    'Showing all prebuild configuration runs.': '显示所有 Dev Environment Prebuilds',
     'Showing all prebuild configuration runs for Codespaces. Learn about': '显示代码空间的所有预生成配置运行。了解',
     'prebuilding your codespaces.': '如何预生成代码空间。',
     'Run duration': '运行时长',
@@ -170,6 +175,7 @@ export default {
     'Are you sure you want to permanently delete this workflow run?': '确定要永久删除此工作流运行吗？',
     'Yes, delete this workflow run': '是，删除此工作流运行',
     'Workflow run deleted successfully.': '工作流运行已删除。',
+    'You have successfully requested the workflow to be cancelled.': '已请求取消工作流。',
     'Loading workflow run delete warning': '正在加载删除警告',
     'Invalid workflow run delete warning response': '删除警告响应无效',
     'The following pull request may not be able to be merged if this run is deleted:': '以下拉取请求可能在删除此运行后无法合并：',
@@ -409,6 +415,12 @@ export default {
     'Talk to us': '联系我们'
   },
 
+  contextual: [
+    [
+      'a[href$="/actions/workflows/dependabot/dependabot-updates"] [data-sidebar-collapse-content], body:has(a[aria-current="page"][href$="/actions/workflows/dependabot/dependabot-updates"]) :is([data-component="PH_Title"], [class*="MainContent__"] strong)',
+      { 'Dependabot Updates': 'Dependabot 更新' }
+    ]
+  ],
   regexp: [
     // 运行条目的无障碍名称
     [

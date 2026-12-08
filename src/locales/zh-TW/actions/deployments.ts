@@ -42,6 +42,7 @@ export default {
     'Open Deployment environments': '開啟部署環境',
     'Environment management': '環境管理',
     'Filter environments': '篩選環境',
+    'No matching loaded environments': '已載入的環境中沒有符合項目',
     'Filter environments...': '篩選環境...',
     'Filter environments…': '篩選環境…',
     'Manage environments': '管理環境',

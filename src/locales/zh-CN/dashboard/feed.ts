@@ -11,7 +11,7 @@ function reasonText(reason: string, target: string): string {
 const FEWER: Readonly<Record<string, string>> = {
   starred: '已加星标的',
   forked: '复刻',
-  trending: '趋势'
+  trending: '热门'
 }
 
 /**
@@ -73,6 +73,7 @@ export default {
     'starred a repository': '为存储库加了星标',
     'forked a repository': '复刻了存储库',
     'created a repository': '创建了存储库',
+    'a repository': '一个存储库',
     'has a new repository': '有新存储库',
     'made this repository public': '将此存储库设为公共',
     'published a release': '发布了发行版',
@@ -147,6 +148,7 @@ export default {
     [/^and ([\d,]+) more$/, '以及另外 $1 个'],
     [/^([\d,]+) more commits? »$/, '另有 $1 个提交 »'],
     [/^([\d,]+) commits? to$/, '$1 个提交到'],
+    [/^merged ([\d,]+) commits?$/, '合并了 $1 个提交'],
     [/^added ([\d,]+) repositor(?:y|ies) to$/, '将 $1 个存储库添加到'],
     [/^([\d,]+) of your repositor(?:y|ies)$/, '你的 $1 个存储库'],
     [/^([\d,]+) issues? needs? help$/, '$1 个议题需要帮助'],
@@ -158,7 +160,24 @@ export default {
     ],
     [/^I[’']m not interested in ([\w.-]+\/[\w.-]+)$/, '对 $1 不感兴趣'],
     [/^I want to see fewer (starred|forked|trending) repositories$/, (_, kind) => `减少${FEWER[kind] ?? kind}存储库动态`],
+    [/^I[’']m not interested in merged pull requests from ([\w.-]+)$/, '对来自 $1 的已合并拉取请求不感兴趣'],
+    [/^I[’']m not interested in private to public repositories from ([\w.-]+)$/, '对来自 $1 的专用转公开存储库不感兴趣'],
+    [/^I want to see fewer merged pull requests$/, '减少已合并拉取请求动态'],
+    [/^I want to see fewer private to public repositories$/, '减少专用转公开存储库动态'],
+    [/^I[’']m not interested in created repositories from ([\w.-]+)$/, '对来自 $1 的已创建存储库不感兴趣'],
+    [/^I want to see fewer created repositories$/, '减少已创建存储库动态'],
+    [/^I want to see fewer followed users$/, '减少关注用户动态'],
+    [/^I[’']m not interested in published releases from ([\w.-]+(?:\[bot\])?)$/, '对来自 $1 的已发布发行版不感兴趣'],
+    [/^I[’']m not interested in ([\w-]+)$/, '对 $1 不感兴趣'],
+    [/^I[’']m not interested in followed users from ([\w.-]+)$/, '对来自 $1 的已关注用户不感兴趣'],
+    [/^I want to see fewer published releases$/, '减少已发布发行版的动态'],
     [/^Dismissed a repository from ([\w.-]+\/[\w.-]+)\. Thank you for the feedback!$/, '已从动态中删除 $1。感谢反馈！'],
+    [/^Dismissed a request from ([\w.-]+\/[\w.-]+)\. Thank you for the feedback!$/, '已忽略来自 $1 的请求。感谢反馈！'],
+    [/^Dismissed a user from ([\w-]+)\. Thank you for the feedback!$/, '已从动态中移除用户 $1。感谢反馈！'],
+    [
+      /^This will remove ([\w.-]+\/[\w.-]+) from the ([\d,]+) lists? that it[’']s been added to\.$/,
+      '此操作会将 $1 从其所在的 $2 个列表中删除。'
+    ],
     // 卡片区域与星标计数的无障碍名称：repository body 0 / Repo Details 1 / 523 stargazers
     [/^repository body (\d+)$/, '存储库内容 $1'],
     [/^Repo Details (\d+)$/, '存储库详细信息 $1'],

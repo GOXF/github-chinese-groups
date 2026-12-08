@@ -18,6 +18,7 @@
         <UiButton size="sm" :href="FEEDBACK_URL" target="_blank" rel="noopener noreferrer" data-test="feedback">
           {{ t('feedback') }}
         </UiButton>
+        <UiButton size="sm" data-test="donate-author" @click="donateOpen = true">{{ t('donateAuthor') }}</UiButton>
       </div>
     </header>
 
@@ -47,6 +48,7 @@
             <template #new-tab><NewTabSection /></template>
             <template #freshness><FreshnessSection /></template>
             <template #time-format><TimeFormatSection /></template>
+            <template #bilingual><BilingualSection /></template>
           </UiTabs>
         </template>
         <template #enterprise><EnterpriseSection /></template>
@@ -70,6 +72,7 @@
 
     <UiBackToTop page :label="t('backToTop')" />
     <ToastHost />
+    <DonateDialog v-model:open="donateOpen" />
   </div>
 </template>
 
@@ -84,11 +87,13 @@
   import { useI18n, useUiPreferencesSync } from '../../components/ui-preferences'
   import UpdateBadge from '../../components/UpdateBadge.vue'
   import UpdateCheckButton from '../../components/UpdateCheckButton.vue'
+  import DonateDialog from '../../components/DonateDialog.vue'
   import { provideUpdateCheck } from '../../components/useUpdateCheck'
   import type { MessageKey } from '../../i18n'
   import { CONTRIBUTE_DICTIONARY_URL, FEEDBACK_URL, getExtensionVersion, REPOSITORY_URL } from '../../shared/extension'
   import AccelerateSection from './AccelerateSection.vue'
   import AutoLoadSection from './AutoLoadSection.vue'
+  import BilingualSection from './BilingualSection.vue'
   import CustomEntriesSection from './CustomEntriesSection.vue'
   import DictionarySection from './DictionarySection.vue'
   import DownloadCountSection from './DownloadCountSection.vue'
@@ -129,7 +134,7 @@
     { value: 'builtin', label: 'builtinDictionary' }
   ]
   /**
-   * 增强设置里的各功能：自动加载、下载次数（个人访问令牌）、新标签页打开、更新时间着色（颜色）；
+   * 增强设置里的各功能：自动加载、下载次数（个人访问令牌）、新标签页打开、更新时间着色（颜色）、时间格式、中英对照；
    * 图片预览、下载文件夹、中文版自述只在弹出页开关
    */
   const ENHANCE_TABS: readonly TabDef[] = [
@@ -137,13 +142,15 @@
     { value: 'downloads', label: 'downloadCount' },
     { value: 'new-tab', label: 'newTab' },
     { value: 'freshness', label: 'freshness' },
-    { value: 'time-format', label: 'timeFormat' }
+    { value: 'time-format', label: 'timeFormat' },
+    { value: 'bilingual', label: 'bilingual' }
   ]
 
   useUiPreferencesSync()
   provideUpdateCheck()
   const { t } = useI18n()
   const version = getExtensionVersion()
+  const donateOpen = ref(false)
   const { exportScope, importScope } = useBackup()
   const labelled = (defs: readonly TabDef[]): UiTab[] => defs.map(({ value, label }) => ({ value, label: t(label) }))
   // 地址带 #groups 时（分组视图的「打开分组设置」）直接显示分组标签

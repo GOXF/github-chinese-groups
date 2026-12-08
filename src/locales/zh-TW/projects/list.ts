@@ -67,6 +67,7 @@ export default {
       '專案表格就像試算表，為你提供即時畫布，可篩選、排序並分組議題和拉取請求。還能透過自訂欄位和已儲存的檢視，依需求調整表格。',
     'Learn more about projects': '瞭解專案',
     "You don't have any projects yet.": '你還沒有任何專案。',
+    "There aren't any project templates yet": '還沒有任何專案範本',
     'There are no projects matching your search.': '沒有與搜尋相符的專案。',
     'Clear current search query and sorts': '清除目前的搜尋查詢和排序',
     'New template': '新增範本',
@@ -99,6 +100,8 @@ export default {
     'Project type': '專案類型',
     'Recently updated': '最近更新',
     'Least recently updated': '最久未更新',
+    // /projects 的專案清單會以小寫形式顯示更新時間標籤。
+    updated: '更新於',
     Newest: '最新',
     Oldest: '最舊',
     Name: '名稱',

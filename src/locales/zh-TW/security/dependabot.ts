@@ -1,4 +1,9 @@
 import type { PageDictionary } from '../../../core/types'
+import {
+  DEPENDABOT_FILTER_SUGGESTION_SELECTOR,
+  DEPENDABOT_FIXED_PACKAGE_LABEL_SELECTOR,
+  DEPENDABOT_RESOLUTION_LABEL_SELECTOR
+} from '../../dependabot-selectors'
 
 /** 列表条目的动作（后接 <relative-time>）：警示的 opened 同议题作「建立」，dismiss 作「解除」，fix 作「修正」 */
 const LIST_ACTION: Readonly<Record<string, string>> = {
@@ -17,6 +22,51 @@ const REACHABILITY: Readonly<Record<string, string>> = {
   Unavailable: '無法取得'
 }
 
+/** 高级筛选限定符与搜索建议的界面名称；真实查询键、限定符值保持英文。 */
+const FILTER_LABEL: Readonly<Record<string, string>> = {
+  Relationship: '關係',
+  Assignee: '負責人',
+  'EPSS percentage': 'EPSS 百分比',
+  Topic: '主題',
+  'Vulnerability scope': '漏洞範圍',
+  Exclude: '排除'
+}
+
+/** 進階篩選器對話方塊中的運算子、值類型與篩選建議；查詢語法與值本身不在此表中。 */
+const ADVANCED_FILTER_LABEL: Readonly<Record<string, string>> = {
+  Text: '文字',
+  'Filter values': '篩選值',
+  'is one of': '是下列其中之一',
+  'is not one of': '不是下列其中之一',
+  is: '是',
+  'is not': '不是',
+  'equal to': '等於',
+  'greater than': '大於',
+  'greater than or equal to': '大於或等於',
+  'less than': '小於',
+  'less than or equal to': '小於或等於',
+  between: '介於',
+  Patch: '修補程式',
+  'No assignee': '無負責人',
+  'Has assignee': '有負責人'
+}
+
+/** 搜索建议的读屏说明；只维护当前语言的译文。 */
+const FILTER_SUGGESTION_ARIA = [
+  ['Relationship, Filter, Filter by the dependency relationship', '關係，篩選器，依相依關係篩選'],
+  [
+    'EPSS percentage, Filter, Filter by the likelihood that a vulnerability will be exploited',
+    'EPSS 百分比，篩選器，依漏洞遭利用的可能性篩選'
+  ],
+  ['Assignee, Filter, The assignee of the item', '負責人，篩選器，項目的負責人'],
+  ['Topic, Filter, Filter by repository topic', '主題，篩選器，依儲存庫主題篩選'],
+  [
+    'Vulnerability scope, Filter, Filter by the repository visibility associated with the vulnerability',
+    '漏洞範圍，篩選器，依與漏洞相關聯的儲存庫可見度篩選'
+  ],
+  ['Exclude', '排除']
+] as const
+
 /**
  * Dependabot 警报：列表（筛选、提示、停用 / 重新整理状态）、详情（React 局部组件）、
  * 解除原因、可达性分析、安全更新。
@@ -26,11 +76,24 @@ const REACHABILITY: Readonly<Record<string, string>> = {
  * registry → 登錄庫，production → 正式環境，runtime → 執行階段，snooze → 延後，patch → 修補程式。
  */
 export default {
+  ignore: [DEPENDABOT_FIXED_PACKAGE_LABEL_SELECTOR],
+  attributeRules: FILTER_SUGGESTION_ARIA.map(
+    ([source, tw]) => [DEPENDABOT_FILTER_SUGGESTION_SELECTOR, 'aria-label', new RegExp(`^${source}$`), tw] as const
+  ),
   static: {
     // 列表
     'Search all Dependabot alerts': '搜尋所有 Dependabot 警示',
     'Search Dependabot alerts': '搜尋 Dependabot 警示',
+    'Search or filter alerts': '搜尋或篩選警示',
     'No open alerts': '沒有未解決的警示',
+    'No closed alerts': '沒有已關閉的警示',
+    'There are no closed Dependabot alerts for this repository.': '此儲存庫沒有已關閉的 Dependabot 警示。',
+    'There are no open Malware alerts for this repository.': '此儲存庫沒有未解決的惡意軟體警示。',
+    'There are no closed Malware alerts for this repository.': '此儲存庫沒有已關閉的惡意軟體警示。',
+    'Dependabot could not run Bun to update your dependencies due to a configuration error':
+      'Dependabot 因設定錯誤而無法執行 Bun 更新相依性',
+    'Please review your Bun setup. Dependabot encountered the following error when running it:':
+      '請檢查 Bun 設定。Dependabot 執行 Bun 時遇到下列錯誤：',
     'There are no open Dependabot alerts for this repository.': '此儲存庫沒有未解決的 Dependabot 警示。',
     Manifest: '資訊清單',
     'Manifest path': '資訊清單路徑',
@@ -45,6 +108,9 @@ export default {
     'Alert settings': '警示設定',
     'Manage repository vulnerability settings': '管理儲存庫漏洞設定',
     'Manage account notification settings': '管理帳號通知設定',
+    'Manage account notifications': '管理帳號通知',
+    'Manage Advanced Security': '管理進階安全性',
+    'More Dependabot options': '更多 Dependabot 選項',
     'Manage Dependabot rules': '管理 Dependabot 規則',
     'Dependabot rules': 'Dependabot 規則',
     'Auto-triage rules': '自動分類規則',
@@ -89,6 +155,7 @@ export default {
     'CVE exploitation likelihood. `n`, `>n`, `<n`, `>=n`, `<=n`, or range `n..n`, where `n` is a number from 0.0 to 1.0':
       'CVE 遭利用的可能性。`n`、`>n`、`<n`、`>=n`、`<=n` 或範圍 `n..n`，其中 `n` 為 0.0 到 1.0 之間的數字',
     'Filter by resolution': '依處理結果篩選',
+    'Filter by closed as': '依關閉原因篩選',
     'Clear resolution': '清除處理結果篩選器',
     'Filter by packages': '依套件篩選',
     'Filter by package': '依套件篩選',
@@ -124,6 +191,7 @@ export default {
     'because of the following conflicting dependencies:': '，原因是存在以下相衝突的相依項目：',
     'The earliest fixed version is': '最早的修正版本為',
     'about troubleshooting Dependabot errors': '關於 Dependabot 錯誤的疑難排解',
+    'Learn more about troubleshooting Dependabot errors': '了解 Dependabot 錯誤的疑難排解',
     // Transitive dependency <软件包> is introduced via <软件包>
     'is introduced via': '引入自',
     'or later. For example:': '或更新版本。例如：',
@@ -138,6 +206,9 @@ export default {
     'Transitive dependency': '間接相依項目',
     'Direct dependency': '直接相依項目',
     'Related alerts': '相關警示',
+    'Copy Package': '複製套件',
+    'Copy Affected versions': '複製受影響的版本',
+    'Copy Patched version': '複製已修補的版本',
 
     // 可达性分析：Prioritize this alert with signals like <severity>, <EPSS score>, or <…>.
     'Vulnerability metadata': '漏洞中繼資料',
@@ -194,9 +265,14 @@ export default {
   },
   scoped: {
     // 其他区域也出现的同形文字，本区域内单独生效
+    'Vulnerability found in your code': '在你的程式碼中發現漏洞',
     'Dependabot security updates': 'Dependabot 安全性更新',
     'Dependabot version updates': 'Dependabot 版本更新',
     'No options available': '沒有可用選項',
+    'No options found': '找不到選項',
+    'More options are available.': '還有更多選項。',
+    'Runtime dependency': '執行階段相依項目',
+    'Development dependency': '開發相依項目',
     EPSS: 'EPSS 分數',
     On: '位於',
     bot: '機器人',
@@ -212,12 +288,40 @@ export default {
     'opened this': '建立於',
     'View logs': '查看記錄'
   },
+  contextual: [
+    ['[role="dialog"]', ADVANCED_FILTER_LABEL],
+    // 关闭原因菜单的可见名称与真实查询值分离；query / data-id 以及查询建议回显均不改写。
+    [
+      DEPENDABOT_RESOLUTION_LABEL_SELECTOR,
+      {
+        'Fix started': '已開始修正',
+        'No bandwidth': '無暇修正',
+        'Tolerable risk': '風險可容忍',
+        Inaccurate: '不準確',
+        'Not used': '未使用',
+        Fixed: '已修正',
+        'Auto-dismissed': '已自動解除'
+      }
+    ],
+    [
+      'li[role="menuitemradio"][data-telemetry-action="shared.filter.select_qualifier"][data-component="ActionList.Item"] [data-component="ActionList.Item.Label"]',
+      FILTER_LABEL
+    ],
+    [`${DEPENDABOT_FILTER_SUGGESTION_SELECTOR} [data-component="ActionList.Item.Label"]`, FILTER_LABEL]
+  ],
   regexp: [
+    [/^Delete filter (\d+): (.+)$/, '刪除篩選器 $1：$2'],
+    [/^Enter a (text|number)$/, (_, type) => (type === 'text' ? '輸入文字' : '輸入數字')],
+    [/^Dependabot alert #([0-9]+)$/, 'Dependabot 警示 #$1'],
     // 列表条目：#38 opened 3 days ago • Detected in …
     [/^#(\d+) (opened|fixed|dismissed|auto-dismissed|closed|reopened)$/, (_, number, action) => `#${number} ${LIST_ACTION[action]}`],
     // 详情页修正建议
     [/^Upgrade (\S+) to fix (\d+) Dependabot alerts? in (\S+)$/, '升級 $1 以修正 $3 中的 $2 個 Dependabot 警示'],
+    // 警报数量、清单路径是链接时，软件包名仍在前缀文本内。
+    [/^Upgrade (\S+) to fix$/, '升級 $1 以修正'],
     [/^Upgrade (\S+) to version (\S+) or later\. For example:$/, '將 $1 升級到 $2 或更新版本。例如：'],
+    // 目标版本单独包在 text-mono span 内。
+    [/^Upgrade (\S+) to version$/, '將 $1 升級到'],
     [/^Dependabot cannot update (\S+) to a non-vulnerable version$/, 'Dependabot 無法將 $1 更新到無漏洞的版本'],
     // 安全性更新进度：Dependabot is creating a security update to fix <3 Dependabot alerts> on …
     [/^([\d,]+) Dependabot alerts?$/, '$1 個 Dependabot 警示'],
@@ -225,10 +329,49 @@ export default {
     [
       /^Filter alerts by (Reachable|Potentially reachable|Unreachable|Unavailable) reachability$/,
       (_, title) => `篩選可達性為${REACHABILITY[title]}的警示`
+    ],
+    // 列表中软件包名和生态名与前缀位于同一个文本节点。
+    [/^Detected in ([^\s()]+) \(([^()]+)\)$/, '偵測於 $1 ($2)'],
+    [/^Started generating a security update for (\S+)\.$/, '已開始為 $1 產生安全性更新。'],
+    [/^Creating a security update for (\S+)$/, '正在為 $1 建立安全性更新'],
+    [
+      /^Dependabot is creating a security update to fix ([\d,]+) Dependabot alerts? on (\S+) in (\S+)\.$/,
+      'Dependabot 正在建立安全性更新以修正 $3 中 $2 的 $1 個 Dependabot 警示。'
     ]
   ],
   // 被元素拆开的整句；整句未命中时由 static 的片段兜底
   inline: [
+    // 创建按钮把品牌名包在 hide-sm 元素里。
+    ['Create {} security update', '建立 {} 安全性更新'],
+    ['Started generating a security update for {}.', '已開始為 {} 產生安全性更新。'],
+    ['Creating a security update for {}', '正在為下列套件建立安全性更新 {}'],
+    // 警报数、软件包名和清单路径可分别是链接 / 行内元素，槽位顺序保持不变。
+    ['Dependabot is creating a security update to fix {} on {} in {}.', 'Dependabot 正在建立安全性更新以修正 {}，涉及套件 {}，位於 {}。'],
+    // 普通包名 / 路径捕获排除引擎的两个私用槽位字符，避免吞入其他元素。
+    [
+      /^Dependabot is creating a security update to fix\{\}on ([^\s\uE000\uE001]+) in ([^\s\uE000\uE001]+)\.$/,
+      'Dependabot 正在建立安全性更新以修正 {}，涉及套件 $1，位於 $2。'
+    ],
+    [
+      /^Dependabot is creating a security update to fix ([\d,]+) Dependabot alerts? on\{\}in ([^\s\uE000\uE001]+)\.$/,
+      'Dependabot 正在建立安全性更新以修正 $1 個 Dependabot 警示，涉及套件 {}，位於 $2。'
+    ],
+    [
+      /^Dependabot is creating a security update to fix ([\d,]+) Dependabot alerts? on ([^\s\uE000\uE001]+) in\{\}\.$/,
+      'Dependabot 正在建立安全性更新以修正 $1 個 Dependabot 警示，涉及套件 $2，位於 {}。'
+    ],
+    [
+      /^Dependabot is creating a security update to fix\{\}on\{\}in ([^\s\uE000\uE001]+)\.$/,
+      'Dependabot 正在建立安全性更新以修正 {}，涉及套件 {}，位於 $1。'
+    ],
+    [
+      /^Dependabot is creating a security update to fix\{\}on ([^\s\uE000\uE001]+) in\{\}\.$/,
+      'Dependabot 正在建立安全性更新以修正 {}，涉及套件 $1，位於 {}。'
+    ],
+    [
+      /^Dependabot is creating a security update to fix ([\d,]+) Dependabot alerts? on\{\}in\{\}\.$/,
+      'Dependabot 正在建立安全性更新以修正 $1 個 Dependabot 警示，涉及套件 {}，位於 {}。'
+    ],
     // 停用提示的設定連結：把“在設定中”放到“啟用”之前，同時保留原連結
     ['To receive Malware alerts, you must first enable Malware alerts in {}.', '若要接收惡意軟體警示，請先在{}中啟用惡意軟體警示。'],
     // 可达性分析：Prioritize this alert with signals like <a>severity</a>, <a>EPSS score</a>, or <a>…</a>.

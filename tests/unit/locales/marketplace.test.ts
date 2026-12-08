@@ -282,7 +282,6 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     hits: [['You already have Codecov | Code Coverage installed.', '你已安装 Codecov | Code Coverage。']],
     misses: ['You already have Codecov installed']
   },
-  { hits: [['Install Codecov', '安装 Codecov']], misses: ['install Codecov'] },
   // 上架项的创建与编辑：标题、页头、交易页标题段
   {
     hits: [['Edit 1651asduhaiuh - GitHub Marketplace', '编辑 1651asduhaiuh - GitHub 市场']],

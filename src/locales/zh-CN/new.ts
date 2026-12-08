@@ -36,6 +36,13 @@ const VISIBILITY_VERB: Readonly<Record<string, string>> = {
  */
 const base = {
   static: {
+    'Choose hash algorithm': '选择哈希算法',
+    'Choose how Git identifies objects in this repository. This cannot be changed after creation.':
+      '选择 Git 标识此存储库中对象的方式。创建后无法更改。',
+    'The default, supported by all Git versions andtools.': '默认选项，所有 Git 版本和工具均支持。',
+    'The default, supported by all Git versions and tools.': '默认选项，所有 Git 版本和工具均支持。',
+    'More secure, but requires Git 2.30 or later andcompatible tools.': '更安全，但需要 Git 2.30 或更高版本及兼容工具。',
+    'More secure, but requires Git 2.30 or later and compatible tools.': '更安全，但需要 Git 2.30 或更高版本及兼容工具。',
     // 创建组织后的等待页
     'Creating your organization': '正在创建组织',
     'You will continue automatically when your organization is ready.': '组织就绪后将自动继续。',
@@ -64,6 +71,7 @@ const base = {
     'Great repository names are short and memorable. Need inspiration? How about': '好的存储库名称简短易记。需要灵感？不妨试试',
     'Checking availability…': '正在检查可用性…',
     'Checking availability...': '正在检查可用性...',
+    "Couldn't check availability": '无法检查可用性',
     'Your new repository will be created as': '你的新存储库将创建为',
     'New repository name must not be blank': '新存储库名称不能为空',
     'New repository name must not be blank.': '新存储库名称不能为空。',
@@ -82,6 +90,7 @@ const base = {
     'You choose who can see and commit to this repository.': '你可以选择谁能查看此存储库并向其提交。',
     'Enterprise members can see this repository. You choose who can commit.': '企业成员可以查看此存储库。你可以选择谁能提交。',
     'You may not create private repositories by organization policy.': '根据组织策略，你不能创建专用存储库。',
+    'Members of that org can not create public repositories.': '该组织的成员不能创建公共存储库。',
     'Start with a template': '从模板开始',
     'Templates pre-configure your repository with files.': '模板会用文件预先配置你的存储库。',
     'Repository template': '存储库模板',
@@ -178,6 +187,8 @@ const base = {
 
     // 导入存储库（/new/import）
     'Import your project to GitHub': '将你的项目导入到 GitHub',
+    'URL must not be blank': 'URL 不能为空',
+    'URL must be valid': 'URL 必须有效',
     'Import all the files, including revision history, from another version control system.':
       '从其他版本控制系统导入所有文件，包括修订历史记录。',
     'Import all the files, including the revision history, from another version control system.':
@@ -206,6 +217,10 @@ const base = {
     'Your existing repository': '你的现有存储库',
 
     // 导入进度（/:owner/:repo/import）
+    'We found an error during import': '导入过程中发生错误',
+    'We recommend restarting the import process, but if you are still having trouble': '我们建议重新开始导入流程；如果仍遇到问题',
+    'We recommend restarting the import process, but if you are still having trouble.': '我们建议重新开始导入流程；如果仍遇到问题。',
+    'Error Details': '错误详情',
     'Your import will begin shortly…': '导入即将开始…',
     'Your import will begin shortly...': '导入即将开始...',
     'Preparing your new repository': '正在准备你的新存储库',
@@ -622,6 +637,20 @@ const base = {
     [/^Forking ([\w.-]+\/[\w.-]+)$/, '正在复刻 $1'],
     // 导入
     [/^Updating branches and (\d+) commit authors?(…|\.\.\.)$/, '正在更新分支和 $1 个提交作者$2'],
+    [
+      /^(?:Job: "([^"]+)" Step: "([^"]+)": )?Failed to clone source: Clone error: Cloning into bare repository '([^']+)'(…|\.\.\.)\s*fatal: unable to access '([^']+)': Could not resolve host: ([^\s*]+)(?:\s*\*\*This could be due to IP allowlisting on the source\.\*\*|\s*This could be due to IP allowlisting on the source\.)?$/,
+      (_, job, step, path, ellipsis, url, host) =>
+        (job ? '作业“' + job + '”步骤“' + step + '”：' : '') +
+        '无法克隆源存储库：克隆错误：正在克隆到裸存储库“' +
+        path +
+        '”' +
+        ellipsis +
+        ' 严重错误：无法访问“' +
+        url +
+        '”：无法解析主机：' +
+        host +
+        '。这可能是源站 IP 允许列表造成的。'
+    ],
     [
       /^No source repositories were detected at (\S+)\. Please check the URL and try again\.$/,
       '在 $1 未检测到源存储库。请检查 URL 后重试。'

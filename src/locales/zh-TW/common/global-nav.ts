@@ -141,6 +141,8 @@ export default {
     // 用户菜单
     'User navigation': '使用者導覽',
     'Set status': '設定狀態',
+    'Your status has been updated.': '你的狀態已更新。',
+    'Your status has been cleared.': '你的狀態已清除。',
     'Edit status': '編輯狀態',
     Profile: '個人檔案',
     Stars: '星號',

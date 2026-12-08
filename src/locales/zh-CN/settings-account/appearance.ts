@@ -1,7 +1,19 @@
 import type { PageDictionary } from '../../../core/types'
 
 /** 键盘组合键片段：control + k、command + option + k */
-const KEY_COMBO = '((?:control|command|ctrl|cmd|alt|option|shift) \\+ (?:(?:control|command|ctrl|cmd|alt|option|shift) \\+ )*\\S)'
+const KEY_MODIFIERS: ReadonlySet<string> = new Set(['control', 'command', 'ctrl', 'cmd', 'alt', 'option', 'shift'])
+
+/** 固定分隔符逐段校验，保留组合键原文，不用嵌套重复匹配任意数量的修饰键。 */
+function defaultShortcut(source: string): string | undefined {
+  const combos = source.split(' or ')
+  if (combos.length > 2) return undefined
+  for (const combo of combos) {
+    const keys = combo.split(' + ')
+    const last = keys.pop()
+    if (keys.length === 0 || !keys.every(key => KEY_MODIFIERS.has(key)) || last?.length !== 1 || /\s/.test(last)) return undefined
+  }
+  return `${combos.join(' 或 ')}（默认）`
+}
 
 /**
  * 外观（/settings/appearance）：主题首选项与主题名、对比度、表情符号肤色、制表符宽度、Markdown 编辑器字体、时间戳显示；
@@ -190,7 +202,6 @@ export default {
     // 制表符宽度选项：4 (Default)
     [/^(\d{1,2}) \(Default\)$/, '$1（默认）'],
     // 命令面板快捷方式选项：control + k or control + alt + k (default)
-    [new RegExp(`^${KEY_COMBO} or ${KEY_COMBO} \\(default\\)$`), '$1 或 $2（默认）'],
-    [new RegExp(`^${KEY_COMBO} \\(default\\)$`), '$1（默认）']
+    [/^(.+) \(default\)$/, (_, source: string) => defaultShortcut(source)]
   ]
 } satisfies PageDictionary

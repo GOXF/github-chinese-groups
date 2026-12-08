@@ -29,13 +29,23 @@ const THREAD_TYPES: Readonly<Record<string, string>> = {
 }
 
 /** 无法复刻的原因：Cannot fork because <owner/repo> …（复刻按钮的无障碍名称；原文无标点，译文不加） */
-const FORK_BLOCKERS: Readonly<Record<string, (repo: string) => string>> = {
-  'has forking disabled': repo => `因 ${repo} 已停用分叉而無法分叉`,
-  'is locked': repo => `無法分叉已鎖定的 ${repo}`,
-  'is disabled': repo => `無法分叉已停用的 ${repo}`,
-  'is unavailable due to a DMCA takedown': repo => `無法分叉已遭 DMCA 下架的 ${repo}`,
-  'is currently unavailable': repo => `無法分叉目前無法使用的 ${repo}`,
-  'is empty': repo => `無法分叉空儲存庫 ${repo}`
+function forkBlocker(reason: string, repo: string): string {
+  switch (reason) {
+    case 'has forking disabled':
+      return `因 ${repo} 已停用分叉而無法分叉`
+    case 'is locked':
+      return `無法分叉已鎖定的 ${repo}`
+    case 'is disabled':
+      return `無法分叉已停用的 ${repo}`
+    case 'is unavailable due to a DMCA takedown':
+      return `無法分叉已遭 DMCA 下架的 ${repo}`
+    case 'is currently unavailable':
+      return `無法分叉目前無法使用的 ${repo}`
+    case 'is empty':
+      return `無法分叉空儲存庫 ${repo}`
+    default:
+      return `無法分叉 ${repo}`
+  }
 }
 
 /** 存储库类型说明：Public archive repository · Forked from */
@@ -89,7 +99,7 @@ const regexp: readonly RegExpRule[] = [
     new RegExp(
       `^Cannot fork because ${REPO} (has forking disabled|is locked|is disabled|is unavailable due to a DMCA takedown|is currently unavailable|is empty)$`
     ),
-    (_, repo: string, reason: string) => FORK_BLOCKERS[reason]?.(repo) ?? `無法分叉 ${repo}`
+    (_, repo: string, reason: string) => forkBlocker(reason, repo)
   ],
   [new RegExp(`^You own ${REPO} and are not a member of any organizations$`), '你擁有 $1 且未加入任何組織'],
   [new RegExp(`^Cannot fork ${REPO}$`), '無法分叉 $1'],

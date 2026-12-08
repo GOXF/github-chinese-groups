@@ -129,6 +129,12 @@ export default {
 
     // 类别管理页
     'Manage discussion categories': '管理讨论类别',
+    'Manage categories': '管理类别',
+    'Manage Discussion Categories': '管理讨论类别',
+    'New Discussion Section': '新建讨论分组',
+    'New Discussion Category': '新建讨论类别',
+    'Edit Discussion Category': '编辑讨论类别',
+    "There was an error creating your discussion category: name can't be blank.": '创建讨论类别时出错：名称不能为空。',
     'Sections are a dropdown of categories. Categories have types of discussions, and discussions within them.':
       '分组以下拉列表的形式收纳类别。每个类别有各自的讨论格式，并包含相应的讨论。',
     'Categories without section': '未分组的类别',

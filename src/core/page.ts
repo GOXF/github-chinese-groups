@@ -12,6 +12,7 @@ const RESERVED_TOP = new Set([
   'contact',
   'copilot',
   'customer-stories',
+  'customer-terms',
   'dashboard',
   'dashboard-feed',
   'developer',
@@ -25,6 +26,7 @@ const RESERVED_TOP = new Set([
   'features',
   'feed',
   'git-guides',
+  'get_started',
   'github-copilot',
   'home',
   'import',
@@ -34,6 +36,7 @@ const RESERVED_TOP = new Set([
   'login',
   'logout',
   'marketplace',
+  'platform',
   'mcp',
   'mobile',
   'models',
@@ -58,6 +61,7 @@ const RESERVED_TOP = new Set([
   'session',
   'sessions',
   'settings',
+  'services',
   'showcases',
   'signup',
   'site',
@@ -116,6 +120,7 @@ const REPO_SECTION: Readonly<Record<string, readonly PageKey[]>> = {
   wiki: ['wiki'],
   discussions: ['discussions'],
   security: ['security'],
+  insights: ['insights'],
   pulse: ['insights'],
   graphs: ['insights'],
   network: ['insights'],
@@ -167,7 +172,11 @@ const TOP_SECTION: Readonly<Record<string, readonly PageKey[]>> = {
   codespaces: ['codespaces'],
   copilot: ['copilot'],
   'github-copilot': ['copilot'],
+  'git-guides': ['git-guides'],
   marketplace: ['marketplace'],
+  platform: ['marketing-pages'],
+  services: ['marketing-pages'],
+  mobile: ['marketing-pages'],
   apps: ['marketplace'],
   sponsors: ['sponsors'],
   sponsoring: ['sponsors'],
@@ -193,6 +202,7 @@ const TOP_SECTION: Readonly<Record<string, readonly PageKey[]>> = {
 
 /** 顶级保留路径的前两段 → 页面类型（优先于 TOP_SECTION） */
 const TOP_SUBSECTION: Readonly<Record<string, readonly PageKey[]>> = {
+  'apps/desktop': ['marketing-pages'],
   'account/organizations': ['new'],
   // /events 跳转到这里
   'resources/events': ['explore'],
@@ -275,6 +285,17 @@ type UrlLike = Pick<URL, 'hostname' | 'pathname'> & Partial<Pick<URL, 'search'>>
 
 function unique(keys: readonly PageKey[]): PageKey[] {
   return [...new Set(keys)]
+}
+
+/** Projects 的议题详情以查询参数打开；侧栏复用议题页组件，同时保留项目本身的词典。 */
+function withProjectPane(keys: PageKey[], parts: readonly string[], search: string | undefined): PageKey[] {
+  if (!keys.includes('projects') || parts[2] !== 'projects' || !/^[1-9]\d*$/.test(parts[3] ?? '')) return keys
+  // 只处理项目视图与图表上的项详情，不扩大到列表、模板或设置页。
+  const page = parts[4]
+  if (page !== undefined && page !== 'views' && page !== 'insights') return keys
+  const params = new URLSearchParams(search ?? '')
+  if (params.get('pane') !== 'issue' || !/^[\w.-]+\|[\w.-]+\|[1-9]\d*$/.test(params.get('issue') ?? '')) return keys
+  return unique([...keys, 'issues'])
 }
 
 /** 只取表自身的键：路径段可能是 constructor、__proto__ 等原型属性名 */
@@ -376,7 +397,7 @@ export function detectPages(url: UrlLike): PageKey[] {
   const [first = '', second, third = ''] = parts
 
   if (first === 'orgs' || first === 'organizations' || first === 'users') {
-    return unique(['common', ...detectOwnerScope(first, parts)])
+    return withProjectPane(unique(['common', ...detectOwnerScope(first, parts)]), parts, url.search)
   }
   if (first === 'enterprises') return unique(['common', ...(own(ENTERPRISE_SECTION, third) ?? [])])
   // 个人设置中与组织设置同一组件的页（计费、议题类型、议题字段）：叠加组织设置的词典（个人设置排在后面，同一原文以个人设置的译法为准）；
@@ -386,6 +407,16 @@ export function detectPages(url: UrlLike): PageKey[] {
   }
   // 市场上架项的 Web 钩子页（/marketplace/<上架项>/hook）：在 marketplace 上叠加 marketplace-hook（最近请求，同 GitHub 应用设置）
   if (first === 'marketplace' && third === 'hook' && second !== 'actions') return ['common', 'marketplace', 'marketplace-hook']
+  // 动态安装标题只用于应用安装流程，不能套用于 /marketplace/new 中的自定义 Action 名。
+  if (
+    first === 'apps' &&
+    second &&
+    third === 'installations' &&
+    parts.length === 4 &&
+    (parts[3] === 'new' || parts[3] === 'select_target')
+  ) {
+    return ['common', 'marketplace', 'marketplace-install']
+  }
   if (isSitePath(first)) {
     return unique(['common', ...(own(TOP_SUBSECTION, `${first}/${second ?? ''}`) ?? own(TOP_SECTION, first) ?? [])])
   }
@@ -397,7 +428,7 @@ export function detectPages(url: UrlLike): PageKey[] {
   const subpage = own(REPO_SUBPAGE, `${third}/${parts[4] ?? ''}`)
   const keys: PageKey[] = ['common', 'repository', ...(subpage ?? own(REPO_SECTION, third) ?? [])]
   if (third === 'community' && COMMUNITY_FILES.has(parts[3] ?? '')) keys.push('code')
-  return unique(keys)
+  return withProjectPane(unique(keys), parts, url.search)
 }
 
 function decodeSegment(segment: string): string {

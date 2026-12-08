@@ -29,9 +29,6 @@ function methodAction(action: string, method: string): string {
 }
 
 /** 密码校验错误的各项（不含开头的 Password） */
-const PASSWORD_PART_SOURCE =
-  "(?:is too short \\(minimum is \\d+ characters\\)|is too long \\(maximum is \\d+ characters\\)|needs at least (?:1|one) (?:number|lowercase letter)|cannot include your login|is in a list of passwords commonly used on other websites|can['’]t be blank|is invalid)"
-
 const PASSWORD_PARTS: readonly (readonly [RegExp, string])[] = [
   [/^is too short \(minimum is (\d+) characters\)$/, '太短（至少 $1 個字元）'],
   [/^is too long \(maximum is (\d+) characters\)$/, '太長（最多 $1 個字元）'],
@@ -55,6 +52,19 @@ export function passwordProblems(list: string): string {
   })
   if (parts.length < 3) return parts.join('且')
   return `${parts.slice(0, -1).join('，')}，且${parts[parts.length - 1]}`
+}
+
+/** and 只允许连接最后一项；逐项验证现有受控错误，失配时继续尝试其他词条。 */
+function passwordMessage(source: string): string | undefined {
+  const dot = source.endsWith('.')
+  const list = dot ? source.slice(0, -1) : source
+  const lastAnd = list.lastIndexOf(' and ')
+  let prefix = lastAnd < 0 ? list : list.slice(0, lastAnd)
+  if (lastAnd >= 0 && prefix.endsWith(',')) prefix = prefix.slice(0, -1)
+  const parts = prefix.split(', ')
+  if (lastAnd >= 0) parts.push(list.slice(lastAnd + 5))
+  if (!parts.every(part => PASSWORD_PARTS.some(([pattern]) => pattern.test(part)))) return undefined
+  return `密碼${passwordProblems(list)}${dot ? '。' : ''}`
 }
 
 /**
@@ -362,10 +372,7 @@ export default {
     [/^Are you sure you want to delete your [`'"“‘](.+?)[`'"”’] passkey\?$/, '確定要刪除密碼金鑰「$1」嗎？'],
     [/^You will receive one-time codes at this phone number: (.+)$/, '你會透過此電話號碼收到一次性驗證碼：$1'],
     // 更改密码的校验错误：各项组合多样，逐项翻译后拼接（句号随原文）
-    [
-      new RegExp(`^Password (${PASSWORD_PART_SOURCE}(?:, ${PASSWORD_PART_SOURCE})*(?:,? and ${PASSWORD_PART_SOURCE})?)(\\.?)$`),
-      (_, list: string, dot: string) => `密碼${passwordProblems(list)}${dot ? '。' : ''}`
-    ],
+    [/^Password (.+)$/, (_, source: string) => passwordMessage(source)],
     // 强制启用 2FA：日期未被拆开时
     [
       new RegExp(

@@ -72,6 +72,7 @@ export default {
     // 描述
     [/^@([\w-]+) opened pull requests that have been merged\.$/, '@$1 建立的拉取請求已合併。'],
     [/^@([\w-]+) is sponsoring (\d+) organizations? or users?\.$/, '@$1 正在贊助 $2 個組織或使用者。'],
+    [/^has sponsored (\d+) organizations? or users?\.$/, '曾贊助過 $1 個組織或使用者。'],
     [/^@([\w-]+) coauthored commits on merged pull requests\.$/, '@$1 在已合併的拉取請求中共同撰寫了提交。'],
     [/^@([\w-]+) answered discussions\.$/, '@$1 回答了討論。'],
     [/^@([\w-]+) created a repository that has many stars\.$/, '@$1 建立了獲得許多星號的儲存庫。'],

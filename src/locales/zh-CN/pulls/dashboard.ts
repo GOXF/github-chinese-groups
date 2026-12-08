@@ -16,17 +16,24 @@ const INBOX_SECTION: Readonly<Record<string, string>> = {
   'Your drafts': '你的草稿',
   'Waiting for review or checks': '等待审查或检查',
   'Needs action': '需要操作',
+  'Failing checks': '检查失败',
   'Ready to merge': '可以合并',
   Merging: '合并中'
 }
 
-/** 分区名中的撇号可能是直撇号或弯撇号 */
-const INBOX_SECTION_SOURCE = Object.keys(INBOX_SECTION)
-  .map(name => name.replace("'", "['’]"))
-  .join('|')
+/** 转义动态正则片段，并将所有直撇号扩展为直 / 弯撇号。 */
+export function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+export function inboxSectionSource(name: string): string {
+  return escapeRegExp(name).replace(/'/g, "['’]")
+}
+
+const INBOX_SECTION_SOURCE = Object.keys(INBOX_SECTION).map(inboxSectionSource).join('|')
 
 function inboxSection(name: string): string {
-  return INBOX_SECTION[name.replace('’', "'")] ?? name
+  return INBOX_SECTION[name.replace(/’/g, "'")] ?? name
 }
 
 /** 更新时间筛选（与提交活动页的时间筛选同译） */
@@ -80,6 +87,7 @@ const REPO_FILTER_VALUE: Readonly<Record<string, string>> = {
  */
 export default {
   static: {
+    'No repositories to show.': '没有可显示的存储库。',
     // 分区空状态
     'Pull requests that need your review will appear here.': '需要你审查的拉取请求会显示在这里。',
     "Pull requests that need your teams' review will appear here.": '需要你的团队审查的拉取请求会显示在这里。',
@@ -90,6 +98,8 @@ export default {
     'Pull requests with failing checks, merge conflicts, or required changes will appear here.':
       '检查失败、存在合并冲突或需要更改的拉取请求会显示在这里。',
     'Pull requests that are ready to merge will appear here.': '可以合并的拉取请求会显示在这里。',
+    'Pull requests with failing checks, merge conflicts, outdated branches, or required changes will appear here.':
+      '检查失败、存在合并冲突、分支过时或需要更改的拉取请求会显示在这里。',
 
     // 自定义分区对话框
     'Loading customize sections...': '正在加载自定义分区...',
@@ -114,6 +124,25 @@ export default {
     'Your drafts': '你的草稿',
     'Waiting for review or checks': '等待审查或检查',
     'Needs action': '需要操作',
+    'Failing checks': '检查失败',
+    'No assignees': '无受理人',
+    'Group assignees': '分组受理人',
+    'Filter by user': '按用户筛选',
+    'Copy query for Needs your review to clipboard': '复制需要你审查的查询到剪贴板',
+    'Open search for Needs your review': '打开需要你审查的搜索',
+    "Copy query for Needs your teams' review to clipboard": '复制需要你的团队审查的查询到剪贴板',
+    "Open search for Needs your teams' review": '打开需要你的团队审查的搜索',
+    'Copy query for Your drafts to clipboard': '复制你的草稿的查询到剪贴板',
+    'Open search for Your drafts': '打开你的草稿的搜索',
+    'Copy query for Waiting for review or checks to clipboard': '复制等待审查或检查的查询到剪贴板',
+    'Open search for Waiting for review or checks': '打开等待审查或检查的搜索',
+    'Copy query for Changes requested to clipboard': '复制已请求更改的查询到剪贴板',
+    'Open search for Changes requested': '打开已请求更改的搜索',
+    'Copy query for Failing checks to clipboard': '复制检查失败的查询到剪贴板',
+    'Open search for Failing checks': '打开检查失败的搜索',
+    'Copy query for Ready to merge to clipboard': '复制可以合并的查询到剪贴板',
+    'Open search for Ready to merge': '打开可以合并的搜索',
+    'Pull requests that are waiting for review or have running checks will appear here.': '等待审查或检查运行中的拉取请求会显示在这里。',
     // 自定义分区对话框
     Visible: '已显示',
     'Move up': '上移',

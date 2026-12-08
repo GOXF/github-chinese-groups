@@ -29,7 +29,7 @@ export interface ControllerOptions {
   /** 路径是否命中排除规则（见 shared/settings 的 isPathExcluded） */
   readonly isPathExcluded: (pathname: string, patterns: readonly string[]) => boolean
   /**
-   * 页面上可能有翻译记录之外的已译副本时调用：停止翻译，语言包、自定义词条、时间本地化开关或本地时区变化
+   * 页面上可能有翻译记录之外的已译副本时调用：停止翻译，语言包、自定义词条、双语对照、时间本地化开关或本地时区变化
    * （停止翻译期间变化的，恢复翻译时补发）。
    * Turbo 前进后退渲染缓存克隆体，克隆出的节点没有记录，无法还原或重译（见 core/turbo-bridge）
    */
@@ -54,8 +54,13 @@ export interface Controller {
 }
 
 /** 交给引擎的功能开关；未翻译收集不开启（诊断用，见 core/untranslated） */
-function featuresOf(settings: Settings): Pick<TranslatorFeatures, 'translateTime' | 'timeFormat' | 'translateTitle'> {
+function featuresOf(
+  settings: Settings
+): Pick<TranslatorFeatures, 'bilingual' | 'bilingualStyle' | 'bilingualScopes' | 'translateTime' | 'timeFormat' | 'translateTitle'> {
   return {
+    bilingual: settings.bilingual,
+    bilingualStyle: settings.bilingualStyle,
+    bilingualScopes: settings.bilingualScopes,
     translateTime: settings.translateTime,
     timeFormat: activeTimeFormat(settings.timeFormat, settings.customTimeFormat),
     translateTitle: settings.translateTitle
@@ -76,7 +81,7 @@ export function createController(options: ControllerOptions): Controller {
   let disposed = false
   /** 翻译过：缓存里可能有本实例的译文 */
   let everActive = false
-  /** 停止翻译期间语言包、词条、时间本地化开关或本地时区有变化：缓存里的译文已过时，恢复翻译时补发重置 */
+  /** 停止翻译期间语言包、词条、双语对照、时间本地化开关或本地时区有变化：缓存里的译文已过时，恢复翻译时补发重置 */
   let pendingReset = false
 
   /** 已译副本随之过时：翻译中立即通知，停止期间等恢复翻译 */
@@ -141,7 +146,10 @@ export function createController(options: ControllerOptions): Controller {
     noteStaleCopies()
   })
 
-  const watcher = createNavigationWatcher(host, sync)
+  const watcher = createNavigationWatcher(host, sync, {
+    onStart: () => translator.beginNavigation(),
+    onRender: () => translator.endNavigation()
+  })
   sync()
   // 首次 sync 之后再开始监听：匹配器刚建好、没有旧译文，这次启动前不用比较（未监听时 check 不比较），省一次读取
   zoneWatcher.start()
@@ -151,15 +159,20 @@ export function createController(options: ControllerOptions): Controller {
 
     updateSettings(next) {
       if (disposed) return
-      const timeChanged = next.translateTime !== settings.translateTime
+      const copiesChanged =
+        next.translateTime !== settings.translateTime ||
+        next.bilingual !== settings.bilingual ||
+        next.bilingualStyle !== settings.bilingualStyle ||
+        next.bilingualScopes.length !== settings.bilingualScopes.length ||
+        next.bilingualScopes.some(scope => !settings.bilingualScopes.includes(scope))
       const wasActive = translator.active
       settings = next
       translator.setFeatures(featuresOf(next))
-      // 克隆体里的时间元素没有记录，不随开关切换。翻译中切换的稍后通知；停止期间切换的，恢复翻译时补发
-      if (timeChanged && !wasActive && everActive) pendingReset = true
+      // 克隆体没有翻译记录，不随时间开关、双语对照变化。翻译中切换的稍后通知；停止期间切换的，恢复翻译时补发
+      if (copiesChanged && !wasActive && everActive) pendingReset = true
       sync()
       // 本次停止翻译时已通知过
-      if (timeChanged && wasActive && translator.active) options.onReset?.('change')
+      if (copiesChanged && wasActive && translator.active) options.onReset?.('change')
     },
 
     updateCustomEntries(entries) {

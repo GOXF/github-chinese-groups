@@ -42,7 +42,7 @@ export default {
     'Filter spoken languages': '筛选自然语言',
     'Clear spoken language': '清除自然语言',
     'Filter by spoken language': '按自然语言筛选',
-    'Select your preferred spoken language in order to see matching trending results.': '选择偏好的自然语言以查看匹配的趋势结果。',
+    'Select your preferred spoken language in order to see matching trending results.': '选择偏好的自然语言以查看匹配的热门结果。',
     // 句子被链接拆成：This setting can be saved in your + profile settings + .
     'This setting can be saved in your': '此设置可保存到你的',
     'This setting can be updated in your': '此设置可更新于你的',
@@ -87,12 +87,12 @@ export default {
     // 空状态：It looks like we don’t have any trending repositories for Zimpl.
     [
       /^It looks like we don[’']t have any trending (repositories|developers)(?: for (.+?))?\.$/,
-      (_, kind, language) => `暂无${spaced(language)}趋势${KIND[kind] ?? kind}。`
+      (_, kind, language) => `暂无${spaced(language)}热门${KIND[kind] ?? kind}。`
     ],
     // 标签页标题段：Trending TypeScript repositories on GitHub this week
     [
       /^Trending (?:(.+) )?(repositories|developers) on GitHub (today|this week|this month)$/,
-      (_, language, kind, since) => `${SINCE[since] ?? since} GitHub 上的${spaced(language)}趋势${KIND[kind] ?? kind}`
+      (_, language, kind, since) => `${SINCE[since] ?? since} GitHub 上的${spaced(language)}热门${KIND[kind] ?? kind}`
     ]
   ]
 } satisfies PageDictionary

@@ -7,6 +7,7 @@ import { createChineseReadme } from '../core/chinese-readme'
 import { createCloneUrlRewriter } from '../core/clone-url'
 import { createController } from '../core/controller'
 import { createDownloadClickHandler } from '../core/download-click'
+import { createEditorConfirmLocaleSource } from '../core/editor-confirm'
 import { createFolderDownload } from '../core/folder-download'
 import { createFreshness } from '../core/freshness'
 import { createRepoGroups } from '../core/groups'
@@ -18,8 +19,10 @@ import type { ViewerLabel } from '../core/image-viewer'
 import { createInstanceMark } from '../core/instance-mark'
 import { createLayoutFix } from '../core/layout-fix'
 import { createNewTabClickHandler } from '../core/new-tab'
+import { createNetworkGraphLocaleSource } from '../core/network-graph'
 import { createReleaseDownloads } from '../core/release-downloads'
 import { createSearchPurifier } from '../core/search-purify'
+import { createSearchQualifierAssistant } from '../core/search-qualifier-assistant'
 import { TURBO_RESET_EVENT, TURBO_REVISIT_EVENT, TURBO_TRANSLATING_EVENT } from '../core/turbo-bridge'
 import type { LocaleBundle } from '../core/types'
 import { translateMessage, type MessageKey, type MessageParams } from '../i18n'
@@ -217,6 +220,11 @@ export default defineContentScript({
       active: () => current.enabled && current.purifySearch,
       rules: () => blockList
     })
+    // 搜索限定符助手：嵌入 GitHub 顶部快速搜索下拉框（见 issue #17）
+    const qualifierAssistant = createSearchQualifierAssistant(document, {
+      active: () => current.enabled && current.searchDropdownOptimization,
+      locale: () => resolveUiLanguage(current.uiLanguage, languages)
+    })
     // 中文版自述：存储库首页、目录页的自述文件有中文版时换成中文版（见 core/chinese-readme）。
     // 不等语言包：自述文件出现时就隐藏原文、开始取中文版，不先显示原文再换
     const readme = createChineseReadme(document, {
@@ -231,6 +239,7 @@ export default defineContentScript({
     // 不再启动（已失效，或开启时语言包加载失败）。排队的查询不应答：页面上有新实例时由它应答
     if (ctx.isInvalid || (isTranslationOn(settings) && !bundle)) {
       purifier.stop()
+      qualifierAssistant.stop()
       readme.stop()
       removeMessageListener()
       return
@@ -244,6 +253,18 @@ export default defineContentScript({
     const mark = createInstanceMark(document)
     // 译文的排版修正（见 core/layout-fix）：随翻译启停
     const layoutFix = createLayoutFix(document)
+    // canvas 在主世界绘制；语言与启停仍以本实例、实际加载的语言包为准。
+    // 回调在首次 controller 创建完后才由主世界询问。
+    let canvasActive = false
+    const networkGraph = createNetworkGraphLocaleSource(window, () =>
+      canvasActive && loadedLocale ? { locale: loadedLocale, translateTime: current.translateTime } : undefined
+    )
+    // 原生确认在导航阻止阶段同步调用，此时 locationchange 可能还未触发，直接检查当前设置和路径。
+    const editorConfirm = createEditorConfirmLocaleSource(window, () =>
+      !ctx.isInvalid && isTranslationOn(current) && !isPathExcluded(window.location.pathname, current.excludedPaths)
+        ? loadedLocale
+        : undefined
+    )
     // 不翻译时启动也创建（用空语言包）：状态查询、后台探测、桥接询问都靠它应答
     const controller = createController({
       bundle: bundle ?? EMPTY_BUNDLE,
@@ -252,8 +273,10 @@ export default defineContentScript({
       customEntries,
       isPathExcluded,
       onActiveChange: active => {
+        canvasActive = active
         mark.update(active)
         layoutFix.update(active)
+        networkGraph.refresh()
       },
       // 交给主世界的 turbo-bridge 处理 Turbo 缓存克隆体；有已失效实例的标记时强制重新访问。
       // 失效时只做普通重置：新实例此时可能已写入标记
@@ -282,6 +305,7 @@ export default defineContentScript({
       const first = loadedLocale === undefined
       loadedLocale = target
       controller.updateLocale(next, TIME_LANGS[target])
+      networkGraph.refresh()
       // 第一次换上语言包：按加载完成时的最新设置开启
       if (first) controller.updateSettings(current)
     }
@@ -351,10 +375,14 @@ export default defineContentScript({
       label: count => message('downloadTimes', { count }),
       request: requestReleaseCounts
     })
-    // 更新时间着色：文件列表与最近提交的时间按距今远近改颜色（见 core/freshness）
+    // 更新时间着色：文件列表、最近提交与搜索结果的时间按距今远近改颜色（见 core/freshness）
     const freshness = createFreshness(document, {
       active: () => current.enabled && current.freshness,
-      config: () => ({ ranges: current.freshnessRanges, background: current.freshnessBackground })
+      config: () => ({
+        ranges: current.freshnessRanges,
+        background: current.freshnessBackground,
+        scopes: current.freshnessScopes
+      })
     })
     // 存储库分组：个人主页、组织的存储库列表显示分组视图（见 core/groups）；分组视图取代列表时暂停该页的自动加载
     // 记下登录名：设置页仓库栏留空时据此确定 <登录名>/github-groups-config
@@ -368,7 +396,8 @@ export default defineContentScript({
       active: () => current.enabled && current.autoLoad && !repoGroups.blocksAutoLoad(),
       scopes: () => current.autoLoadScopes,
       fetchPage,
-      pageLabel: page => message('pageNumber', { page })
+      pageLabel: page => message('pageNumber', { page }),
+      preparePageItems: nodes => controller.translator.prepareDetachedTimes(nodes)
     })
     // 图片预览：单击正文里的图片在页面内预览（见 core/image-preview）
     const preview = createImagePreview(document, {
@@ -382,6 +411,7 @@ export default defineContentScript({
       current = next
       if (builtinChanged) blockList = compileRules()
       controller.updateSettings(effective(next))
+      networkGraph.refresh()
       requestLocale()
       // 加速源可能增删：探测结果重新取
       sourceHealth.clear()
@@ -393,6 +423,7 @@ export default defineContentScript({
       repoGroups.refresh()
       autoLoader.refresh()
       purifier.refresh()
+      qualifierAssistant.refresh()
       readme.refresh()
       if (!next.enabled || !next.imagePreview) preview.close()
       if (next.enabled && next.accelerateImages) images.retryFailed(document)
@@ -407,6 +438,7 @@ export default defineContentScript({
       languages = next
       downloads.refresh()
       requestLocale()
+      qualifierAssistant.refresh()
       readme.refresh()
     }
 
@@ -504,8 +536,10 @@ export default defineContentScript({
       if (!ctx.isValid) return
       controller.checkLocation()
       layoutFix.refresh()
+      freshness.refresh()
       purifier.refresh()
       repoGroups.refresh()
+      qualifierAssistant.refresh()
       autoLoader.refresh()
       readme.refresh()
       preview.close()
@@ -516,6 +550,8 @@ export default defineContentScript({
     // 先还原页面：扩展更新后旧上下文里调用扩展 API 可能抛错，不能因此跳过还原
     ctx.onInvalidated(() => {
       controller.dispose()
+      networkGraph.stop()
+      editorConfirm.stop()
       mark.disconnect()
       cloneUrls.stop()
       accelerateOptions.stop()
@@ -527,6 +563,7 @@ export default defineContentScript({
       preview.close()
       readme.stop()
       purifier.stop()
+      qualifierAssistant.stop()
       removeMessageListener()
       try {
         unwatchSettings()

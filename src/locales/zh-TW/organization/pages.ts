@@ -379,7 +379,7 @@ export default {
     'Discussions are for sharing announcements, creating conversation in your community, answering questions, and more.':
       '討論可用來發布公告、在社群中交流、回答問題等。',
     // 人员与团队
-    People: '人員',
+    People: '成員',
     Members: '成員',
     Export: '匯出',
     Visible: '可見',

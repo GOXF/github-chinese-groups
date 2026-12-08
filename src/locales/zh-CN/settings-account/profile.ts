@@ -2,13 +2,15 @@ import type { PageDictionary } from '../../../core/types'
 
 /**
  * 公开个人资料（/settings/profile）：个人资料表单、个人资料图片、ORCID iD、贡献与活动、个人资料设置、
- * 开发人员计划、求职个人资料、趋势设置、保存提示。
+ * 开发人员计划、求职个人资料、热门页面设置、保存提示。
  * 与个人主页「编辑个人资料」表单、组织个人资料共用的单词标签（Bio、Location 等）放 scoped，译法与之一致；
  * 「@mention」「other users and organizations to link to them.」「Company」「You can manage verified email
  * addresses in your」与「Visitors will now see …」保存提示由其他词典收录。
  */
 export default {
   static: {
+    "You are no longer a part of the GitHub Developer Program. We're sorry to see you go!":
+      '你已退出 GitHub 开发人员计划。很遗憾看到你离开！',
     // 个人资料表单
     'Your name may appear around GitHub where you contribute or are mentioned. You can remove it at any time.':
       '你的名称可能会出现在 GitHub 上你参与贡献或被提及的地方。你可以随时删除它。',
@@ -119,16 +121,16 @@ export default {
     'Available for hire': '接受工作机会',
     'Save jobs profile': '保存求职个人资料',
 
-    // 趋势设置：句子被链接拆成 “… lists on” + “our” + “Trending Repositories” + “page.”
-    // → “此语言首选项将用于筛选我们的趋势存储库页面。”
-    'Trending settings': '趋势设置',
+    // 热门页面设置：句子被链接拆成 “… lists on” + “our” + “Trending Repositories” + “page.”
+    // → “此语言首选项将用于筛选我们的热门存储库页面。”
+    'Trending settings': '热门页面设置',
     'Preferred spoken language': '首选语言',
     'No Preference': '无首选项',
     'No preference': '无首选项',
     "We'll use this language preference to filter the trending repository lists on": '此语言首选项将用于筛选',
     'We’ll use this language preference to filter the trending repository lists on': '此语言首选项将用于筛选',
-    'Trending Repositories': '趋势存储库',
-    'Save Trending settings': '保存趋势设置'
+    'Trending Repositories': '热门存储库',
+    'Save Trending settings': '保存热门页面设置'
   },
   scoped: {
     // 与个人主页编辑个人资料表单、组织个人资料同名的字段

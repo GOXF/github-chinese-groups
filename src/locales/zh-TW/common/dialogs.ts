@@ -6,15 +6,7 @@ import { relativeTime } from '../helpers'
  * 如 “g then d”“alt shift r”“control shift right angle bracket”；工具提示里另有括号包裹。
  * 按键名按 KEY_NAMES 译出（字母、数字、功能键大写），和弦内用 + 连接，then 译作“再按”。
  */
-const HINT_MODIFIER = '(?:control|alt|option|command|shift|meta|Windows)'
-const HINT_KEY =
-  '(?:[a-z0-9]|f[1-9]|f1[0-2]|enter|escape|tab|backspace|delete|space|home|end|insert|page up|page down|' +
-  '(?:up|down|left|right) arrow|caps lock|print screen|backtick|tilde|exclamation point|at|hash|dollar sign|' +
-  'percent|caret|ampersand|asterisk|(?:left|right) (?:parenthesis|bracket|curly brace|angle bracket)|underscore|' +
-  'dash|plus|equals|backslash|pipe|semicolon|colon|(?:single|double) quote|comma|period|forward slash|question mark)'
-const HINT_CHORD = `(?:${HINT_MODIFIER} )*${HINT_KEY}`
-/** 至少两个和弦，或带修饰键的单个和弦；单个裸键（enter、tab 等）不收 */
-const HINT_SOURCE = `${HINT_CHORD}(?: then ${HINT_CHORD})+|(?:${HINT_MODIFIER} )+${HINT_KEY}`
+const HINT_MODIFIERS: ReadonlySet<string> = new Set(['control', 'alt', 'option', 'command', 'shift', 'meta', 'Windows'])
 
 /** 按键名的译名；不在表中的（字母、数字、f1～f12）大写 */
 const KEY_NAMES: Readonly<Record<string, string>> = {
@@ -76,23 +68,31 @@ const KEY_NAMES: Readonly<Record<string, string>> = {
   'question mark': '問號'
 }
 
-/** 和弦里的一个按键名（多词的 page up、right angle bracket 等整体算一个） */
-const HINT_TOKEN_RE = new RegExp(`(${HINT_MODIFIER}|${HINT_KEY})(?= |$)`, 'g')
-
 function keyName(name: string): string {
   return (Object.hasOwn(KEY_NAMES, name) ? KEY_NAMES[name] : undefined) ?? name.toUpperCase()
 }
 
-function hintLabel(hint: string): string {
-  return hint
-    .split(' then ')
-    .map(chord => Array.from(chord.matchAll(HINT_TOKEN_RE), ([name]) => keyName(name)).join('+'))
-    .join(' 再按 ')
+/** 逐个和弦校验，避免修饰键重复与和弦重复形成嵌套回溯；裸单键不收。 */
+function hintLabel(hint: string): string | undefined {
+  const chords = hint.split(' then ')
+  const labels: string[] = []
+  for (const chord of chords) {
+    const words = chord.split(' ')
+    let modifiers = 0
+    while (modifiers < words.length && HINT_MODIFIERS.has(words[modifiers]!)) modifiers++
+    const key = words.slice(modifiers).join(' ')
+    const knownKey = Object.hasOwn(KEY_NAMES, key) && !HINT_MODIFIERS.has(key)
+    if (!knownKey && !/^[a-z0-9]$/.test(key) && !/^f(?:[1-9]|1[0-2])$/.test(key)) return undefined
+    if (chords.length === 1 && modifiers === 0) return undefined
+    labels.push([...words.slice(0, modifiers), key].map(keyName).join('+'))
+  }
+  return labels.join(' 再按 ')
 }
 
 /** 括号包裹的快捷键提示：含中文时用全角括号，只有英文按键名时用半角 */
-function hintParens(hint: string): string {
+function hintParens(hint: string): string | undefined {
   const label = hintLabel(hint)
+  if (label === undefined) return undefined
   return /\p{Script=Han}/u.test(label) ? `（${label}）` : `(${label})`
 }
 
@@ -130,7 +130,7 @@ export default {
     'Working from home': '在家工作',
     Focusing: '專注中',
 
-    // 功能预览对话框（功能说明在 .markdown-body 内，不翻译）
+    // 功能预览对话框（原生说明区由翻译器验证标签面板关联后放行）
     'Feature Preview': '功能預覽',
     'Get early access to new features and give feedback': '搶先體驗新功能並提供意見回饋',
     'Available Feature Previews': '可用的功能預覽',
@@ -160,6 +160,7 @@ export default {
     'Organization Custom Instructions': '組織自訂指示',
     'New Pull Requests Dashboard': '拉取請求新儀表板',
     'New Dashboard Experience': '儀表板新體驗',
+    'New Issue Timeline': '新的議題時間軸',
     'Slash Commands': '斜線命令',
 
     // 外观设置（对比度）。原文没有逗号，译文不加（同 settings-account/appearance.ts 带句号的同句）
@@ -412,10 +413,17 @@ export default {
     'Submit form': '送出表單',
     'Submit input': '送出輸入內容'
   },
+  contextual: [['[role="tabpanel"][id$="-panel-command_palette"] .markdown-body', { 'macOS:': 'macOS：', 'other:': '其他系統：' }]],
+  inline: [
+    [
+      'Simply type {} on Issues, PRs and Discussions to check out a list of available commands!',
+      '只要在議題、PR 和討論中輸入 {}，即可查看可用命令清單！'
+    ]
+  ],
   regexp: [
     // 快捷键提示：头部按钮与工具提示（g then d、(g then d)、(control shift l)）
-    [new RegExp(`^\\((${HINT_SOURCE})\\)$`), (_, hint) => hintParens(hint)],
-    [new RegExp(`^(${HINT_SOURCE})$`), (_, hint) => hintLabel(hint)],
+    [/^\(([A-Za-z0-9 ]+)\)$/, (_, hint) => hintParens(hint)],
+    [/^([A-Za-z0-9 ]+)$/, (_, hint) => hintLabel(hint)],
     // 用户状态过期时间选项（服务端下发，首字母大写）：In 30 minutes / In 4 hours；自定义时长可到天、周
     [/^In (\d+) (minute|hour|day|week)s?$/, (_, amount, unit) => relativeTime(Number(amount), unit as Intl.RelativeTimeFormatUnit)],
     [/^Select an emoji: (:[\w+-]+:)$/, '選擇表情符號：$1'],

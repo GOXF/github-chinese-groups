@@ -235,6 +235,13 @@ export default {
     'Site-wide Links': '全站連結',
     'The developer newsletter': '開發人員電子報',
     'Subscribe to our developer newsletter': '訂閱開發人員電子報',
+    'Get our developer newsletter': '訂閱開發人員電子報',
+    'From keyboard shortcuts to workflow automation, learn how to work faster and get more done with GitHub.':
+      '從鍵盤快速鍵到工作流程自動化，學習如何透過 GitHub 提高效率，完成更多工作。',
+    'Stay current without getting overwhelmed. A quick, insightful read to keep your skills sharp and your projects moving.':
+      '掌握最新動態，擺脫資訊過載。簡短而有啟發的內容，助你精進技能、推進專案。',
+    'For the ones who never stop learning. Discover more “aha” moments to fuel your next great idea.':
+      '獻給不斷學習的你。發現更多靈光乍現的時刻，為下一個絕妙創意注入靈感。',
     'Get tips, technical guides, and best practices. Twice a month. Right in your inbox.':
       '取得技巧、技術指南和最佳做法。每月兩期。直送你的收件匣。',
     'Get tips, technical guides, and best practices. Twice a month.': '取得技巧、技術指南和最佳做法。每月兩期。',
@@ -269,6 +276,17 @@ export default {
     'English - Select language': 'English - 選擇語言',
     'Select language': '選擇語言'
   },
+  contextual: [
+    ['header[data-marketing-header] [class*="GroupTitle__"]', { Build: '建置' }],
+    [
+      'react-app[initial-path="/newsletter"]',
+      {
+        'Tips and tricks': '實用技巧',
+        'Twice a month': '每月兩期',
+        'Built for builders': '為開發者打造'
+      }
+    ]
+  ],
   regexp: [
     // 版权行：品牌与年份保持原样，仅标记为已处理
     [/^© (\d{4}) GitHub, Inc\.$/, '© $1 GitHub, Inc.'],

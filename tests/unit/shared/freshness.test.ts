@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   canSetRangeDays,
   DEFAULT_FRESHNESS_RANGES,
+  DEFAULT_FRESHNESS_SCOPES,
   emptyRange,
   isValidColor,
   MAX_FRESH_DAYS,
@@ -10,6 +11,8 @@ import {
   nextRangeDays,
   normalizeHexColor,
   sanitizeFreshnessRanges,
+  sanitizeFreshnessScopes,
+  toggleFreshnessScope,
   toneOf,
   withAddedRange,
   withFreshnessColor,
@@ -167,5 +170,14 @@ describe('改动', () => {
   it('toneOf：时段按先后循环取色调，更早的为中性', () => {
     expect([0, 1, 2, 5, 6].map(key => toneOf(key))).toEqual(['success', 'attention', 'severe', 'accent', 'success'])
     expect(toneOf('stale')).toBe('neutral')
+  })
+
+  it('sanitizeFreshnessScopes、toggleFreshnessScope：默认全部开启，丢弃未知项并按固定顺序开关', () => {
+    expect(DEFAULT_FRESHNESS_SCOPES).toEqual(['repository', 'search'])
+    expect(sanitizeFreshnessScopes(undefined)).toEqual(['repository', 'search'])
+    expect(sanitizeFreshnessScopes(['search', 'unknown', 'repository', 'search'])).toEqual(['repository', 'search'])
+    expect(sanitizeFreshnessScopes([])).toEqual([])
+    expect(toggleFreshnessScope(['repository', 'search'], 'repository', false)).toEqual(['search'])
+    expect(toggleFreshnessScope(['search'], 'repository', true)).toEqual(['repository', 'search'])
   })
 })

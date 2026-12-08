@@ -11,6 +11,8 @@ import type { PageDictionary } from '../../../core/types'
  */
 export default {
   static: {
+    "You are no longer a part of the GitHub Developer Program. We're sorry to see you go!":
+      '你已退出 GitHub 開發人員計畫。很遺憾看到你離開！',
     // 个人档案表单
     'Your name may appear around GitHub where you contribute or are mentioned. You can remove it at any time.':
       '你的名稱可能會出現在 GitHub 上你參與貢獻或被提及的地方。你可以隨時移除。',

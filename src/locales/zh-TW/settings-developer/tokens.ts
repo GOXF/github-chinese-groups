@@ -218,6 +218,7 @@ export default {
     'Your new personal access token': '你的新個人存取權杖',
     // 「Your new personal access token <strong>名称</strong> will be ready for use immediately. It will expire on <strong>日期</strong>.」
     'will be ready for use immediately. It will expire on': '可立即使用。到期日為',
+    'will be ready for use immediately. It will never expire.': '可立即使用。此權杖永不到期。',
     'will be ready for use immediately.': '可立即使用。',
 
     // 精细令牌详情 / 重新生成：「Access on <a>@用户</a>」「Access on the <strong>组织</strong> organization」

@@ -196,6 +196,7 @@ export default {
     'Copied to clipboard': '已複製到剪貼簿',
     'Copied to clipboard!': '已複製到剪貼簿！',
     'Copy link': '複製連結',
+    'Copy text': '複製文字',
     'Copy code': '複製程式碼',
     'Copy code to clipboard': '將程式碼複製到剪貼簿',
     'Copy URL': '複製 URL',

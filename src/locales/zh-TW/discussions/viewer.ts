@@ -1,5 +1,6 @@
 import type { PageDictionary, RegExpRule } from '../../../core/types'
-import { DATE_SOURCE, joinCjk, translateTime } from '../helpers'
+import { formatClock } from '../common-ui/time'
+import { DATE_SOURCE, translateTime } from '../helpers'
 import { withCategory } from './categories'
 import { COMMENT_TIME_SOURCE, commentTime } from './list'
 
@@ -35,6 +36,7 @@ const CLOSE_REASONS: ReadonlyMap<string, string> = new Map([
 ])
 
 const regexp: readonly RegExpRule[] = [
+  [/^Answered ([\d,]+) discussions? in this repository$/, '已在此儲存庫回答 $1 個討論'],
   // 详情（edited by X、Edited N times、N hidden items 由 common-ui 翻译）
   [/^Answered by ([^\s()]+)$/, '由 $1 回答'],
   // 头部状态标签的 title：Status: Closed as resolved（Status: Open 等由 common-ui 翻译）
@@ -46,7 +48,7 @@ const regexp: readonly RegExpRule[] = [
   [
     new RegExp(`^This discussion was converted from issue #(\\d+)(?: on (${DATE_SOURCE}))?(\\.?)$`),
     (_, number: string, date: string, period: string) =>
-      `此討論${date ? joinCjk('於', translateTime(date)) : ''}由議題 #${number} 轉換而來${period ? '。' : ''}`
+      `本討論由議題 #${number}${date ? ` 於 ${translateTime(date)}` : ''} 轉換而來${period ? '。' : ''}`
   ],
   [/^This user is sponsoring ([^\s()]+)\.$/, '此使用者正在贊助 $1。'],
   [/^Congratulations, you['’]ve created the first discussion in (.+)!$/, '恭喜，你已在 $1 中建立第一個討論！'],
@@ -73,7 +75,14 @@ const regexp: readonly RegExpRule[] = [
   ],
   [/^Are you sure you want to unpin this discussion from (.+)\?$/, (_, name) => withCategory('確定要從', name, '取消釘選此討論嗎？')],
   // 页面标题段
-  [/^Discussion #(\d+)$/, '討論 #$1']
+  [/^Discussion #(\d+)$/, '討論 #$1'],
+  // 议题转换提示里的独立时间片段，句尾带句点。
+  [
+    new RegExp(`^on (${DATE_SOURCE}) ([01]?\\d|2[0-3]):([0-5]\\d)\\.$`),
+    (_, date, hour, minute) => `於 ${translateTime(date)} ${formatClock(hour, minute)}。`
+  ],
+  // 讨论侧栏的新建标签入口；标签名始终保留。
+  [/^Create new label (?:"(.*)"|“(.*)”)$/, (_, straight, curly) => `建立新標籤「${straight || curly}」`]
 ]
 
 /**
@@ -89,7 +98,7 @@ export default {
     'announced in': '發布於',
     'Discussion options': '討論選項',
     'Answered: jump to answer': '已回答：跳至答案',
-    'This discussion was converted from issue': '此討論轉換自議題',
+    'This discussion was converted from issue': '本討論由議題',
     'Converted from issue': '轉換自議題',
 
     // 回答
@@ -132,12 +141,22 @@ export default {
 
     // 侧栏标签
     'Apply labels to this discussion': '為此討論套用標籤',
+    'New label name...': '新標籤名稱...',
+    'Optional description': '選填描述',
+    'Hex colors should only contain numbers and letters from a-f.': '十六進位色碼只能包含數字和字母 a-f。',
+    'Choose from default colors:': '從預設顏色中選擇：',
+    'Get a new color': '取得新顏色',
 
     // 固定
     'Pin discussion': '釘選討論',
     'Unpin discussion': '取消釘選討論',
     'Edit pinned discussion': '編輯已釘選的討論',
     'Configure pinned discussion': '設定已釘選的討論',
+    'Red orange gradient background': '紅橙漸層背景',
+    'Blue mint gradient background': '藍色與薄荷綠漸層背景',
+    'Blue purple gradient background': '藍紫漸層背景',
+    'Pink blue gradient background': '粉藍漸層背景',
+    'Purple coral gradient background': '紫色與珊瑚色漸層背景',
     'You can pin up to 4 discussions. They will appear publicly at the top of the discussions page.':
       '最多可釘選 4 個討論。這些討論會公開顯示在討論頁面頂端。',
     'Pinning discussion…': '正在釘選討論…',
@@ -166,6 +185,8 @@ export default {
     'There aren’t any eligible repositories to transfer this discussion to.': '沒有符合資格的儲存庫可轉移此討論。',
 
     // 锁定
+    'Selecting this will lock the discussion from comments, but still allow users to provide emoji reactions.':
+      '選取此項將禁止在此討論留言，但仍允許使用者加入表情反應。',
     'Lock discussion': '鎖定討論',
     'Unlock discussion': '解除鎖定討論',
     'Lock conversation on this discussion': '鎖定此討論的對話',
@@ -175,6 +196,16 @@ export default {
     'You can always unlock this discussion again in the future.': '你之後隨時可以再次解除鎖定此討論。',
     'will be able to comment on this discussion once more.': '都將能再次在此討論中留言。',
     'You can always lock this discussion again in the future.': '你之後隨時可以再次鎖定此討論。',
+
+    // 管理员署名切换
+    'Change to posted as admin': '改為以管理員身分發布',
+    'Change to original author': '改為原作者',
+    'This will mark the discussion as posted as an admin and change the author to Admin.':
+      '這會將此討論標示為以管理員身分發布，並將作者顯示為「管理員」。',
+    'This will reveal the original author of the discussion to all users.': '這會向所有使用者顯示此討論的原作者。',
+    'Repository admins will be able to see the original author, but all other users will see Admin.':
+      '儲存庫管理員可以查看原作者，但其他所有使用者只會看到「管理員」。',
+    'Do you wish to continue?': '是否繼續？',
 
     // 从讨论创建议题、删除
     'Create issue from discussion': '從討論建立議題',
@@ -195,6 +226,8 @@ export default {
       '議題和所有留言仍在複製到此討論串，請稍後再回來查看。'
   },
   scoped: {
+    'Marked an': '標記了一個',
+    created: '建立了',
     // 头部状态：Answered by <用户>（Answered 是链接，by 是单独的 span；Answered 由 common-ui 翻译）
     by: '回答者',
     Reopened: '已重新開啟',
@@ -227,6 +260,9 @@ export default {
     eyes: '眼睛',
 
     // 隐藏的评论
+    'Low Quality': '低品質',
+    'This comment was marked as low quality.': '此留言已標示為低品質。',
+    'This comment was marked as disruptive content.': '此留言已標示為干擾性內容。',
     'This comment was marked as spam.': '此留言已標示為垃圾內容。',
     'This comment was marked as abuse.': '此留言已標示為濫用。',
     'This comment was marked as off-topic.': '此留言已標示為離題。',
@@ -285,7 +321,22 @@ export default {
     'OK, got it!': '好，我知道了！'
   },
   regexp,
+  inline: [
+    // 输入中的标签名称是独立槽位，保留空值和自定义名称。
+    ['Create new label “{}”', '建立新標籤「{}」'],
+    ['Create new label "{}"', '建立新標籤「{}」'],
+    // 原生转换提示以议题链接为槽位，单独的日期片段不附加转换动作。
+    [
+      new RegExp(String.raw`^This discussion was converted from issue \{\}on (${DATE_SOURCE}) ([01]?\d|2[0-3]):([0-5]\d)\.$`),
+      (_, date, hour, minute) => `本討論由議題 {} 於 ${translateTime(date)} ${formatClock(hour, minute)} 轉換而來。`
+    ]
+  ],
+  contextual: [['label[for="new-label-color"]', { Color: '顏色' }]],
+  // 颜色按钮复用标签外观，按钮本身的固定无障碍操作仍需翻译。
+  attributeRules: [['.js-new-label-color', 'aria-label', /^Get a new color$/, '取得新顏色']],
   ignore: [
+    // 新建标签入口中的名称来自用户输入，不能作为普通界面词条翻译。
+    '.js-new-label-name',
     // 投票：问题与选项
     '.poll-title',
     '.js-discussion-poll-options label',

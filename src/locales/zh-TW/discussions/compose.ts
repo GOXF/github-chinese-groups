@@ -49,6 +49,8 @@ export default {
     'Category selection': '選擇類別'
   },
   scoped: {
+    "Check out the repository's": '請查看此儲存庫的',
+    'Check out the repository’s': '請查看此儲存庫的',
     'Get started': '開始使用',
     'Category:': '類別：',
     Option: '選項',

@@ -144,6 +144,9 @@ export default {
     'Last week': '上周',
     'Last month': '上个月',
     'Last year': '去年',
+    'After today': '今天结束后',
+    'After this week': '本周结束后',
+    'After a month': '一个月后',
     Never: '从不'
   },
   regexp: [

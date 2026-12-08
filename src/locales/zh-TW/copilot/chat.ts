@@ -501,6 +501,7 @@ export default {
       '歡迎使用 GitHub Copilot。告訴我們你的工作方式，我們會建議適合的任務。',
     'Welcome to GitHub Copilot': '歡迎使用 GitHub Copilot',
     'Skip guided setup': '略過引導式設定',
+    'We could not save your guided setup. Please try again.': '無法儲存引導式設定。請再試一次。',
     'Saving guided setup': '正在儲存引導式設定',
     'Close guided setup': '關閉引導式設定',
     'Suggest tasks': '建議任務',

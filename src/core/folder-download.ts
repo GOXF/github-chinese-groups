@@ -13,6 +13,7 @@ import type { HealthCache } from './accelerate-health'
 import {
   encodePath,
   fetchFile,
+  createByteBudget,
   FETCH_CONCURRENCY,
   FolderError,
   listFolder,
@@ -25,7 +26,7 @@ import {
 } from './folder-files'
 import { createIcon } from './icons'
 import { isPrivatePage } from './private-page'
-import { createZip } from './zip'
+import { createZip, validateZipEntryNames } from './zip'
 
 /**
  * 下载文件夹：目录页顶栏的「添加文件」之后加按钮「下载文件夹」（放在「…」更多选项按钮之前，按 data-testid 定位，不靠按钮文字；
@@ -280,10 +281,24 @@ function sampleLink(owner: string, repo: string): AccelerableLink | undefined {
   return parseDownloadLink(`https://raw.githubusercontent.com/${encodePath(owner)}/${encodePath(repo)}/HEAD/README.md`)
 }
 
+/** ZIP 条目中的单个路径段；不允许 Windows 路径保留字符、控制字符或特殊路径段。 */
+function archiveSegment(segment: string): string {
+  const cleaned = segment.replace(/[\\/:*?"<>|\p{Cc}]+/gu, '_').trim()
+  return cleaned === '' || cleaned === '.' || cleaned === '..' ? '_' : cleaned
+}
+
+/** ZIP 条目只保留原始相对路径；危险路径拒绝，不改名成可能与正常文件冲突的名称。 */
+export function archiveEntryName(root: string, relativePath: string): string {
+  if (root.includes('/')) throw new Error('ZIP 根目录名称无效')
+  const name = `${root}/${relativePath}`
+  validateZipEntryNames([name])
+  return name
+}
+
 /** 压缩包与根目录的名称：目录名，根目录为存储库名；Windows 保留字符换成 _ */
 export function archiveName(info: Pick<FolderInfo, 'repo' | 'path'>): string {
   const last = info.path.split('/').pop() || info.repo
-  return last.replace(/[\\/:*?"<>|\p{Cc}]+/gu, '_').trim() || 'folder'
+  return archiveSegment(last) || 'folder'
 }
 
 function isAbort(error: unknown): boolean {
@@ -692,17 +707,23 @@ export function createFolderDownload(doc: Document, deps: FolderDownloadDeps): F
     const { info, files } = await listFolder(doc.location.origin, doc.location.pathname, fetcher, signal)
     const name = archiveName(info)
     view.setName(name)
-    const via = await route(category, info, files[0]!)
     const prefix = info.path === '' ? '' : `${info.path}/`
+    // 在发送 Raw 请求前校验全部归档路径，不能在最后打包时才发现恶意文件名。
+    const paths = files.map(path => {
+      validateZipEntryNames([path])
+      if (prefix && !path.startsWith(prefix)) throw new FolderError('failed')
+      return { path, name: archiveEntryName(name, path.slice(prefix.length)) }
+    })
+    validateZipEntryNames(paths.map(file => file.name))
+    const via = await route(category, info, files[0]!)
     const entries: { name: string; data: Uint8Array }[] = []
-    let total = 0
+    const budget = createByteBudget(MAX_TOTAL_BYTES)
     view.setStatus(`0/${files.length}`)
-    await runPool(files, via.kind === 'direct' ? FETCH_CONCURRENCY : ACCELERATED_CONCURRENCY, async path => {
+    await runPool(paths, via.kind === 'direct' ? FETCH_CONCURRENCY : ACCELERATED_CONCURRENCY, async file => {
+      const { path } = file
       const request = fileRequest(info, path, via)
-      const data = await fetchFile(fetcher, request.url, request.init, signal)
-      total += data.length
-      if (total > MAX_TOTAL_BYTES) throw new FolderError('tooLarge')
-      entries.push({ name: `${name}/${path.startsWith(prefix) ? path.slice(prefix.length) : path}`, data })
+      const data = await fetchFile(fetcher, request.url, request.init, signal, budget)
+      entries.push({ name: file.name, data })
       view.setStatus(`${entries.length}/${files.length}`)
     })
     signal.throwIfAborted()

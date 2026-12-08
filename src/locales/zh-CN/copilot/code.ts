@@ -134,6 +134,9 @@ export default {
     // 其他入口
     'Explain error': '解释错误',
     'Copy as prompt': '复制为提示',
+    'Preparing your preview...': '正在准备预览...',
+    'Preparing your preview…': '正在准备预览…',
+    'Download file': '下载文件',
     'Configure coding tools': '配置编程工具',
     'Copilot avatar': 'Copilot 头像',
     'Start new session': '开始新会话',

@@ -49,7 +49,8 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     hits: [
       ['repositories Search Results · vue', '存储库搜索结果 · vue'],
       ['pullrequests Search Results · is:open label:bug', '拉取请求搜索结果 · is:open label:bug'],
-      ['wikis Search Results · readme', 'Wiki 搜索结果 · readme']
+      ['wikis Search Results · readme', 'Wiki 搜索结果 · readme'],
+      ['ai_resources Search Results · mcp repo:octocat/sample', 'AI 资源搜索结果 · mcp repo:octocat/sample']
     ],
     misses: ['projects Search Results · vue']
   },
@@ -77,6 +78,22 @@ const REGEXP_CASES: readonly RegExpCase[] = [
       ['More than 100 files', '超过 100 个文件']
     ],
     misses: ['More than a few results']
+  },
+  {
+    hits: [
+      ['1 ai resource', '1 个 AI 资源'],
+      ['1.2k ai resources', '1.2k 个 AI 资源'],
+      ['2 AI resources', '2 个 AI 资源']
+    ],
+    misses: ['many ai resources', '1 other resource']
+  },
+  {
+    hits: [
+      ['Exclude Markdown', '排除 Markdown'],
+      ['Exclude C++', '排除 C++'],
+      ['Exclude setube/github-chinese', '排除 setube/github-chinese']
+    ],
+    misses: ['exclude Markdown', 'ExcludeMarkdown']
   },
   // 耗时（数字与单位之间加空格）
   {
@@ -157,6 +174,29 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   // 代码结果
   {
     hits: [
+      ['Hiding 12 files with identical content.', '已隐藏 12 个内容相同的文件。'],
+      ['Hiding 1 file with identical content.', '已隐藏 1 个内容相同的文件。'],
+      ['Hiding 1,234 files with identical content.', '已隐藏 1,234 个内容相同的文件。']
+    ],
+    misses: ['Hiding many files with identical content.', 'Hiding 12 files with identical content']
+  },
+  {
+    hits: [
+      ['+1 more file with the same content', '+1 个内容相同的文件'],
+      ['+3 more files with the same content', '+3 个内容相同的文件'],
+      ['+1,234 more files with the same content', '+1,234 个内容相同的文件']
+    ],
+    misses: ['+many more files with the same content', '+3 more files with the same content.']
+  },
+  {
+    hits: [
+      ['Status: 429 Message:', '状态：429 消息：'],
+      ['Status: 503 Message:', '状态：503 消息：']
+    ],
+    misses: ['Status: many Message:', 'Status: 4290 Message:', 'Status: 429 Message']
+  },
+  {
+    hits: [
       ['Show 3 more matches', '再显示 3 处匹配'],
       ['Show 1 more match', '再显示 1 处匹配']
     ],
@@ -175,6 +215,33 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   // 搜索首页页脚
   { hits: [['GitHub, Inc. © 2026', 'GitHub, Inc. © 2026']], misses: ['GitHub, Inc. © 26'] },
+  // 结果数量与查询词（保留查询语法和值）
+  {
+    hits: [
+      ['1 result for org:octo-org', 'org:octo-org 的 1 个结果'],
+      ['1.2k results for label:bug is:open', 'label:bug is:open 的 1.2k 个结果'],
+      ['12,345 results for type:ai_resources mcp', 'type:ai_resources mcp 的 12,345 个结果']
+    ],
+    misses: ['many results for vue', '2 results for ', 'results for vue']
+  },
+  // 不支持的查询限定符：市场页面实际带定冠词
+  {
+    hits: [
+      ['The label qualifier is not supported when searching the marketplace.', '搜索市场时不支持 label 限定符。'],
+      ['The label qualifier is not supported when searching marketplace.', '搜索市场时不支持 label 限定符。'],
+      [
+        'The assignee qualifier is not supported when searching repositories. Try searching for issues instead?',
+        '搜索存储库时不支持 assignee 限定符。改为搜索议题？'
+      ],
+      ['The milestone qualifier is not supported when searching topics.', '搜索主题时不支持 milestone 限定符。'],
+      ['The label qualifier is not supported when searching wikis.', '搜索 Wiki 时不支持 label 限定符。']
+    ],
+    misses: [
+      'The label qualifier is not supported when searching projects.',
+      'The label qualifier is not supported when searching the marketplace',
+      'The label qualifier is not supported when searching code. Try something else?'
+    ]
+  },
 
   // 空结果
   {
@@ -183,7 +250,8 @@ const REGEXP_CASES: readonly RegExpCase[] = [
       ['Your search did not match any pull requests', '没有与搜索匹配的拉取请求'],
       ['Your search did not match any wikis', '没有与搜索匹配的 Wiki'],
       // 产品名译中文：Marketplace → 市场
-      ['Your search did not match any marketplace', '没有与搜索匹配的市场应用']
+      ['Your search did not match any marketplace', '没有与搜索匹配的市场应用'],
+      ['Your search did not match any AI resources', '没有与搜索匹配的 AI 资源']
     ],
     misses: ['Your search did not match any projects']
   },
@@ -310,6 +378,14 @@ describe('search 静态词条', () => {
     ['Number of interactions', '交互数'],
     ['Parent hash', '父提交哈希'],
     ['Exclude archived', '排除已存档'],
+    ['Show all files', '显示所有文件'],
+    [
+      'Only showing a subset of file paths with this content. Refine your search to see more.',
+      '仅显示部分包含此内容的文件路径。请缩小搜索范围以查看更多。'
+    ],
+    ['Try one of the tips below to find more discussions', '可尝试以下提示查找更多讨论'],
+    ['Try one of the tips below to find more issues', '可尝试以下提示查找更多议题'],
+    ['Try searching for repositories instead?', '改为搜索存储库？'],
     ['Copy full commit hash', '复制完整提交哈希'],
     ['Sign in to search code on GitHub', '登录 GitHub 以搜索代码'],
     // 原文没有逗号，改语序，不加逗号
@@ -364,6 +440,7 @@ describe('search 页面词条', () => {
     ['Best match', '最佳匹配'],
     ['Most stars', '星标最多'],
     ['Filter by', '筛选条件'],
+    ['Exclude', '排除'],
     // 窄屏类型选择前的名词标签，同 discussions、marketplace
     ['Filter:', '筛选器：'],
     ['not', '不含'],
@@ -565,7 +642,7 @@ describe('search 忽略选择器', () => {
 
   it('用户内容与语言名被忽略，界面文字不被忽略', () => {
     document.body.innerHTML = `
-      <a href="https://github.com/search?q=vue+language%3AVue&amp;type=repositories"><span>Vue</span></a>
+      <ul data-testid="filter-groups"><li data-component="ActionList.Item"><a data-component="Link" href="https://github.com/search?q=vue+language%3AVue&amp;type=repositories"><span data-component="ActionList.LeadingVisual"><div class="languageCircle__sample"></div></span><span data-component="ActionList.Item.Label"><span title="Vue">Vue</span></span></a></li></ul>
       <div data-testid="results-list">
         <div class="Result__Of4h7n">
           <div class="Content__agXLbn"><span>Create Vue Applications using a Visual Designer</span></div>

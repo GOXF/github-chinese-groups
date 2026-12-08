@@ -260,6 +260,10 @@ export default {
       '对拉取请求强制实施最低行覆盖率阈值。此规则会评估已上传的覆盖率数据，但不会等待覆盖率上传。要确保合并前评估覆盖率，请将每个与覆盖率上传关联的状态检查设为必需的状态检查。',
     'Minimum line coverage percentage': '最低行覆盖率百分比',
     'Maximum line coverage drop': '最大行覆盖率降幅',
+    'The absolute minimum line coverage percentage required. Pull requests with line coverage below this threshold will be blocked.':
+      '要求的最低行覆盖率百分比。行覆盖率低于此阈值的拉取请求将被阻止。',
+    'The maximum percentage points that line coverage may drop relative to the default branch. Pull requests that reduce line coverage by more than this amount will be blocked.':
+      '相对于默认分支，行覆盖率允许下降的最大百分点数。行覆盖率降幅超过此值的拉取请求将被阻止。',
 
     // 多选参数
     'Click to add values': '单击添加值',

@@ -242,9 +242,9 @@ export default {
     [new RegExp(`^Add ${USER} to this repository$`), '将 $1 添加到此存储库'],
     [new RegExp(`^Add (@?[\\w.-]+) to ${FULL_REPO}$`), '将 $1 添加到 $2'],
     [new RegExp(`^${USER} has been added as a collaborator on the repository\\.$`), '已将 $1 添加为存储库协作者。'],
-    // 搜索结果中的用户状态：octocat • Collaborator
+    // 搜索结果中的用户状态：octocat • Collaborator；服务端可能不在圆点后加空格。
     [
-      new RegExp(`^${USER} • (Collaborator|Invite collaborator)$`),
+      new RegExp(`^${USER} ?• ?(Collaborator|Invite collaborator)$`),
       (_, user: string, state: string) => `${user} • ${state === 'Collaborator' ? '协作者' : '邀请协作者'}`
     ],
     [new RegExp(`^Awaiting ${USER}[’']s response$`), '等待 $1 回复'],

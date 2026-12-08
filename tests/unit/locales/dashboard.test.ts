@@ -68,6 +68,10 @@ interface RegExpCase {
 
 /** 按合并后的正则顺序排列（home → feed → onboarding → composer），每条正则至少一个正例、一个反例 */
 const REGEXP_CASES: readonly RegExpCase[] = [
+  {
+    hits: [['Sample model deprecated on November 30, 2026', 'Sample model 已于 2026年11月30日弃用']],
+    misses: ['Sample model deprecated on tomorrow']
+  },
   // 首页框架与分区列表
   { hits: [['Switch dashboard: octocat', '切换仪表板：octocat']], misses: ['Switch dashboard'] },
   { hits: [['Go to octocat dashboard', '前往 octocat 的仪表板']], misses: ['Go to the dashboard', 'Go to octocat'] },
@@ -121,14 +125,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     hits: [['Check out octo-org’s public profile', '查看 octo-org 的公开个人资料']],
     misses: ['Check out the public profile']
   },
-  // 顶部提示：删除存储库、继任者邀请
-  {
-    hits: [
-      ['Your repository "octocat/hello-world" was successfully deleted.', '存储库“octocat/hello-world”已删除。'],
-      ['Your repository “octo-org/docs” was successfully deleted.', '存储库“octo-org/docs”已删除。']
-    ],
-    misses: ['Your repository was successfully deleted.']
-  },
+  // 顶部提示：继任者邀请（删除存储库后的提示由 common-ui 全站覆盖）
   {
     hits: [["You are now the designated successor for octocat's account.", '你已成为 octocat 帐户的指定继任者。']],
     misses: ['You are now the designated successor.']
@@ -163,6 +160,13 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     ],
     misses: ['commits to']
   },
+  {
+    hits: [
+      ['merged 2 commits', '合并了 2 个提交'],
+      ['merged 1 commit', '合并了 1 个提交']
+    ],
+    misses: ['merged commits']
+  },
   { hits: [['added 2 repositories to', '将 2 个存储库添加到']], misses: ['added repositories to'] },
   { hits: [['3 of your repositories', '你的 3 个存储库']], misses: ['all of your repositories'] },
   {
@@ -180,26 +184,46 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   {
     hits: [
       ["I'm not interested in starred repositories from octocat", '对 octocat 加星标的存储库不感兴趣'],
-      ['I’m not interested in forked repositories from mona', '对 mona 复刻的存储库不感兴趣']
+      ['I’m not interested in forked repositories from mona', '对 mona 复刻的存储库不感兴趣'],
+      ["I'm not interested in published releases from github-actions[bot]", '对来自 github-actions[bot] 的已发布发行版不感兴趣'],
+      ["I'm not interested in merged pull requests from setube", '对来自 setube 的已合并拉取请求不感兴趣'],
+      ["I'm not interested in private to public repositories from setube", '对来自 setube 的专用转公开存储库不感兴趣'],
+      ["I'm not interested in created repositories from setube", '对来自 setube 的已创建存储库不感兴趣'],
+      [
+        "This will remove janestreet/agent_skills from the 1 list that it's been added to.",
+        '此操作会将 janestreet/agent_skills 从其所在的 1 个列表中删除。'
+      ],
+      ["I'm not interested in sean-ws", '对 sean-ws 不感兴趣'],
+      ["I'm not interested in followed users from setube", '对来自 setube 的已关注用户不感兴趣']
     ],
     misses: ["I'm not interested in watched repositories from octocat"]
   },
   {
     hits: [["I'm not interested in octo-org/hello-world", '对 octo-org/hello-world 不感兴趣']],
-    misses: ["I'm not interested in this"]
+    misses: ["I'm not interested in this user"]
   },
   {
     hits: [
       // starred repositories → 已加星标的存储库（GLOSSARY star 行）
       ['I want to see fewer starred repositories', '减少已加星标的存储库动态'],
       ['I want to see fewer forked repositories', '减少复刻存储库动态'],
-      ['I want to see fewer trending repositories', '减少趋势存储库动态']
+      ['I want to see fewer trending repositories', '减少热门存储库动态'],
+      ['I want to see fewer published releases', '减少已发布发行版的动态'],
+      ['I want to see fewer merged pull requests', '减少已合并拉取请求动态'],
+      ['I want to see fewer private to public repositories', '减少专用转公开存储库动态'],
+      ['I want to see fewer created repositories', '减少已创建存储库动态'],
+      ['I want to see fewer followed users', '减少关注用户动态']
     ],
     misses: ['I want to see fewer repositories']
   },
   {
     hits: [
-      ['Dismissed a repository from octo-org/hello-world. Thank you for the feedback!', '已从动态中删除 octo-org/hello-world。感谢反馈！']
+      ['Dismissed a repository from octo-org/hello-world. Thank you for the feedback!', '已从动态中删除 octo-org/hello-world。感谢反馈！'],
+      [
+        'Dismissed a request from setube/vue-idle-xiuxian. Thank you for the feedback!',
+        '已忽略来自 setube/vue-idle-xiuxian 的请求。感谢反馈！'
+      ],
+      ['Dismissed a user from sean-ws. Thank you for the feedback!', '已从动态中移除用户 sean-ws。感谢反馈！']
     ],
     misses: ['Dismissed a repository. Thank you for the feedback!']
   },
@@ -428,9 +452,48 @@ describe('dashboard 正则词条', () => {
   })
 })
 
+describe('首页发行版动态反馈', () => {
+  it('翻译发行版筛选反馈和 Read more，支持简繁体', () => {
+    const tw = createMatcher(zhTW)
+    const scopes = ['common', 'dashboard'] as const
+    expect(bundleMatcher.translate("I'm not interested in published releases from github-actions[bot]", scopes)).toBe(
+      '对来自 github-actions[bot] 的已发布发行版不感兴趣'
+    )
+    expect(bundleMatcher.translate('I want to see fewer published releases', scopes)).toBe('减少已发布发行版的动态')
+    expect(tw.translate("I'm not interested in published releases from github-actions[bot]", scopes)).toBe(
+      '對來自 github-actions[bot] 的已發布發行版本不感興趣'
+    )
+    expect(tw.translate('I want to see fewer published releases', scopes)).toBe('減少已發布發行版本的動態')
+    expect(bundleMatcher.translate("This will remove janestreet/agent_skills from the 1 list that it's been added to.", scopes)).toBe(
+      '此操作会将 janestreet/agent_skills 从其所在的 1 个列表中删除。'
+    )
+    expect(tw.translate("This will remove janestreet/agent_skills from the 1 list that it's been added to.", scopes)).toBe(
+      '此操作會將 janestreet/agent_skills 從其所在的 1 個清單中移除。'
+    )
+    // Read more 已在 common-ui.static 中收录，无须在首页词典重复维护。
+    expect(bundleMatcher.translate('Read more', scopes)).toBe('阅读更多')
+    expect(tw.translate('Read more', scopes)).toBe('閱讀更多')
+  })
+})
+
 describe('dashboard 静态词条', () => {
   it.each([
+    ['Copilot usage metrics API adds user pull request activity', 'Copilot 使用量指標 API 新增使用者拉取請求活動資料'],
+    ['GitHub Copilot in VS Code, November 2026 releases', 'GitHub Copilot 在 VS Code 中的 2026 年 11 月版本更新'],
+    ['Repository code coverage view is now in public preview', '儲存庫程式碼涵蓋率檢視現已開放公開預覽'],
+    ['Billing contact email verification is now available', '帳單聯絡電子郵件驗證現已推出'],
+    ['New GitHub Apps and OAuth apps require expiring user tokens', '新的 GitHub 應用程式和 OAuth 應用程式必須使用會到期的使用者權杖']
+  ])('繁体中文翻译首页动态标题：%s', (source, expected) => {
+    expect(createMatcher(zhTW).translate(source, ['common', 'dashboard'])).toBe(expected)
+  })
+
+  it.each([
     ['Latest changes', '最新变更'],
+    ['Copilot usage metrics API adds user pull request activity', 'Copilot 使用情况指标 API 新增用户拉取请求活动数据'],
+    ['GitHub Copilot in VS Code, November 2026 releases', 'GitHub Copilot 在 VS Code 中的 2026 年 11 月版本更新'],
+    ['Repository code coverage view is now in public preview', '存储库代码覆盖率视图现已开放公开预览'],
+    ['Billing contact email verification is now available', '账单联系邮箱验证现已可用'],
+    ['New GitHub Apps and OAuth apps require expiring user tokens', '新建的 GitHub 应用和 OAuth 应用必须使用会过期的用户令牌'],
     ['View changelog →', '查看更新日志 →'],
     ['Explore repositories', '探索存储库'],
     ['Your teams', '你的团队'],
@@ -523,6 +586,32 @@ describe('dashboard 静态词条', () => {
     ['Offline', '离线']
   ])('%s → %s', (input, expected) => {
     expect(translateFull(input)).toBe(expected)
+  })
+
+  it('翻译仪表板的最新 GitHub 更新标题，支持简繁体', () => {
+    const tw = createMatcher(zhTW)
+    const cases = [
+      [
+        'Per-model token breakdown in the AI usage REST API',
+        'AI 使用情况 REST API 中新增按模型分类的令牌明细',
+        'AI 使用量 REST API 中新增依模型分類的權杖明細'
+      ],
+      [
+        'Billing usage report API limited to the past 24 months',
+        '账单用量报告 API 现在仅支持查询过去 24 个月',
+        '帳單使用量報告 API 現在僅支援查詢過去 24 個月'
+      ],
+      ['Usage reports now include a user ID column', '用量报告现已包含用户 ID 列', '使用量報告現已包含使用者 ID 欄'],
+      [
+        'pull_request_target enforcement begins December 2',
+        'pull_request_target 强制执行将于 12 月 2 日开始',
+        'pull_request_target 強制執行將於 12 月 2 日開始'
+      ]
+    ] as const
+    for (const [source, cn, hant] of cases) {
+      expect(translateFull(source)).toBe(cn)
+      expect(tw.translate(source, ['common', 'dashboard'])).toBe(hant)
+    }
   })
 
   it('动态筛选对话框的事件类型 Sponsors 由 common 的全局词条翻译，不收 scoped 副本', () => {

@@ -49,6 +49,7 @@ const TIER = (content: string, id = 'tier'): string =>
   `<div class="Box"><div class="Box-row Box-row--hover-blue"><div class="markdown-body comment-body p-0" id="${id}">${content}</div></div></div>`
 const BADGE = '\n<ul>\n<li>Get a Sponsor badge on your profile</li>\n</ul>\n'
 const TRANSLATED_BADGE = '\n\n在个人资料上获得赞助者徽章\n\n'
+const BADGE_TEXT = '\n\nGet a Sponsor badge on your profile\n\n'
 
 /** 议题页：评论框所在页面 */
 const ISSUES: readonly PageKey[] = ['common', 'repository', 'issues']
@@ -344,7 +345,7 @@ describe('赞助等级说明的默认回报', () => {
     expect(text('#tier')).toBe(TRANSLATED_BADGE)
     expect(text('#checkout')).toBe(TRANSLATED_BADGE)
     t.stop()
-    expect(text('#tier')).toBe(BADGE.replace(/<\/?\w+>/g, ''))
+    expect(text('#tier')).toBe(BADGE_TEXT)
   })
 
   it('维护者编写的说明保持原文：多个列表项、列表项里有元素、列表外有段落、列表或列表项带属性、有序列表、不是默认回报', () => {

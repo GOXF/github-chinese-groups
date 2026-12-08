@@ -18,7 +18,6 @@ export default {
     'Note: Billing for any selected organization will be delegated to the enterprise account.': '注意：所选组织的计费将委托给企业帐户。',
     'Learn about changes to your billing during trial': '了解试用期间的计费变化',
     'For Copilot access, please': '如需 Copilot 访问权限，请',
-    'Verifying...': '验证中...',
     // 页头
     'Your personal account': '你的个人帐户',
     'Go to your personal profile': '转到你的个人资料',

@@ -41,10 +41,14 @@ export default defineContentScript({
       host: window,
       resolvePages: () => PAGES,
       timeLang: TIME_LANGS[locale],
+      bilingual: settings.bilingual,
+      bilingualStyle: settings.bilingualStyle,
+      bilingualScopes: settings.bilingualScopes,
       translateTime: false,
       translateTitle: false
     })
     const apply = (next: Settings): void => {
+      translator.setFeatures({ bilingual: next.bilingual, bilingualStyle: next.bilingualStyle, bilingualScopes: next.bilingualScopes })
       if (!isTranslationOn(next) || !next.paymentForm) {
         if (translator.active) translator.stop()
         return

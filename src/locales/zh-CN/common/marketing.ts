@@ -155,7 +155,7 @@ export default {
     'GitHub community articles': 'GitHub 社区文章',
     REPOSITORIES: '存储库',
     Topics: '主题',
-    Trending: '趋势',
+    Trending: '热门',
     Collections: '集合',
 
     // 企业。Enterprise、Team（含页脚、快速搜索的产品页导航名）全局译“企业”“团队”：
@@ -197,8 +197,8 @@ export default {
     'Customize Copilot': '自定义 Copilot',
     Integrations: '集成',
     Explore: '探索',
-    'Trending repos': '趋势存储库',
-    'Trending Repos': '趋势存储库',
+    'Trending repos': '热门存储库',
+    'Trending Repos': '热门存储库',
     Events: '活动',
     Businesses: '企业客户',
     'By Stage': '按阶段',
@@ -235,6 +235,13 @@ export default {
     'Site-wide Links': '全站链接',
     'The developer newsletter': '开发人员通讯',
     'Subscribe to our developer newsletter': '订阅开发人员通讯',
+    'Get our developer newsletter': '订阅开发人员通讯',
+    'From keyboard shortcuts to workflow automation, learn how to work faster and get more done with GitHub.':
+      '从键盘快捷键到工作流自动化，学习如何借助 GitHub 提高效率，完成更多工作。',
+    'Stay current without getting overwhelmed. A quick, insightful read to keep your skills sharp and your projects moving.':
+      '掌握最新动态，摆脱信息过载。简短而有启发的内容，助你精进技能、推进项目。',
+    'For the ones who never stop learning. Discover more “aha” moments to fuel your next great idea.':
+      '献给不断学习的你。发现更多灵光乍现的时刻，为下一个绝妙创意注入灵感。',
     'Get tips, technical guides, and best practices. Twice a month. Right in your inbox.':
       '获取技巧、技术指南和最佳实践。每月两期，直达收件箱。',
     'Get tips, technical guides, and best practices. Twice a month.': '获取技巧、技术指南和最佳实践。每月两期。',
@@ -269,6 +276,17 @@ export default {
     'English - Select language': 'English - 选择语言',
     'Select language': '选择语言'
   },
+  contextual: [
+    ['header[data-marketing-header] [class*="GroupTitle__"]', { Build: '构建' }],
+    [
+      'react-app[initial-path="/newsletter"]',
+      {
+        'Tips and tricks': '实用技巧',
+        'Twice a month': '每月两期',
+        'Built for builders': '为开发者打造'
+      }
+    ]
+  ],
   regexp: [
     // 版权行：品牌与年份保持原样，仅标记为已处理
     [/^© (\d{4}) GitHub, Inc\.$/, '© $1 GitHub, Inc.'],

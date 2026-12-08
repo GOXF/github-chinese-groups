@@ -14,7 +14,21 @@ const EMPTY_HEADINGS: Readonly<Record<string, string>> = {
   wikis: '没有与搜索匹配的 Wiki',
   topics: '没有与搜索匹配的主题',
   // 产品名译中文（用户定）：Marketplace → 市场
-  marketplace: '没有与搜索匹配的市场应用'
+  marketplace: '没有与搜索匹配的市场应用',
+  'AI resources': '没有与搜索匹配的 AI 资源'
+}
+
+/** 不支持限定符的结果类型；限定符本身保留查询语法原文。 */
+const QUALIFIER_TARGETS: Readonly<Record<string, string>> = {
+  repositories: '存储库',
+  marketplace: '市场',
+  'the marketplace': '市场',
+  topics: '主题',
+  wikis: 'Wiki',
+  packages: '软件包',
+  commits: '提交',
+  users: '用户',
+  code: '代码'
 }
 
 /** 「However we found 3 repositories that matched…」中的类型 */
@@ -57,6 +71,19 @@ export default {
     'You could try one of the tips below.': '可尝试以下提示。',
     'Try one of the tips below to find more code': '可尝试以下提示查找更多代码',
     'Try one of the tips below to find more repositories': '可尝试以下提示查找更多存储库',
+    'Try one of the tips below to find more discussions': '可尝试以下提示查找更多讨论',
+    'Try one of the tips below to find more issues': '可尝试以下提示查找更多议题',
+    'Try one of the tips below to find more pull requests': '可尝试以下提示查找更多拉取请求',
+    'Try one of the tips below to find more commits': '可尝试以下提示查找更多提交',
+    'Try one of the tips below to find more packages': '可尝试以下提示查找更多软件包',
+    'Try one of the tips below to find more wikis': '可尝试以下提示查找更多 Wiki',
+    'Try one of the tips below to find more marketplace': '可尝试以下提示查找更多市场应用',
+    'Try one of the tips below to find more users': '可尝试以下提示查找更多用户',
+    'Try one of the tips below to find more topics': '可尝试以下提示查找更多主题',
+    'Try one of the tips below to find more AI resources': '可尝试以下提示查找更多 AI 资源',
+    'Try one of the tips below to find more Al resources': '可尝试以下提示查找更多 AI 资源',
+    'Try searching for issues instead?': '改为搜索议题？',
+    'Try searching for repositories instead?': '改为搜索存储库？',
     'However we found': '不过找到了',
     'that matched your search query. Alternatively try one of the tips below.': '与搜索查询匹配。也可尝试以下提示。',
     'You could try an': '可以尝试',
@@ -121,6 +148,13 @@ export default {
     'code result': '个代码结果'
   },
   regexp: [
+    [
+      new RegExp(
+        `^The (\\w+) qualifier is not supported when searching (${Object.keys(QUALIFIER_TARGETS).join('|')})\\.( Try searching for issues instead\\?)?$`
+      ),
+      (_, qualifier, kind, suggestion) =>
+        `${joinCjk(joinCjk('搜索', QUALIFIER_TARGETS[kind] ?? kind), '时')}不支持 ${qualifier} 限定符。${suggestion ? '改为搜索议题？' : ''}`
+    ],
     // 「Your search did not match any 」「repositories」拼接（类型词不单独收录，避免误译路径、代码中的同名单词）
     [new RegExp(`^Your search did not match any (${Object.keys(EMPTY_HEADINGS).join('|')})$`), (_, type) => EMPTY_HEADINGS[type] ?? type],
     [

@@ -12,9 +12,12 @@ const LOAD_ERROR: Readonly<Record<string, string>> = {
   "This milestone's issues can not be loaded due to a system error.": '因系統錯誤而無法載入此里程碑的議題。'
 }
 
-const LOAD_ERROR_SOURCE = Object.keys(LOAD_ERROR)
-  .map(text => text.replace(/[.']/g, '\\$&'))
-  .join('|')
+/** 轉義動態正規表示式片段；錯誤文字含句點、撇號等字元，統一處理全部中繼字元。 */
+export function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+const LOAD_ERROR_SOURCE = Object.keys(LOAD_ERROR).map(escapeRegExp).join('|')
 
 /**
  * 里程碑页：列表（打开 / 已关闭、排序、进度、截止日期）、详情页（议题列表、关闭 / 重新打开）、

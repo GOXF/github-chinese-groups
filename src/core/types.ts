@@ -11,15 +11,15 @@
  * - inline：被行内元素拆开的句子，仅所属页面类型生效（common 的全局生效）
  * - mergeText：整段合并文字的元素选择器，仅所属页面类型生效（common 的全局生效）
  * - contextual：按所在区域选用的词条表，仅所属页面类型生效（common 的全局生效），词典未命中时再查
- * - labels：默认标签的名称，所有页面生效（全局合并），只用于标签名称区域（core/ignore 的 LABEL_NAME_SELECTORS）
+ * - labels：默认标签的名称，所有页面生效（全局合并），只用于标签名称与摘要区域（core/ignore 的 LABEL_NAME_SELECTORS / LABEL_SUMMARY_SELECTORS）
  * - labelDescriptions：默认标签的说明，所有页面生效（全局合并），只用于标签说明区域（LABEL_DESCRIPTION_SELECTORS）
  * - labelRegexp：标签说明区域里说明表未命中时再试的正则，所有页面生效（全局合并），只用于标签说明区域
  * - listNames：星标列表的预置名称，所有页面生效（全局合并），只用于星标列表名称区域（LIST_NAME_SELECTORS）
  * - issueTypes：默认议题类型的名称，所有页面生效（全局合并），只用于议题类型名称区域（ISSUE_TYPE_NAME_SELECTORS）
  */
 
-/** 正则替换函数：参数同 String.prototype.replace 的回调（不含 offset / input） */
-export type RegExpReplacer = (match: string, ...groups: string[]) => string
+/** 正则替换函数：参数同 String.prototype.replace 的回调（不含 offset / input）；返回 undefined 表示校验未通过，继续查找后续规则。 */
+export type RegExpReplacer = (match: string, ...groups: string[]) => string | undefined
 
 /**
  * 正则规则：[匹配, 替换]。
@@ -90,7 +90,8 @@ export interface PageDictionary {
   /**
    * 默认标签（GitHub、Dependabot 预置）的名称，以及名称区域里 GitHub 写入的占位文字（新建标签的预览令牌）：
    * 规范化原文 → 译文，所有页面生效，同一原文先收录的生效。
-   * 只在标签名称区域（core/ignore 的 LABEL_NAME_SELECTORS，都在忽略列表里）内使用：区域里只有一段文字（只有图标的元素不计）、
+   * 只在标签名称区域（core/ignore 的 LABEL_NAME_SELECTORS，都在忽略列表里）内使用；LABEL_SUMMARY_SELECTORS
+   * 中的多标签摘要逐项查同一名称表，保留自定义名称与数量。名称区域里只有一段文字（只有图标的元素不计）、
    * 整段（区分大小写）是表中的原文时写入译文，其余保持原文、不记未翻译；static / scoped / regexp 与自定义词条都不参与，
    * 区域外、说明区域里同样的文字不受影响。只经 core/table 的函数读取（同 static）
    */
@@ -118,14 +119,17 @@ export interface PageDictionary {
 }
 
 /**
- * 名称区域的种类：标签名称区域查 labels，标签说明区域查 labelDescriptions 与 labelRegexp，
+ * 名称区域的种类：标签名称区域查 labels，多标签摘要（summary）逐项查 labels，标签说明区域查 labelDescriptions 与 labelRegexp，
  * 星标列表名称区域查 listNames，议题类型名称区域查 issueTypes
  */
-export type LabelPart = 'name' | 'description' | 'list' | 'type'
+export type LabelPart = 'name' | 'summary' | 'description' | 'list' | 'type'
 
 /** 页面类型，由 URL 推断（见 page.ts） */
 export const PAGE_KEYS = [
   'common',
+  // GitHub 营销落地页：平台、桌面版、移动版与专家服务。
+  'marketing-pages',
+  'git-guides',
   'dashboard',
   'explore',
   'profile',
@@ -158,6 +162,8 @@ export const PAGE_KEYS = [
   'copilot',
   'auth',
   'marketplace',
+  // GitHub 应用安装页：将包含应用名的安装标题与市场里的用户 Action 名分开匹配
+  'marketplace-install',
   // 市场上架项的 Web 钩子页（/marketplace/<上架项>/hook），叠加在 marketplace 之上
   'marketplace-hook',
   'sponsors',

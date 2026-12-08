@@ -1,7 +1,15 @@
 import { storage } from 'wxt/utils/storage'
 import { sanitizeAccelerateSettings, type AccelerateSettings } from './accelerate-categories'
 import { DEFAULT_AUTO_LOAD_SCOPES, sanitizeAutoLoadScopes, type AutoLoadScope } from './auto-load'
-import { DEFAULT_FRESHNESS_RANGES, sanitizeFreshnessRanges, type FreshnessRanges } from './freshness'
+import { DEFAULT_BILINGUAL_SCOPES, isBilingualStyle, sanitizeBilingualScopes, type BilingualScope, type BilingualStyle } from './bilingual'
+import {
+  DEFAULT_FRESHNESS_RANGES,
+  DEFAULT_FRESHNESS_SCOPES,
+  sanitizeFreshnessRanges,
+  sanitizeFreshnessScopes,
+  type FreshnessRanges,
+  type FreshnessScope
+} from './freshness'
 import { isPageLocalePreference, isUiLanguagePreference, type PageLocalePreference, type UiLanguagePreference } from './locale'
 import { DEFAULT_NEW_TAB_SCOPES, sanitizeNewTabScopes, type NewTabScope } from './new-tab'
 import { DEFAULT_CUSTOM_TIME_FORMAT, isTimeFormatMode, sanitizeTimeFormat, type TimeFormatMode } from './time-format'
@@ -21,6 +29,12 @@ export interface Settings extends AccelerateSettings {
   readonly enabled: boolean
   /** 汉化：翻译页面的界面文字（时间本地化、翻译标题随之）；关闭时其他功能照常（见 isTranslationOn） */
   readonly translation: boolean
+  /** 双语对照：页面界面文字同时显示译文与原文，不影响属性、标签页标题与时间本地化 */
+  readonly bilingual: boolean
+  /** 双语对照的展示方式（见 shared/bilingual） */
+  readonly bilingualStyle: BilingualStyle
+  /** 双语对照的页面范围（见 shared/bilingual） */
+  readonly bilingualScopes: readonly BilingualScope[]
   /** 时间本地化：<relative-time> 等元素改用中文格式 */
   readonly translateTime: boolean
   /** 时间格式：default 为元素按翻译语言渲染；custom 按 customTimeFormat 显示具体时刻（见 shared/time-format） */
@@ -56,6 +70,8 @@ export interface Settings extends AccelerateSettings {
   readonly failover: boolean
   /** 搜索净化：搜索结果中命中屏蔽规则的直接隐藏（规则见 searchBlockRulesItem，处理见 core/search-purify） */
   readonly purifySearch: boolean
+  /** 搜索下拉面板优化：显示搜索限定符助手，并将最近与存储库建议改为紧凑胶囊布局 */
+  readonly searchDropdownOptimization: boolean
   /** 内置屏蔽规则（见 shared/search-block-builtin）：与自定义的屏蔽规则一起用 */
   readonly purifyBuiltin: boolean
   /** 自动加载：「加载更多」按钮、分页列表的下一页在接近页面底部时自动加载（范围见 autoLoadScopes，处理见 core/auto-load） */
@@ -76,8 +92,10 @@ export interface Settings extends AccelerateSettings {
   readonly newTabPaths: readonly string[]
   /** 中文版自述：存储库首页、目录页的自述文件有中文版时换成中文版（见 core/chinese-readme） */
   readonly chineseReadme: boolean
-  /** 更新时间着色：文件列表与最近提交的时间按距今远近改颜色（见 core/freshness） */
+  /** 更新时间着色：文件列表、最近提交与搜索结果的时间按距今远近改颜色（见 core/freshness） */
   readonly freshness: boolean
+  /** 更新时间着色的范围（见 shared/freshness） */
+  readonly freshnessScopes: readonly FreshnessScope[]
   /** 更新时间着色的时段：各时段的天数，与在 GitHub 浅色、深色主题下的文字颜色、背景色，空为默认（见 shared/freshness） */
   readonly freshnessRanges: FreshnessRanges
   /** 更新时间着色加背景色 */
@@ -97,6 +115,9 @@ export type CustomEntries = Readonly<Record<string, string>>
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
   translation: true,
+  bilingual: false,
+  bilingualStyle: 'inline',
+  bilingualScopes: DEFAULT_BILINGUAL_SCOPES,
   translateTime: true,
   timeFormat: 'default',
   customTimeFormat: DEFAULT_CUSTOM_TIME_FORMAT,
@@ -110,6 +131,7 @@ export const DEFAULT_SETTINGS: Settings = {
   accelerateImages: false,
   failover: false,
   purifySearch: true,
+  searchDropdownOptimization: true,
   purifyBuiltin: true,
   autoLoad: false,
   autoLoadScopes: DEFAULT_AUTO_LOAD_SCOPES,
@@ -121,6 +143,7 @@ export const DEFAULT_SETTINGS: Settings = {
   newTabPaths: [],
   chineseReadme: false,
   freshness: false,
+  freshnessScopes: DEFAULT_FRESHNESS_SCOPES,
   freshnessRanges: DEFAULT_FRESHNESS_RANGES,
   freshnessBackground: false,
   updateCheck: true,
@@ -168,7 +191,7 @@ function isStringArray(value: unknown): value is string[] {
  * 合并存储值与默认值，丢弃类型不符的字段与未知字段；加速源设置见 sanitizeAccelerateSettings。
  * 旧版本的首选加速源为自动选择（accelerateSource: 'auto'）时开启故障转移（自动选择要探测）
  */
-export function mergeSettings(stored: unknown): Settings {
+export function mergeSettings(stored: unknown, previousScopes?: unknown): Settings {
   if (typeof stored !== 'object' || stored === null) return DEFAULT_SETTINGS
   const value = stored as Record<string, unknown>
   const pickBoolean = (key: keyof Settings, fallback: boolean): boolean =>
@@ -176,6 +199,9 @@ export function mergeSettings(stored: unknown): Settings {
   const merged: Settings = {
     enabled: pickBoolean('enabled', DEFAULT_SETTINGS.enabled),
     translation: pickBoolean('translation', DEFAULT_SETTINGS.translation),
+    bilingual: pickBoolean('bilingual', DEFAULT_SETTINGS.bilingual),
+    bilingualStyle: isBilingualStyle(value.bilingualStyle) ? value.bilingualStyle : DEFAULT_SETTINGS.bilingualStyle,
+    bilingualScopes: sanitizeBilingualScopes(value.bilingualScopes),
     translateTime: pickBoolean('translateTime', DEFAULT_SETTINGS.translateTime),
     timeFormat: isTimeFormatMode(value.timeFormat) ? value.timeFormat : DEFAULT_SETTINGS.timeFormat,
     customTimeFormat: sanitizeTimeFormat(value.customTimeFormat),
@@ -189,6 +215,7 @@ export function mergeSettings(stored: unknown): Settings {
     accelerateImages: pickBoolean('accelerateImages', DEFAULT_SETTINGS.accelerateImages),
     failover: pickBoolean('failover', DEFAULT_SETTINGS.failover) || value.accelerateSource === 'auto',
     purifySearch: pickBoolean('purifySearch', DEFAULT_SETTINGS.purifySearch),
+    searchDropdownOptimization: pickBoolean('searchDropdownOptimization', DEFAULT_SETTINGS.searchDropdownOptimization),
     purifyBuiltin: pickBoolean('purifyBuiltin', DEFAULT_SETTINGS.purifyBuiltin),
     autoLoad: pickBoolean('autoLoad', DEFAULT_SETTINGS.autoLoad),
     autoLoadScopes: sanitizeAutoLoadScopes(value.autoLoadScopes),
@@ -200,6 +227,7 @@ export function mergeSettings(stored: unknown): Settings {
     newTabPaths: isStringArray(value.newTabPaths) ? value.newTabPaths : DEFAULT_SETTINGS.newTabPaths,
     chineseReadme: pickBoolean('chineseReadme', DEFAULT_SETTINGS.chineseReadme),
     freshness: pickBoolean('freshness', DEFAULT_SETTINGS.freshness),
+    freshnessScopes: sanitizeFreshnessScopes(Object.hasOwn(value, 'freshnessScopes') ? value.freshnessScopes : previousScopes),
     // 1.6 的 freshnessDays、freshnessColors 换算成时段设置，之后保存时不再写入
     freshnessRanges: sanitizeFreshnessRanges(value.freshnessRanges, { days: value.freshnessDays, colors: value.freshnessColors }),
     freshnessBackground: pickBoolean('freshnessBackground', DEFAULT_SETTINGS.freshnessBackground),
@@ -219,24 +247,60 @@ export function sanitizeCustomEntries(stored: unknown): CustomEntries {
   return Object.fromEntries(entries)
 }
 
+// 旧版会整项覆盖 settings，单独同步一份范围，供缺少该字段的旧版写入后恢复。
+const scopesKey = 'sync:freshnessScopes'
+
 export async function getSettings(): Promise<Settings> {
-  return mergeSettings(await settingsItem.getValue())
+  const [stored, scopes] = await storage.getItems([settingsItem, scopesKey] as const)
+  return mergeSettings(stored?.value, scopes?.value)
 }
 
 /** 要写入的部分设置；按当前设置计算时传函数（如增删列表项，读改写不丢失之前的修改） */
 export type SettingsPatch = Partial<Settings> | ((current: Settings) => Partial<Settings>)
 
 /** 合并写入；已删除的设置项一并写入固定值（见 LEGACY_SETTING_VALUES） */
-export async function updateSettings(patch: SettingsPatch): Promise<Settings> {
+async function writeSettings(patch: SettingsPatch): Promise<Settings> {
   const current = await getSettings()
   const next = { ...current, ...(typeof patch === 'function' ? patch(current) : patch) }
-  await settingsItem.setValue({ ...next, ...LEGACY_SETTING_VALUES })
+  await storage.setItems([
+    { item: settingsItem, value: { ...next, ...LEGACY_SETTING_VALUES } },
+    { key: scopesKey, value: next.freshnessScopes }
+  ])
   return next
+}
+
+// 扩展设置页与弹出页同源。将读取、计算补丁和写入都放在锁内。
+let pending: Promise<unknown> = Promise.resolve()
+export function updateSettings(patch: SettingsPatch): Promise<Settings> {
+  if (globalThis.navigator?.locks) return navigator.locks.request('gcn:settings', () => writeSettings(patch))
+  // 不支持 Web Locks 的环境仍串行处理本页面内的写入。
+  const task = pending.then(() => writeSettings(patch))
+  pending = task.catch(() => undefined)
+  return task
 }
 
 /** 设置变化时回调合并后的新设置与变化前的设置 */
 export function watchSettings(callback: (settings: Settings, previous: Settings) => void): () => void {
-  return settingsItem.watch((value, previous) => callback(mergeSettings(value), mergeSettings(previous)))
+  let lastScopes: readonly FreshnessScope[] | undefined
+  let revision = 0
+  const stop = settingsItem.watch((value, previous) => {
+    const version = ++revision
+    const notify = (fallback: unknown): void => {
+      if (version !== revision) return
+      const before = mergeSettings(previous, fallback)
+      const next = mergeSettings(value, before.freshnessScopes)
+      lastScopes = next.freshnessScopes
+      callback(next, before)
+    }
+    // 新打开的页面也可能连续收到旧版设置，此时前后两份都没有范围。
+    if (!lastScopes && !previous.freshnessScopes && !value.freshnessScopes) {
+      void storage.getItem(scopesKey).then(notify, () => notify(undefined))
+    } else notify(lastScopes)
+  })
+  return () => {
+    revision++
+    stop()
+  }
 }
 
 export async function getCustomEntries(): Promise<CustomEntries> {
@@ -247,17 +311,51 @@ export function watchCustomEntries(callback: (entries: CustomEntries) => void): 
   return customEntriesItem.watch(value => callback(sanitizeCustomEntries(value)))
 }
 
-function globToRegExp(pattern: string): RegExp {
-  const source = pattern
-    .replace(/\/+$/, '')
-    .split(/(\*\*|\*)/)
-    .map(part => {
-      if (part === '**') return '.*'
-      if (part === '*') return '[^/]*'
-      return part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-    })
-    .join('')
-  return new RegExp(`^${source}(?:/.*)?$`, 'i')
+/** 与不带 u 标志的正则 i 一致：单个码元转大写，不把非 ASCII 字符折成 ASCII。 */
+function canonicalPathChar(char: string): string {
+  const upper = char.toUpperCase()
+  return upper.length === 1 && (char.charCodeAt(0) < 0x80 || upper.charCodeAt(0) >= 0x80) ? upper : char
+}
+
+const PATH_LINE_BREAK_RE = /[\n\r\u2028\u2029]/
+
+/** 通配符按状态表匹配；每个规则字符与路径码元至多比较一次，不枚举星号的分配方式。 */
+function matchesPathGlob(pathname: string, pattern: string): boolean {
+  let end = pattern.length
+  while (pattern[end - 1] === '/') end -= 1
+  const chars = pathname.split('').map(canonicalPathChar)
+  let current = new Uint8Array(chars.length + 1)
+  let next = new Uint8Array(chars.length + 1)
+  current[0] = 1
+  for (let at = 0; at < end; at += 1) {
+    next.fill(0)
+    const char = pattern[at]!
+    if (char === '*') {
+      const acrossSegments = pattern[at + 1] === '*'
+      if (acrossSegments) at += 1
+      next[0] = current[0]!
+      for (let index = 1; index <= chars.length; index += 1) {
+        const allowed = acrossSegments ? !PATH_LINE_BREAK_RE.test(chars[index - 1]!) : chars[index - 1] !== '/'
+        next[index] = current[index] || (next[index - 1] && allowed) ? 1 : 0
+      }
+    } else {
+      const literal = canonicalPathChar(char)
+      for (let index = 1; index <= chars.length; index += 1) {
+        next[index] = current[index - 1] && chars[index - 1] === literal ? 1 : 0
+      }
+    }
+    const previous = current
+    current = next
+    next = previous
+  }
+  if (current[chars.length]) return true
+  // 规则同时匹配下级路径；与原先 /.* 的行为一致，下级部分不含换行符。
+  let descendant = true
+  for (let index = chars.length - 1; index >= 0; index -= 1) {
+    if (PATH_LINE_BREAK_RE.test(chars[index]!)) descendant = false
+    if (descendant && chars[index] === '/' && current[index]) return true
+  }
+  return false
 }
 
 /** 路径是否命中路径规则（排除路径、新标签页打开的自定义页面）：以 / 开头，* 匹配单段，** 匹配任意多段，含下级路径 */
@@ -265,7 +363,7 @@ export function matchesPathPattern(pathname: string, patterns: readonly string[]
   return patterns
     .map(pattern => pattern.trim())
     .filter(pattern => pattern.startsWith('/'))
-    .some(pattern => globToRegExp(pattern).test(pathname))
+    .some(pattern => matchesPathGlob(pathname, pattern))
 }
 
 /** 路径是否被排除规则命中 */

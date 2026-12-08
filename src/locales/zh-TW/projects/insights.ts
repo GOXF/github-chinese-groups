@@ -1,6 +1,6 @@
 import type { PageDictionary } from '../../../core/types'
 import { pangu, translateFieldName } from './fields'
-import { joinCjk } from '../helpers'
+import { formatDate, joinCjk } from '../helpers'
 
 /**
  * 项目（新版 Projects）：洞察（图表）。
@@ -192,6 +192,18 @@ export default {
     'Closed pull requests': '已關閉的拉取請求',
     ...PERIODS
   },
+  // 裸月份只能在 Highcharts 横轴译出，保留同名的用户系列与自定义字段。
+  contextual: [
+    [
+      'svg.highcharts-root .highcharts-xaxis-labels',
+      Object.fromEntries(
+        ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((month, index) => [
+          month,
+          formatDate(undefined, index + 1, undefined)
+        ])
+      )
+    ]
+  ],
   regexp: [
     // 字段名不以数字开头：避开 Maximum of 5 pins reached… 之类的数量上限提示
     [/^(Count|Sum|Average|Minimum|Maximum) of (?!\d)(.+)$/, (_, operation: string, field: string) => aggregateLabel(operation, field)],

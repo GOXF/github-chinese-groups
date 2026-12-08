@@ -66,6 +66,7 @@
 
     <footer class="popup-footer">
       <UiButton size="sm" @click="openOptions">{{ t('settings') }}</UiButton>
+      <UiButton size="sm" data-test="sponsor-author" @click="donateOpen = true">{{ t('sponsorAuthor') }}</UiButton>
       <UpdateCheckButton />
       <UiButton v-if="tab" size="sm" :disabled="!canToggleExcluded" @click="toggleExcluded">
         {{ excluded ? t('includePage') : t('excludePage') }}
@@ -92,11 +93,13 @@
     </footer>
 
     <ToastHost />
+    <DonateDialog v-model:open="donateOpen" />
   </main>
 </template>
 
 <script setup lang="ts">
-  import { computed } from 'vue'
+  import { computed, ref } from 'vue'
+  import DonateDialog from '../../components/DonateDialog.vue'
   import ToastHost from '../../components/ToastHost.vue'
   import UiButton from '../../components/ui/UiButton.vue'
   import UiSwitch from '../../components/ui/UiSwitch.vue'
@@ -115,6 +118,7 @@
   useUiPreferencesSync()
   provideUpdateCheck()
   const { t } = useI18n()
+  const donateOpen = ref(false)
 
   const {
     version,
@@ -140,11 +144,11 @@
  * 宽度：语言标签（中文界面 4 字，英文界面一个单词）与下拉（最小 180px）放得下同一行。
  * 不设高度上限、不做内层滚动：内容低于弹出页上限 600px；超出时（页面缩放、最小字号）整页滚动。
  * Chromium 不随窗口收窄：自适应尺寸时先在很窄的窗口里排版，收窄后内容变高、超出上限，
- * 量出的宽度带上了滚动条；内容恢复 300px 后滚动条消失，宽度不变，右侧留下一条空白。
- * min-width：弹出页比 300px 宽时铺满，不留空白；计算弹出页宽度时百分比不计，仍为 300px
+ * 量出的宽度带上了滚动条；内容恢复 330px 后滚动条消失，宽度不变，右侧留下一条空白。
+ * min-width：弹出页比 330px 宽时铺满，不留空白；计算弹出页宽度时百分比不计，仍为 330px
  */
   .popup {
-    width: 300px;
+    width: 330px;
     min-width: 100%;
   }
 

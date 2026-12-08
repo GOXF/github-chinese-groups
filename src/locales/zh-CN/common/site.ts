@@ -203,6 +203,9 @@ export default {
 
     // 错误页标题（标签页标题按 “ · ” 分段翻译）
     'Page not found': '找不到页面',
+    // GitHub 营销站的 Next.js 404 页面与标签页标题
+    'This page could not be found.': '找不到此页面。',
+    '404: This page could not be found.': '404：找不到此页面。',
     'Server Error': '服务器错误',
     'Unicorn!': '独角兽！',
     'Rate limit': '速率限制',
@@ -211,6 +214,12 @@ export default {
     // React 应用请求出错时设置的标签页标题（其余状态码为 “Error 503”，由正则处理）
     '404 Page not found': '404 找不到页面',
     '500 Internal server error': '500 服务器内部错误',
+    // 会话失效等请求异常：也会在创建星标列表的弹窗内显示
+    'What‽': '怎么回事？！',
+    'Your browser did something unexpected. Please try again. If the error continues, try disabling all browser extensions.':
+      '你的浏览器出现了意外情况。请重试。如果错误仍然出现，请尝试禁用所有浏览器扩展。',
+    'Please contact us if the problem persists.': '如果问题仍然存在，请联系我们。',
+    'contact us': '联系我们',
     // 404 / 500 页面
     'Find code, projects, and people on GitHub:': '在 GitHub 上查找代码、项目和人员：',
     'Contact Support': '联系支持',
@@ -297,7 +306,13 @@ export default {
       '组织升级到 GitHub 企业版的操作已开始但尚未完成。请返回结账页面完成或取消升级。',
     'checkout page': '结账页面',
     // 表单提交失败的通用提示
-    'Validation failed': '验证失败'
+    'Validation failed': '验证失败',
+    'Verifying…': '验证中…',
+    'Verifying...': '验证中...',
+    'Name must include at least one alphanumeric character.': '名称必须至少包含一个字母或数字。',
+    'Name must include at least one alphanumeric character': '名称必须至少包含一个字母或数字',
+    // 创建 / 编辑星标列表弹窗也会出现在首页、动态页与存储库页
+    'Tip: type : to add emoji to the name or description.': '提示：输入 : 可为名称或描述添加表情符号。'
   },
   regexp: [
     // React 应用错误页标签页标题：Error 503
@@ -354,6 +369,12 @@ export default {
     ]
   ],
   inline: [
+    // 请求异常提示中的 contact us 链接
+    ['Please {} if the problem persists.', '如果问题仍然存在，请{}。'],
+    // 星标列表提示：保留 Tip: 的 strong 元素与冒号的 code 元素
+    ['{} type {} to add emoji to the name or description.', '{}输入 {} 可为名称或描述添加表情符号。'],
+    ['Tip: type {} to add emoji to the name or description.', '提示：输入 {} 可为名称或描述添加表情符号。'],
+    ['type {} to add emoji to the name or description.', '输入 {} 可为名称或描述添加表情符号。'],
     // 组织升级为企业未完成：「… Return to the <a>checkout page</a> to complete or cancel the upgrade.」；企业标识在元素里时
     [
       /^(You cannot change your plan because this organization is currently being upgraded to an Enterprise Account|An organization upgrade to GitHub Enterprise has been initiated but not completed)\. Return to the \{\} to complete or cancel the upgrade\.$/,

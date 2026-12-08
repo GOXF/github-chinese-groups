@@ -113,6 +113,8 @@ export default {
   },
   scoped: {
     ...CALENDAR_LABELS,
+    // 贡献活动的存储库条目：后接贡献者头像，与热门页同译
+    'Built by': '构建者',
     // 图例「Less … More」；More 由 common 译为“更多”
     Less: '较少',
     // 活动概述的组织筛选

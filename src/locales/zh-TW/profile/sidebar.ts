@@ -161,7 +161,8 @@ export default {
   ],
   ignore: [
     // 状态消息（姓名、简介、公司、所在地、已钉选的储存库由全局忽略规则处理）
-    '.user-status-message-wrapper',
+    // 只忽略使用者自訂狀態；固定佔位提示 Set status 應允許由全域詞典翻譯。
+    '.user-status-message-wrapper > .css-truncate > span:not(.color-fg-muted)',
     // 页头面包屑首项的使用者名称（today 这类使用者名称会被当成时间词翻译）
     'li:first-child > [class*="contextCrumb__"]',
     // 个人档案读我档案标题中的「使用者名称/使用者名称」

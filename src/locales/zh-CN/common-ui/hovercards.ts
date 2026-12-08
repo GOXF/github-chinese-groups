@@ -74,6 +74,7 @@ export default {
     // 你与议题、拉取请求的关系
     'You opened this issue': '你打开了此议题',
     'You commented on this issue': '你评论了此议题',
+    'You are assigned to and commented on this issue': '你是此议题的受理人并发表了评论',
     'You commented on and opened this issue': '你打开并评论了此议题',
     'You were mentioned on and commented on this issue': '你在此议题中被提及并发表了评论',
     'You opened this pull request': '你创建了此拉取请求',
@@ -83,6 +84,7 @@ export default {
     'You were mentioned on and opened this pull request': '你创建了此拉取请求并在其中被提及',
     'You are assigned to this pull request': '你是此拉取请求的受理人',
     'You are assigned to and opened this pull request': '你创建了此拉取请求且是其受理人',
+    'This issue was marked as a duplicate of': '此议题已标记为重复项且原议题为',
     // 关系行前的图标（aria-label 为图标名）
     'Git-commit': '提交',
     'Git-pull-request': '拉取请求',
@@ -95,19 +97,28 @@ export default {
     fork: '复刻'
   },
   regexp: [
+    [/^This pull request closes issue #(\d+)\.$/, '此拉取请求将关闭议题 #$1。'],
     [
       /^Committed to this repository in the past (day|week|month|year)$/,
       (_, period: string) => `过去${PERIODS[period]!}内曾向此存储库提交代码`
     ],
     [
-      /^Opened this (issue|pull request|discussion) \(their first in (@?[\w.-]+(?:\/[\w.-]+)?)\)$/,
-      (_, kind: string, target: string) => `${OPENED[kind]!}此${ITEM_KINDS[kind]!}（在 ${target} 中的第一个${ITEM_KINDS[kind]!}）`
+      /^(?:Opened this (issue|pull request|discussion)|Started this (discussion)) \(their first in (@?[\w.-]+(?:\/[\w.-]+)?)\)$/,
+      (_, openedKind: string, startedKind: string, target: string) => {
+        const kind = openedKind || startedKind
+        return `${OPENED[kind]!}此${ITEM_KINDS[kind]!}（在 ${target} 中的第一个${ITEM_KINDS[kind]!}）`
+      }
+    ],
+    [
+      /^Started (\d[\d,]*) discussions? in this repository(?: in the past (day|week|month|year))?$/,
+      (_, count, period) => `${period ? `过去${PERIODS[period]!}内` : ''}在此存储库发起了 ${count} 个讨论`
     ],
     [new RegExp(`^Started (\\d[\\d,]*) discussions? in ${REPO}$`), '在 $2 中发起了 $1 个讨论'],
     [new RegExp(`^Answered (\\d[\\d,]*) discussions? in ${REPO}$`), '在 $2 中回答了 $1 个讨论'],
     [/^Sponsor @([\w-]+)$/, '赞助 @$1'],
     [/^View all commits by ([\w.-]+(?:\[bot\])?)$/, '查看 $1 的所有提交']
   ],
+  inline: [['This issue was marked as a duplicate of {}', '此议题已被标记为 {} 的重复项']],
   // 用户简介、所在地、个人状态，议题 / 拉取请求 / 讨论的正文摘要与标题
   ignore: [
     '.markdown-body-short',

@@ -351,6 +351,11 @@ export default {
     ['Search {} across all of GitHub', '在整個 GitHub 中搜尋{}'],
     [/^Search \{\} in ([\w.-]+(?:\/[\w.-]+)?)$/, '在 $1 中搜尋{}']
   ],
+  // 新版命令面板結果類別標題；只翻譯 Pages 結果組的標題節點，不影響 GitHub Pages 等正文。
+  contextual: [
+    ['[data-testid="command-palette-results"] [role="group"][aria-labelledby*="/group/pages/"] > [id$="/label"]', { Pages: '頁面' }],
+    ['[data-testid="command-palette-tip"], command-palette-tip', { Type: '按' }]
+  ],
   // 旧版命令面板帮助项的标题：服务端模板 <command-palette-help> 的标题元素，以及据此渲染的列表项
   // （标题以 innerHTML 写入内层 span）。<strong> 拆开的标题整段合并后匹配
   mergeText: ['[data-target="command-palette-help.titleElement"]', '[data-target="command-palette-item.titleElement"] > span']

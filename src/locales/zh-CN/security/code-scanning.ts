@@ -6,6 +6,15 @@ const SCAN_NAME: Readonly<Record<string, string>> = {
   'deep scan': '深度扫描'
 }
 
+/** Trivy 标准结果六行中的严重性；规则技术标签不查此表。 */
+const TRIVY_SEVERITY: Readonly<Record<string, string>> = {
+  UNKNOWN: '未知',
+  LOW: '低',
+  MEDIUM: '中',
+  HIGH: '高',
+  CRITICAL: '严重'
+}
+
 /**
  * 代码扫描：列表（筛选、空状态、提示、工具按钮、AI 扫描）、工具状态页、
  * 警报详情（React 局部组件）、受影响分支、开发区、自动修复。
@@ -13,6 +22,11 @@ const SCAN_NAME: Readonly<Record<string, string>> = {
 export default {
   static: {
     // 列表与工具状态
+    "There aren't any code scanning alerts yet": '暂无代码扫描警报',
+    'There aren’t any code scanning alerts yet': '暂无代码扫描警报',
+    "As alerts are created, they'll appear here.": '创建的警报会显示在这里。',
+    'As alerts are created, they’ll appear here.': '创建的警报会显示在这里。',
+    'This snippet is too large to be displayed. This may be because it is minified.': '此代码片段过大，无法显示。可能是因为它经过了压缩。',
     'Automatically detect vulnerabilities in your code.': '自动检测代码中的漏洞。',
     // Configure tools … Learn more about <Code Scanning>
     'Configure tools that integrate with Code Scanning to keep the quality of your code under control. Learn more about':
@@ -20,6 +34,7 @@ export default {
     'Add tool': '添加工具',
     'Configure scanning tool': '配置扫描工具',
     'Tool status': '工具状态',
+    'Code scanning tool status': '代码扫描工具状态',
     Tools: '工具',
     'All tools are working as expected': '所有工具运行正常',
     'Sorry, something went wrong loading this data': '加载此数据时出错',
@@ -39,6 +54,7 @@ export default {
     'No new code scanning alerts.': '没有新的代码扫描警报。',
     'Keep up the good work!': '继续保持！',
     'No code scanning alerts found.': '未找到代码扫描警报。',
+    'All alerts are resolved.': '所有警报均已解决。',
     "We'll keep watching out for new ones.": '我们会继续关注新的警报。',
     'We’ll keep watching out for new ones.': '我们会继续关注新的警报。',
     'Detected by': '检测工具',
@@ -65,6 +81,7 @@ export default {
     'filter by rule tag': '按规则标签筛选',
     'filter by severity': '按严重性筛选',
     'only show alerts in application code': '仅显示应用程序代码中的警报',
+    'Only show alerts in application code': '仅显示应用程序代码中的警报',
     'filter by closure reason': '按关闭原因筛选',
     'filter by file path (e.g. lib/crypto or *_test.js)': '按文件路径筛选（例如 lib/crypto 或 *_test.js）',
     'filter by language': '按语言筛选',
@@ -75,6 +92,17 @@ export default {
     'Filter by branch': '按分支筛选',
     'Filter by rule': '按规则筛选',
     'Filter rules': '筛选规则',
+    'Open alerts': '未解决的警报',
+    'Closed alerts': '已关闭的警报',
+    'All dismissed': '所有已消除',
+    'has no assignee': '没有受理人',
+    'has no tracking links': '没有跟踪链接',
+    'has an assignee': '有受理人',
+    'no tracking links': '没有跟踪链接',
+    'has tracking links': '有跟踪链接',
+    'has a deployment': '有部署',
+    'No issues found': '未找到议题',
+    'Try changing your search term or selecting a different repository.': '请尝试更换搜索词或选择其他存储库。',
 
     // 列表底部提示
     'You can run CodeQL locally from the command line.': '可以从命令行在本地运行 CodeQL。',
@@ -90,6 +118,13 @@ export default {
 
     // 工具状态页
     'Scanned files': '已扫描的文件',
+    'Loading scanned files information .': '正在加载已扫描文件的信息。',
+    'Loading scanned files information.': '正在加载已扫描文件的信息。',
+    'Loading scanned files information': '正在加载已扫描文件的信息',
+    'loading...': '正在加载...',
+    'View configuration': '查看配置',
+    'Toggle more details': '展开或收起详细信息',
+    'Query suite': '查询套件',
     'Download language CSV report': '下载语言 CSV 报告',
     'Setup types': '设置类型',
     'Setup type': '设置类型',
@@ -215,6 +250,8 @@ export default {
     'The following configurations have reported this alert.': '以下配置报告了此警报。',
     'API upload': 'API 上传',
     'Delete configuration': '删除配置',
+    'Changes to code scanning configurations saved. This might take a while to propagate.':
+      '代码扫描配置更改已保存，可能需要一段时间才会生效。',
 
     // 自动修复
     // Speed up the remediation of this alert with <agentic autofix | Copilot Autofix for CodeQL>
@@ -280,9 +317,53 @@ export default {
     'Invalid item type': '无效的项类型'
   },
   scoped: {
+    'in configuration': '位于配置',
+    'configuration was deleted in branch': '配置已删除于分支',
+    mitigated: '已缓解',
+    'on branch': '位于分支',
+    'false positive': '误报',
+    false_positive: '误报',
+    security: '安全',
+    vulnerability: '漏洞',
+    correctness: '正确性',
+    actions: '操作',
+    // 前置短语后接分支链接；translateRaw 会保留原文结尾空格。
     // 其他区域也出现的同形文字，本区域内单独生效
     'Code Scanning': '代码扫描',
     Note: '注意',
+    // CodeQL 内置规则名称和短说明；自定义扫描规则与任意结果内容不作通用翻译。
+    'Unpinned tag for a non-immutable Action or reusable workflow': '非不可变操作或可复用工作流的标签未固定',
+    'Using a mutable tag or branch for an Action or reusable workflow can lead to executing untrusted code through a supply chain attack.':
+      '操作或可复用工作流使用可变标签或分支可能导致通过供应链攻击执行不受信任的代码。',
+    'Application backup allowed': '允许应用程序备份',
+    'Backups are allowed in this Android application.': '此 Android 应用程序允许备份。',
+    'Remote property injection': '远程属性注入',
+    'Missing origin verification in handler': '处理程序缺少来源验证',
+    'Missing origin verification in `postMessage` handler': '`postMessage` 处理程序缺少来源验证',
+    'Postmessage handler has no origin check.': 'postMessage 处理程序未检查消息来源。',
+    'Improper Restriction of Operations within the Bounds of a Memory Buffe ...': '内存缓冲区边界内操作限制不当',
+    'action functionality is already included by the runner: use gh release in a script step':
+      '运行器已包含此操作的功能：请在脚本步骤中使用 gh release',
+    'glob: glob: Denial of Service (DoS) via incomplete traversal cancellation': 'glob: glob: 遍历取消不完整导致拒绝服务 (DoS)',
+    'minimatch: minimatch: Denial of Service via crafted glob pattern expansion': 'minimatch: minimatch: 特制 glob 模式展开导致拒绝服务',
+    'Workflow does not contain permissions': '工作流未声明权限',
+    'Bad HTML filtering regexp': 'HTML 过滤正则表达式不当',
+    'Incomplete multi-character sanitization': '多字符净化不完整',
+    'Incomplete URL substring sanitization': 'URL 子字符串净化不完整',
+    'Replacement of a substring with itself': '将子字符串替换为其自身',
+    'Incomplete regular expression for hostnames': '主机名正则表达式不完整',
+    'Incomplete string escaping or encoding': '字符串转义或编码不完整',
+    'DOM text reinterpreted as HTML': 'DOM 文本被重新解释为 HTML',
+    'CWE-23 - Relative Path Traversal': 'CWE-23 - 相对路径遍历',
+    'CWE-770 - Allocation of Resources Without Limits or Throttling': 'CWE-770 - 资源分配未设限或未限流',
+    'This string may still contain <script, which may cause an HTML element injection vulnerability.':
+      '此字符串可能仍包含 <script，这可能导致 HTML 元素注入漏洞。',
+    'This does not escape backslash characters in the input.': '这不会转义输入中的反斜杠字符。',
+    'A property name to write to depends on a user-provided value.': '要写入的属性名称取决于用户提供的值。',
+    'A property name to write to depends on a': '要写入的属性名称取决于',
+    'user-provided value': '用户提供的值',
+    'is not supported by Copilot Autofix for CodeQL': '不受 CodeQL 的 Copilot 自动修复支持',
+    'Uses Step': '使用步骤',
     Test: '测试',
     default: '默认',
     'at least': '至少',
@@ -292,13 +373,16 @@ export default {
     'Check the': '查看',
     'sort by': '排序依据',
     Tool: '工具',
+    'Vue.js component': 'Vue.js 组件',
     'View source': '查看源代码',
     // 数据流路径：Source → Sink
     Source: '源',
+    'Label: Source': '标签：源',
     Sink: '汇点',
     'Default setup': '默认设置',
     Configuration: '配置',
     Configurations: '配置',
+    Extensions: '扩展',
     'last scan': '上次扫描',
     // #12 opened <时间> merges into <分支>；整句见 inline，这里是整句未命中时的片段
     'merges into': '合并到',
@@ -314,12 +398,83 @@ export default {
     "What's next?": '下一步做什么？',
     'What’s next?': '下一步做什么？',
     'Sorry, something went wrong': '抱歉，出错了',
+    "Sorry, we couldn't find this file in the repository.": '抱歉，在此存储库中找不到此文件。',
     'try again': '重试',
     Issue: '议题',
     // 「在 GitHub Desktop 中打开」对话框里的链接文字；产品名按用户规定译出
     'GitHub Desktop': 'GitHub 桌面版'
   },
+  contextual: [
+    [
+      '.cs-message',
+      {
+        'is reinterpreted as HTML without escaping meta-characters.': '在未转义元字符的情况下被重新解释为 HTML。',
+        'Folder downloads copy repository-controlled file paths directly into ZIP entry names. Git permits backslashes in filenames, so a repository can contain a name such as ....\\target that becomes a parent-directory path when interpreted by Windows ZIP extractors. Extracting the generated archive with an affected extractor can overwrite files outside the chosen destination.':
+          '文件夹下载会将存储库控制的文件路径直接用作 ZIP 条目名称。Git 允许文件名包含反斜杠，因此存储库中可能存在 ....\\target 这样的名称，Windows ZIP 解压工具可能将其解释为指向父目录的路径。使用受影响的解压工具解压生成的压缩包时，可能覆盖所选目标目录之外的文件。',
+        "The folder downloader reads each entire response into memory before checking the 500 MB total limit. A repository containing a very large Git LFS file can therefore exhaust the browser's memory when a user downloads its folder, and multiple files are fetched concurrently.":
+          '文件夹下载器在检查 500 MB 总量限制之前，会先将每个响应完整读入内存。因此，如果存储库包含很大的 Git LFS 文件，用户下载其文件夹时可能耗尽浏览器内存，而且下载器还会并发获取多个文件。',
+        'can be anywhere in the URL, and arbitrary hosts may come before or after it.':
+          '可能出现在 URL 中的任意位置，其前后可能包含任意主机名。',
+        "' can be anywhere in the URL, and arbitrary hosts may come before or after it.":
+          "' 可能出现在 URL 中的任意位置，其前后可能包含任意主机名。"
+      }
+    ],
+    // 同一卡片可重复出现带 details 位置弹窗的消息，不能把弹窗内容合并进诊断句。
+    ['.cs-message', { 'This string, which is used as a regular expression': '此字符串在' }],
+    ['.cs-message summary.code-scanning-related-location-summary', { here: '此处', 'DOM text': 'DOM 文本' }],
+    // CodeQL 生成的诊断卡片；不对自定义扫描输出、构建日志或配置标识作通用翻译。
+    [
+      'toggle-message h4, toggle-message .cs-status-message',
+      {
+        'Low Java analysis quality': 'Java 分析质量较低',
+        'Could not process some files due to syntax errors': '语法错误导致部分文件无法处理',
+        'Failed to extract dependency information from build tool tool Gradle': '从构建工具 Gradle 提取依赖项信息失败',
+        'Failed to extract dependency information from build tool Gradle': '从构建工具 Gradle 提取依赖项信息失败',
+        'Java analysis failed to extract a dependency graph from Gradle': 'Java 分析未能从 Gradle 提取依赖关系图',
+        "Java was extracted with build-mode set to 'none'": "Java 提取时 build-mode 设为 'none'",
+        "Build tool(s) should have been able to provide a recommended classpath but the attempt failed. Extraction will continue, but external dependencies will be inferred from the Java package names used. Consider troubleshooting the build tool error or using a build mode other than 'none'.":
+          "构建工具本应能够提供建议的类路径，但尝试失败。提取将继续，但会根据使用的 Java 包名推断外部依赖项。建议排查构建工具错误，或使用 'none' 以外的构建模式。",
+        'Running the Gradle plugin': '运行 Gradle 插件',
+        'failed. This means precise dependency information will be unavailable, and so dependencies will be guessed based on Java package names. Consider investigating why this plugin fails to run.':
+          '失败。这意味着无法获取精确的依赖项信息，因此将根据 Java 包名推断依赖项。建议排查此插件运行失败的原因。',
+        "Java was extracted with build-mode set to 'none'. This means that all Java source in the working directory will be scanned, with build tools such as Maven and Gradle only contributing information about external dependencies.":
+          "Java 提取时 build-mode 设为 'none'。这意味着将扫描工作目录中的所有 Java 源代码，Maven 和 Gradle 等构建工具仅提供外部依赖项信息。",
+        'build modes': '构建模式',
+        '.': '。'
+      }
+    ],
+    // 两个槽位由 GitHub 用 hidden 切换；分别译出，避免“显示 less”混合语言。
+    ['message-list [data-target="message-list.less"]', { less: '更少' }]
+  ],
   regexp: [
+    [
+      /^, has an unescaped '([^']+)' before '([^']+)', so it might match more hosts than expected\.$/,
+      '用作正则表达式，其中“$2”前的“$1”未经转义，因此可能匹配比预期更多的主机。'
+    ],
+    [/^This replaces '([^']*)' with itself\.$/, '这会将“$1”替换为其自身。'],
+    [/^This replaces only the first occurrence of "([^"]*)"\.$/, '这仅替换“$1”的首次出现。'],
+    [
+      /^This string, which is used as a regular expression here, has an unescaped '([^']+)' before '([^']+)', so it might match more hosts than expected\.$/,
+      '此字符串在这里用作正则表达式，其中“$2”前的“$1”未经转义，因此可能匹配比预期更多的主机。'
+    ],
+    [/^Fixed in branch$/, '已修复于分支'],
+    // 代码扫描时间线把文件位置与固定连接词放在同一个文本节点；保留文件位置，只翻译连接词。
+    [/^(.+\.[^ ]+:\d+) on branch$/, '$1 位于分支'],
+    [/^Code scanning alert #([0-9]+)$/, '代码扫描警报 #$1'],
+    [/^Warnings detected in ([\d,]+) configurations?\.$/, '$1 个配置中检测到警告。'],
+    [/^([\d,]+) warnings?$/, '$1 条警告'],
+    [/^([\d,]+) warnings? and ([\d,]+) suggestions?$/, '$1 条警告和 $2 条建议'],
+    [
+      /^A parse error occurred while processing (.+), and as a result this file could not be analyzed\. Check the syntax of the file using the python -m py_compile command and correct any invalid syntax\.$/,
+      '处理 $1 时发生解析错误，因此无法分析此文件。请使用 python -m py_compile 命令检查文件语法并更正无效语法。'
+    ],
+    [/^([\d,]+) more$/, '另外 $1 项'],
+    // 只匹配 CodeQL 标准诊断的完整说明或行内代码前的原始片段；百分比随扫描结果变化。
+    [
+      /^Scanning Java code completed successfully, but the scan encountered issues\. This may be caused by problems identifying dependencies or use of generated source code\. Some metrics of the database quality are: Percentage of calls with call target: (\d+(?:\.\d+)?) % \(threshold (\d+(?:\.\d+)?) %\)\. Percentage of expressions with known type: (\d+(?:\.\d+)?) % \(threshold (\d+(?:\.\d+)?) %\)\. Ideally these metrics should be above their thresholds\. Addressing these issues is advisable to avoid false-positives or missing results\. If they cannot be addressed, consider scanning Java using either the( autobuild or manual build modes\.)?$/,
+      (_, calls: string, callThreshold: string, expressions: string, expressionThreshold: string, tail: string | undefined) =>
+        `Java 代码扫描已成功完成，但扫描过程中遇到问题。这可能是依赖项识别问题或使用生成的源代码所致。数据库质量指标如下：已解析调用目标的调用占比：${calls} %（阈值 ${callThreshold} %）；已知类型的表达式占比：${expressions} %（阈值 ${expressionThreshold} %）。理想情况下，这些指标应高于阈值。建议解决这些问题，以避免误报或漏报。若无法解决，请考虑使用${tail ? ' autobuild 或 manual 构建模式。' : ''}`
+    ],
     // 受影响分支的修复位置：Fixed <时间> via pull request #12
     [/^via pull request #(\d+)$/, '通过拉取请求 #$1'],
     [/^via commit ([0-9a-f]{7,40})$/, '通过提交 $1'],
@@ -334,6 +489,8 @@ export default {
     [/^#(\d+) was closed$/, '#$1 已关闭'],
     [/^#(\d+) was merged into$/, '#$1 已合并到'],
     // 自动修复
+    [/^Rule ([\w./-]+) is not supported by Copilot Autofix for CodeQL$/, 'CodeQL 的 Copilot 自动修复不支持规则 $1'],
+    [/^Rule ([\w./-]+)$/, '规则 $1'],
     [/^Commit autofix(?:es)? to (new )?branch$/, (_, isNew: string | undefined) => `将自动修复提交到${isNew ? '新' : ''}分支`],
     [/^Copilot failed to create a pull request\. (.+)\.$/, 'Copilot 创建拉取请求失败。$1。'],
     // 智能体自动修复横幅：Failed to create pull request: <错误信息>.
@@ -351,14 +508,58 @@ export default {
     [/^([\d,]+) of ([\d,]+) functions scanned$/, '已扫描 $1/$2 个函数'],
     [/^([\d,]+) of ([\d,]+) findings validated$/, '已验证 $1/$2 个发现'],
     [/^Scan started by ([\w-]+(?:\[bot\])?)$/, '由 $1 启动扫描'],
-    // 工具状态页：12/30 files scanned
-    [/^([\d,]+)\/([\d,]+) files? scanned$/, '已扫描 $1/$2 个文件'],
+    // 工具状态页：工具名称与数量保持原样；数量可能缩写为 1.01k。
+    [/^No summary of scanned files reported by (.+)$/, '$1 未报告已扫描文件的摘要'],
+    [/^(\d+(?:\.\d+)?k|\d{1,3}(?:,\d{3})+|\d+)\/(\d+(?:\.\d+)?k|\d{1,3}(?:,\d{3})+|\d+) files? scanned$/, '已扫描 $1/$2 个文件'],
+    // CodeQL 的受控结果句型：步骤名、操作引用与 ref 均保留原文。
+    [/^Unpinned 3rd party Action '(.+)' step$/, '步骤“$1”使用了未固定的第三方操作'],
+    [/^uses '([^']+)' with ref '([^']+)', not a pinned commit hash$/, '使用的“$1”引用为“$2”，而非固定的提交哈希'],
     // 代码路径：3 steps in src/index.js、Step 2
+    [/^([\d,]+) paths? available$/, '有 $1 条可用路径'],
+    [/^([\d,]+) steps? in$/, '$1 个步骤位于'],
     [/^([\d,]+) steps? in (\S+)$/, '$2 中的 $1 个步骤'],
     [/^Step (\d+)$/, '步骤 $1']
   ],
   // 被元素拆开的整句（结构见 code-scanning-shared、code-scanning-development-section 组件源码）
   inline: [
+    [
+      "'{}' can be anywhere in the URL, and arbitrary hosts may come before or after it.",
+      '“{}”可能出现在 URL 中的任意位置，其前后可能包含任意主机名。'
+    ],
+    [
+      'This string may still contain {}, which may cause an HTML element injection vulnerability.',
+      '此字符串可能仍包含 {}，这可能导致 HTML 元素注入漏洞。'
+    ],
+    ['This replaces {} with itself.', '这会将 {} 替换为其自身。'],
+    ['This replaces only the first occurrence of {}.', '这仅替换 {} 的首次出现。'],
+    [
+      'This string, which is used as a regular expression here, has an unescaped {} before {}, so it might match more hosts than expected.',
+      '此字符串在这里用作正则表达式，其中 {} 在 {} 之前且未经转义，因此可能匹配比预期更多的主机。'
+    ],
+    // Trivy 的完整六行标准消息；br 与公告链接均保留，不逐行泛化扫描器输出。
+    [
+      /^Package: ([^ ]+)\{\}Installed Version: ([^ ]+)\{\}Vulnerability (CVE-[0-9]{4}-[0-9]+)\{\}Severity: (UNKNOWN|LOW|MEDIUM|HIGH|CRITICAL)\{\}Fixed Version: ?(.*?)\{\}Link: \{\}$/,
+      (_, pkg: string, installed: string, cve: string, severity: string, fixed: string) =>
+        '软件包：' +
+        pkg +
+        '{}已安装版本：' +
+        installed +
+        '{}漏洞 ' +
+        cve +
+        '{}严重性：' +
+        TRIVY_SEVERITY[severity] +
+        '{}已修复版本：' +
+        fixed +
+        '{}链接：{}'
+    ],
+    // 规则 ID 和路径文件名是代码/链接槽位，保留原始节点与内容。
+    ['Rule {} is not supported by Copilot Autofix for CodeQL', 'CodeQL 的 Copilot 自动修复不支持规则 {}'],
+    [/^([\d,]+) steps? in \{\}$/, '$1 个步骤位于 {}'],
+    ['A property name to write to depends on a {}.', '要写入的属性名称取决于{}。'],
+    [
+      /^Unpinned 3rd party Action '(.+)' step \{\} uses '([^']+)' with ref '([^']+)', not a pinned commit hash$/,
+      '步骤“$1”使用的第三方操作“$2”引用为“$3”，而非固定的提交哈希 {}'
+    ],
     // 开发区的拉取请求条目：#12 opened <relative-time> merges into <span>main</span>；拉取请求的 open 作“创建”，时间后接中文不加空格
     [/^#(\d+) opened \{\} merges into \{\}$/, '#$1 创建于 {}合并到 {}'],
     // #12 was closed <relative-time>：时间后面没有文本节点，文字只能放在槽位前；没有时间时由 regexp 译成“#12 已关闭”

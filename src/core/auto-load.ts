@@ -42,6 +42,8 @@ export interface AutoLoadOptions {
   readonly fetchPage: (url: string) => Promise<string>
   /** 页码分隔的文字（第 N 页） */
   readonly pageLabel?: (page: number) => string
+  /** 列表项接入文档前处理其内容（例如时间组件尚无 datetime 的后备日期） */
+  readonly preparePageItems?: (nodes: readonly Element[]) => void
   /**
    * 元素接近视口（视口下方一屏内；visible 为 true 时为进入视口）时回调；返回取消函数。
    * 默认用 IntersectionObserver
@@ -567,6 +569,7 @@ export function createAutoLoader(doc: Document, options: AutoLoadOptions): AutoL
       return undefined
     }
     completeDeferred(doc, nodes, next)
+    options.preparePageItems?.(nodes)
     state.page = page
     const divider = createPageBreak(doc, state.list.container, url, pageLabel(page))
     last.after(divider, ...nodes)

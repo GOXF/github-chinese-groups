@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
+  createByteBudget,
   encodePath,
   fetchFile,
   FolderError,
   listFolder,
   MAX_DIRECTORIES,
   MAX_FILES,
+  MAX_TOTAL_BYTES,
   parseTreeData,
   runPool,
   treePage,
@@ -212,5 +214,235 @@ describe('fetchFile', () => {
     const fetcher = vi.fn<FetchLike>()
     await expect(fetchFile(fetcher, URL, {}, controller.signal)).rejects.toMatchObject({ name: 'AbortError' })
     expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it('读取响应流时受总字节预算限制，不等待完整响应后才判断', async () => {
+    const budget = createByteBudget(5)
+    let arrayBufferCalled = false
+    const fetcher: FetchLike = async () =>
+      ({
+        ok: true,
+        headers: new Headers(),
+        body: new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new Uint8Array([1, 2, 3]))
+            controller.enqueue(new Uint8Array([4, 5, 6]))
+            controller.close()
+          }
+        }),
+        arrayBuffer: async () => {
+          arrayBufferCalled = true
+          return new Uint8Array([1, 2, 3, 4, 5, 6]).buffer
+        }
+      }) as Response
+    await expect(fetchFile(fetcher, URL, {}, new AbortController().signal, budget)).rejects.toMatchObject({ reason: 'tooLarge' })
+    expect(arrayBufferCalled).toBe(false)
+    expect(budget.used).toBe(0)
+  })
+
+  it('并发读取共享预算，部分响应超限时释放未完成响应已预留的字节', async () => {
+    const budget = createByteBudget(5)
+    const stream = (values: number[]): ReadableStream<Uint8Array> =>
+      new ReadableStream({
+        start(controller) {
+          controller.enqueue(new Uint8Array(values))
+          controller.close()
+        }
+      })
+    let index = 0
+    const fetcher: FetchLike = async () =>
+      ({ ok: true, headers: new Headers(), body: stream(index++ === 0 ? [1, 2, 3] : [4, 5, 6]) }) as Response
+    const results = await Promise.allSettled([
+      fetchFile(fetcher, URL, {}, new AbortController().signal, budget),
+      fetchFile(fetcher, URL, {}, new AbortController().signal, budget)
+    ])
+    expect(results.filter(result => result.status === 'fulfilled')).toHaveLength(1)
+    expect(results.filter(result => result.status === 'rejected')).toHaveLength(1)
+    expect(budget.used).toBe(3)
+  })
+
+  it('带 Content-Length 且超过剩余预算时在读取前拒绝', async () => {
+    const budget = createByteBudget(5)
+    budget.reserve(4)
+    const fetcher: FetchLike = async () =>
+      ({
+        ok: true,
+        headers: new Headers({ 'content-length': '2' }),
+        body: new ReadableStream<Uint8Array>({ start: controller => controller.close() })
+      }) as Response
+    await expect(fetchFile(fetcher, URL, {}, new AbortController().signal, budget)).rejects.toMatchObject({ reason: 'tooLarge' })
+    expect(budget.used).toBe(4)
+  })
+
+  it('超过声明上限时取消响应正文，不重试', async () => {
+    const cancel = vi.fn()
+    const budget = createByteBudget(5)
+    const fetcher = vi.fn<FetchLike>(
+      async () =>
+        ({
+          ok: true,
+          headers: new Headers({ 'content-length': '6' }),
+          body: new ReadableStream<Uint8Array>({ cancel })
+        }) as Response
+    )
+    await expect(fetchFile(fetcher, URL, {}, new AbortController().signal, budget)).rejects.toMatchObject({ reason: 'tooLarge' })
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(fetcher).toHaveBeenCalledOnce()
+    expect(budget.used).toBe(0)
+  })
+
+  it('未传共享预算时仍应用默认总大小上限', async () => {
+    const cancel = vi.fn()
+    const fetcher: FetchLike = async () =>
+      ({
+        ok: true,
+        headers: new Headers({ 'content-length': String(MAX_TOTAL_BYTES + 1) }),
+        body: new ReadableStream<Uint8Array>({ cancel })
+      }) as Response
+    await expect(fetchFile(fetcher, URL, {}, new AbortController().signal)).rejects.toMatchObject({ reason: 'tooLarge' })
+    expect(cancel).toHaveBeenCalledOnce()
+  })
+
+  it.each([undefined, '1', 'invalid', '-1', '1.5'])('Content-Length=%s 不能绕过逐块预算', async declared => {
+    const budget = createByteBudget(5)
+    const cancel = vi.fn()
+    let chunks = 0
+    const fetcher = vi.fn<FetchLike>(
+      async () =>
+        ({
+          ok: true,
+          headers: new Headers(declared === undefined ? {} : { 'content-length': declared }),
+          body: new ReadableStream<Uint8Array>({
+            pull(controller) {
+              chunks += 1
+              controller.enqueue(new Uint8Array([1, 2, 3]))
+            },
+            cancel
+          })
+        }) as Response
+    )
+    await expect(fetchFile(fetcher, URL, {}, new AbortController().signal, budget)).rejects.toMatchObject({ reason: 'tooLarge' })
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(fetcher).toHaveBeenCalledOnce()
+    expect(chunks).toBeLessThanOrEqual(3)
+    expect(budget.used).toBe(0)
+  })
+
+  it('读取正好用完预算的文件时保留字节，不把已完成文件计数释放', async () => {
+    const budget = createByteBudget(5)
+    const fetcher: FetchLike = async () =>
+      ({
+        ok: true,
+        headers: new Headers({ 'content-length': '1' }),
+        body: new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new Uint8Array([1, 2]))
+            controller.enqueue(new Uint8Array([3, 4, 5]))
+            controller.close()
+          }
+        })
+      }) as Response
+    expect(await fetchFile(fetcher, URL, {}, new AbortController().signal, budget)).toEqual(new Uint8Array([1, 2, 3, 4, 5]))
+    expect(budget.used).toBe(5)
+  })
+
+  it('取消等待中的读取时立即关闭流并释放预算，不把取消误认为成功', async () => {
+    const controller = new AbortController()
+    const budget = createByteBudget(5)
+    const cancel = vi.fn()
+    const fetcher = vi.fn<FetchLike>(
+      async () =>
+        ({
+          ok: true,
+          headers: new Headers(),
+          body: new ReadableStream<Uint8Array>({
+            start(stream) {
+              stream.enqueue(new Uint8Array([1, 2, 3]))
+            },
+            cancel
+          })
+        }) as Response
+    )
+    const pending = fetchFile(fetcher, URL, {}, controller.signal, budget)
+    const rejected = expect(pending).rejects.toMatchObject({ name: 'AbortError' })
+    await vi.waitFor(() => expect(budget.used).toBe(3))
+    controller.abort()
+    await rejected
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(budget.used).toBe(0)
+    expect(fetcher).toHaveBeenCalledOnce()
+  })
+
+  it('响应流出错后释放已读预算，再重试取回文件', async () => {
+    const budget = createByteBudget(5)
+    let reads = 0
+    const fetcher = vi
+      .fn<FetchLike>()
+      .mockResolvedValueOnce({
+        ok: true,
+        headers: new Headers(),
+        body: new ReadableStream<Uint8Array>({
+          pull(controller) {
+            if (reads++ === 0) controller.enqueue(new Uint8Array([1, 2, 3]))
+            else controller.error(new TypeError('连接中断'))
+          }
+        })
+      } as Response)
+      .mockResolvedValueOnce(new Response('ok'))
+    expect(new TextDecoder().decode(await fetchFile(fetcher, URL, {}, new AbortController().signal, budget))).toBe('ok')
+    expect(budget.used).toBe(2)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  it('失败响应在重试前取消正文', async () => {
+    const cancel = vi.fn()
+    const fetcher = vi
+      .fn<FetchLike>()
+      .mockResolvedValueOnce({ ok: false, body: new ReadableStream<Uint8Array>({ cancel }) } as Response)
+      .mockResolvedValueOnce(new Response('ok'))
+    expect(new TextDecoder().decode(await fetchFile(fetcher, URL, {}, new AbortController().signal))).toBe('ok')
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(fetcher).toHaveBeenCalledTimes(2)
+  })
+
+  it.each(['声明超限', '读取超限', '失败响应', '读取中取消'] as const)('%s 不等待底层取消完成', async scenario => {
+    const budget = createByteBudget(5)
+    const controller = new AbortController()
+    const cancel = vi.fn(() => new Promise<void>(() => undefined))
+    const fetcher = vi.fn<FetchLike>().mockResolvedValueOnce({
+      ok: scenario !== '失败响应',
+      headers: new Headers(scenario === '声明超限' ? { 'content-length': '6' } : {}),
+      body: new ReadableStream<Uint8Array>({
+        start(stream) {
+          if (scenario === '读取超限') stream.enqueue(new Uint8Array(6))
+          if (scenario === '读取中取消') stream.enqueue(new Uint8Array(3))
+        },
+        cancel
+      })
+    } as Response)
+    fetcher.mockResolvedValueOnce(new Response('ok'))
+    const pending = fetchFile(fetcher, URL, {}, controller.signal, budget)
+    if (scenario === '读取中取消') {
+      const rejected = expect(pending).rejects.toMatchObject({ name: 'AbortError' })
+      await vi.waitFor(() => expect(budget.used).toBe(3))
+      controller.abort()
+      await rejected
+    } else if (scenario === '失败响应') {
+      expect(new TextDecoder().decode(await pending)).toBe('ok')
+    } else {
+      await expect(pending).rejects.toMatchObject({ reason: 'tooLarge' })
+    }
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(budget.used).toBe(scenario === '失败响应' ? 2 : 0)
+  })
+
+  it('取回空响应前已取消，不能作为空文件成功返回', async () => {
+    const controller = new AbortController()
+    const fetcher = vi.fn<FetchLike>(async () => {
+      controller.abort()
+      return { ok: true, headers: new Headers(), body: null } as Response
+    })
+    await expect(fetchFile(fetcher, URL, {}, controller.signal)).rejects.toMatchObject({ name: 'AbortError' })
+    expect(fetcher).toHaveBeenCalledOnce()
   })
 })

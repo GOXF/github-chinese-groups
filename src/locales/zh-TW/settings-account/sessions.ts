@@ -14,7 +14,18 @@ function regionName(location: string): string {
 const BROWSER_SOURCE =
   '(Chrome|Chromium|Firefox|Safari|Mobile Safari|Edge|Microsoft Edge|Opera|Brave|Vivaldi|Samsung Internet|Yandex|Electron|GitHub Desktop|GitHub Mobile)'
 const OS_SOURCE = '(Windows|macOS|Mac OS X|OS X|Linux|Ubuntu|Fedora|Debian|Android|iOS|iPadOS|Chrome OS|ChromeOS)'
-const VERSION_SOURCE = '( \\d+(?:[._]\\d+)*)?'
+const VERSION_SOURCE = '( [\\d._]+)?'
+
+/** 版本按单个点或下划线分段校验；不允许空段，避免数字重复中的嵌套回溯。 */
+function validVersion(version: string): boolean {
+  return (
+    version === '' ||
+    version
+      .slice(1)
+      .split(/[._]/)
+      .every(part => /^\d+$/.test(part))
+  )
+}
 
 /** 作为“浏览器”出现的 GitHub 客户端名按用户规定译成中文；浏览器名保留原文 */
 const CLIENT_NAMES: Readonly<Record<string, string>> = {
@@ -80,8 +91,10 @@ export default {
     // 设备：浏览器与系统名保留原文（GitHub 客户端名译成中文），语序改为“系统 上的 浏览器”
     [
       new RegExp(`^${BROWSER_SOURCE}${VERSION_SOURCE} on ${OS_SOURCE}${VERSION_SOURCE}$`),
-      (_, browser: string, browserVersion: string, os: string, osVersion: string) =>
-        `${os}${osVersion} 上的 ${CLIENT_NAMES[browser] ?? browser}${browserVersion}`
+      (_, browser: string, browserVersion: string, os: string, osVersion: string) => {
+        if (!validVersion(browserVersion) || !validVersion(osVersion)) return undefined
+        return `${os}${osVersion} 上的 ${CLIENT_NAMES[browser] ?? browser}${browserVersion}`
+      }
     ]
   ]
 } satisfies PageDictionary

@@ -1,5 +1,7 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser'
 import { DEFAULT_AUTO_LOAD_SCOPES } from '../../../src/shared/auto-load'
+import { toggleFreshnessScope } from '../../../src/shared/freshness'
+import { DEFAULT_BILINGUAL_SCOPES } from '../../../src/shared/bilingual'
 import {
   DEFAULT_SETTINGS,
   addExcludedPath,
@@ -172,6 +174,50 @@ describe('搜索净化', () => {
   })
 })
 
+describe('搜索下拉面板优化', () => {
+  it('默认开启；旧配置补齐默认值，并保留合法布尔值', () => {
+    expect(DEFAULT_SETTINGS.searchDropdownOptimization).toBe(true)
+    expect(mergeSettings({}).searchDropdownOptimization).toBe(true)
+    expect(mergeSettings({ searchDropdownOptimization: false }).searchDropdownOptimization).toBe(false)
+    expect(mergeSettings({ searchDropdownOptimization: 'no' }).searchDropdownOptimization).toBe(true)
+  })
+})
+
+describe('双语对照', () => {
+  it('默认关闭，使用并排样式，范围默认全部；旧配置补齐默认值', () => {
+    expect(DEFAULT_SETTINGS).toMatchObject({ bilingual: false, bilingualStyle: 'inline', bilingualScopes: DEFAULT_BILINGUAL_SCOPES })
+    expect(mergeSettings({ translation: true })).toEqual(DEFAULT_SETTINGS)
+  })
+
+  it('保留合法设置，范围丢弃未知项、去重并按固定顺序', () => {
+    expect(mergeSettings({ bilingual: true, bilingualStyle: 'brackets', bilingualScopes: ['other', 'pulls', 'unknown', 'pulls'] })).toEqual(
+      {
+        ...DEFAULT_SETTINGS,
+        bilingual: true,
+        bilingualStyle: 'brackets',
+        bilingualScopes: ['pulls', 'other']
+      }
+    )
+    expect(mergeSettings({ bilingualStyle: 'hover' }).bilingualStyle).toBe('hover')
+    expect(mergeSettings({ bilingualScopes: [] }).bilingualScopes).toEqual([])
+  })
+
+  it('类型不符、未知样式和非数组范围用默认值', () => {
+    expect(mergeSettings({ bilingual: 'yes', bilingualStyle: 'stacked', bilingualScopes: 'issues' })).toEqual(DEFAULT_SETTINGS)
+    expect(mergeSettings({ bilingual: 1, bilingualStyle: null, bilingualScopes: null })).toEqual(DEFAULT_SETTINGS)
+  })
+
+  it('存储更新与监听保留开关、样式和范围', async () => {
+    const callback = vi.fn()
+    const stop = watchSettings(callback)
+    const patch = { bilingual: true, bilingualStyle: 'hover', bilingualScopes: ['pulls'] } as const
+    const next = await updateSettings(patch)
+    expect(await getSettings()).toEqual({ ...DEFAULT_SETTINGS, ...patch })
+    expect(callback).toHaveBeenLastCalledWith(next, DEFAULT_SETTINGS)
+    stop()
+  })
+})
+
 describe('时间格式', () => {
   it('默认按元素渲染；自定义写法默认为 YYYY-MM-DD HH:mm', () => {
     expect(DEFAULT_SETTINGS).toMatchObject({ timeFormat: 'default', customTimeFormat: 'YYYY-MM-DD HH:mm' })
@@ -257,10 +303,16 @@ describe('中文版自述', () => {
 })
 
 describe('更新时间着色', () => {
-  it('默认关闭；保留布尔值，其余用默认值', () => {
+  it('默认关闭，范围默认全部；保留布尔值与合法范围，其余用默认值', () => {
     expect(DEFAULT_SETTINGS.freshness).toBe(false)
-    expect(mergeSettings({ freshness: true })).toEqual({ ...DEFAULT_SETTINGS, freshness: true })
-    expect(mergeSettings({ freshness: 1 }).freshness).toBe(false)
+    expect(DEFAULT_SETTINGS.freshnessScopes).toEqual(['repository', 'search'])
+    expect(mergeSettings({ freshness: true, freshnessScopes: ['search', 'unknown'] })).toEqual({
+      ...DEFAULT_SETTINGS,
+      freshness: true,
+      freshnessScopes: ['search']
+    })
+    expect(mergeSettings({ freshness: 1, freshnessScopes: 'search' })).toEqual(DEFAULT_SETTINGS)
+    expect(mergeSettings({ freshnessScopes: [] }).freshnessScopes).toEqual([])
   })
 
   it('时段：默认 30、365 天，颜色都为空，不加背景色；存储值逐项校验（见 shared/freshness）', () => {
@@ -311,6 +363,49 @@ describe('matchesPathPattern', () => {
     expect(matchesPathPattern('/VueJS/Core', [' /vuejs/core '])).toBe(true)
     expect(matchesPathPattern('/vuejs/core', ['vuejs/core'])).toBe(false)
     expect(matchesPathPattern('/vuejs/core', [])).toBe(false)
+  })
+
+  it.each([
+    ['/a/b', ['/*'], true],
+    ['/a/b', ['/*b'], false],
+    ['/a/b', ['/**b'], true],
+    ['/a/b', ['/***/b'], true],
+    ['/a+b/[c]?(d)$^|\\', ['/a+b/[c]?(d)$^|\\'], true],
+    ['/aab/cd', ['/a+b/[c]?(d)$^|\\'], false],
+    ['/Ω', ['/ω'], true],
+    ['/K', ['/k'], false],
+    ['/ſ', ['/s'], false],
+    ['/ẞ', ['/ß'], false],
+    ['/a\nb', ['/*'], true],
+    ['/a\nb', ['/**'], false],
+    ['/a/\nb', ['/a'], false]
+  ])('保留通配符、字面字符与大小写语义：%j 对 %j → %s', (pathname, patterns, expected) => {
+    expect(matchesPathPattern(pathname, patterns)).toBe(expected)
+  })
+
+  it('短路径与通配符组合保持原先正则的匹配语义', () => {
+    const combinations = (alphabet: readonly string[], max: number): string[] => {
+      const result = ['']
+      let layer = ['']
+      for (let length = 1; length <= max; length += 1) {
+        layer = layer.flatMap(prefix => alphabet.map(char => prefix + char))
+        result.push(...layer)
+      }
+      return result
+    }
+    const paths = combinations(['a', 'A', '/', '\n'], 4)
+    for (const suffix of combinations(['a', '/', '*', '.'], 3)) {
+      const pattern = `/${suffix}`
+      const source = pattern
+        .replace(/\/+$/, '')
+        .split(/(\*\*|\*)/)
+        .map(part => (part === '**' ? '.*' : part === '*' ? '[^/]*' : part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')))
+        .join('')
+      const previous = new RegExp(`^${source}(?:/.*)?$`, 'i')
+      for (const pathname of paths) {
+        expect(matchesPathPattern(pathname, [pattern]), JSON.stringify({ pattern, pathname })).toBe(previous.test(pathname))
+      }
+    }
   })
 })
 
@@ -384,6 +479,46 @@ describe('排除此页 / 取消排除', () => {
 describe('存储读写', () => {
   it('无存储值时返回默认设置', async () => {
     expect(await getSettings()).toEqual(DEFAULT_SETTINGS)
+  })
+
+  it('旧版连续覆盖设置时，监听与重新读取都保留已关闭的范围；显式写入优先', async () => {
+    await updateSettings({ freshnessScopes: [] })
+    const callback = vi.fn()
+    const stop = watchSettings(callback)
+    try {
+      await settingsItem.setValue({ enabled: false })
+      await settingsItem.setValue({ enabled: true })
+      expect(callback).toHaveBeenLastCalledWith(
+        expect.objectContaining({ enabled: true, freshnessScopes: [] }),
+        expect.objectContaining({ enabled: false, freshnessScopes: [] })
+      )
+      expect((await getSettings()).freshnessScopes).toEqual([])
+      await updateSettings({ freshnessScopes: ['search'] })
+      expect((await getSettings()).freshnessScopes).toEqual(['search'])
+      await settingsItem.setValue({ enabled: false })
+      expect((await updateSettings({ freshness: true })).freshnessScopes).toEqual(['search'])
+    } finally {
+      stop()
+    }
+  })
+
+  it('两个设置页共用同一把锁，后一个范围补丁基于前一个的结果', async () => {
+    let queue = Promise.resolve<unknown>(undefined)
+    const request = vi.fn((_name: string, write: () => Promise<unknown>) => {
+      queue = queue.then(write)
+      return queue
+    })
+    vi.stubGlobal('navigator', { locks: { request } })
+    try {
+      await Promise.all([
+        updateSettings(current => ({ freshnessScopes: toggleFreshnessScope(current.freshnessScopes, 'repository', false) })),
+        updateSettings(current => ({ freshnessScopes: toggleFreshnessScope(current.freshnessScopes, 'search', false) }))
+      ])
+      expect(request.mock.calls.map(([name]) => name)).toEqual(['gcn:settings', 'gcn:settings'])
+      expect((await getSettings()).freshnessScopes).toEqual([])
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('updateSettings 合并写入', async () => {

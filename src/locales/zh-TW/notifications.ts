@@ -115,6 +115,10 @@ const DEFAULT_FILTERS: Readonly<Record<string, string>> = {
  */
 export default {
   static: {
+    'You’re not watching any repositories.': '你尚未關注任何儲存庫。',
+    "You're not watching any repositories.": '你尚未關注任何儲存庫。',
+    'and watch the ones you’re interested.': '並關注你感興趣的儲存庫。',
+    'and watch the ones you’re interested in.': '並關注你感興趣的儲存庫。',
     // 侧栏
     Inbox: '收件匣',
     'Switch inbox': '切換收件匣',
@@ -243,6 +247,8 @@ export default {
     'Stop ignoring': '停止忽略',
     'Sorted by most recently watched.': '依最近關注時間排序。',
     'Confirm unwatching all repositories': '確認取消關注所有儲存庫',
+    "We're unwatching your repositories in the background. This could take a while, so please check back later to see your changes.":
+      '正在背景取消關注你的儲存庫。這可能需要一些時間，請稍後回來查看變更。',
     'You will stop receiving notifications for all repositories that you are watching.': '你將不再收到所有已關注儲存庫的通知。',
 
     // 订阅 /notifications/subscriptions（thread 按术语表统一作「討論串」；少用「被」字句）
@@ -270,6 +276,7 @@ export default {
     '• updated': '• 更新於'
   },
   scoped: {
+    Types: '類型',
     ...REASONS,
     ...WATCH_MENU,
     ...SUBSCRIPTION_REASONS,

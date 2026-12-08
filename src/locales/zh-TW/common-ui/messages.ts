@@ -83,9 +83,13 @@ export default {
   },
   regexp: [
     // 赞助按钮的未登录提示：You must be logged in to sponsor octocat
-    [/^You must be logged in to sponsor ([\w-]+)$/, '登入後才能贊助 $1']
+    [/^You must be logged in to sponsor ([\w-]+)$/, '登入後才能贊助 $1'],
+    // 删除储存库后的横幅也会出现在个人或组织的储存库列表页
+    [/^Your repository ["“]([^"”]+)["”] was successfully deleted\.$/, '儲存庫「$1」已刪除。']
   ],
   inline: [
+    // 保留被 strong 或链接单独包裹的储存库全名
+    [/^Your repository ["“]\{\}["”] was successfully deleted\.$/, '儲存庫「{}」已刪除。'],
     // 删除组织后仪表板的横幅（名称在 <strong> 中）
     ['{} is being deleted.', '正在刪除 {}。']
   ]

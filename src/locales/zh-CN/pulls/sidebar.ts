@@ -9,6 +9,7 @@ const REVIEWER = '(@?[\\w.-]+(?:\\/[\\w.-]+)?(?:\\[bot\\])?)'
 
 /** Copilot 审查强度（概述页审查者行，小写） */
 const EFFORT: Readonly<Record<string, string>> = {
+  adaptive: '自适应',
   lite: '轻量',
   light: '轻量',
   balanced: '均衡',
@@ -32,6 +33,13 @@ function reviewingText(requested: string | undefined, completed: string | undefi
  */
 export default {
   static: {
+    'You and other collaborators with write access to this repository': '你和其他具有此存储库写入访问权限的协作者',
+    'can still leave comments': '仍可发表评论',
+    'that others can see': '供其他人查看',
+    'that others can see.': '供其他人查看。',
+    "Optionally, choose a reason for locking that others can see. Learn more about when it's appropriate to":
+      '可选择其他人可见的锁定原因。了解何时适合',
+    'Too heated': '争论过激',
     // 审查者
     'Request review': '请求审查',
     'Reviewers whose approvals may not affect merge requirements': '其批准可能不影响合并要求的审查者',
@@ -39,6 +47,7 @@ export default {
     // 审查者列表中 Copilot 头像链接的读屏文字（<span class="sr-only">）；产品名按 product-names.md 译出
     'Copilot code review': 'Copilot 代码审查',
     'Copilot review effort': 'Copilot 审查强度',
+    'Copilot picks the effort for each pull request': 'Copilot 为每个拉取请求选择审查力度',
     'Efficient review, low cost': '高效审查，成本低',
     'Deep analysis, moderate cost': '深度分析，成本中等',
     'Most thorough, high cost': '最全面，成本高',
@@ -113,6 +122,7 @@ export default {
     Reviewers: '审查者',
     'Select reviewers': '选择审查者',
     Request: '请求',
+    Adaptive: '自适应',
     Lite: '轻量',
     Balanced: '均衡',
     Max: '最高',
@@ -189,6 +199,7 @@ export default {
   },
   regexp: [
     // 审查者提示
+    [/^Code owner of (\d[\d,]*) files? in this pull request$/, '此拉取请求中 $1 个文件的代码所有者'],
     [new RegExp(`^Awaiting requested review from ${LOGIN}$`), '正在等待 $1 的审查'],
     [new RegExp(`^Awaiting requested review from ${TEAM}$`), '正在等待 $1 的审查'],
     [new RegExp(`^${LOGIN} is a code owner automatically assigned from ${TEAM}$`), '$1 是从 $2 自动分配的代码所有者'],
@@ -196,7 +207,7 @@ export default {
     [new RegExp(`^${LOGIN} is a code owner$`), '$1 是代码所有者'],
     [new RegExp(`^${TEAM} is a code owner$`), '$1 是代码所有者'],
     [new RegExp(`^${LOGIN} left review comments$`), '$1 留下了审查评论'],
-    [/^(\d+) more reviewers?$/, '另外 $1 个审查者'],
+    [/^\+?(\d+) more reviewers?$/, '另外 $1 个审查者'],
     [new RegExp(`^Re-request review from ${REVIEWER}$`), '重新请求 $1 审查'],
     [new RegExp(`^Request review from ${REVIEWER}$`), '请求 $1 审查'],
     [/^Request up to (\d+) reviewers?$/, '最多请求 $1 个审查者'],

@@ -5,8 +5,9 @@ import type { LocaleBundle } from '../../../src/core/types'
 import type { LocaleLoaderDeps } from '../../../src/shared/locale-loader'
 import { INSTANCE_MARK_PREFIX } from '../../../src/core/instance-mark'
 import { FRESHNESS_ATTRIBUTE } from '../../../src/core/freshness'
-import type { FreshnessRanges } from '../../../src/shared/freshness'
+import { DEFAULT_FRESHNESS_SCOPES, type FreshnessRanges, type FreshnessScope } from '../../../src/shared/freshness'
 import { LAYOUT_FIX_STYLE_ID } from '../../../src/core/layout-fix'
+import { installEditorConfirmBridge } from '../../../src/core/editor-confirm'
 import {
   installTurboBridge,
   TURBO_RESET_EVENT,
@@ -15,6 +16,7 @@ import {
   type BridgeWindow
 } from '../../../src/core/turbo-bridge'
 import { DEFAULT_AUTO_LOAD_SCOPES } from '../../../src/shared/auto-load'
+import { DEFAULT_BILINGUAL_SCOPES } from '../../../src/shared/bilingual'
 import { BUILTIN_BLOCK_RULES } from '../../../src/shared/search-block-builtin'
 import { $, settle, TEST_BUNDLE } from './helpers'
 
@@ -24,6 +26,10 @@ const state = vi.hoisted(() => ({
   settings: {
     enabled: true,
     translation: true,
+    bilingual: false,
+    bilingualStyle: 'inline' as string,
+    // 每个用例前重置为默认（见下方 beforeEach）
+    bilingualScopes: [] as readonly string[],
     translateTime: true,
     translateTitle: true,
     excludedPaths: [] as readonly string[],
@@ -52,6 +58,7 @@ const state = vi.hoisted(() => ({
     newTabPaths: [] as readonly string[],
     chineseReadme: false,
     freshness: false,
+    freshnessScopes: ['repository', 'search'] as readonly FreshnessScope[],
     freshnessRanges: {
       ranges: [
         { days: 7, text: { light: '', dark: '' }, background: { light: '', dark: '' } },
@@ -279,6 +286,9 @@ beforeEach(() => {
     ...state.settings,
     enabled: true,
     translation: true,
+    bilingual: false,
+    bilingualStyle: 'inline',
+    bilingualScopes: DEFAULT_BILINGUAL_SCOPES,
     excludedPaths: [],
     language: 'auto',
     uiLanguage: 'auto',
@@ -303,6 +313,7 @@ beforeEach(() => {
     newTabPaths: [],
     chineseReadme: false,
     freshness: false,
+    freshnessScopes: DEFAULT_FRESHNESS_SCOPES,
     freshnessRanges: {
       ranges: [
         { days: 7, text: { light: '', dark: '' }, background: { light: '', dark: '' } },
@@ -1231,6 +1242,28 @@ describe('重置事件与实例标记', () => {
     }
   })
 
+  it('双语配置经设置监听实时应用并派发重置事件；属性和标题保持单语', async () => {
+    document.body.innerHTML = '<p aria-label="Issues">Issues</p>'
+    const definition = await load()
+    context = createContext()
+    const events = captureResets()
+    await definition.main(context as never)
+    let next = { ...state.settings, bilingual: true, bilingualScopes: ['issues'] }
+    state.settingsListener!(next)
+    expect($('p').textContent).toBe('Issues 议题')
+    expect($('p').getAttribute('aria-label')).toBe('议题')
+    expect(document.title).toBe('议题 · vuejs/core')
+    next = { ...next, bilingualStyle: 'brackets' }
+    state.settingsListener!(next)
+    expect($('p').textContent).toBe('议题（Issues）')
+    next = { ...next, bilingualScopes: ['pulls'] }
+    state.settingsListener!(next)
+    expect($('p').textContent).toBe('议题')
+    expect(events).toEqual(['reset', 'reset', 'reset'])
+    state.settingsListener!({ ...next, bilingualScopes: [...next.bilingualScopes] })
+    expect(events).toEqual(['reset', 'reset', 'reset'])
+  })
+
   it('翻译中在 <html> 上留本实例的标记：停用后移除，启用后写回，失效后移除', async () => {
     const definition = await load()
     context = createContext()
@@ -1305,7 +1338,10 @@ describe('重置事件与实例标记', () => {
 
   it.each<[string, () => Promise<void>]>([
     ['改自定义词条', () => changeEntries({ Issues: '问题' })],
-    ['改时间本地化开关', async () => state.settingsListener!({ ...state.settings, translateTime: false })]
+    ['改时间本地化开关', async () => state.settingsListener!({ ...state.settings, translateTime: false })],
+    ['改双语开关', async () => state.settingsListener!({ ...state.settings, bilingual: true })],
+    ['改双语样式', async () => state.settingsListener!({ ...state.settings, bilingualStyle: 'brackets' })],
+    ['改双语范围', async () => state.settingsListener!({ ...state.settings, bilingualScopes: ['issues'] })]
   ])('有已失效实例的标记：%s时同样强制重新访问，保留本实例的标记', async (_name, act) => {
     document.documentElement.setAttribute(`${INSTANCE_MARK_PREFIX}stale`, '')
     const definition = await load()
@@ -1790,6 +1826,32 @@ describe('增强功能', () => {
       expect(style()).toContain('background-color: var(--bgColor-success-muted')
       expect(document.querySelectorAll('#gcn-freshness-style')).toHaveLength(1)
     })
+
+    it('范围随设置与软导航生效：搜索结果仅在 /search 标记，关闭范围或离开页面后移除', async () => {
+      state.settings = { ...state.settings, freshness: true }
+      const list = document.createElement('div')
+      list.setAttribute('data-testid', 'results-list')
+      const time = document.createElement('relative-time')
+      time.setAttribute('datetime', new Date(Date.now() - 60_000).toISOString())
+      list.append('Updated ', time)
+      document.body.append(list)
+      await start()
+      expect(time.hasAttribute(FRESHNESS_ATTRIBUTE)).toBe(false)
+
+      history.replaceState(null, '', '/search?q=vue')
+      window.dispatchEvent(new Event('test:locationchange'))
+      expect(time.getAttribute(FRESHNESS_ATTRIBUTE)).toBe('0')
+
+      state.settingsListener?.({ ...state.settings, freshnessScopes: ['repository'] })
+      expect(time.hasAttribute(FRESHNESS_ATTRIBUTE)).toBe(false)
+
+      state.settingsListener?.({ ...state.settings, freshnessScopes: DEFAULT_FRESHNESS_SCOPES })
+      expect(time.getAttribute(FRESHNESS_ATTRIBUTE)).toBe('0')
+
+      history.replaceState(null, '', '/vuejs/core/issues')
+      window.dispatchEvent(new Event('test:locationchange'))
+      expect(time.hasAttribute(FRESHNESS_ATTRIBUTE)).toBe(false)
+    })
   })
 
   describe('图片预览', () => {
@@ -2107,6 +2169,100 @@ describe('搜索净化', () => {
   })
 })
 
+describe('文件编辑器原生确认的实时设置', () => {
+  const message = 'You have unsaved changes. Do you want to discard them?'
+  const cn = '有未保存的更改。是否放弃？'
+  const tw = '有未儲存的變更。要捨棄嗎？'
+
+  async function start(patch: Partial<typeof state.settings> = {}) {
+    state.settings = { ...state.settings, language: 'zh-CN', ...patch }
+    history.replaceState(null, '', '/octo-org/hello-world/new/main?filename=.github/workflows/codeql.yml')
+    const descriptor = Object.getOwnPropertyDescriptor(window, 'confirm')
+    const native = vi.fn((_message?: string) => false)
+    Object.defineProperty(window, 'confirm', { configurable: true, writable: true, value: native })
+    const uninstall = installEditorConfirmBridge(window)
+    cleanups.push(() => {
+      uninstall()
+      if (descriptor) Object.defineProperty(window, 'confirm', descriptor)
+      else Reflect.deleteProperty(window, 'confirm')
+    })
+    const definition = await load()
+    context = createContext()
+    await definition.main(context as never)
+    await flushTasks()
+    return () => {
+      window.confirm(message)
+      return native.mock.lastCall?.[0]
+    }
+  }
+
+  it('总开关和汉化开关立即生效，再启用可继续翻译', async () => {
+    const ask = await start()
+    expect(ask()).toBe(cn)
+    state.settingsListener!({ ...state.settings, enabled: false })
+    expect(ask()).toBe(message)
+    state.settingsListener!({ ...state.settings, translation: false })
+    expect(ask()).toBe(message)
+    state.settingsListener!({ ...state.settings })
+    expect(ask()).toBe(cn)
+  })
+
+  it('同步读取当前路径的排除设置，不依赖导航事件先触发', async () => {
+    const ask = await start({ excludedPaths: ['/excluded'] })
+    expect(ask()).toBe(cn)
+    history.replaceState(null, '', '/excluded/hello-world/edit/main/README.md')
+    expect(ask()).toBe(message)
+    history.replaceState(null, '', '/octo-org/hello-world/edit/main/README.md')
+    expect(ask()).toBe(cn)
+    state.settingsListener!({ ...state.settings, excludedPaths: ['/octo-org'] })
+    expect(ask()).toBe(message)
+  })
+
+  it('语言包加载完成才切换简繁；加载失败继续沿用已加载语言', async () => {
+    const ask = await start()
+    let release: (bundle: LocaleBundle) => void = () => undefined
+    locales.load.mockImplementationOnce(
+      () =>
+        new Promise(done => {
+          release = done
+        })
+    )
+    state.settingsListener!({ ...state.settings, language: 'zh-TW' })
+    expect(ask()).toBe(cn)
+    release(TW_BUNDLE)
+    await flushTasks()
+    expect(ask()).toBe(tw)
+    locales.load.mockRejectedValueOnce(new Error('unavailable'))
+    state.settingsListener!({ ...state.settings, language: 'zh-CN' })
+    await flushTasks()
+    expect(ask()).toBe(tw)
+  })
+
+  it('关闭时启动不应答，开启后等待首次语言包加载', async () => {
+    const ask = await start({ enabled: false })
+    expect(ask()).toBe(message)
+    let release: (bundle: LocaleBundle) => void = () => undefined
+    locales.load.mockImplementationOnce(
+      () =>
+        new Promise(done => {
+          release = done
+        })
+    )
+    state.settingsListener!({ ...state.settings, enabled: true })
+    expect(ask()).toBe(message)
+    release(TEST_BUNDLE)
+    await flushTasks()
+    expect(ask()).toBe(cn)
+  })
+
+  it('扩展上下文失效后撤掉应答，主世界确认包装保持原生消息', async () => {
+    const ask = await start()
+    expect(ask()).toBe(cn)
+    context!.invalidate()
+    expect(ask()).toBe(message)
+  })
+})
+
 describe('turbo-bridge 入口', () => {
   async function loadBridge(): Promise<ContentScriptDefinition> {
     return (await import('../../../src/entrypoints/turbo-bridge.content')).default
@@ -2130,6 +2286,8 @@ describe('turbo-bridge 入口', () => {
     } finally {
       const registry = window as unknown as Record<symbol, { uninstall(): void } | undefined>
       registry[Symbol.for('github-chinese.turbo-bridge')]?.uninstall()
+      registry[Symbol.for('github-chinese.network-graph')]?.uninstall()
+      registry[Symbol.for('github-chinese.editor-confirm')]?.uninstall()
       Reflect.deleteProperty(window, 'Turbo')
     }
   })

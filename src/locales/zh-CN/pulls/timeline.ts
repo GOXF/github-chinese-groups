@@ -78,7 +78,7 @@ function movedText(from: string | undefined, to: string): string {
 }
 
 /** 排序依据 */
-const SORT_ORDER: Readonly<Record<string, string>> = { Oldest: '最早', Newest: '最新' }
+const SORT_ORDER: Readonly<Record<string, string>> = { Oldest: '最早', Newest: '最新', 'Code order': '代码顺序' }
 const SORT_SUBJECT: Readonly<Record<string, string>> = { comments: '评论', activity: '活动' }
 
 /**
@@ -106,6 +106,9 @@ export default {
     'Repository owner deleted a comment from': '存储库所有者删除了以下用户的一条评论'
   },
   scoped: {
+    'has been requested to review': '已被请求审查',
+    'ready-for-review': '可供审查',
+    'left comments': '留下了评论',
     created: '创建了',
     // 审查（时间线头部）
     'approved these changes': '批准了这些更改',
@@ -466,7 +469,7 @@ export default {
     [/^Activity \((.+)\)$/, '活动 ($1)'],
     [/^Filter activity: (.+)$/, '筛选活动：$1'],
     [
-      /^Sort (comments|activity): (Oldest|Newest)$/,
+      /^Sort (comments|activity): (Oldest|Newest|Code order)$/,
       (_, subject, order) => `${SORT_SUBJECT[subject] ?? subject}排序：${SORT_ORDER[order] ?? order}`
     ],
     [/^Enter a value for (type|actor|since):\.$/, '请输入 $1: 的值。'],

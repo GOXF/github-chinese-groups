@@ -1,6 +1,11 @@
 import type { PageDictionary } from '../../../core/types'
 import { COPILOT_PLANS, copilotPlan } from './plans'
 
+/** 应用可从任意页面唤起；只处理等待按钮内的固定状态词，避免把普通内容 Opening 全局化。 */
+export const copilotAppCommon = {
+  contextual: [['button [data-state="waiting"] [class*="OpeningLabel"] [class*="OpeningWordInner"]', { Opening: '正在打开' }]]
+} satisfies PageDictionary
+
 /**
  * Copilot 应用外壳：侧栏导航、GitHub Copilot 应用的下载与唤起、智能体首页（/copilot/agents）与存储库智能体页、
  * 存储库智能体页与停靠面板会话历史的筛选、智能体推广提示、拉取请求中的编码智能体会话，以及 Copilot 页通用的单个词。
@@ -23,6 +28,10 @@ export default {
     'Choose a GitHub Copilot app download': '选择要下载的 GitHub Copilot 应用',
     'Download GitHub Copilot app (opens in new tab)': '下载 GitHub Copilot 应用（在新标签页中打开）',
     'More download options': '更多下载选项',
+    'Download for': '下载',
+    'Open the app': '打开应用',
+    "Don't have the app?": '还没有此应用？',
+    'Don’t have the app?': '还没有此应用？',
     'Opening GitHub Copilot app': '正在打开 GitHub Copilot 应用',
     'GitHub Copilot app did not open. Use Open the app to retry or Download to install.':
       'GitHub Copilot 应用未打开。单击打开应用以重试，或单击下载以安装。',
@@ -84,7 +93,6 @@ export default {
     'GitHub homepage': 'GitHub 主页',
     'Condense sidebar': '收起侧栏',
     Navigation: '导航',
-    'Open the app': '打开应用',
     // 侧栏用户菜单的方案标签（Copilot Free），订阅页链接文字（Copilot Business）同用；方案名见 plans.ts 的 COPILOT_PLANS
     ...COPILOT_PLANS,
     // 唤起中的按钮：<span>Opening</span><span>GitHub Copilot app</span>，后接宾语（应用名）作“正在打开”

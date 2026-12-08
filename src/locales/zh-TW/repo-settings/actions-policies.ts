@@ -1,0 +1,72 @@
+import type { PageDictionary } from '../../../core/types'
+import { TRIGGER_EVENTS } from '../actions/format'
+import { joinCjk } from '../helpers'
+
+/** 僅用於動作政策的事件選擇與已選項；不改工作流程原始碼、輸入值或要求參數。 */
+const EVENT_LABELS: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(
+    Object.entries(TRIGGER_EVENTS)
+      .filter(([event]) => !['dynamic', 'GitHub Pages', 'issue'].includes(event))
+      .map(([event, label]) => [event.replaceAll(' ', '_'), label])
+  ),
+  branch_protection_rule: '分支保護規則',
+  gollum: 'Wiki 更新',
+  image_version: '映像版本',
+  project: '專案',
+  project_card: '專案卡片',
+  project_column: '專案欄'
+}
+const DELETE_EVENT_LABELS = Object.fromEntries(
+  Object.entries(EVENT_LABELS).map(([event, label]) => ['Delete ' + event, joinCjk('刪除', label)])
+)
+const EVENT_OPTIONS = Object.keys(EVENT_LABELS)
+  .map(event => `[data-id="${event}"]`)
+  .join(', ')
+const POLICY_FORM = 'form[action*="/settings/actions/rules/"]'
+const PICKER_BUTTON = 'button[data-telemetry-action="repo.rulesets.open_values_picker"]'
+const EVENTS_LIST = POLICY_FORM + ' .Box > .Box-header:has(' + PICKER_BUTTON + ') + ul'
+
+export default {
+  scoped: {
+    'GitHub restricts': 'GitHub 預設限制公開儲存庫中的',
+    'on public repositories by default. To allow the event trigger, configure an Actions policy.':
+      '事件。如需允許此事件觸發程序，請設定動作政策。',
+    'Policy menu': '政策選單',
+    'Export policy': '匯出政策',
+    'Evaluate this policy to trial policies and view insights': '評估此政策以試用政策並檢視深入解析',
+    'Evaluate this policy to trial policies and viewinsights': '評估此政策以試用政策並檢視深入解析',
+    'Restore the policy to this version': '將政策還原至此版本'
+  },
+  regexp: [
+    [/^(\d+) actions polic(?:y|ies)$/, '$1 個動作政策'],
+    [/^Delete include of (.+)$/, '刪除包含項目 $1'],
+    [/^Delete exclude of (.+)$/, '刪除排除項目 $1']
+  ],
+  contextual: [
+    [
+      EVENTS_LIST + ' > li.Box-row:has(> button[data-telemetry-action="repo.ruleset_form.delete_option"]) > span.wb-break-word',
+      EVENT_LABELS
+    ],
+    [
+      'body:has(' +
+        POLICY_FORM +
+        ' .Box > .Box-header ' +
+        PICKER_BUTTON +
+        ') [role="dialog"][data-component="AnchoredOverlay"] [role="listbox"][data-component="ActionList"][data-id="item-picker-root-id"][data-testid="item-picker-root"] > ' +
+        'li[role="option"][data-component="ActionList.Item"]:is(' +
+        EVENT_OPTIONS +
+        ') [data-component="ActionList.Item.Label"]',
+      EVENT_LABELS
+    ],
+    [
+      EVENTS_LIST + ' > li.Box-row > button[data-telemetry-action="repo.ruleset_form.delete_option"] ~ span[data-component="Tooltip"]',
+      DELETE_EVENT_LABELS
+    ]
+  ],
+  inline: [
+    [
+      'GitHub restricts {} on public repositories by default. To allow the event trigger, configure an Actions policy.',
+      'GitHub 預設限制公開儲存庫中的 {} 事件。如需允許此事件觸發程序，請設定動作政策。'
+    ]
+  ]
+} satisfies PageDictionary

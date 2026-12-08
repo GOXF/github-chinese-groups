@@ -232,10 +232,15 @@ describe.skipIf(!App)('设置页：更新时间着色', () => {
     vi.restoreAllMocks()
   })
 
-  it('开关默认关闭；「文字颜色」分浅色、深色两组（各按 GitHub 该主题的配色），三个时段默认为空、显示默认颜色，关闭时不可用', async () => {
+  it('开关默认关闭；下方「范围」默认全部选中、关闭时不可用；「文字颜色」分浅色、深色两组（各按 GitHub 该主题的配色），三个时段默认为空、显示默认颜色，关闭时不可用', async () => {
     const { scope } = await render()
-    expect(scope.findAll('h2').map(item => item.text())).toEqual(['时段范围', '文字颜色', '背景颜色'])
+    expect(scope.findAll('h2').map(item => item.text())).toEqual(['范围', '时段范围', '文字颜色', '背景颜色'])
     expect(switchOf(scope, '更新时间着色').attributes('aria-checked')).toBe('false')
+    for (const name of ['文件列表与最近提交', '搜索结果']) {
+      const item = switchOf(scope, name)
+      expect(item.attributes('aria-checked'), name).toBe('true')
+      expect(item.element.disabled, name).toBe(true)
+    }
     expect(scope.findAll('h3').map(item => item.text())).toEqual(['浅色', '深色'])
     for (const scheme of FRESHNESS_SCHEMES) {
       const group = scope.get(`[data-test="freshness-text-${scheme}"]`)
@@ -667,5 +672,24 @@ describe.skipIf(!App)('设置页：更新时间着色', () => {
     await settle()
     expect(tabs.map(item => item.attributes('aria-selected'))).toEqual(['false', 'true'])
     expect((panelOf(0) as HTMLElement).hidden || (panelOf(0) as HTMLElement).style.display === 'none').toBe(true)
+  })
+
+  it('生效范围：开启总开关后可逐项开关并即时保存，按固定顺序排列', async () => {
+    await settingsItem.setValue({ ...ZH_SETTINGS, freshness: true })
+    const { scope } = await render()
+    const repoSwitch = switchOf(scope, '文件列表与最近提交')
+    const searchSwitch = switchOf(scope, '搜索结果')
+    expect(repoSwitch.element.disabled).toBe(false)
+    expect(searchSwitch.element.disabled).toBe(false)
+
+    await repoSwitch.trigger('click')
+    await settle()
+    expect((await getSettings()).freshnessScopes).toEqual(['search'])
+    expect(repoSwitch.attributes('aria-checked')).toBe('false')
+
+    await repoSwitch.trigger('click')
+    await settle()
+    expect((await getSettings()).freshnessScopes).toEqual(['repository', 'search'])
+    expect(repoSwitch.attributes('aria-checked')).toBe('true')
   })
 })

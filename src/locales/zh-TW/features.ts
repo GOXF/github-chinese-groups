@@ -1,11 +1,18 @@
 import type { PageDictionary } from '../../core/types'
+import copilot from './features/copilot'
+import copilotBusiness from './features/copilot-business'
+import codespaces from './features/codespaces'
+import codeQuality from './features/code-quality'
+import actions from './features/actions'
+import ai from './features/ai'
+import { mergeDictionaries } from './helpers'
 
 /**
  * GitHub 功能介绍页（/features 及子页）：分区标题、功能卡片、Copilot 应用介绍、页尾号召。
  * 产品名按用户要求译成中文（Copilot、Dependabot、GitHub CLI 等品牌名保留）；
  * 页面是 Primer Brand 渲染的 React 页面，被 <b> / <span> 拆开的句子按片段收录。
  */
-export default {
+const features = {
   scoped: {
     // 营销头部下拉菜单的分组名（只在本页面类型收录：Build 等短词全站收录会误译用户内容）
     Build: '建構',
@@ -85,3 +92,5 @@ export default {
     'Navigate to the GitHub Copilot feature page': '前往 GitHub Copilot 功能頁面'
   }
 } satisfies PageDictionary
+
+export default mergeDictionaries(features, copilot, copilotBusiness, codespaces, codeQuality, actions, ai) satisfies PageDictionary

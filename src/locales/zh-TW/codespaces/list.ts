@@ -30,6 +30,8 @@ export default {
     'No codespaces yet': '尚無程式碼空間',
     'Codespace is being deleted': '正在刪除程式碼空間',
     'Are you sure you want to delete this codespace?': '確定要刪除此程式碼空間嗎？',
+    // 删除弹窗可能将显示名单独放进元素，或在显示名为空时只渲染后半句。
+    'has unpushed changes, are you sure you want to delete?': '有未推送的變更，確定要刪除嗎？',
     'Request Usage Report': '請求使用量報告',
     'Show more actions for codespace': '顯示程式碼空間的更多動作',
     'This codespace has uncommitted changes': '此程式碼空間有未提交的變更',
@@ -191,7 +193,10 @@ export default {
   },
   regexp: [
     [/^Owned by ([\w.-]+)$/, '擁有者為 $1'],
-    [new RegExp(`^Last used (${TIME_SOURCE})$`), (_, time: string) => joinCjk('上次使用', translateTime(time))],
+    [
+      new RegExp(`^Last used (less than a minute ago|${TIME_SOURCE})$`),
+      (_, time: string) => joinCjk('上次使用', time === 'less than a minute ago' ? '不到 1 分鐘前' : translateTime(time))
+    ],
     [new RegExp(`^Auto-deletes? (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '自動刪除')],
     [new RegExp(`^Created (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '建立')],
     [/^Usage paid for by ([\w.-]+)$/, '使用量由 $1 支付'],
@@ -210,16 +215,21 @@ export default {
 
     // 操作结果（代码空间显示名带引号）
     [/^Codespace "(.+)" stopped\.$/, '程式碼空間「$1」已停止。'],
-    [/^Codespace "(.+)" deleted\.$/, '程式碼空間「$1」已刪除。'],
+    [
+      /^The codespace "(.+)" is not in a stoppable state\. Try again later or delete the codespace instead\.$/,
+      '程式碼空間「$1」目前無法停止。請稍後再試，或改為刪除此程式碼空間。'
+    ],
+    [/^Codespace "(.*)" deleted\.$/, (_, name) => `程式碼空間${name.trim() ? `「${name}」` : ''}已刪除。`],
     [
       new RegExp(
-        `^Your codespace "(.+)" has been updated to use machine type: "${SPEC}"\\. Changes will take effect the next time your codespace restarts\\.$`
+        `^Your codespace "(.*)" has been updated to use machine type: "${SPEC}"\\. Changes will take effect the next time your codespace restarts\\.$`
       ),
-      '你的程式碼空間「$1」已改用機器類型「$2 核心、$3 GB 記憶體、$4 GB 儲存空間」。變更將在程式碼空間下次重新啟動時生效。'
+      (_, name, cores, memory, storage) =>
+        `你的程式碼空間${name ? `「${name}」` : ''}已改用機器類型「${cores} 核心、${memory} GB 記憶體、${storage} GB 儲存空間」。變更將在程式碼空間下次重新啟動時生效。`
     ],
-    [/^Your codespace "(.+)" has been updated\.$/, '你的程式碼空間「$1」已更新。'],
+    [/^Your codespace "(.*)" has been updated\.$/, (_, name) => `你的程式碼空間${name ? `「${name}」` : ''}已更新。`],
     [/^Your codespace "(.+)" will no longer be auto-deleted\.$/, '你的程式碼空間「$1」將不再自動刪除。'],
     [/^(.+) has unpushed changes, are you sure you want to delete\?$/, '$1 有未推送的變更，確定要刪除嗎？'],
-    [/^Are you sure you want to delete (.+)\?$/, '確定要刪除 $1 嗎？']
+    [/^Are you sure you want to delete (.*)\?$/, (_, name) => (name.trim() ? `確定要刪除 ${name} 嗎？` : '確定要刪除此程式碼空間嗎？')]
   ]
 } satisfies PageDictionary

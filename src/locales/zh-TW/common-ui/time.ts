@@ -132,6 +132,9 @@ export default {
     'Last week': '上週',
     'Last month': '上個月',
     'Last year': '去年',
+    'After today': '今天結束後',
+    'After this week': '本週結束後',
+    'After a month': '一個月後',
     // 个人状态的自动清除时间（Never / in 30 minutes / after today …），译「永不」
     Never: '永不'
   },

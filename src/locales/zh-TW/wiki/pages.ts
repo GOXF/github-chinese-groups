@@ -31,6 +31,7 @@ const regexp: readonly RegExpRule[] = [
  */
 export default {
   static: {
+    'Your changes will be lost.': '你的變更將遺失。',
     // 空 Wiki
     'Wikis provide a place in your repository to lay out the roadmap of your project, show the current status, and document software better, together.':
       'Wiki 為儲存庫提供一個空間，讓你規劃專案藍圖、展示目前狀態，並一起完善軟體說明文件。',

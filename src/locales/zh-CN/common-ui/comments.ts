@@ -6,7 +6,7 @@ import { ARIA_DATE_SOURCE, COMPACT_DATE_SOURCE, formatMonthYear, translateAriaDa
  * 评论：评论头部、评论操作菜单、隐藏 / 举报 / 阻止对话框、编辑历史、反应、未登录时的评论提示、评论出错提示。
  * 「Leave a comment」「Block user」「Unblock user」「Report abuse」「contributing guidelines」由其它词典收录。
  * 阻止对话框开头的「Blocking」与议题依赖关系同形，两处都译“阻止”；个人阻止对话框正文按整句（inline）翻译。
- * 表情别名（heart、rocket、eyes、confused、+1、smile 等）出现在表情选择器与自动补全中，保持英文，不收录。
+ * 常见反应表情别名在表情选择器中翻译；评论框自动补全列表由 core/ignore 整体忽略，短代码和用户输入保持原样。
  */
 
 /** 反应名称（经典页面的 aria-label 与反应摘要） */
@@ -107,6 +107,16 @@ export function formatPeople(list: string): string {
 }
 
 export default {
+  contextual: [
+    // 表情反应工具栏中的提示；无评论上下文时 Primer 用 label 提示，不输出 role=tooltip。
+    // 该变体以 IconButton、标签 ID、相邻提示与笑脸图标限定；不依赖提示的可见性状态。
+    // 技术名词 React 保持原文。
+    [
+      '[role="toolbar"] > button[aria-haspopup="true"]:has(svg.octicon-smiley) + span[data-component="Tooltip"][role="tooltip"], ' +
+        '[role="toolbar"] > button[data-component="IconButton"][aria-haspopup="true"][aria-labelledby]:has(svg.octicon-smiley) + span[data-component="Tooltip"][id]:not([role])',
+      { React: '添加反应' }
+    ]
+  ],
   static: {
     // 评论头部
     commented: '评论于',
@@ -308,10 +318,13 @@ export default {
     'You’ve been unsubscribed from this thread.': '你已取消订阅此线程。'
   },
   regexp: [
+    [/^(\d[\d,]*) lines hidden$/, '已隐藏 $1 行'],
+    [/^You['’]ve been unsubscribed from ([\d,]+) threads?\.$/, (_, count: string) => `你已取消订阅 ${count} 个线程。`],
     // 评论操作按钮：Actions for octocat's comment, 7:05 AM on October 19
     [
-      new RegExp(`^Actions for ${LOGIN}['’]s (comment|reply), (${ARIA_DATE_SOURCE})$`),
-      (_, login: string, kind: string, date: string) => `${login} 的${CONTENT_TYPES[kind]!}操作，${translateAriaDate(date)}`
+      new RegExp(`^Actions for (?:${LOGIN}['’]s (comment|reply)|comment by ([\\w.-]+(?:\\[bot\\])?)), (${ARIA_DATE_SOURCE})$`),
+      (_, login: string | undefined, kind: string | undefined, author: string | undefined, date: string) =>
+        `${login || author} 的${kind ? CONTENT_TYPES[kind]! : '评论'}操作，${translateAriaDate(date)}`
     ],
     // 评论头部的读屏标题 octocat commented：整句匹配，免得用户名（如 today）被单独翻译
     [
@@ -387,6 +400,7 @@ export default {
         `${REACTIONS[name]!} (${count})：${author}，${translateCompactDate(date)}`
     ],
     [/^(\d[\d,]*) (?:people|person) reacted$/, '$1 人做出了反应'],
+    [new RegExp('^(\\d[\\d,]*) (?:people|person) reacted with ' + REACTION_SOURCE + '$'), (_, count: string, name: string) => '有 ' + count + ' 人做出了' + REACTIONS[name]! + '反应'],
     // 反应摘要（发行版卡片等）：自己与他人都做出反应时
     [/^You and (\d[\d,]*) others? reacted$/, '你和其他 $1 人做出了反应'],
 
@@ -416,7 +430,19 @@ export default {
         `${login ? `${login} ` : ''}${REACTION_SUBJECTS[kind]!}的反应，${translateAriaDate(date)}`
     ]
   ],
+  attributeRules: [
+    ['details[data-clamped-content-rest] > summary', 'aria-label', /^(\d[\d,]*) lines hidden$/, (_, count: string) => `已隐藏 ${count} 行`],
+    [
+      'details[data-clamped-content-rest] > summary',
+      'aria-label',
+      /^Read more, (?:(.+), )?(\d[\d,]*) more words?$/,
+      (_, context: string, count: string) => `阅读更多，${context ? `${context}，` : ''}还有 ${count} 个词`
+    ],
+    ['details[data-clamped-content-rest] > button[data-clamped-content-collapse]', 'aria-label', /^Collapse, (.+)$/, '折叠，$1']
+  ],
   inline: [
+    // 批量取消订阅提示：数量可能由 strong 等叶子元素单独呈现，只匹配数字槽位并保留元素。
+    [/^You['’]ve been unsubscribed from \{#\} threads?\.$/, '你已取消订阅 {#} 个线程。'],
     // 组织取消阻止对话框（Dialog.Body）：Are you sure you want to unblock <strong>user</strong> from <strong>org</strong>?
     // 个人取消阻止对话框（Are you sure you want to unblock @user?）没有元素子节点，由上面的正则处理
     ['Are you sure you want to unblock {} from {}?', '确定要取消阻止 {} 访问 {} 吗？'],

@@ -559,6 +559,59 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['Springfield, Somewhere, Atlantis', 'Hong Kong, Hong Kong', 'Springfield, Georgia, Constructor']
   },
 
+  // 个人与组织共用的审核日志事件摘要
+  {
+    hits: [
+      ['Created codespace for owner/repo', '创建了以下存储库的代码空间 owner/repo'],
+      ['Started codespace for owner/repo', '启动了以下存储库的代码空间 owner/repo'],
+      ['Stopped codespace for owner/repo', '停止了以下存储库的代码空间 owner/repo'],
+      ['Deleted codespace for owner/repo', '删除了以下存储库的代码空间 owner/repo']
+    ],
+    misses: ['Created codespace for owner']
+  },
+  {
+    hits: [['Auth token refreshed and used in codespace on owner/repo', '已刷新身份验证令牌并用于以下存储库的代码空间 owner/repo']],
+    misses: ['Auth token refreshed and used in codespace on owner']
+  },
+  {
+    hits: [['Deleted GitHub Pages site in owner/repo', '删除了以下存储库的 GitHub 页面站点 owner/repo']],
+    misses: ['Deleted GitHub Pages site in owner']
+  },
+  {
+    hits: [
+      ['authorized permissions for codespaces for  :: requested = {} :: revoked = {}', '为代码空间授权了权限 :: 请求 = {} :: 撤销 = {}'],
+      [
+        'authorized permissions for codespaces for owner/repo :: requested = {"read":true} :: revoked = {}',
+        '为 owner/repo 代码空间授权了权限 :: 请求 = {"read":true} :: 撤销 = {}'
+      ]
+    ],
+    misses: ['authorized permissions for codespaces for owner/repo :: requested = [] :: revoked = []']
+  },
+  {
+    hits: [
+      [
+        'Budget was created with a limit of 0 (PreventFurtherUsage). Budget alerts are enabled.',
+        '创建了预算，限额为 0（阻止继续使用）。预算警报已启用。'
+      ],
+      [
+        'Budget was updated to a new limit of 1,234.56 (CustomUsagePolicy). Budget alerts were disabled.',
+        '更新了预算，限额为 1,234.56（CustomUsagePolicy）。预算警报已禁用。'
+      ],
+      ['Budget was deleted with a limit of 0 ().', '删除了预算，限额为 0。']
+    ],
+    misses: ['Budget was updated with a limit of many (PreventFurtherUsage).']
+  },
+  {
+    hits: [
+      ['Overage policy was true for policy type product and name sandbox.', '超额使用策略已设为开启，策略类型为产品，名称为沙盒。'],
+      [
+        'Overage policy was false for policy type custom-type and name custom-name.',
+        '超额使用策略已设为关闭，策略类型为custom-type，名称为custom-name。'
+      ]
+    ],
+    misses: ['Overage policy was unknown for policy type product and name sandbox.']
+  },
+
   // 已授权的应用
   {
     hits: [['You have granted 3 applications access to your account.', '你已授权 3 个应用访问你的帐户。']],

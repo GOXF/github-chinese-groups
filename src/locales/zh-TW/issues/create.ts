@@ -129,6 +129,7 @@ export default {
     // 后接 .github/ISSUE_TEMPLATE/ 下的文件路径
     'This file lives in': '此檔案位於',
     'Template content': '範本內容',
+    'No template content.': '沒有範本內容。',
     'Optional additional items': '選填的其他項目',
     'Issue default title': '議題預設標題',
     'This will be suggested as the issue title': '這將作為建議的議題標題',
@@ -141,15 +142,21 @@ export default {
   scoped: {
     // 标题输入框占位符与 aria-label（Copilot 页面另有同名词条）
     'Add a title': '新增標題',
+    // 新建子議題面板的預設欄位標籤
+    'Effort:': '工作量：',
+    'Start date:': '開始日期：',
+    'Target date:': '目標日期：',
     'View less': '顯示較少',
     // 议题表单提示的前两段：You’re using an <issue form>
     "You're using an": '你正在使用',
     'You’re using an': '你正在使用',
     'issue form': '議題表單',
     // 模板编辑器 Add template: 后的下拉按钮
+    'Commit message': '提交訊息',
     select: '選擇'
   },
   regexp: [
+    [new RegExp(`^Add an issue template to (${REPO_SOURCE})$`), '為 $1 新增議題範本'],
     // 对话框标题：Create new sub-issue、Create new issue - "标题"
     [/^Create new sub-issue$/, '建立新子議題'],
     [/^Create new (issue|sub-issue) - "(.+)"$/, (_, type, title) => `建立新${relation(type)} - 「${title}」`],

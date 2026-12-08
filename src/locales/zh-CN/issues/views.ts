@@ -179,7 +179,9 @@ export default {
 
     // 视图选项与仪表板头部（Visible fields 与项目视图共用，由本词典收录）
     'View options (update available)': '视图选项（有可用更新）',
+    'View has unsaved changes': '视图有未保存的更改',
     'Visible fields': '可见字段',
+    'No matching fields': '没有匹配的字段',
     'Set as default view': '设为默认视图',
     'Customize sections': '自定义分区',
     'Customize your view': '自定义视图',
@@ -192,6 +194,7 @@ export default {
     'There are more columns than can be shown. Narrow your search to see the rest.': '列数超出显示上限。缩小搜索范围以查看其余列。',
     'There are more rows than can be shown. Narrow your search to see the rest.': '行数超出显示上限。缩小搜索范围以查看其余行。',
     'No cards': '没有卡片',
+    'Sort Done by recency': '按最近时间排序已完成项',
     'Loading cards': '正在加载卡片',
     'Loading columns': '正在加载列',
     'Loading rows': '正在加载行',
@@ -202,6 +205,12 @@ export default {
     'Move right': '右移'
   },
   scoped: {
+    // 看板视图选项：开关状态与可见字段，短词只在议题页面生效
+    On: '开',
+    Off: '关',
+    Created: '创建时间',
+    'Sub-issues progress': '子议题进度',
+    'Stacked pull requests': '堆叠式拉取请求',
     Icon: '图标',
     Shared: '共享',
     Pinned: '已置顶',

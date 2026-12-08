@@ -1,5 +1,7 @@
 import type { PageDictionary } from '../../../core/types'
 
+const REVIEW_EFFORT: Readonly<Record<string, string>> = { Auto: '自动', Lite: '轻量', Balanced: '均衡', Max: '最高' }
+
 /**
  * 存储库设置 · Copilot：代码审查（自动审查、自定义说明、审查力度、批准计入）、
  * 云端智能体 / 编码智能体（简介、工作流运行审批、验证工具、MCP 配置）、互联网访问（防火墙、允许列表）、
@@ -46,6 +48,19 @@ export default {
     'Learn more about custom instructions.': '了解自定义说明。',
     'Allow Copilot to approve pull requests': '允许 Copilot 批准拉取请求',
     'Copilot approvals can count toward merge requirements.': 'Copilot 的批准可计入合并要求。',
+    'Limit approvals to certain file paths (optional)': '将批准限制在特定文件路径（可选）',
+    'Limit approvals to pull requests that modify certain directories or file types by specifying the relevant file paths. Leave this box blank to allow Copilot to approve pull requests that modify any file in this repository. Enter one file glob per line. Up to 15 globs are supported.':
+      '指定相关文件路径，将批准限制在修改特定目录或文件类型的拉取请求。留空则允许 Copilot 批准修改此存储库中任意文件的拉取请求。每行输入一个文件 glob 模式，最多支持 15 个。',
+    'Save file paths': '保存文件路径',
+    'Saved file paths.': '已保存文件路径。',
+    'License compliance': '许可证合规性',
+    'Checks added dependencies for licenses outside a default set of commonly allowed open source licenses.':
+      '检查新增依赖项的许可证是否超出默认允许的常用开源许可证范围。',
+    'Learn more about open source license compliance': '了解开源许可证合规性',
+    'Dependency vulnerabilities': '依赖项漏洞',
+    'Checks dependencies added in pull request diffs for known security vulnerabilities and advisories during code reviews.':
+      '在代码审查期间，检查拉取请求差异中新增的依赖项是否存在已知安全漏洞和公告。',
+    'Learn more about Dependabot alerts': '了解 Dependabot 警报',
     'Automatic code review': '自动代码审查',
     'Use rulesets to request a review when a pull request is opened, on each new push, or while it is still a draft.':
       '使用规则集在拉取请求创建时、每次推送新提交时或仍为草稿时请求审查。',
@@ -114,6 +129,9 @@ export default {
     'No repository-specific size is set. Choose a size to save a repository default.':
       '未设置存储库专用规格。选择规格即可保存为存储库默认值。',
     'Save sandbox size': '保存沙盒规格',
+    'No repository-specific size is set. Selecting a size saves it automatically.': '未设置存储库专用规格。选择规格后会自动保存。',
+    'Changes are saved automatically. Resource allocations may change without changing your selected size.':
+      '更改会自动保存。资源分配可能会调整，但不会改变你选择的规格。',
 
     // 自动化
     'When enabled, users with write access can create automations that automatically run agents on a schedule or in response to events like new issues or updated pull requests.':
@@ -200,6 +218,9 @@ export default {
     'Learn how to write your JSON MCP configuration': '了解如何编写 JSON MCP 配置',
     'Your configuration will be validated on save.': '保存时将验证你的配置。',
     'Save MCP configuration': '保存 MCP 配置',
+    'MCP configuration saved successfully': '已成功保存 MCP 配置',
+    'Input must be valid JSON': '输入必须是有效的 JSON',
+    'Input must be valid JSON.': '输入必须是有效的 JSON。',
 
     // 互联网访问
     'Ensure that the agent only accesses approved network resources during code generation and execution.':
@@ -282,6 +303,8 @@ export default {
     Max: '最高',
     Auto: '自动',
     'Default (Balanced)': '默认（均衡）',
+    'Copilot can use any available review effort': 'Copilot 可以使用任何可用的审查力度',
+    'Use the default review effort level': '使用默认审查力度',
     // MCP 配置编辑器的键盘提示（与 gist.ts 编辑器译法一致）
     Use: '使用',
     'to toggle the': '切换',
@@ -293,10 +316,30 @@ export default {
     'by your enterprise': '由你的企业设置',
     // 机密保护 AI 扫描与组织禁用说明中的链接文字（整句见 inline）
     'Scans use': '扫描会消耗',
+    'Scans add to the': '扫描会增加',
+    'AI credits a review uses': '审查消耗的 AI 额度',
     'Secret Protection AI credits': '机密保护 AI 额度',
     'organization Copilot settings': '组织 Copilot 设置'
   },
+  regexp: [
+    [/^Delete rule (\S+)$/, '删除规则 $1'],
+    [/^Invalid IP address '([^']*)'\. Must be a valid IPv4 address$/, 'IP 地址“$1”无效。必须是有效的 IPv4 地址'],
+    [
+      /^Reviews use (Auto|Lite|Balanced|Max) because of the maximum review effort\.$/,
+      (_, tier: string) => `审查因最高审查力度限制而使用${REVIEW_EFFORT[tier] ?? tier}力度。`
+    ]
+  ],
   inline: [
+    [
+      'Checks added dependencies for licenses outside a default set of commonly allowed open source licenses. {}. Scans add to the {}.',
+      '检查新增依赖项的许可证是否超出默认允许的常用开源许可证范围。{}。扫描会增加{}。'
+    ],
+    [
+      'Checks dependencies added in pull request diffs for known security vulnerabilities and advisories during code reviews. {}. Scans add to the {}.',
+      '在代码审查期间，检查拉取请求差异中新增的依赖项是否存在已知安全漏洞和公告。{}。扫描会增加{}。'
+    ],
+    ['Scans add to the {}.', '扫描会增加{}。'],
+    ['Reviews use {} because of the maximum review effort.', '审查因最高审查力度限制而使用{}力度。'],
     // 机密保护 AI 扫描：「…pull requests. Scans use <a>Secret Protection AI credits</a>.」（同组织设置）
     [
       'Uses machine learning and known patterns to detect secrets when Copilot reviews pull requests. Scans use {}.',

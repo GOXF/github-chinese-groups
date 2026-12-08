@@ -2,6 +2,7 @@ import type { PageDictionary } from '../../core/types'
 import { mergeDictionaries } from './helpers'
 import access from './repo-settings/access'
 import actions from './repo-settings/actions'
+import actionsPolicies from './repo-settings/actions-policies'
 import branches from './repo-settings/branches'
 import codespaces from './repo-settings/codespaces'
 import copilot from './repo-settings/copilot'
@@ -37,6 +38,7 @@ export default mergeDictionaries(
   rulesetInsights,
   rulesetImport,
   actions,
+  actionsPolicies,
   webhooks,
   environments,
   codespaces,

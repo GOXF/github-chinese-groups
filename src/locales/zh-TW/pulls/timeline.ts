@@ -78,7 +78,7 @@ function movedText(from: string | undefined, to: string): string {
 }
 
 /** 排序依据 */
-const SORT_ORDER: Readonly<Record<string, string>> = { Oldest: '最舊', Newest: '最新' }
+const SORT_ORDER: Readonly<Record<string, string>> = { Oldest: '最舊', Newest: '最新', 'Code order': '程式碼順序' }
 const SORT_SUBJECT: Readonly<Record<string, string>> = { comments: '留言', activity: '活動' }
 
 /**
@@ -107,6 +107,9 @@ export default {
     'Repository owner deleted a comment from': '儲存庫擁有者刪除了以下使用者的一則留言'
   },
   scoped: {
+    'has been requested to review': '已被請求審查',
+    'ready-for-review': '可供審查',
+    'left comments': '留下了留言',
     created: '建立了',
     // 审查（时间线头部）
     'approved these changes': '核准了這些變更',
@@ -467,7 +470,7 @@ export default {
     [/^Activity \((.+)\)$/, '活動 ($1)'],
     [/^Filter activity: (.+)$/, '篩選活動：$1'],
     [
-      /^Sort (comments|activity): (Oldest|Newest)$/,
+      /^Sort (comments|activity): (Oldest|Newest|Code order)$/,
       (_, subject, order) => `${SORT_SUBJECT[subject] ?? subject}排序：${SORT_ORDER[order] ?? order}`
     ],
     [/^Enter a value for (type|actor|since):\.$/, '請輸入 $1: 的值。'],

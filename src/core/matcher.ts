@@ -46,7 +46,8 @@ export interface Matcher {
   mergeSelectors(pages: readonly PageKey[]): readonly string[]
   /**
    * 名称区域里的文字（原文）：规范化后整段（区分大小写）命中时返回译文，首尾空白同 translateRaw；否则返回 undefined。
-   * 标签名称区域（part 为 name）只查名称表 labels，标签说明区域只查说明表 labelDescriptions、再试标签正则 labelRegexp，
+   * 标签名称区域（part 为 name）只查名称表 labels，摘要区域（summary）逐项查 labels，保留未知名称与数量，
+   * 标签说明区域只查说明表 labelDescriptions、再试标签正则 labelRegexp，
    * 星标列表名称区域（list）只查预置名称表 listNames，议题类型名称区域（type）只查默认类型名称表 issueTypes。
    * 都全局生效；static / scoped / regexp 不参与，自定义词条也不参与（同属性规则：令牌、说明提示与无障碍名称里的
    * 默认标签都按语言包，译名一致）
@@ -140,10 +141,11 @@ export function withTrailing(raw: string, result: string): string {
 /** 替换函数查表误中原型链上的键（constructor、toString、__proto__ 等）时，拼进译文的函数源码或对象字样 */
 const PROTOTYPE_LEAK_RE = /\[native code\]|\[object Object\]/
 
-/** 调用替换函数：出错、或译文混入原文没有的原型链取值时算未命中 */
-function callReplacer(source: string, replace: () => string): string | undefined {
+/** 调用替换函数：校验拒绝、出错、或译文混入原文没有的原型链取值时算未命中 */
+function callReplacer(source: string, replace: () => string | undefined): string | undefined {
   try {
     const result = replace()
+    if (result === undefined) return undefined
     return PROTOTYPE_LEAK_RE.test(result) && !PROTOTYPE_LEAK_RE.test(source) ? undefined : result
   } catch {
     // 单条规则出错（如数字过大时 Intl 抛 RangeError）只算未命中，不中断整页翻译
@@ -365,6 +367,19 @@ export function createMatcher(bundle: LocaleBundle, options: MatcherOptions = {}
     switch (part) {
       case 'name':
         return labelNames.get(text)
+      case 'summary': {
+        // 仅用于明确的多标签摘要区域，普通标签名中的逗号仍作为名称的一部分。
+        let matched = false
+        const summary = text
+          .split(', ')
+          .map(name => {
+            const hit = labelNames.get(name)
+            if (hit !== undefined) matched = true
+            return hit ?? name
+          })
+          .join(', ')
+        return matched ? summary : undefined
+      }
       case 'list':
         return listNames.get(text)
       case 'type':

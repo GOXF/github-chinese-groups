@@ -95,6 +95,19 @@ describe('构建标识（wxt.config.ts）', () => {
 })
 
 describe('清单权限', () => {
+  it('Firefox 保留桌面和 Android 128 兼容性，同时声明不收集数据', async () => {
+    const { default: config } = await loadConfig()
+    const manifest = (await (config.manifest as UserManifestFn)({ ...ENV, browser: 'firefox' })) as UserManifest
+    expect(manifest.browser_specific_settings).toEqual({
+      gecko: {
+        id: '{3e156188-2ae6-4a69-8821-16410eba6e18}',
+        strict_min_version: '128.0',
+        data_collection_permissions: { required: ['none'] }
+      },
+      gecko_android: { strict_min_version: '128.0' }
+    })
+  })
+
   it.each(['chrome', 'edge', 'firefox', 'safari'])(
     '%s：申请 storage、scripting、activeTab、alarms（分组配置仓库的重试），主机权限只有 GitHub 的站点与付款表单的托管页，企业版站点为可选；不声明快捷键命令',
     async browser => {

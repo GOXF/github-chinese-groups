@@ -85,6 +85,7 @@ const regexp: readonly RegExpRule[] = [
  */
 export default {
   static: {
+    'All discussions': '所有讨论',
     // 未启用讨论时的介绍页（产品名译成中文：GitHub Discussions → GitHub 讨论，GitHub Actions → GitHub 操作）
     'Get started with GitHub Discussions': '开始使用 GitHub 讨论',
     'Get Started With GitHub Discussions': '开始使用 GitHub 讨论',

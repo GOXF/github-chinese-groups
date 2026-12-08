@@ -15,9 +15,12 @@ const ITEM_STATUS: Readonly<Record<string, string>> = {
   'Archived (abandoned)': '已封存（已放棄）'
 }
 
-const ITEM_STATUS_SOURCE = Object.keys(ITEM_STATUS)
-  .map(status => status.replace(/[()]/g, '\\$&'))
-  .join('|')
+/** 轉義動態正規表示式片段；狀態名稱來自詞典，但仍完整處理反斜線與重複中繼字元。 */
+export function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+const ITEM_STATUS_SOURCE = Object.keys(ITEM_STATUS).map(escapeRegExp).join('|')
 
 /** 排序字段（按钮文字与菜单项） */
 const SORT_FIELD: Readonly<Record<string, string>> = {
@@ -602,7 +605,7 @@ export default {
     [/^Archived (.+)$/, (_, name) => joinName('已封存', name)],
     [/^(Collapse|Expand) (.+)$/, (_, action, name) => joinName(action === 'Collapse' ? '摺疊' : '展開', name)],
     // 评论的操作按钮（Actions for octocat's comment, …）由通用词典处理
-    [/^Actions for (?!.*['’]s (?:comment|reply), )(.+)$/, (_, name) => joinName(name, '的動作')]
+    [/^Actions for (?!.*['’]s (?:comment|reply), |comment by [\w.-]+(?:\[bot\])?, )(.+)$/, (_, name) => joinName(name, '的動作')]
   ],
   attributeRules: [
     // 固定议题卡片的标题链接：aria-label="View <议题标题>"（PinnedIssueCard：
