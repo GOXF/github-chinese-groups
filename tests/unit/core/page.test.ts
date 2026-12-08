@@ -16,8 +16,17 @@ describe('detectPages', () => {
     ['https://github.com/topics/javascript', ['common', 'explore']],
     ['https://github.com/marketplace/actions/checkout', ['common', 'marketplace']],
     ['https://github.com/apps/dependabot', ['common', 'marketplace']],
+    ['https://github.com/apps/desktop', ['common', 'marketing-pages']],
+    ['https://github.com/apps/codecov/installations/new', ['common', 'marketplace', 'marketplace-install']],
+    ['https://github.com/apps/codecov/installations/select_target', ['common', 'marketplace', 'marketplace-install']],
+    ['https://github.com/apps/codecov/installations/new?target_id=123', ['common', 'marketplace', 'marketplace-install']],
+    ['https://github.com/apps/codecov/installations/new/permissions', ['common', 'marketplace']],
+    ['https://github.com/marketplace/new', ['common', 'marketplace']],
+    ['https://github.com/apps/installations/new', ['common', 'marketplace']],
+    ['https://github.com/apps/codecov/installations/12345', ['common', 'marketplace']],
     ['https://github.com/stars/octocat', ['common', 'profile']],
     ['https://github.com/pricing', ['common', 'new']],
+    ['https://github.com/get_started?with=secret-protection&locale=en-US', ['common']],
     ['https://github.com/octocat', ['common', 'profile', 'organization']],
     ['https://github.com/vuejs/core', ['common', 'repository', 'code']],
     ['https://github.com/vuejs/core/tree/main/packages', ['common', 'repository', 'code']],
@@ -26,6 +35,9 @@ describe('detectPages', () => {
     ['https://github.com/vuejs/core/compare/a...b', ['common', 'repository', 'commits', 'pulls']],
     ['https://github.com/vuejs/core/Issues', ['common', 'repository', 'issues']],
     ['https://github.com/vuejs/core/unknown-tab', ['common', 'repository']],
+    ['https://github.com/microsoft/autogen/insights', ['common', 'repository', 'insights']],
+    ['https://github.com/crewAIInc/crewAI/insights?period=week', ['common', 'repository', 'insights']],
+    ['https://github.example.com/org/repo/insights', ['common', 'repository', 'insights']],
     ['https://github.com/vuejs/core/settings/rules', ['common', 'repository', 'repo-settings']],
     ['https://github.com/orgs/vuejs/people', ['common', 'organization']],
     ['https://github.com/orgs/vuejs/projects', ['common', 'organization', 'projects']],
@@ -91,13 +103,17 @@ describe('detectPages', () => {
     // education 账号的仓库页不可访问，同名路径都是站点页
     ['https://github.com/education/classroom', ['common', 'education']],
     ['https://github.com/education/classroom/pull/1', ['common', 'education']],
-    ['https://github.com/mobile', ['common']],
+    ['https://github.com/mobile', ['common', 'marketing-pages']],
+    ['https://github.com/platform', ['common', 'marketing-pages']],
+    ['https://github.com/services', ['common', 'marketing-pages']],
     ['https://github.com/solutions/industry/healthcare', ['common']],
     ['https://github.com/why-github', ['common']],
     ['https://github.com/premium-support', ['common']],
     ['https://github.com/installations/new', ['common']],
     ['https://github.com/developer/register', ['common']],
     ['https://github.com/resources/articles', ['common']],
+    ['https://github.com/customer-terms', ['common']],
+    ['https://github.com/customer-terms/general-terms', ['common']],
     ['https://github.com/resources/events', ['common', 'explore']],
     ['https://github.com/showcases', ['common', 'explore']],
     ['https://github.com/dashboard-feed', ['common', 'dashboard']],
@@ -202,6 +218,43 @@ describe('detectPages', () => {
 
   it('没有 search 字段时按路径判断', () => {
     expect(detectPages({ hostname: 'github.com', pathname: '/octocat' })).toEqual(['common', 'profile', 'organization'])
+  })
+
+  it.each([
+    [
+      'https://github.com/orgs/microsoft/projects/989/views/4?pane=issue&itemId=45353671&issue=microsoft%7Cautogen%7C737',
+      ['common', 'organization', 'projects', 'issues']
+    ],
+    ['https://github.com/users/octocat/projects/1?pane=issue&issue=org%7Crepo%7C1', ['common', 'profile', 'projects', 'issues']],
+    [
+      'https://github.com/orgs/microsoft/projects/989/insights?pane=issue&issue=microsoft%7Cautogen%7C737',
+      ['common', 'organization', 'projects', 'issues']
+    ],
+    ['https://github.example.com/org/repo/projects/3?pane=issue&issue=org%7Crepo%7C2', ['common', 'repository', 'projects', 'issues']],
+    ['https://github.com/orgs/microsoft/projects/989/views/4', ['common', 'organization', 'projects']],
+    ['https://github.com/orgs/microsoft/projects/989/views/4?pane=issue', ['common', 'organization', 'projects']],
+    [
+      'https://github.com/orgs/microsoft/projects/989/views/4?pane=issue&issue=microsoft%7Cautogen%7C0',
+      ['common', 'organization', 'projects']
+    ],
+    ['https://github.com/orgs/microsoft/projects/989/views/4?pane=issue&issue=not-an-issue', ['common', 'organization', 'projects']],
+    [
+      'https://github.com/orgs/microsoft/projects/989/views/4?pane=issue&issue=microsoft%7Cautogen%7C737%7Cextra',
+      ['common', 'organization', 'projects']
+    ],
+    [
+      'https://github.com/orgs/microsoft/projects/989/views/4?pane=project&issue=microsoft%7Cautogen%7C737',
+      ['common', 'organization', 'projects']
+    ],
+    ['https://github.com/orgs/microsoft/projects?pane=issue&issue=microsoft%7Cautogen%7C737', ['common', 'organization', 'projects']],
+    ['https://github.com/orgs/microsoft/projects/new?pane=issue&issue=microsoft%7Cautogen%7C737', ['common', 'organization', 'projects']],
+    [
+      'https://github.com/orgs/microsoft/projects/989/settings?pane=issue&issue=microsoft%7Cautogen%7C737',
+      ['common', 'organization', 'projects']
+    ],
+    ['https://github.com/orgs/microsoft/settings?pane=issue&issue=microsoft%7Cautogen%7C737', ['common', 'organization', 'org-settings']]
+  ])('项目侧栏范围：%s', (url, expected) => {
+    expect(pages(url)).toEqual(expected)
   })
 
   it('非法转义的路径段按原样小写', () => {

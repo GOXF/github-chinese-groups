@@ -40,7 +40,7 @@ const EXPLORE_TITLES: Readonly<Record<string, string>> = {
   Team: '团队',
   'The ReadME Project': 'The ReadME Project',
   'The ReadME Podcast': 'The ReadME Podcast',
-  Trending: '趋势',
+  Trending: '热门',
   'Feature Previews': '功能预览',
   'Code Search': '代码搜索',
   'GitHub Changelog': 'GitHub 更新日志',
@@ -350,6 +350,11 @@ export default {
     // 存储库、所有者范围内末段是 in owner/repo、in owner
     ['Search {} across all of GitHub', '在整个 GitHub 中搜索{}'],
     [/^Search \{\} in ([\w.-]+(?:\/[\w.-]+)?)$/, '在 $1 中搜索{}']
+  ],
+  // 新版命令面板结果类别标题；只翻译 Pages 结果组的标题节点，不影响 GitHub Pages 等正文。
+  contextual: [
+    ['[data-testid="command-palette-results"] [role="group"][aria-labelledby*="/group/pages/"] > [id$="/label"]', { Pages: '页面' }],
+    ['[data-testid="command-palette-tip"], command-palette-tip', { Type: '按' }]
   ],
   // 旧版命令面板帮助项的标题：服务端模板 <command-palette-help> 的标题元素，以及据此渲染的列表项
   // （标题以 innerHTML 写入内层 span）。<strong> 拆开的标题整段合并后匹配

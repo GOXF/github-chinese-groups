@@ -145,6 +145,37 @@ describe('付款表单脚本', () => {
     expect(text('#card')).toBe('卡号 *')
   })
 
+  it('双语设置在启动时与运行中生效，属性保持单语，付款表单归其他页面范围', async () => {
+    await updateSettings({ bilingual: true, bilingualStyle: 'inline', bilingualScopes: ['other'] })
+    context = await start()
+    expect(text('#card')).toBe('Card Number * 卡号 *')
+    expect(document.querySelector('#cvv')?.getAttribute('aria-label')).toBe('信用卡或借记卡正面或背面的三位或四位数字')
+    await updateSettings({ bilingualStyle: 'brackets' })
+    await settle()
+    expect(text('#card')).toBe('卡号 *（Card Number *）')
+    await updateSettings({ bilingualScopes: ['repository'] })
+    await settle()
+    expect(text('#card')).toBe('卡号 *')
+    await updateSettings({ bilingualScopes: ['other'], bilingualStyle: 'hover' })
+    await settle()
+    expect(text('#card')).toBe('卡号 *')
+    await updateSettings({ bilingual: false })
+    await settle()
+    expect(text('#card')).toBe('卡号 *')
+  })
+
+  it('停止期间修改双语设置，恢复翻译时使用最新配置；失效时还原英文', async () => {
+    context = await start()
+    await updateSettings({ translation: false, bilingual: true, bilingualStyle: 'brackets', bilingualScopes: ['other'] })
+    await settle()
+    expect(text('#card')).toBe('Card Number *')
+    await updateSettings({ translation: true })
+    await settle()
+    expect(text('#card')).toBe('卡号 *（Card Number *）')
+    context.invalidate()
+    expect(text('#card')).toBe('Card Number *')
+  })
+
   it('总开关关闭时启动：不翻译，开启后翻译', async () => {
     await updateSettings({ enabled: false })
     context = await start()

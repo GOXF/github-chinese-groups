@@ -7,6 +7,7 @@ import { DEPENDABOT_RULES_SCOPED } from '../../../src/locales/zh-CN/org-settings
 import repoSettings from '../../../src/locales/zh-CN/repo-settings'
 import access from '../../../src/locales/zh-CN/repo-settings/access'
 import actions from '../../../src/locales/zh-CN/repo-settings/actions'
+import actionsPolicies from '../../../src/locales/zh-CN/repo-settings/actions-policies'
 import branches from '../../../src/locales/zh-CN/repo-settings/branches'
 import codespaces from '../../../src/locales/zh-CN/repo-settings/codespaces'
 import copilot from '../../../src/locales/zh-CN/repo-settings/copilot'
@@ -40,6 +41,7 @@ const PART_MODULES = {
   rulesetInsights,
   rulesetImport,
   actions,
+  actionsPolicies,
   webhooks,
   environments,
   codespaces,
@@ -342,9 +344,12 @@ const REGEXP_CASES: Readonly<Record<PartName, readonly RegExpCase[]>> = {
     {
       hits: [
         ['octocat • Collaborator', 'octocat • 协作者'],
-        ['octocat • Invite collaborator', 'octocat • 邀请协作者']
+        ['octocat • Invite collaborator', 'octocat • 邀请协作者'],
+        ['octocat •Invite collaborator', 'octocat • 邀请协作者'],
+        ['octocat•Collaborator', 'octocat • 协作者'],
+        ['Write •Invite collaborator', 'Write • 邀请协作者']
       ],
-      misses: ['octocat • Owner']
+      misses: ['octocat • Owner', 'octocat •Invite collaborator now', '•Invite collaborator']
     },
     {
       hits: [
@@ -449,6 +454,8 @@ const REGEXP_CASES: Readonly<Record<PartName, readonly RegExpCase[]>> = {
     }
   ],
   rulesets: [
+    { hits: [['Add manually: 000', '手动添加：000']], misses: ['Add manual: 000'] },
+    { hits: [['Delete 000', '删除 000']], misses: ['Delete utterances', 'Delete main'] },
     {
       hits: [
         ['6 branch rules', '6 条分支规则'],
@@ -560,9 +567,11 @@ const REGEXP_CASES: Readonly<Record<PartName, readonly RegExpCase[]>> = {
     {
       hits: [
         ['Team • @devs', '团队 • @devs'],
-        ['App • octo-org', '应用 • octo-org']
+        ['App • octo-org', '应用 • octo-org'],
+        ['Apps • codecov', '应用 • codecov'],
+        ['Apps • Write', '应用 • Write']
       ],
-      misses: ['Team •', 'User • octocat']
+      misses: ['Team •', 'Apps •', 'User • octocat', 'Application • codecov']
     },
     {
       hits: [
@@ -863,6 +872,21 @@ const REGEXP_CASES: Readonly<Record<PartName, readonly RegExpCase[]>> = {
       hits: [["Accessible from repositories in the 'octo-ent' enterprise", '可从 octo-ent 企业中的存储库访问']],
       misses: ['Accessible from repositories in the enterprise']
     },
+    {
+      hits: [
+        [
+          "Workflows in other repositories that are owned by the user 'setube' can access the actions and reusable workflows in this repository. Access is allowed only from private repositories.",
+          '用户 setube 拥有的其他存储库中的工作流可以访问此存储库中的操作和可复用工作流。仅允许从专用存储库访问。'
+        ],
+        [
+          'Workflows in other repositories that are owned by the user octo-user can access the actions and reusable workflows in this repository. Access is allowed only from private repositories.',
+          '用户 octo-user 拥有的其他存储库中的工作流可以访问此存储库中的操作和可复用工作流。仅允许从专用存储库访问。'
+        ]
+      ],
+      misses: [
+        'Workflows in other repositories that are owned by the user can access the actions and reusable workflows in this repository. Access is allowed only from private repositories.'
+      ]
+    },
     // 访问：组织 / 企业内其他存储库可访问（专用存储库的访问设置）
     {
       hits: [
@@ -925,6 +949,23 @@ const REGEXP_CASES: Readonly<Record<PartName, readonly RegExpCase[]>> = {
         ]
       ],
       misses: ['Automatically enabled for this repository.']
+    }
+  ],
+  actionsPolicies: [
+    {
+      hits: [
+        ['3 actions policies', '3 个操作策略'],
+        ['1 actions policy', '1 个操作策略']
+      ],
+      misses: ['actions policies']
+    },
+    {
+      hits: [['Delete include of .github/workflows/deploy.yml', '删除包含项 .github/workflows/deploy.yml']],
+      misses: ['Delete include of']
+    },
+    {
+      hits: [['Delete exclude of .github/workflows/test.yml', '删除排除项 .github/workflows/test.yml']],
+      misses: ['Delete exclude of']
     }
   ],
   webhooks: [
@@ -1016,6 +1057,20 @@ const REGEXP_CASES: Readonly<Record<PartName, readonly RegExpCase[]>> = {
         ['1 version', '1 个版本']
       ],
       misses: ['Versions']
+    },
+    {
+      hits: [
+        ['1 region', '1 个区域'],
+        ['5 regions', '5 个区域']
+      ],
+      misses: ['some regions']
+    },
+    {
+      hits: [
+        ['US East • Southeast Asia • Europe West • US West • Australia', '美国东部 • 东南亚 • 欧洲西部 • 美国西部 • 澳大利亚'],
+        ['Australia • US East', '澳大利亚 • 美国东部']
+      ],
+      misses: ['US East • custom region']
     }
   ],
   pages: [
@@ -1128,6 +1183,25 @@ const REGEXP_CASES: Readonly<Record<PartName, readonly RegExpCase[]>> = {
         ]
       ],
       misses: ['This will permanently delete the rule and potentially reopen associated alerts.']
+    },
+    {
+      hits: [
+        ['1 trusted reporter (0 selected)', '1 个受信任的报告者（已选择 0 个）'],
+        ['2 trusted reporters (1 selected)', '2 个受信任的报告者（已选择 1 个）'],
+        ['0 trusted reporters', '0 个受信任的报告者']
+      ],
+      misses: ['trusted reporters', '2 trusted reporters selected']
+    },
+    {
+      hits: [['Remove octo-user from trusted reporters', '将 octo-user 从受信任的报告者中移除']],
+      misses: ['Remove from trusted reporters', 'Remove octo-user from trusted reporters now']
+    },
+    {
+      hits: [
+        ['Added less than a minute ago', '添加于不到 1分钟前'],
+        ['Added 3 hours ago', '添加于 3小时前']
+      ],
+      misses: ['Added sometime', 'Added a trusted reporter']
     }
   ],
   secrets: [
@@ -1177,7 +1251,20 @@ const REGEXP_CASES: Readonly<Record<PartName, readonly RegExpCase[]>> = {
       misses: ['Disabled by default', 'Disabled by Default', 'Disabled by']
     }
   ],
-  copilot: []
+  copilot: [
+    { hits: [['Delete rule 1.1.1.1', '删除规则 1.1.1.1']], misses: ['Delete rules 1.1.1.1'] },
+    {
+      hits: [["Invalid IP address '00'. Must be a valid IPv4 address", 'IP 地址“00”无效。必须是有效的 IPv4 地址']],
+      misses: ["Invalid IP address '00'", "Invalid IP address '00'. Must be a valid IPv6 address"]
+    },
+    {
+      hits: [
+        ['Reviews use Lite because of the maximum review effort.', '审查因最高审查力度限制而使用轻量力度。'],
+        ['Reviews use Balanced because of the maximum review effort.', '审查因最高审查力度限制而使用均衡力度。']
+      ],
+      misses: ['Reviews use Custom because of the maximum review effort.']
+    }
+  ]
 }
 
 const RULES = dict.regexp ?? []

@@ -6,6 +6,7 @@ import type { PageDictionary } from '../../../core/types'
  */
 export default {
   static: {
+    'Your account was created successfully! Please sign in to continue.': '你的帳號已成功建立！請登入以繼續。',
     // 登录页
     'Sign in to GitHub': '登入 GitHub',
     // 「Sign in to <PayPal 标志>」等片段，结账页、设置页等任意页面共用；与「Sign in to GitHub」→「登入 GitHub」一致

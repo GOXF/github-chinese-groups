@@ -35,7 +35,7 @@ export default {
     'Implement GitHub Enterprise Server and Cloud in your school to unlock a suite of advanced tools for educators and students. Leverage GitHub':
       '在你的學校部署 GitHub 企業伺服器和企業雲端，為教育工作者和學生解鎖一整套進階工具。善用 GitHub',
     'to elevate your technical education and collaboration standards.': '來提升你的技術教育和協作水準。',
-    'Explore GitHub Copilot': '探索 GitHub Copilot',
+    'Explore GitHub Copilot': '瞭解 GitHub Copilot',
     'Build student tech communities': '建立學生科技社群',
     "Foster diverse technology communities on your campus through GitHub's comprehensive support system, offering training and mentorship to empower student growth and innovation.":
       '透過 GitHub 完善的支援體系，在你的校園培育多元的科技社群，並提供培訓和輔導，促進學生的成長和創新。',

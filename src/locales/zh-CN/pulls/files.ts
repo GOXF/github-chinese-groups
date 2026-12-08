@@ -3,6 +3,7 @@ import { joinCjk, RELATIVE_SOURCE, translateTime } from '../helpers'
 
 /** 评论入口：Add comment / Suggest change */
 const LINE_ACTION: Readonly<Record<string, string>> = {
+  'Add a comment': '添加评论',
   'Add comment': '添加评论',
   'Suggest change': '建议更改'
 }
@@ -392,7 +393,7 @@ export default {
     [/^Expand file up from line (\d+)$/, '从第 $1 行向上展开文件'],
     // 行操作菜单：Add comment on line R12 / Suggest change, modified lines R3-R5
     [
-      /^(Add comment|Suggest change)(?: on lines? |, (modified|original) lines? )([LR]\d+(?:-[LR]\d+)?)$/,
+      /^(Add (?:a )?comment|Suggest change)(?: on lines? |, (modified|original) lines? )([LR]\d+(?:-[LR]\d+)?)$/,
       (_, action, side, range) => `在${side ? LINE_SIDE[side] : ' '}${range} 行${LINE_ACTION[action] ?? action}`
     ],
     [/^([LR]\d+) selected\.$/, '已选择 $1。'],

@@ -44,6 +44,7 @@ export default {
 
     // 分支
     'Copy head branch name to clipboard': '复制头部分支名称到剪贴板',
+    'Copy head branch name': '复制头部分支名称',
     'Copy base branch name to clipboard': '复制基础分支名称到剪贴板',
     'Base branch:': '基础分支：',
     'Head branch:': '头部分支：',

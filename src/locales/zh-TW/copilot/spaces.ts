@@ -6,10 +6,37 @@ import type { PageDictionary } from '../../../core/types'
  */
 export default {
   static: {
+    'GitHub Copilot Spaces': 'GitHub Copilot 空間',
+    // 空状态、空间说明与访问权限
+    'Spaces you star will appear here.': '你加上星號的空間會顯示在這裡。',
+    'Shared spaces will appear here.': '共用空間會顯示在這裡。',
+    'Spaces belonging to your organizations will appear here.': '你所屬組織的空間會顯示在這裡。',
+    'How can I help you?': '有什麼我能幫忙的？',
+    'Install MCP': '安裝 MCP',
+    "Define Copilot's role, focus, and what to avoid in this space. Ex. “You are a [role]. Follow our [framework/patterns] to [type of task]. Avoid [practices or tools] unless specified”.":
+      '定義 Copilot 在此空間中的角色、重點與應避免的事項。例如：「你是 [角色]。遵循我們的 [框架/模式] 來 [任務類型]。除非另有說明，否則避免 [做法或工具]」。',
+    'For file-heavy Spaces, attach the repo rather than individual files.': '空間需要大量檔案時，請附加整個儲存庫，而非個別檔案。',
+    'See best practices for adding context': '查看新增上下文的最佳做法',
+    'Star space': '為空間加上星號',
+    'Unstar space': '移除空間星號',
+    'Share this space': '分享此空間',
+    'People with access': '具有存取權的人',
+    'General access': '一般存取權',
+    'Viewers will only see sources they have access to.': '檢視者只能看到他們有權存取的來源。',
+    'Only people with access can open the link': '只有取得存取權的人才能開啟連結',
+    'Anyone with link': '知道連結的任何人',
+    'Everyone with access to the resources can access the link': '有權存取這些資源的人都可以存取連結',
+    'Search for any GitHub user': '搜尋 GitHub 使用者',
+    'Can view, make changes and add new people': '可檢視、修改並新增成員',
+    'Can view and make changes': '可檢視及修改',
+    'Loses access to this content': '將失去此內容的存取權',
     // 空间列表（/copilot/spaces）
     'Search spaces': '搜尋空間',
     'Filter spaces': '篩選空間',
     'Space options': '空間選項',
+    'Report space content': '檢舉空間內容',
+    'Report Space to GitHub Support': '向 GitHub 支援檢舉空間',
+    'Link copied': '已複製連結',
     'Start your first space': '建立你的第一個空間',
     'Spaces you create will appear here.': '你建立的空間會顯示在這裡。',
     'Need help? Read the docs': '需要協助？閱讀說明文件',
@@ -76,7 +103,17 @@ export default {
       '此 URL 可能有誤，你可能已登出組織，或空間可能已刪除。',
 
     // 空间资源（来源）
+    'Spaces work best with specific files added.': '新增特定檔案可讓空間發揮最佳效果。',
+    'Add specific files': '新增特定檔案',
+    'Resource not found': '找不到資源',
+    'Failed to save URL(s)': '無法儲存 URL',
     'Add sources': '新增來源',
+    'Add via GitHub URL': '透過 GitHub URL 新增',
+    'Paste the URLs of the GitHub content you want to add. You can include issues and pull requests.':
+      '貼上要新增的 GitHub 內容 URL。你可以包含議題和拉取請求。',
+    'Add another': '再新增一個',
+    'Remove url': '移除 URL',
+    'Select a repository to add to this space.': '選取要新增至此空間的儲存庫。',
     'Add instructions': '新增指示',
     'Add a text file': '新增文字檔',
     'Give the file a title': '為檔案加上標題',
@@ -113,10 +150,14 @@ export default {
 
     // 空间选择器
     'Recent spaces': '最近的空間',
+    'Manage New Space 1': '管理新增空間 1',
     // 聊天附件菜单的空间入口
     'Spaces…': '空間…'
   },
   scoped: {
+    Manage: '管理',
+    characters: '個字元',
+    Restricted: '受限',
     'Never mind': '取消',
     Directory: '目錄',
     File: '檔案',
@@ -162,6 +203,11 @@ export default {
     yellow: '黃色'
   },
   regexp: [
+    [/^([\d,]+) \/ ([\d,]+) characters$/, '$1 / $2 個字元'],
+    [/^(\d+) sources$/, '$1 個來源'],
+    [/^Total percent used: (\d+(?:\.\d+)?)%$/, '總使用率：$1%'],
+    [/^Manage (New Space \d+)$/, (_, name: string) => `管理 ${name.replace(/^New Space /, '新增空間 ')}`],
+    [/^New Space (\d+)$/, '新增空間 $1'],
     [/^Private resources owned by (.+) will not be duplicated to the new space\.$/, '屬於 $1 的私人資源不會複製到新空間。'],
     [/^(\d+) entries not shown$/, '另有 $1 項未顯示'],
     [/^(\d+) \/ (\d+) possible sources selected, add fewer files\.$/, '已選取 $1 / $2 個可用來源，需減少檔案。'],
@@ -170,5 +216,7 @@ export default {
       (_, count: string, kind: string) => `一次最多可新增 ${count} ${kind === 'files' ? '個檔案' : '項'}。`
     ],
     [/^Add files from ([\w.-]+\/[\w.-]+)$/, '從 $1 新增檔案']
-  ]
+  ],
+  // 添加 URL 弹窗用无语义 span 拆开提示，整句匹配以保留自然的中文语序。
+  mergeText: ['[role="dialog"]:has([data-telemetry-action="copilot.url_dialog.add_another"]) [data-component="Dialog.Body"] > p']
 } satisfies PageDictionary

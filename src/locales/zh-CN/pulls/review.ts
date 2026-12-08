@@ -7,6 +7,17 @@ const LINE_SOURCE = '[LR+-]?\\d+'
 const RESOURCE: Readonly<Record<string, string>> = { alert: '警报', finding: '发现' }
 const RESOURCE_SOURCE = Object.keys(RESOURCE).join('|')
 
+/** 新警报摘要仅接受 GitHub 的原生安全严重性等级。 */
+const SECURITY_SEVERITY: Readonly<Record<string, string>> = {
+  critical: '严重',
+  high: '高危',
+  moderate: '中危',
+  medium: '中危',
+  low: '低危',
+  unknown: '未知严重性'
+}
+const SECURITY_SEVERITY_SOURCE = Object.keys(SECURITY_SEVERITY).join('|')
+
 /** 消除原因（与 security 词典同译） */
 const RESOLUTION: Readonly<Record<string, string>> = {
   'false positive': '误报',
@@ -27,6 +38,14 @@ function reasonPrefix(reason: string | undefined): string {
  */
 export default {
   static: {
+    'What was wrong with this review?': '这次审查有什么问题？',
+    "Shouldn't need a closer look": '不需要进一步检查',
+    'Shouldn’t need a closer look': '不需要进一步检查',
+    'Comment is too verbose': '评论过于冗长',
+    'Something else': '其他问题',
+    'No repositories match': '没有匹配的存储库',
+    "Please follow this repository's": '请遵守此存储库的',
+    'Please follow this repository’s': '请遵守此存储库的',
     // 提交审查
     'Review changes': '审查更改',
     'Submit review': '提交审查',
@@ -87,6 +106,7 @@ export default {
     'Changing the line number of a comment with a suggested change is not supported.': '不支持更改带有建议更改的评论的行号。',
 
     // 审查线程
+    'No unresolved feedback': '没有未解决的反馈',
     'Resolve conversation': '解决对话',
     Resolve: '解决',
     'Unresolve conversation': '取消解决对话',
@@ -252,6 +272,18 @@ export default {
     'from the batch.': '从批次中删除。'
   },
   regexp: [
+    // 概述页审查与安全反馈摘要，数量随面板更新。
+    [
+      /^(\d[\d,]*) reviews? recorded(?:\. (Expand|Collapse) approvals)?$/,
+      (_, count, action) => `已记录 ${count} 个审查${action ? `。${action === 'Expand' ? '展开' : '折叠'}批准` : ''}`
+    ],
+    [
+      new RegExp(
+        `^(— )?(\\d[\\d,]*) new alerts? including (\\d[\\d,]*) (${SECURITY_SEVERITY_SOURCE}) severity security vulnerabilit(?:y|ies)$`
+      ),
+      (_, prefix, alerts, vulnerabilities, severity) =>
+        `${prefix ?? ''}${alerts} 个新警报包含 ${vulnerabilities} 个${SECURITY_SEVERITY[severity]}安全漏洞`
+    ],
     // 待处理的评论数（pending review comments 按术语表作“待处理”，与 common-ui 的 Pending 徽章一致）
     [/^(\d+) pending comments?$/, '$1 条待处理的评论'],
     // 行评论表单：Comment on line R12 / Commenting on lines +12 to +14

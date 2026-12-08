@@ -14,6 +14,11 @@ const STATES: Readonly<Record<string, string>> = {
   Draft: '草稿',
   Queued: '已排入佇列',
   Completed: '已完成',
+  Backlog: '待辦清單',
+  Todo: '待辦',
+  'In progress': '進行中',
+  'In review': '審查中',
+  Done: '已完成',
   'Not planned': '不予處理',
   Duplicate: '重複',
   Archived: '已封存'
@@ -68,6 +73,10 @@ const ITEM_KINDS: Readonly<Record<string, string>> = {
 
 export default {
   static: {
+    // Markdown 提示區塊由 GitHub 自動產生的固定標題，內文仍按使用者內容保護。
+    Tip: '提示',
+    Important: '重要',
+    Caution: '當心',
     // 议题与拉取请求状态
     Open: '開放中',
     Closed: '已關閉',
@@ -151,10 +160,14 @@ export default {
     "This user's first pull request on GitHub.": '這是此使用者在 GitHub 上的第一個拉取請求。',
     'This user’s first pull request on GitHub.': '這是此使用者在 GitHub 上的第一個拉取請求。'
   },
+  contextual: [
+    // 议题悬浮卡片在任意页面出现；不把状态名扩展成全局裸词。
+    ['.js-hovercard-content .State[data-view-component] > span', STATES]
+  ],
   regexp: [
     // 状态与标签 title
     [
-      /^Status: (Open|Closed|Merged|Draft|Queued|Completed|Not planned|Duplicate|Archived)$/,
+      /^Status: (Open|Closed|Merged|Draft|Queued|Completed|Backlog|Todo|In progress|In review|Done|Not planned|Duplicate|Archived)$/,
       (_, state: string) => `狀態：${STATES[state]!}`
     ],
     [

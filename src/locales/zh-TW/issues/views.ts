@@ -182,7 +182,9 @@ export default {
 
     // 视图选项与仪表板头部（Visible fields 与项目视图共用，由本词典收录）
     'View options (update available)': '檢視選項（有可用的更新）',
+    'View has unsaved changes': '檢視有未儲存的變更',
     'Visible fields': '顯示的欄位',
+    'No matching fields': '沒有相符的欄位',
     'Set as default view': '設為預設檢視',
     // section 作「區段」，与 pulls/dashboard.ts 的「正在載入自訂區段...」一致
     'Customize sections': '自訂區段',
@@ -196,6 +198,7 @@ export default {
     'There are more columns than can be shown. Narrow your search to see the rest.': '欄數超出可顯示的上限。縮小搜尋範圍以查看其餘欄。',
     'There are more rows than can be shown. Narrow your search to see the rest.': '列數超出可顯示的上限。縮小搜尋範圍以查看其餘列。',
     'No cards': '沒有卡片',
+    'Sort Done by recency': '依最近時間排序已完成項目',
     'Loading cards': '正在載入卡片',
     'Loading columns': '正在載入欄',
     'Loading rows': '正在載入列',
@@ -206,6 +209,12 @@ export default {
     'Move right': '右移'
   },
   scoped: {
+    // 看板檢視選項：開關狀態與顯示的欄位，短詞只在議題頁面生效
+    On: '開啟',
+    Off: '關閉',
+    Created: '建立時間',
+    'Sub-issues progress': '子議題進度',
+    'Stacked pull requests': '堆疊式拉取請求',
     Icon: '圖示',
     Shared: '共用',
     Pinned: '已釘選',

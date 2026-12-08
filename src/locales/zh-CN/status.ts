@@ -167,8 +167,7 @@ const TIMESTAMP_RULES: readonly InlineRule[] = [
   // 跨日的事件起止
   [
     new RegExp(`^(\\{\\})?${MONTH_SOURCE} \\{#\\}, \\{\\} - ${MONTH_SOURCE} \\{#\\}, \\{\\} UTC$`),
-    (_, lead: string, start: string, end: string) =>
-      `${lead} ${monthLabel(start)}{#}日 {} - ${monthLabel(end)}{#}日 {}${utcSuffix(end)}`
+    (_, lead: string, start: string, end: string) => `${lead} ${monthLabel(start)}{#}日 {} - ${monthLabel(end)}{#}日 {}${utcSuffix(end)}`
   ],
   // 计划维护时段：Oct <var>28</var>, <var>2026</var> <var>04:00</var>-<var>06:00</var> UTC
   [

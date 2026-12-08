@@ -10,6 +10,15 @@ const REPO = '([\\w.-]+\\/[\\w.-]+)'
  */
 const WEEK_DATE = `(${DATE_SOURCE}|\\d{4} ?年 ?\\d{1,2} ?月 ?\\d{1,2} ?日)`
 const CJK_DATE_RE = /^(\d{4}) ?年 ?(\d{1,2}) ?月 ?(\d{1,2}) ?日$/
+const WEEKDAY: Readonly<Record<string, string>> = {
+  Sunday: '星期日',
+  Monday: '星期一',
+  Tuesday: '星期二',
+  Wednesday: '星期三',
+  Thursday: '星期四',
+  Friday: '星期五',
+  Saturday: '星期六'
+}
 
 /** 说明里的日期统一按 helpers 的日期格式输出 */
 function weekDate(text: string): string {
@@ -106,6 +115,13 @@ export default {
       new RegExp(`^Weekly from ${WEEK_DATE} to ${WEEK_DATE}$`),
       (_, from, to) => `${joinCjk('每周统计', weekDate(from))}${joinCjk('至', weekDate(to))}`
     ],
+    // 图表提示框的周标题：Week of 7 Dec, 2025；重复空白由 matcher 统一处理。
+    [new RegExp(`^Week of (${DATE_SOURCE})$`), (_, date) => `${translateTime(date)}所在周`],
+    // 单个贡献者提示框以当地周一为起点，日期与星期均为 Highcharts 提供的界面文字。
+    [
+      new RegExp(`^week from (Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday), (${DATE_SOURCE})$`),
+      (_, weekday, date) => `${translateTime(date)}${WEEKDAY[weekday]}起的一周`
+    ],
     // 提交数：Pulse 摘要、贡献者卡片
     [/^([\d,]+) commits?$/, '$1 个提交']
   ],
@@ -114,18 +130,18 @@ export default {
     [
       'svg.highcharts-root .highcharts-xaxis-labels',
       {
-        Jan: '1 月',
-        Feb: '2 月',
-        Mar: '3 月',
-        Apr: '4 月',
-        May: '5 月',
-        Jun: '6 月',
-        Jul: '7 月',
-        Aug: '8 月',
-        Sep: '9 月',
-        Oct: '10 月',
-        Nov: '11 月',
-        Dec: '12 月'
+        Jan: formatDate(undefined, 1, undefined),
+        Feb: formatDate(undefined, 2, undefined),
+        Mar: formatDate(undefined, 3, undefined),
+        Apr: formatDate(undefined, 4, undefined),
+        May: formatDate(undefined, 5, undefined),
+        Jun: formatDate(undefined, 6, undefined),
+        Jul: formatDate(undefined, 7, undefined),
+        Aug: formatDate(undefined, 8, undefined),
+        Sep: formatDate(undefined, 9, undefined),
+        Oct: formatDate(undefined, 10, undefined),
+        Nov: formatDate(undefined, 11, undefined),
+        Dec: formatDate(undefined, 12, undefined)
       }
     ]
   ],

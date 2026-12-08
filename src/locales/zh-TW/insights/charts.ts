@@ -1,5 +1,5 @@
 import type { PageDictionary, RegExpRule } from '../../../core/types'
-import { joinCjk } from '../helpers'
+import { joinCjk, MONTH_SOURCE, translateTime } from '../helpers'
 
 /** 贡献者图、代码频率图的指标名（数据系列名） */
 export const METRIC: Readonly<Record<string, string>> = {
@@ -71,6 +71,10 @@ const AXIS_NAME: Readonly<Record<string, string>> = {
   Contributions: '貢獻',
   Commits: '提交',
   Frequency: '頻率',
+  Quantity: '數量',
+  Timeline: '時間軸',
+  'PRs merged': '已合併的 PR',
+  'Merge time (days)': '合併耗時（天）',
   categories: '類別',
   'navigator-x-axis': '導覽器 X 軸',
   'navigator-y-axis': '導覽器 Y 軸'
@@ -180,7 +184,11 @@ export default {
     Unlabeled: '無標籤',
     'Y value': 'Y 值'
   },
+  // 可视坐标轴标题与无障碍描述复用同一张名称表，避免漏掉 Frequency / Contributions。
+  contextual: [['svg.highcharts-root .highcharts-axis-title', AXIS_NAME]],
   regexp: [
+    // 社群圖提示框使用完整月份名稱，日、年之間沒有逗號。
+    [new RegExp(`^(${MONTH_SOURCE}) (\\d{1,2}) (\\d{4})$`), (_, month, day, year) => translateTime(`${month} ${day}, ${year}`)],
     // 图表容器标签：Commits over time. Interactive chart.
     [/^(.+)\. Interactive chart\.$/, (_, title) => `${translateChartTitle(title)}。互動式圖表。`],
     // 范围导航器分组标签：Commits over time Axis zoom（原文无标点，译文不加冒号）

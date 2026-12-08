@@ -96,7 +96,8 @@ describe('行内句上限与引擎拆句一致', () => {
       records,
       textSource: node => records.textSource(node),
       translate: () => undefined,
-      fit: (_node, translated) => translated,
+      writeTranslation: (node, source, translated) => records.writeText(node, source, translated),
+      sourceTextOf: element => element.textContent ?? '',
       applyRun: () => undefined,
       noteRunMiss: () => undefined,
       translateInline: key => {

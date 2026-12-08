@@ -22,6 +22,11 @@ export const DEPENDABOT_RULES_SCOPED: Readonly<Record<string, string>> = {
   // GitHub 预设规则：恶意软件警报
   'Dismiss package malware alerts': '解除套件惡意軟體警示',
   'Matches malware:package': '符合 malware:package',
+  // 查詢值 package 是醒目提示槽位；說明連結也把原句拆成三段。
+  'Matches malware:': '符合 malware:',
+  'This rule auto-dismisses alerts for': '此規則會自動解除',
+  'false positives from private packages': '私人套件誤判的警示',
+  'as well as public packages where all versions are flagged as malicious.': '以及所有版本都被標示為惡意的公開套件的警示。',
   'This rule auto-dismisses alerts for false positives from private packages as well as public packages where all versions are flagged as malicious.':
     '此規則會自動解除私人套件誤判的警示，以及所有版本都被標示為惡意的公開套件的警示。',
   'Dismiss low-impact alerts for development-scoped dependencies': '解除開發範圍相依項目的低影響警示',
@@ -35,11 +40,13 @@ export const DEPENDABOT_RULES_SCOPED: Readonly<Record<string, string>> = {
   'Rule name': '規則名稱',
   // 表单校验提示：add 指填写名称，作「輸入」
   'Add a rule name': '輸入規則名稱',
+  'Enter rule name': '輸入規則名稱',
   State: '狀態',
   Enforced: '已強制執行',
   // 「目標警示」自动补全只译分组标题，筛选取值（critical、runtime 等）要原样输入查询，照原文
   'Target alerts': '目標警示',
   'Add rule metadata': '新增規則中繼資料',
+  'Enter alert metadata': '輸入警示中繼資料',
   Severities: '嚴重性',
   Scopes: '範圍',
   'Rules will be applied for alerts matching all included metadata.': '規則會套用到與所有包含的中繼資料相符的警示。',
@@ -49,6 +56,8 @@ export const DEPENDABOT_RULES_SCOPED: Readonly<Record<string, string>> = {
   // 拉取请求语境的动词 open → 建立（安全更新即 Dependabot 创建的拉取请求）
   'Open a pull request to resolve alerts': '建立拉取請求以解決警示',
   'Dependabot will attempt to open security updates based on selected criteria.': 'Dependabot 會根據選取的條件嘗試建立安全性更新。',
+  'Dependabot will always try to open a pull request to resolve open alerts when security updates are enabled.':
+    '啟用安全性更新後，Dependabot 會始終嘗試建立拉取請求以解決未解決的警示。',
   'Create rule': '建立規則',
   '/ Edit rule': '/ 編輯規則',
   'Save rule': '儲存規則',

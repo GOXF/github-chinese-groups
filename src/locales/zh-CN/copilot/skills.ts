@@ -101,6 +101,7 @@ export default {
     'Fetched issues': '已获取议题',
     'Fetched issue': '已获取议题',
     'Gathering what I need...': '正在收集所需信息...',
+    'Getting data...': '正在获取数据...',
     'Gathered additional information': '已收集更多信息',
     'Gathering agent logs...': '正在收集智能体日志...',
     'Gathered agent logs': '已收集智能体日志',
@@ -261,6 +262,8 @@ export default {
     Changes: '更改'
   },
   regexp: [
+    [/^Gathering what I need(\.{3,4})$/, '正在收集所需信息$1'],
+    [/^Results of (\/\S+) and (\d+) other tool calls?$/, '$1 及另外 $2 个工具调用的结果'],
     // 网页 / 支持文档搜索
     [/^An error occurred when searching for “(.+)”$/, '搜索“$1”时出错'],
     [/^Searching the web for “(.+)”$/, '正在网页上搜索“$1”'],

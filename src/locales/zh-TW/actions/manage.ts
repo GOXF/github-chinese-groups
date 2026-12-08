@@ -63,6 +63,8 @@ function joinList(list: string): string {
 
 export default {
   static: {
+    'Text will be ignored since it is not supported in this tab:': '此分頁不支援文字，因此將忽略以下文字：',
+    'You could clear your search or try a different time period.': '你可以清除搜尋或嘗試其他時段。',
     // 缓存
     Caches: '快取',
     'Showing caches from all workflows.': '顯示所有工作流程的快取。',
@@ -209,6 +211,9 @@ export default {
     'Learn more about using runners': '瞭解如何使用執行器',
     'Runners are the machines that execute GitHub Actions workflows.': '執行器是執行 GitHub 動作工作流程的機器。',
     'Standard GitHub-hosted runners': '標準 GitHub 代管的執行器',
+    'Larger GitHub-hosted runners': '較大的 GitHub 代管執行器',
+    'More Runner list item actions': '執行器清單項目的更多動作',
+    'More Runner actions': '執行器的更多動作',
     'Ready-to-use runners managed by GitHub.': '由 GitHub 管理的立即可用執行器。',
     'Learn more about GitHub-hosted runners.': '瞭解 GitHub 代管的執行器。',
 

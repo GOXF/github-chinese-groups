@@ -466,18 +466,6 @@ export default {
     '(Inside selected range)': '（在選取範圍內）',
     '(Minimum allowed date)': '（允許的最早日期）',
     '(Maximum allowed date)': '（允許的最晚日期）',
-    Jan: '1 月',
-    Feb: '2 月',
-    Mar: '3 月',
-    Apr: '4 月',
-    May: '5 月',
-    Jun: '6 月',
-    Jul: '7 月',
-    Aug: '8 月',
-    Sep: '9 月',
-    Oct: '10 月',
-    Nov: '11 月',
-    Dec: '12 月',
     // 反馈对话框与错误页（与 common-ui/actions.ts 的反馈对话框、issues/viewer.ts 的评分同译）
     'Tell us what you liked or what could be better': '告訴我們你喜歡的地方或可改進之處',
     Rating: '評分',
@@ -636,6 +624,26 @@ export default {
     ],
     [new RegExp(`^(${DATE_SOURCE})$`), (_, date: string) => translateDate(date) ?? date],
     [/^Please keep your feedback within (\d+) characters or less\.$/, '意見回饋請控制在 $1 個字元以內。']
+  ],
+  // 日期选择器的月份缩写只在原生月份选择框中翻译，保留同名自定义字段与图例。
+  contextual: [
+    [
+      'select#picker-header-month',
+      {
+        Jan: '1 月',
+        Feb: '2 月',
+        Mar: '3 月',
+        Apr: '4 月',
+        May: '5 月',
+        Jun: '6 月',
+        Jul: '7 月',
+        Aug: '8 月',
+        Sep: '9 月',
+        Oct: '10 月',
+        Nov: '11 月',
+        Dec: '12 月'
+      }
+    ]
   ],
   inline: [
     // 拖入里程碑 / 议题类型分组的提示框（get-group-update-validation.tsx，宿主是 AlertDialog 正文 div）：

@@ -12,6 +12,21 @@
       </li>
     </ul>
 
+    <section class="section scopes" aria-labelledby="freshness-scopes-title">
+      <h2 id="freshness-scopes-title" class="section-title">{{ t('scopes') }}</h2>
+      <ul class="switches">
+        <li v-for="scope in SCOPES" :key="scope.value">
+          <UiSwitch
+            :label="t(scope.label)"
+            :checked="settings.freshnessScopes.includes(scope.value)"
+            :disabled="!editable"
+            :data-test="`freshness-scope-${scope.value}`"
+            @change="setScope(scope.value, $event)"
+          />
+        </li>
+      </ul>
+    </section>
+
     <UiTabs v-model="tab" :tabs="tabs" :label="t('freshness')" variant="pill" data-test="freshness-tabs">
       <template #ranges>
         <section class="section" aria-labelledby="freshness-range-title">
@@ -114,29 +129,38 @@
   import type { MessageKey } from '../../i18n'
   import {
     canSetRangeDays,
+    FRESHNESS_SCOPES,
     MAX_FRESH_DAYS,
     MAX_FRESHNESS_RANGES,
     MIN_FRESH_DAYS,
     MIN_FRESHNESS_RANGES,
     nextRangeDays,
+    toggleFreshnessScope,
     toneOf,
     withAddedRange,
     withFreshnessColor,
     withoutRange,
     withRangeDays,
     type FreshnessPaintKind,
-    type FreshnessScheme
+    type FreshnessScheme,
+    type FreshnessScope
   } from '../../shared/freshness'
   import FreshnessColorGroups, { type FreshnessSegment } from './FreshnessColorGroups.vue'
   import { useSettingsSave } from './useSettingsSave'
 
   /**
-   * 更新时间着色：开关；两个标签页——时段范围（「N 天内」可增删、改天数，其后为「更早」；列表固定为最多行数的高度）、
+   * 更新时间着色：开关与生效范围；两个标签页——时段范围（「N 天内」可增删、改天数，其后为「更早」；列表固定为最多行数的高度）、
    * 时间着色（各时段的文字颜色、背景颜色，浅色、深色主题各一组）。
    * 天数与其他时段重复时不保存、恢复原值并提示；改后按天数重新排序
    */
   const { t } = useI18n()
   const { settings, ready, save } = useSettingsSave()
+
+  const SCOPE_LABELS: Readonly<Record<FreshnessScope, MessageKey>> = {
+    repository: 'freshnessRepository',
+    search: 'freshnessSearch'
+  }
+  const SCOPES = FRESHNESS_SCOPES.map(value => ({ value, label: SCOPE_LABELS[value] }))
 
   type FreshnessTab = 'ranges' | 'colors'
   const TABS: readonly { readonly value: FreshnessTab; readonly label: MessageKey }[] = [
@@ -163,6 +187,10 @@
     })),
     { key: 'stale', target: 'stale', label: t('freshnessStale'), tone: toneOf('stale'), paint: config.value.stale }
   ])
+
+  async function setScope(scope: FreshnessScope, on: boolean): Promise<void> {
+    await save(current => ({ freshnessScopes: toggleFreshnessScope(current.freshnessScopes, scope, on) }))
+  }
 
   async function setColor(target: number | 'stale', kind: FreshnessPaintKind, scheme: FreshnessScheme, color: string): Promise<void> {
     await save(current => ({ freshnessRanges: withFreshnessColor(current.freshnessRanges, target, kind, scheme, color) }))
@@ -203,6 +231,10 @@
 </script>
 
 <style scoped>
+  .scopes {
+    margin-top: 12px;
+  }
+
   /* 时段：天数、单位、删除一行；末行为「更早」。高度固定为最多行数（时段上限加「更早」），增删时不跳动 */
   .ranges {
     display: grid;

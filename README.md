@@ -10,9 +10,12 @@
 [![版本](https://img.shields.io/github/v/release/setube/github-chinese?include_prereleases&label=%E7%89%88%E6%9C%AC)](https://github.com/setube/github-chinese/releases)
 [![许可证](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-blue)](LICENSE)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-informational)
+[![Featured｜HelloGitHub](https://abroad.hellogithub.com/v1/widgets/recommend.svg?rid=94146189aa534812be718a8548e2bfd9&claim_uid=OCYdts5lPczHag4&theme=small)](https://hellogithub.com/repository/setube/github-chinese)
+
 <br />
+
 [![Chrome 应用商店](https://img.shields.io/chrome-web-store/v/bgjbinlidnenibphgepagdkodcohgibe?label=Chrome&logo=googlechrome&logoColor=white&color=4285F4)](https://chromewebstore.google.com/detail/github-chinese/bgjbinlidnenibphgepagdkodcohgibe)
-[![Microsoft Edge 加载项](https://img.shields.io/badge/dynamic/json?label=Edge&logo=microsoftedge&logoColor=white&color=0078D7&prefix=v&query=%24.version&url=https%3A%2F%2Fmicrosoftedge.microsoft.com%2Faddons%2Fgetproductdetailsbycrxid%2Fahhkmjnecgfpaegcfpolmlfijmldhmbk)](https://microsoftedge.microsoft.com/addons/detail/ahhkmjnecgfpaegcfpolmlfijmldhmbk)
+[![Microsoft Edge](https://img.shields.io/badge/dynamic/json?label=Edge&logo=microsoftedge&logoColor=white&color=0078D7&prefix=v&query=%24.version&url=https%3A%2F%2Fmicrosoftedge.microsoft.com%2Faddons%2Fgetproductdetailsbycrxid%2Fahhkmjnecgfpaegcfpolmlfijmldhmbk)](https://microsoftedge.microsoft.com/addons/detail/ahhkmjnecgfpaegcfpolmlfijmldhmbk)
 [![Firefox 附加组件](https://img.shields.io/amo/v/github-chinese?label=Firefox&logo=firefoxbrowser&logoColor=white&color=FF7139)](https://addons.mozilla.org/zh-CN/firefox/addon/github-chinese/)
 [![Safari](https://img.shields.io/badge/Safari-18%2B-006CFF?logo=safari&logoColor=white)](#safarimacos)
 
@@ -42,6 +45,7 @@
 - 简体、繁体两套词典，各 3 万余条，词条按页面类型（存储库、议题、拉取请求、操作、设置等）区分
 - 繁体按台湾、香港、澳门用语从英文翻译，不是简繁转换；术语见[简体术语表](docs/GLOSSARY.md)、[繁体术语表](docs/GLOSSARY.zh-TW.md)
 - 跟随 GitHub 的 React 渲染与页面切换实时翻译，文字被改写后自动重新翻译
+- 中英对照：可选原文在前、括号对照或悬停原文，按页面类型设置范围；长句与紧凑控件自动改用悬停原文，默认关闭
 - 属性（`aria-label`、`placeholder`、`title` 等）与标签页标题一并翻译
 - 时间本地化：`<relative-time>` 按翻译语言显示为「3 天前」「2026 年 10 月 26 日」，或按自定义格式（如 `YYYY-MM-DD HH:mm`）
 - 许可证：许可证文件页横幅、许可证模板选择页、新建存储库页下拉框中的许可证名称、说明与权限、条件、限制标签；许可证正文保持原文
@@ -49,7 +53,7 @@
 - 令牌作用域：经典个人访问令牌列表中的作用域代码换成中文说明（`admin:enterprise` → 完全控制企业）；新建、编辑表单里的代码保持原文
 - 安全日志、审核日志：事件说明与事件地点（国家/地区）
 - 付款表单：github.com 页面里的信用卡表单（www.zuora.com 的托管页）的字段名、按钮与校验提示；默认开启，可在设置页关闭「汉化付款表单」
-- 「汉化」开关（弹出页、设置页）可单独关闭：页面保持英文，时间本地化、翻译标题随之不生效；加速、搜索净化、增强功能照常
+- 「汉化」开关（弹出页、设置页）可单独关闭：页面保持英文，中英对照、时间本地化、翻译标题随之不生效；加速、搜索净化、其他增强功能照常
 
 ### 加速
 
@@ -74,7 +78,7 @@
 - 新标签页打开：站外链接、正文链接，以及搜索结果、议题与拉取请求、通知、首页、个人与组织主页、探索页面上的链接，改在新标签页打开；范围逐项开关，另可按路径自定义页面
 - 下载文件夹：目录页「添加文件」旁的「下载文件夹」按钮把整个目录打包成 ZIP 下载
 - 中文版自述：存储库首页、目录页的自述文件有中文版（如 `README.zh-CN.md`）时换成中文版，可切回原文
-- 更新时间着色：存储库文件列表、最近提交的时间按距今远近改颜色，可加背景色；时段可增删，文字颜色、背景颜色按浅色、深色主题自定义
+- 更新时间着色：存储库文件列表、最近提交与搜索结果的时间按距今远近改颜色，可加背景色；范围逐项开关，时段可增删，文字颜色、背景颜色按浅色、深色主题自定义
 - 下载文件夹默认开启，其余默认关闭
 
 ### 企业版
@@ -84,8 +88,8 @@
 
 ### 控制
 
-- 弹出页：总开关、当前页状态、排除此页、汉化、时间本地化、翻译标题、加速下载、净化搜索、自动加载、图片预览、下载次数、下载文件夹、新标签页打开、中文版自述、更新时间着色、界面语言、翻译语言、外观、检查更新
-- 设置页（弹出页「设置」）分五个标签页：汉化设置（汉化开关、排除路径；自定义词库、内置词库）、加速设置（加速开关、替换原链接、加速源分类）、净化设置（净化搜索开关；自定义规则、内置规则）、增强设置（分五个标签：自动加载的开关、范围；下载次数的开关、说明、个人访问令牌；新标签页打开的开关、范围、自定义页面；更新时间着色的开关与时段范围、时间着色两个标签；时间格式）、企业版设置（企业版站点），其下为更新、关于；改动即时保存
+- 弹出页：总开关、当前页状态、排除此页、汉化、中英对照、时间本地化、翻译标题、加速下载、净化搜索、自动加载、图片预览、下载次数、下载文件夹、新标签页打开、中文版自述、更新时间着色、界面语言、翻译语言、外观、检查更新
+- 设置页（弹出页「设置」）分五个标签页：汉化设置（汉化开关、排除路径；自定义词库、内置词库）、加速设置（加速开关、替换原链接、加速源分类）、净化设置（净化搜索开关；自定义规则、内置规则）、增强设置（分六个标签：自动加载的开关、范围；下载次数的开关、说明、个人访问令牌；新标签页打开的开关、范围、自定义页面；更新时间着色的开关、范围，与时段范围、时间着色两个标签；时间格式；中英对照的开关、样式与范围）、企业版设置（企业版站点），其下为更新、关于；改动即时保存
 - 反馈：设置页顶部「反馈问题」在新窗口打开新建议题的模板选择页
 - 列表（排除路径、自定义词库、加速源、屏蔽规则、新标签页的自定义页面、企业版站点）可多选、全选，删除所选（需确认）；列表与设置页向下滚动后右下角有返回顶部按钮
 - 设置备份：设置页顶部导出、导入全部设置；排除路径、加速源、净化设置、下载次数、新标签页打开、企业版设置可单独导出、导入
@@ -171,6 +175,16 @@ bun run pack:safari     # 由 .output/safari-mv3 打包宿主应用（macOS，�
 | 未授权 | 站点权限已撤销，或当前页是未启用的企业版站点 | 授权     |
 | 不可用 | 当前页不是 GitHub 页面                       | —        |
 
+### 中英对照
+
+弹出页开启「中英对照」；在设置页「增强设置」的「中英对照」中选择样式和生效范围。默认关闭，需要同时开启「汉化」。
+
+- 原文在前：Pull requests 拉取请求；括号对照：拉取请求（Pull requests）；悬停原文：页面显示中文，悬停时查看英文。
+- 长句、被链接或快捷键拆开的行内句，以及按钮等紧凑控件自动使用悬停原文，减少对页面布局的影响。
+- 范围按当前页面最具体的类型判断：存储库（代码、操作、发行版等）、议题、拉取请求、安全、个人／存储库／组织设置、个人与组织主页、搜索结果、其他页面。默认全部选中，全部关闭时不显示对照。
+- 内置与自定义词条都可对照，原文取自页面实际文字；简体、繁体均支持。属性文字、浏览器标签页标题和时间保持现有单语显示，用户正文和代码仍按现有规则跳过。
+- 排除路径优先；关闭中英对照立即恢复单语翻译，关闭汉化或总开关恢复原文。开关、样式与范围随设置同步，并包含在完整备份中；原文只用于当前页面，不上传或另行保存。
+
 ### 时间格式
 
 设置页「增强设置」的「时间格式」：「默认」按翻译语言显示（3 天前、2026 年 10 月 26 日）；「自定义」按输入的格式显示具体时刻，旁边显示按格式写出的当前时间。下方为记号对照表。
@@ -221,11 +235,11 @@ GitHub Enterprise Server（如 `github.example.com`）、GHE.com（如 `octo-cor
 
 ### 付款表单
 
-赞助、Copilot、组织账单、市场订单等页面的信用卡表单是 www.zuora.com 的托管页，以跨源 iframe 嵌在页面里，默认翻译：
+赞助、Copilot、组织账单、市场订单等页面的信用卡表单是 <www.zuora.com> 的托管页，以跨源 iframe 嵌在页面里，默认翻译：
 
 - 只翻译嵌在 github.com 页面里的表单；只替换字段名、按钮与校验提示，不读取、不发送填写的内容，不参与付款。
-- www.zuora.com 的权限在安装时申请；在设置页「汉化设置」中关闭「汉化付款表单」后不再翻译，已打开的页面里的表单随即还原。
-- 在浏览器的扩展管理中撤销 www.zuora.com 的权限后同样不翻译；再开启「汉化付款表单」时重新申请。
+- <www.zuora.com> 的权限在安装时申请；在设置页「汉化设置」中关闭「汉化付款表单」后不再翻译，已打开的页面里的表单随即还原。
+- 在浏览器的扩展管理中撤销 <www.zuora.com> 的权限后同样不翻译；再开启「汉化付款表单」时重新申请。
 
 ### 自定义词库
 
@@ -388,7 +402,7 @@ hello world            关键词：名称、标题、描述、主题、标签含
 
 #### 更新时间着色
 
-存储库首页、目录页的文件列表中各项的最近提交时间，以及最近一次提交的时间（文件列表上方、文件页），按距今远近改文字颜色，可加背景色：
+存储库首页、目录页的文件列表中各项的最近提交时间、最近一次提交的时间（文件列表上方、文件页），以及搜索结果中的更新时间，按距今远近改文字颜色，可加背景色（范围逐项开关，默认全部开启）：
 
 - 30 天内：绿色（GitHub 主题的「成功」色，色盲友好主题中为蓝色）。
 - 365 天内：琥珀色。
@@ -436,6 +450,8 @@ flowchart LR
 | Firefox Android | 128+                    |
 | Safari（macOS） | 18+                     |
 
+Firefox 的 `data_collection_permissions` 隐私声明从桌面版 140、Android 版 142 起生效。为保留 128+ 支持，清单同时保留最低版本 128 和不收集数据的 `required: ['none']` 声明，因此 `web-ext lint` / AMO 会显示两条最低版本兼容警告；它们不阻止构建或安装。旧版不会显示这项声明对应的内置提示，扩展功能仍可使用。参见 [Mozilla 的内置数据收集同意说明](https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/)。
+
 ## 隐私与权限
 
 翻译、搜索净化在本地完成，不向开发者发送数据。开启「下载次数」后，发行版附件所属的存储库与标签发给 GitHub API 以取次数；填了个人访问令牌时一并发给 GitHub API（只发给 `api.github.com`，令牌只存在本机）。开启加速后，经加速选项或替换原链接打开、复制的下载链接与克隆地址，经加速源下载的文件夹中的文件，加载失败的图片地址，交给相应的第三方加速源。详见[隐私说明](docs/PRIVACY.md)。
@@ -458,6 +474,8 @@ flowchart LR
 ## 参与贡献
 
 流程与约定见[贡献指南](CONTRIBUTING.md)；参与即表示遵守[行为准则](CODE_OF_CONDUCT.md)；安全漏洞按[安全政策](SECURITY.md)私下报告。
+
+第三方安全扫描的工具、范围和维护方式见[安全扫描说明](docs/SECURITY_SCANNING.md)。
 
 - 反馈：[新建议题](https://github.com/setube/github-chinese/issues/new/choose)，选「翻译问题」「缺陷报告」或「功能建议」模板。
 - 改进译文：先读[术语表](docs/GLOSSARY.md)；改动简体词典后同步繁体。

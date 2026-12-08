@@ -20,8 +20,10 @@ const CHECK_STATE: Readonly<Record<string, string>> = {
 }
 
 const CHECK_STATE_SOURCE = Object.keys(CHECK_STATE).join('|')
-const CHECK_PART_SOURCE = `\\d+ (?:${CHECK_STATE_SOURCE})`
-const CHECK_PART_RE = new RegExp(`(\\d+) (${CHECK_STATE_SOURCE})`, 'g')
+// required pending 属于下方的审批/必需检查挂起摘要，保留其具体规则与译法。
+const CHECK_QUALIFIER_SOURCE = 'required (?!pending\\b)|optional '
+const CHECK_PART_SOURCE = `\\d+ (?:${CHECK_QUALIFIER_SOURCE})?(?:${CHECK_STATE_SOURCE})`
+const CHECK_PART_RE = new RegExp(`(\\d+) (${CHECK_QUALIFIER_SOURCE})?(${CHECK_STATE_SOURCE})`, 'g')
 
 /**
  * 1 failing, 2 skipped, and 15 successful → 1 个检查失败、2 个已跳过、15 个成功；
@@ -29,7 +31,8 @@ const CHECK_PART_RE = new RegExp(`(\\d+) (${CHECK_STATE_SOURCE})`, 'g')
  */
 function checkSummary(list: string): string {
   const parts = [...list.matchAll(CHECK_PART_RE)].map(
-    ([, count, state], i) => `${count} 个${i === 0 ? '检查' : ''}${CHECK_STATE[state!] ?? state}`
+    ([, count, qualifier, state], i) =>
+      `${count} 个${qualifier ? (qualifier === 'required ' ? '必需' : '可选') : ''}${i === 0 || qualifier ? '检查' : ''}${CHECK_STATE[state!] ?? state}`
   )
   return list.includes(',') ? parts.join('、') : parts.join('和 ')
 }
@@ -118,6 +121,14 @@ function reviewStatus(status: string, readOnly: string | undefined, teams: strin
 
 const collapseOrExpand = (action: string): string => (action === 'Collapse' ? '折叠' : '展开')
 
+/** 迷你合并状态：可见摘要与读屏文字使用相同状态，但必需检查的名词可能省略。 */
+function pendingRequirement(count: string, kind: string): string {
+  if (kind.startsWith('workflow')) return `${count} 个工作流等待批准`
+  if (kind.startsWith('required')) return `${count} 个必需检查挂起`
+  if (kind === 'still required') return `仍需 ${count} 个`
+  return `${count} 个批准要求未满足`
+}
+
 /** 合并状态摘要：合并状态按钮的提示与侧边面板副标题 */
 const MERGE_STATUS_MESSAGE: Readonly<Record<string, string>> = {
   'Ready to merge when you are.': '随时可以合并。',
@@ -162,6 +173,14 @@ function mergeStatusHint(message: string): string {
  */
 export default {
   static: {
+    'Contributor License Agreement is not agreed yet.': '尚未同意贡献者许可协议。',
+    'Additional review requirement outstanding': '仍有额外审查要求未满足',
+    'Approval requirements fulfilled': '已满足批准要求',
+    'Loading GitHub Desktop checkout...': '正在加载 GitHub 桌面版检出...',
+    'Loading GitHub Desktop checkout…': '正在加载 GitHub 桌面版检出…',
+    'Resolve conflicts to update branch': '解决冲突以更新分支',
+    'Files with merge conflicts': '存在合并冲突的文件',
+    'Deployment has completed': '部署已完成',
     // 合并状态按钮与侧边面板
     'Merge status': '合并状态',
     'Loading merge status': '正在加载合并状态',
@@ -494,8 +513,13 @@ export default {
     'Merging…': '合并中…'
   },
   regexp: [
-    // 检查汇总：1 failing, 2 skipped, 15 successful checks（经典版：… and 3 successful checks）
-    [new RegExp(`^(${CHECK_PART_SOURCE}(?:(?:, and |, | and )${CHECK_PART_SOURCE})*) checks?$`), (_, list) => checkSummary(list)],
+    // 检查汇总：经典列表带 checks，概述迷你状态省略名词；按钮读屏名称另带展开/折叠操作。
+    [
+      new RegExp(
+        `^(${CHECK_PART_SOURCE}(?:(?:, and |, | and )${CHECK_PART_SOURCE})*)(?: checks?)?(?:\\. (Collapse|Expand) checks)?(\\.)?$`
+      ),
+      (_, list, action, period) => `${checkSummary(list)}${action ? `。${collapseOrExpand(action)}检查` : ''}${period ? '。' : ''}`
+    ],
     [/^(\d+) checks?$/, '$1 个检查'],
     [
       new RegExp(`^(Collapse|Expand) (${CHECK_PART_SOURCE}) checks? group$`),
@@ -513,6 +537,14 @@ export default {
     ],
     [FAILING_CHECKS_RE, '$1 个检查失败且需要处理。'],
     [/^(\d+) workflows? awaiting approval$/, '$1 个工作流等待批准'],
+    [
+      /^([\d,]+) (workflow approvals? pending|required(?: checks?)? pending|approval requirements? outstanding|still required)(?:, ([\d,]+) (workflow approvals? pending|required(?: checks?)? pending))?(?:\. (Collapse|Expand) (approvals|checks))?$/,
+      (_, count, kind, otherCount, otherKind, action, target) => {
+        const parts = [pendingRequirement(count, kind)]
+        if (otherCount && otherKind) parts.push(pendingRequirement(otherCount, otherKind))
+        return `${parts.join('、')}${action ? `。${collapseOrExpand(action)}${target === 'checks' ? '检查' : '批准'}` : ''}`
+      }
+    ],
     [/^(.+) Click to view details in the merge panel\.$/, (_, message) => mergeStatusHint(message)],
     // 审查分组：2 approvals / 1 pending review
     [new RegExp(`^(\\d+) (${REVIEW_GROUP_SOURCE})$`), (_, count, group) => `${count} ${REVIEW_GROUP[group] ?? group}`],

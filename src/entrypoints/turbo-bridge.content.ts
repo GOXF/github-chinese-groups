@@ -1,5 +1,7 @@
 import { defineContentScript } from 'wxt/utils/define-content-script'
 import { installTurboBridge } from '../core/turbo-bridge'
+import { installNetworkGraphBridge } from '../core/network-graph'
+import { installEditorConfirmBridge } from '../core/editor-confirm'
 
 // 主世界：读得到页面的 window.Turbo；不用扩展 API。
 // 扩展安装、更新后后台会再注入一次（Firefox 自动注入）：installTurboBridge 先卸载已装的桥接，接手它的状态
@@ -16,5 +18,7 @@ export default defineContentScript({
   world: 'MAIN',
   main() {
     installTurboBridge(window)
+    installNetworkGraphBridge(window)
+    installEditorConfirmBridge(window)
   }
 })

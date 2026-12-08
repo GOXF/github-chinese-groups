@@ -1361,8 +1361,6 @@ describe('projects 页面词条', () => {
     ['Past 30 days', '过去 30 天'],
     ['Last 7 days', '最近 7 天'],
     ['3 months', '3 个月'],
-    ['Jan', '1 月'],
-    ['Dec', '12 月'],
     // 工作流编辑器的操作块说明：覆盖 common-ui 的全局译文，避免“筛选项”读作名词
     ['Filter items', '筛选项目项'],
     // Interaction(s) count → 交互数

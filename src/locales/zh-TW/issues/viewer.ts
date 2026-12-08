@@ -1,5 +1,6 @@
 import type { PageDictionary } from '../../../core/types'
 import { joinCjk } from '../helpers'
+import { DEFAULT_CATEGORIES } from '../discussions/categories'
 import { joinName } from './list'
 
 /** 代理建议的置信度 */
@@ -57,6 +58,14 @@ const STATUS_NAME: Readonly<Record<string, string>> = {
 function statusName(name: string): string {
   return STATUS_NAME[name] ?? name
 }
+
+/** 状态菜单用遥测操作定位；创建弹窗的已选状态由专属状态图标定位，不依赖会被翻译的 aria-label。 */
+const STATUS_OPTION_SELECTOR =
+  'li:is([data-telemetry-action="issues.lifecycle.select_status"], [data-telemetry-action="issues.create.select_status"]) [data-component="ActionList.Item.Label"]'
+const STATUS_PICKER_TITLE_SELECTOR =
+  '[class*="pickerContentContainer__"]:has(> [class*="leadingIconContainer__"] > svg.octicon:is([class*="open__"], [class*="done__"], [class*="muted__"])) > [class*="title__"] > [class*="prc-Truncate-Truncate-"]'
+/** 详情页主标题与吸顶标题共用的状态名，不依赖会被翻译的按钮 aria-label。 */
+const STATUS_HEADER_NAME_SELECTOR = '[data-testid="header-state"][data-component="StateLabel"] > span'
 
 /** 前缀 + 状态名：状态名是界面文字或组织自定义名称，原文无引号，译文不加；与中文之间按 joinName 留空格 */
 function withStatus(prefix: string, name: string): string {
@@ -128,6 +137,7 @@ export default {
     // 关闭 / 重新打开（评论框下方）
     'Close issue': '關閉議題',
     'Close as completed': '關閉並標示為完成',
+    'Close as done': '關閉並標示為完成',
     'Close as not planned': '關閉並標示為不予處理',
     'Done, closed, fixed, resolved': '已完成、已關閉、已修正、已解決',
     "Won't fix, can't repro, stale": '不予修正、無法重現、過時',
@@ -137,6 +147,12 @@ export default {
     'Duplicate of another issue': '與其他議題重複',
     'Reopen issue': '重新開啟議題',
     'Reopen Issue': '重新開啟議題',
+    // 啟用生命週期狀態後，重複議題的重新開啟群組與主按鈕使用另一組文案。
+    'Reopen issue as': '重新開啟議題並設為',
+    'Reopen as backlog': '重新開啟為待辦清單',
+    'Reopen as todo': '重新開啟為待辦',
+    'Reopen as in progress': '重新開啟為進行中',
+    'Reopen as in review': '重新開啟為審查中',
     'update issue state options menu': '更新議題狀態選項選單',
     'update issue status options menu': '更新議題狀態選項選單',
     'The issue has been closed.': '議題已關閉。',
@@ -328,6 +344,7 @@ export default {
   scoped: {
     // 头部与正文头部（“– with”“No description provided.”等评论通用文字由通用词典处理）
     Header: '標頭',
+    'No description provided': '未提供描述',
     'Issue actions': '議題動作',
     'Body input': '內文輸入',
     'Title input': '標題輸入',
@@ -353,6 +370,7 @@ export default {
     'Please follow this repository’s': '請遵守此儲存庫的',
 
     // 关闭 / 状态（头部状态标签：Closed as duplicate of <链接 #12>，吸顶头部为 Duplicate of）
+    'Close issue as': '關閉議題並標示為',
     'Closed as duplicate': '已關閉並標示為重複',
     'Closed as duplicate of': '已關閉並標示為重複於',
     'Close as duplicate': '關閉並標示為重複',
@@ -440,9 +458,23 @@ export default {
     remaining: '剩餘',
     item: '項目'
   },
+  contextual: [
+    // 转换为讨论弹窗的原生分类选择器；其值是分类 ID，不能修改。
+    [
+      '[role="dialog"][data-component="Dialog"] select[data-component="Select"] > option[data-component="Select.Option"][value^="DIC_"]',
+      Object.fromEntries(DEFAULT_CATEGORIES)
+    ],
+    [STATUS_OPTION_SELECTOR, STATUS_NAME],
+    [STATUS_PICKER_TITLE_SELECTOR, STATUS_NAME],
+    [STATUS_HEADER_NAME_SELECTOR, STATUS_NAME]
+  ],
+  attributeRules: [[STATUS_PICKER_TITLE_SELECTOR, 'title', /^(.+)$/, (_, name: string) => statusName(name)]],
   regexp: [
     // 标签页标题片段：Issue #123
     [/^Issue #(\d+)$/, '議題 #$1'],
+    // 議題內文中的內嵌檔案預覽：行號範圍後接提交 SHA 連結。
+    [/^Line (\d+) in$/, '第 $1 行，提交'],
+    [/^Lines (\d+) to (\d+) in$/, '第 $1 至 $2 行，提交'],
     // 头部：父议题、阻止、子议题进度、跟踪、受理人（原文无标点的译文不加冒号、逗号）
     [/^Parent issue: (.+)$/, '父議題：$1'],
     [/^Blocked by (\d+) issues?$/, '受阻於 $1 個議題'],

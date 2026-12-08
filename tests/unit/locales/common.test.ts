@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { patternKey } from '../../../src/core/inline-key'
-import { createMatcher, normalizeText } from '../../../src/core/matcher'
+import { applyRule, createMatcher, normalizeText } from '../../../src/core/matcher'
 import { translateTitleText } from '../../../src/core/title'
 import { createTranslator, type Translator } from '../../../src/core/translator'
 import type { PageKey } from '../../../src/core/types'
@@ -23,6 +23,14 @@ interface RegExpCase {
 
 /** 按词典中的正则顺序排列，每条正则至少一个正例、一个反例 */
 const REGEXP_CASES: readonly RegExpCase[] = [
+  {
+    hits: [['Read story: American Airlines', '阅读案例：American Airlines']],
+    misses: ['Read story:', 'Read stories: American Airlines']
+  },
+  {
+    hits: [['Ebooks & Whitepapers - Page 2', '电子书与白皮书 - 第 2 页']],
+    misses: ['Ebooks & Whitepapers - Page two']
+  },
   // 营销头部与页脚
   { hits: [['© 2026 GitHub, Inc.', '© 2026 GitHub, Inc.']], misses: ['© GitHub, Inc.'] },
   {
@@ -301,6 +309,14 @@ const REGEXP_CASES: readonly RegExpCase[] = [
       ]
     ],
     misses: ['Your upgrade is incomplete. Please complete the purchase to upgrade your account.']
+  },
+  {
+    hits: [
+      ['110 new stars this week', '本周新增 110 个星标'],
+      ['1 new star this week', '本周新增 1 个星标'],
+      ['1,234 new stars this week', '本周新增 1,234 个星标']
+    ],
+    misses: ['new stars this week', '110 new stars this month']
   }
 ]
 
@@ -321,7 +337,7 @@ describe('common 正则词条', () => {
     const rules = common.regexp ?? []
     // 自有页面正文的正则见 common-pages.test.ts
     const pageRules = new Set((pages.regexp ?? []).map(([pattern]) => pattern))
-    const covered = new Set(HITS.map(([input]) => rules.findIndex(([pattern]) => pattern.test(input))))
+    const covered = new Set(HITS.map(([input]) => rules.findIndex(rule => applyRule(input, rule) !== undefined)))
     const uncovered = rules.filter(([pattern], index) => !covered.has(index) && !pageRules.has(pattern)).map(([pattern]) => String(pattern))
     expect(uncovered).toEqual([])
   })
@@ -689,6 +705,22 @@ describe('common 被 <kbd> 拆开的搜索提示（引擎整句匹配，按 kbd 
     expect(tip.childNodes).toHaveLength(6)
     expect(tip.textContent).toBe('提示：按 @ 搜索存储库')
     expect(tip.querySelector('kbd')?.textContent).toBe('@')
+  })
+
+  it('新版命令面板的 Type 提示和 Pages 结果组标题仅在对应控件内翻译', () => {
+    const body = start(
+      '<div data-testid="command-palette-tip"><span><strong>Tip:</strong> Type <kbd>@</kbd> to search repositories</span>' +
+        '<span class="HelpHint">Type <kbd>?</kbd> for help and tips</span></div>' +
+        '<div data-testid="command-palette-results"><div role="group" aria-labelledby="palette/group/pages/label">' +
+        '<div id="palette/group/pages/label">Pages</div><div>GitHub Pages</div></div></div>' +
+        '<span id="outside-type">Type</span><span id="outside-pages">Pages</span>'
+    )
+    expect(body.querySelector('[data-testid="command-palette-tip"] span')?.textContent).toBe('提示：按 @ 搜索存储库')
+    expect(body.querySelector('.HelpHint')?.textContent).toBe('按 ? 查看帮助和提示')
+    expect(body.querySelector('#palette\\/group\\/pages\\/label')?.textContent).toBe('页面')
+    expect(body.querySelector('[role="group"] div:nth-child(2)')?.textContent).toBe('GitHub 页面')
+    expect(body.querySelector('#outside-type')?.textContent).toBe('Type')
+    expect(body.querySelector('#outside-pages')?.textContent).toBe('Pages')
   })
 })
 

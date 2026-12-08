@@ -2,6 +2,16 @@ import type { PageDictionary } from '../../../core/types'
 
 const LOGIN = '@?([\\w-]+)'
 
+/** 名称逐项校验；or 只允许出现在最后一项前，不在一个嵌套正则内回溯。 */
+function validNameList(list: string): boolean {
+  const lastOr = list.lastIndexOf(' or ')
+  let prefix = lastOr < 0 ? list : list.slice(0, lastOr)
+  if (lastOr >= 0 && prefix.endsWith(',')) prefix = prefix.slice(0, -1)
+  const names = prefix.split(', ')
+  if (lastOr >= 0) names.push(list.slice(lastOr + 4))
+  return names.every(name => /^[\w-]+$/.test(name))
+}
+
 /** 推荐的可用使用者名称：「foo-1, foo-2, or foo-3」→「foo-1、foo-2 或 foo-3」 */
 export function joinNames(list: string): string {
   const names = list.split(/,? or |, /)
@@ -162,8 +172,8 @@ export default {
       '使用者名稱 $1 無法使用。請另選一個。若要提出商標申訴，請參閱我們的'
     ],
     [
-      new RegExp(`^Username ${LOGIN} is not available\\. ([\\w-]+(?:, [\\w-]+)*(?:,? or [\\w-]+)?) are available\\.$`),
-      (_, name: string, list: string) => `使用者名稱 ${name} 無法使用。${joinNames(list)} 可供使用。`
+      new RegExp(`^Username ${LOGIN} is not available\\. (.+) are available\\.$`),
+      (_, name: string, list: string) => (validNameList(list) ? `使用者名稱 ${name} 無法使用。${joinNames(list)} 可供使用。` : undefined)
     ],
     [new RegExp(`^Username ${LOGIN} is not available\\.$`), '使用者名稱 $1 無法使用。'],
     [new RegExp(`^${LOGIN} is available\\.$`), '$1 可供使用。'],

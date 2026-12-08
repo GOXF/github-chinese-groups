@@ -34,10 +34,17 @@ const LIMIT_QUALIFIERS: Readonly<Record<string, string>> = {
 }
 
 /** 同步复刻后的提示：Successfully <操作> upstream <base>（原文无逗号，译文不加） */
-const SYNC_RESULTS: Readonly<Record<string, (base: string) => string>> = {
-  'fetched and fast-forwarded from': base => `已成功从上游 ${base} 获取并快进`,
-  'fetched and merged from': base => `已成功从上游 ${base} 获取并合并`,
-  'discarded changes and synchronized branch to match': base => `已成功放弃更改并将分支同步为与上游 ${base} 一致`
+function syncResult(action: string, base: string): string {
+  switch (action) {
+    case 'fetched and fast-forwarded from':
+      return `已成功从上游 ${base} 获取并快进`
+    case 'fetched and merged from':
+      return `已成功从上游 ${base} 获取并合并`
+    case 'discarded changes and synchronized branch to match':
+      return `已成功放弃更改并将分支同步为与上游 ${base} 一致`
+    default:
+      return base
+  }
 }
 
 /** 部署横幅：将你的 <框架> 部署到 GitHub 页面；未收录的框架名原样保留，与两侧中文之间补空格 */
@@ -109,7 +116,7 @@ const regexp: readonly RegExpRule[] = [
   // 同步复刻后的提示
   [
     /^Successfully (fetched and fast-forwarded from|fetched and merged from|discarded changes and synchronized branch to match) upstream (\S+?)(\.)?$/,
-    (_, action: string, base: string, dot: string) => `${SYNC_RESULTS[action]?.(base) ?? base}${dot ? '。' : ''}`
+    (_, action: string, base: string, dot: string) => `${syncResult(action, base)}${dot ? '。' : ''}`
   ]
 ]
 

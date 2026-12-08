@@ -77,7 +77,7 @@ export default {
     // Copilot 分组下的云端智能体设置
     Cloud: '云端',
     // 组织页头标签（设置页也显示）
-    People: '人员',
+    People: '成员',
 
     // 产品名（见文件头注释）：侧栏 Actions、Codespaces、Advanced Security，机密页标签 Actions / Codespaces
     Actions: '操作',

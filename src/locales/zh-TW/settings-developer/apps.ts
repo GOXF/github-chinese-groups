@@ -281,7 +281,7 @@ export default {
     // OAuth 应用列表
     'No OAuth applications': '沒有 OAuth 應用程式',
     'OAuth applications are used to access the GitHub API.': 'OAuth 應用程式用於存取 GitHub API。',
-    'Read the docs': '閱讀說明文件',
+    'Read the docs': '閱讀文件',
     'to find out more.': '以瞭解詳情。',
     'Register a new application': '註冊新應用程式',
     'No OAuth apps': '沒有 OAuth 應用程式',

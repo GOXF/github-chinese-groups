@@ -1,5 +1,5 @@
 import { deflateRawSync, inflateRawSync } from 'node:zlib'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createZip, crc32, deflateRaw, MAX_ZIP_ENTRIES, type ZipEntry } from '../../../src/core/zip'
 
 const encoder = new TextEncoder()
@@ -50,6 +50,7 @@ async function readZip(blob: Blob): Promise<ParsedEntry[]> {
     expect(view.getUint32(offset + 18, true)).toBe(central.compressed)
     expect(view.getUint32(offset + 22, true)).toBe(central.size)
     const localName = view.getUint16(offset + 26, true)
+    expect(decoder.decode(bytes.subarray(offset + 30, offset + 30 + localName))).toBe(central.name)
     const extra = view.getUint16(offset + 28, true)
     const start = offset + 30 + localName + extra
     const body = bytes.subarray(start, start + central.compressed)
@@ -121,6 +122,95 @@ describe('createZip', () => {
   it('文件数超出上限：拒绝', async () => {
     const entries = Array.from({ length: MAX_ZIP_ENTRIES + 1 }, () => ({ name: 'a', data: new Uint8Array() }))
     await expect(createZip(entries)).rejects.toThrow()
+  })
+
+  it('正常多层目录、Unicode、emoji和内部空格原样写入本地头与中央目录', async () => {
+    const names = ['项目 文件夹/子目录/文档 😀.txt', '.config/hidden.json', ' leading space/percent%2e%2e.txt', 'root/café.txt']
+    const files = await readZip(
+      await createZip(
+        names.map(name => entry(name, name)),
+        { compress: async () => undefined }
+      )
+    )
+    expect(files.map(file => file.name)).toEqual(names)
+    expect(files.map(file => decoder.decode(file.data))).toEqual(names)
+  })
+
+  it.each([
+    '',
+    '.',
+    '..',
+    '../target',
+    'root/../../target',
+    'root/./target',
+    'root/../target',
+    '..\\..\\target',
+    'root/..\\..\\target',
+    'root\\file.txt',
+    '/absolute.txt',
+    '//server/share/file.txt',
+    '\\server\\share\\file.txt',
+    'C:/absolute.txt',
+    'C:\\absolute.txt',
+    'C:relative.txt',
+    'root/file.txt:stream',
+    'root//file.txt',
+    'root/file.txt/',
+    'root/trailing./file.txt',
+    'root/trailing /file.txt',
+    'root/NUL.txt',
+    'root/CoN',
+    'root/LPT1.log',
+    'root/COM¹.log',
+    'root/CONIN$',
+    'root/NUL .txt',
+    'root/invalid?.txt',
+    'root/invalid*.txt',
+    'root/invalid|.txt',
+    'root/invalid<.txt',
+    'root/invalid>.txt',
+    'root/invalid".txt',
+    'root/null\0.txt',
+    'root/new\nline.txt',
+    'root/\ud800.txt',
+    'root/\udc00.txt'
+  ])('危险或不可移植路径 %j 拒绝，并在压缩任何文件前失败', async name => {
+    const compress = vi.fn(async () => undefined)
+    await expect(createZip([entry('safe.txt', 'safe'), entry(name, 'untrusted')], { compress })).rejects.toThrow('ZIP 条目路径不安全')
+    expect(compress).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['root/file.txt', 'root/file.txt'],
+    ['root/FILE.txt', 'root/file.txt'],
+    ['root/café.txt', 'root/cafe\u0301.txt'],
+    ['root/dir', 'root/dir/file.txt'],
+    ['root/dir/file.txt', 'root/dir'],
+    ['root/DIR/file.txt', 'root/dir']
+  ])('解压路径冲突 %j 拒绝，不静默覆盖条目', async (first, second) => {
+    const compress = vi.fn(async () => undefined)
+    await expect(createZip([entry(first, 'first'), entry(second, 'second')], { compress })).rejects.toThrow('ZIP 条目路径冲突')
+    expect(compress).not.toHaveBeenCalled()
+  })
+
+  it('文件名按UTF-8字节检查ZIP的16位长度上限', async () => {
+    const maximum = '中'.repeat(0xffff / 3)
+    expect((await readZip(await createZip([entry(maximum, '')])))[0]!.name).toBe(maximum)
+    await expect(createZip([entry(maximum + 'a', '')])).rejects.toThrow('ZIP 条目路径过长')
+  })
+
+  it('异步压缩期间调用方改写输入数组不会绕过先前的路径校验', async () => {
+    const entries = [entry('root/first.txt', 'one'), entry('root/second.txt', 'two')]
+    const files = await readZip(
+      await createZip(entries, {
+        compress: async () => {
+          entries[1] = entry('../target', 'changed')
+          return undefined
+        }
+      })
+    )
+    expect(files.map(file => file.name)).toEqual(['root/first.txt', 'root/second.txt'])
+    expect(files.map(file => decoder.decode(file.data))).toEqual(['one', 'two'])
   })
 })
 

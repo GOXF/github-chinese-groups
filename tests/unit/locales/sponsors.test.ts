@@ -397,7 +397,7 @@ describe('sponsors 静态词条', () => {
     ['organization profile page', '组织个人资料页面'],
     ['Or export a list of your dependencies on', '或在以下位置导出依赖项列表'],
     ['Sign in and start by navigating to', '登录后前往'],
-    ['trending repositories', '趋势存储库'],
+    ['trending repositories', '热门存储库'],
     // 「GitHub Sponsors profile」各处统一作「GitHub 赞助个人资料」（申请页标题片段与联系电子邮件说明同屏）
     ['GitHub Sponsors profile', 'GitHub 赞助个人资料'],
     ['This GitHub Sponsors profile is waiting to be reviewed by GitHub.', '此 GitHub 赞助个人资料正在等待 GitHub 审查。'],

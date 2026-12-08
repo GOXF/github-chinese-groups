@@ -89,6 +89,35 @@ export default {
   scoped: {
     // 其他区域也出现的同形文字，本区域内单独生效
     'Push protection': '推送保护',
+    // 机密扫描高级筛选器：保留 is 等查询语法，翻译可读的限定符和选项名称。
+    Location: '位置',
+    'Repository content': '存储库内容',
+    'Commit metadata': '提交元数据',
+    'Commit comments': '提交评论',
+    'Actions logs': 'Actions 日志',
+    'Clear locations': '清除位置',
+    'Clear validity': '清除有效性',
+    Assignee: '受理人',
+    Campaign: '活动',
+    'Secret Type': '机密类型',
+    Resolution: '处理结果',
+    False: '否',
+    'Invalid value for': '无效值',
+    'Invalid query.': '查询无效。',
+    'Try removing invalid search terms, or': '请尝试移除无效的搜索词，或',
+    'clear filters': '清除筛选器',
+    'No is': '不含 is',
+    Exclude: '排除',
+    Me: '我',
+    'Publicly leaked': '已公开泄露',
+    'Multi-repository': '多个存储库',
+    'Exclude validity': '排除有效性',
+    'No assignee': '无受理人',
+    'Has assignee': '有受理人',
+    'Exclude assignee': '排除受理人',
+    'Exclude resolution': '排除处理结果',
+    'Recently Updated': '最近更新',
+    'Least Recently Updated': '最久未更新',
     Inactive: '无效',
     True: '是',
     Qualifier: '限定符',
@@ -120,6 +149,8 @@ export default {
   regexp: [
     // 关闭原因标签：Closed as revoked（原文无标点，译文不加冒号）
     [/^Closed as (revoked|false positive|used in tests|won['’]t fix)$/i, (_, reason) => `以${CLOSE_REASON[reason.toLowerCase()]}为由关闭`],
+    // 高级筛选器验证提示中的 issue 指筛选错误，数字和单复数由 GitHub 动态生成。
+    [/^Filter contains ([\d,]+) issues?:$/, '筛选器有 $1 处错误：'],
     // 筛选栏 aria-label：Advanced filter dialog: 1 valid filter
     [/^Advanced filter dialog: ([\d,]+) valid filters?$/, '高级筛选器对话框：$1 个有效筛选器']
   ],

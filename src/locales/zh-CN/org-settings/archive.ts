@@ -146,7 +146,7 @@ export default {
     ['Budget was {} with a limit of {#} ({}). {}', '{}预算，限额为 {#}（{}）。{}']
   ],
   ignore: [
-    // 审核日志条目展开后的原始字段表（字段名与取值照原文）
+    // 原始数据不走通用词典；字段名与明确的类型值由引擎按白名单处理。
     '.entry-details-table'
   ]
 } satisfies PageDictionary

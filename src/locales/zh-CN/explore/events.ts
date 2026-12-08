@@ -7,6 +7,8 @@ import type { PageDictionary } from '../../../core/types'
  */
 export default {
   static: {
+    // upcoming 活动：latest 对应 date_desc，最晚的未来日期排前；与 soonest（date_asc）相反。
+    'Date (latest)': '日期（由远及近）',
     'Events & Webinars': '活动与网络研讨会',
     'Discover upcoming GitHub events, webinars, and conferences. Connect with developers, explore new tools, and learn how to build, secure, and scale software with GitHub.':
       '发现即将举行的 GitHub 活动、网络研讨会和会议。与开发人员交流，探索新工具，学习如何用 GitHub 构建、保护和扩展软件。',

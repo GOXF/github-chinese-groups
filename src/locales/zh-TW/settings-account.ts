@@ -4,6 +4,7 @@ import { mergeDictionaries } from './helpers'
 import account from './settings-account/account'
 import appearance from './settings-account/appearance'
 import billing from './settings-account/billing'
+import billingFollowup from './settings-account/billing-followup'
 import emails from './settings-account/emails'
 import nav from './settings-account/nav'
 import notificationSettings from './settings-account/notification-settings'
@@ -32,5 +33,6 @@ export default mergeDictionaries(
   security,
   sessions,
   plans,
-  billing
+  billing,
+  billingFollowup
 ) satisfies PageDictionary

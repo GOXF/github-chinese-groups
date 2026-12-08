@@ -7,6 +7,7 @@ function enabledOf(settings: unknown): unknown {
 
 test.describe('弹出页', () => {
   test('「启用」开关存在且可切换', async ({ extension }) => {
+    await extension.setSettings({ uiLanguage: 'zh-CN', updateCheck: false })
     const { page } = extension
     const toggle = page
       .getByRole('switch', { name: '启用', exact: true })
@@ -25,9 +26,10 @@ test.describe('弹出页', () => {
   })
 
   test('没有未翻译一行与收集开关', async ({ extension }) => {
+    await extension.setSettings({ uiLanguage: 'zh-CN', updateCheck: false })
     const { page } = extension
-    // 启用，以及常规里的时间本地化、翻译标题、加速下载、净化搜索
-    await expect(page.getByRole('switch')).toHaveCount(5)
+    // 与当前弹出页全部功能开关一致，包含汉化与双语对照等设置。
+    await expect(page.getByRole('switch')).toHaveCount(14)
     await expect(page.getByText('收集未翻译')).toHaveCount(0)
     await expect(page.locator('[data-test="untranslated"]')).toHaveCount(0)
   })

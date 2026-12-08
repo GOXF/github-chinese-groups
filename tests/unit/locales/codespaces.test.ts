@@ -34,6 +34,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   {
     hits: [
       ['Last used 3 days ago', '上次使用 3天前'],
+      ['Last used less than a minute ago', '上次使用不到 1分钟前'],
       ['Last used on Jan 5, 2024', '上次使用 2024年1月5日'],
       // 中文开头的时间不补空格
       ['Last used yesterday', '上次使用昨天']
@@ -101,6 +102,15 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['Codespace "fluffy-space-waffle" stopped']
   },
   {
+    hits: [
+      [
+        'The codespace "cautious space xylophone" is not in a stoppable state. Try again later or delete the codespace instead.',
+        '代码空间“cautious space xylophone”当前无法停止。请稍后重试，或改为删除此代码空间。'
+      ]
+    ],
+    misses: ['The codespace "cautious space xylophone" is not in a stoppable state.']
+  },
+  {
     hits: [['Codespace "fluffy-space-waffle" deleted.', '代码空间“fluffy-space-waffle”已删除。']],
     misses: ['Codespace "fluffy-space-waffle" deleted']
   },
@@ -130,7 +140,11 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['Has unpushed changes, delete anyway?']
   },
   {
-    hits: [['Are you sure you want to delete fluffy-space-waffle?', '确定要删除 fluffy-space-waffle 吗？']],
+    hits: [
+      ['Are you sure you want to delete fluffy-space-waffle?', '确定要删除 fluffy-space-waffle 吗？'],
+      ['Are you sure you want to delete ?', '确定要删除此代码空间吗？'],
+      ['Are you sure you want to delete   ?', '确定要删除此代码空间吗？']
+    ],
     misses: ['Are you sure you want to stop fluffy-space-waffle?']
   },
   { hits: [['6-core', '6 核']], misses: ['Six-core'] },

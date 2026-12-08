@@ -66,6 +66,42 @@ const STEP_NAME_IGNORE = `check-step:not(${[...GENERATED_STEP_NAMES.map(name => 
 
 const RUNNER_KINDS: Readonly<Record<string, string>> = { hosted: '托管运行器', 'self-hosted': '自托管运行器' }
 
+/** 状态徽章的事件选项只改显示文字；显式 value 仍供徽章 URL 和 Markdown 使用。 */
+const BADGE_EVENT_LABELS: Readonly<Record<string, string>> = {
+  branch_protection_rule: '分支保护规则',
+  check_run: '检查运行',
+  check_suite: '检查套件',
+  create: '创建',
+  delete: '删除',
+  discussion: '讨论',
+  discussion_comment: '讨论评论',
+  deployment_status: '部署状态',
+  deployment: '部署',
+  gollum: 'Wiki 更新',
+  issue_comment: '议题评论',
+  issues: '议题',
+  merge_group: '合并组',
+  milestone: '里程碑',
+  page_build: '页面构建',
+  project_card: '项目卡片',
+  project_column: '项目列',
+  project: '项目',
+  public: '存储库设为公共',
+  pull_request_review_comment: '拉取请求审查评论',
+  pull_request_review: '拉取请求审查',
+  pull_request: '拉取请求',
+  push: '推送',
+  registry_package: '注册表软件包',
+  release: '发行版',
+  repository_dispatch: '存储库调度',
+  status: '状态',
+  watch: '星标',
+  workflow_dispatch: '手动调度',
+  workflow_run: '工作流运行',
+  schedule: '计划',
+  pull_request_target: '拉取请求目标'
+}
+
 /** The self-hosted runner: name lost communication with the server. … */
 function lostCommunication(kind: string, name: string | undefined, verify: string | undefined): string {
   return (
@@ -80,6 +116,7 @@ export default {
     // 运行页导航
     'Workflow run': '工作流运行',
     'Workflow run summary': '工作流运行摘要',
+    'Dependabot config file validation': 'Dependabot 配置文件验证',
     'Workflow run graph': '工作流运行图',
     'All jobs': '所有作业',
     'Filter by job status': '按作业状态筛选',
@@ -207,12 +244,17 @@ export default {
     'Workflow file for this run': '此运行的工作流文件',
     'Edit workflow file': '编辑工作流文件',
     'Lockfile for this run': '此运行的锁定文件',
+    'View workflow run for this annotation': '查看此注释的工作流运行',
+    'Workflow execution policy warning (evaluate mode)': '工作流执行策略警告（评估模式）',
     'Lockfile not found': '未找到锁定文件',
     'No lockfile was found for this workflow run. Lock your workflow dependencies by running': '此工作流运行没有锁定文件。在存储库中运行',
     'in your repository.': '以锁定工作流依赖项。'
   },
 
   scoped: {
+    // Dependabot 固定检查摘要；用户 Markdown 由检查容器的专用边界放行。
+    'All changes look good': '所有更改看起来都没问题',
+    'View more details on Dependabot': '在 Dependabot 上查看更多详细信息',
     Summary: '摘要',
     Usage: '使用情况',
     Jobs: '作业',
@@ -283,6 +325,8 @@ export default {
   },
 
   regexp: [
+    // 检查页展示的触发事件标识，保留工作流文件中的机器值。
+    [/^on: (dynamic|pull_request|push)$/, (_, event) => `针对：${TRIGGER_EVENTS[event.replaceAll('_', ' ')]}`],
     // 摘要：Triggered via push
     [/^Triggered via (.+)$/, (_, event: string) => triggeredVia(event)],
     // 注释数量：2 errors and 6 notices
@@ -291,6 +335,11 @@ export default {
       (match: string) => annotationCounts(match)
     ],
     // 注释内容（GitHub 生成）
+    [
+      /^Check (warning|failure|notice) on line (\d+)(?: to (\d+))? in (.+)$/,
+      (_, level, start, end, path) =>
+        `检查${level === 'warning' ? '警告' : level === 'failure' ? '失败' : '通知'}位于 ${path} 第 ${start}${end ? ` 至 ${end}` : ''} 行`
+    ],
     [/^Process completed with exit code (-?\d+)\.$/, '进程以退出代码 $1 完成。'],
     [/^The process '(.+)' failed with exit code (-?\d+)$/, "进程 '$1' 以退出代码 $2 失败"],
     [/^Canceling since a higher priority waiting request for (.+) exists$/, '因 $1 存在更高优先级的等待请求而取消'],
@@ -369,6 +418,14 @@ export default {
     [/^(\d+) more$/, '其他 $1 个'],
     // 时长：1m 44s → 1 分钟 44 秒
     [new RegExp(`^(${DURATION_SOURCE})$`), (_, duration: string) => formatDuration(duration)]
+  ],
+
+  contextual: [
+    [
+      'dialog:is(#create-status-badge, #create-status-badge-mobile) actions-status-badge-form form[data-target~="actions-status-badge-form.form"][data-replace-remote-form] select[name="event"][data-autosubmit] > option[value], ' +
+        '[role="dialog"][data-component="Dialog"] [role="region"]:has(img[src*="/actions/workflows/"][src*="/badge.svg"]):has(textarea[readonly]) select[data-component="Select"] > option[data-component="Select.Option"][value]',
+      BADGE_EVENT_LABELS
+    ]
   ],
 
   ignore: [

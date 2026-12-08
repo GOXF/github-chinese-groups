@@ -19,6 +19,19 @@ function lockReason(reason: string): string {
   return `以${LOCK_REASON[reason] ?? reason}為由`
 }
 
+/** 聚焦時間軸的參考摘要只接受 GitHub 產生的計數與類型，不變更參考標題。 */
+const MENTION_REFERENCE = String.raw`(?:\d[\d,]* pull requests?(?: \(\d[\d,]* merged\))?|\d[\d,]* issues?|\d[\d,]* commits?)`
+
+function mentionSummary(references: string): string {
+  const items = [...references.matchAll(/(\d[\d,]*) (pull requests?|issues?|commits?)(?: \((\d[\d,]*) merged\))?/g)].map(
+    ([, count, type, merged]) => {
+      if (type!.startsWith('pull request')) return `${count} 個拉取請求${merged ? `（${merged} 個已合併）` : ''}`
+      return `${count} 個${type!.startsWith('issue') ? '議題' : '提交'}`
+    }
+  )
+  return `在 ${items.join('、')}中被提及`
+}
+
 /**
  * 议题时间线：事件句子与片段、加载更多、引用与专用存储库提示、错误。
  * 事件由“操作者 + 文本片段 + 链接 / 令牌”交替组成，片段按出现位置分别收录，译文需能顺序拼读；
@@ -28,6 +41,26 @@ function lockReason(reason: string): string {
  */
 export default {
   static: {
+    // 聚焦議題時間軸預覽與活動面板
+    'Try the new timeline': '試用新的時間軸',
+    'Turn off Issue timeline preview': '關閉議題時間軸預覽',
+    'Turn off Timeline preview': '關閉時間軸預覽',
+    "You'll go back to the full issue timeline. You can turn it back on with": '你將返回完整的議題時間軸。若要重新啟用，請點選',
+    'You’ll go back to the full issue timeline. You can turn it back on with': '你將返回完整的議題時間軸。若要重新啟用，請點選',
+    'on an issue or from Feature preview. Feedback is optional.': '（位於議題頁面或功能預覽中）。你可以選擇提供意見。',
+    'Why are you turning it off?': '為什麼要關閉此功能？',
+    'Open activity panel': '開啟活動面板',
+    'Close activity panel': '關閉活動面板',
+    'Expand all comments': '展開所有留言',
+    'Collapse all comments': '摺疊所有留言',
+    'See in comments': '在留言中檢視',
+    'Mentioned in': '提及位置',
+    'Expand Mentioned in': '展開提及位置',
+    'Collapse Mentioned in': '摺疊提及位置',
+    'Closes this issue': '關閉此議題',
+    'Load more mentions': '載入更多提及',
+    'Couldn’t load more mentions. Try again.': '無法載入更多提及。請再試一次。',
+    'Load previous activity': '載入先前的活動',
     // 只出现在议题中的事件
     'pinned this issue': '釘選了此議題',
     'unpinned this issue': '取消釘選了此議題',
@@ -68,6 +101,7 @@ export default {
     'Issue timeline is being transferred.': '正在轉移議題時間軸。'
   },
   scoped: {
+    created: '建立了',
     // 关闭 / 重新打开（原因链接：completed / not planned / duplicate）
     'closed this': '關閉了此議題',
     'closed this as': '關閉了此議題並標示為',
@@ -166,7 +200,8 @@ export default {
     'Load all': '全部載入',
     Events: '事件',
     // 加载更多旁的菜单按钮（较早 / 较新的加载方向）
-    'Load more actions': '載入選項'
+    'Load more actions': '載入選項',
+    '+ more': '+ 更多'
   },
   regexp: [
     // 锁定：locked [as off topic] and limited conversation to collaborators（原文无标点，译文不加）
@@ -185,6 +220,12 @@ export default {
     ],
     [/^moved this to (.+) in$/, (_, status) => joinName(joinName('將此議題移至', projectStatus(status)), '於')],
     // 交叉引用
+    [
+      new RegExp(`^Mentioned in (${MENTION_REFERENCE}(?:(?:, | and )${MENTION_REFERENCE})*)$`),
+      (_, references) => mentionSummary(references)
+    ],
+    [/^(\d[\d,]*\+?) mentions?$/, '$1 次提及'],
+    [/^((?:[a-z\d][a-z\d-]{0,38}(?:\[bot\])?, )*[a-z\d][a-z\d-]{0,38}(?:\[bot\])?) and (\d[\d,]*) others?$/i, '$1 和其他 $2 人'],
     [/^mentioned this in (\d+) issues$/, '在 $1 個議題中提及了此議題'],
     [/^mentioned this in (\d+) pull requests$/, '在 $1 個拉取請求中提及了此議題'],
     [/^added (\d+) commits that reference this issue$/, '新增了 $1 個參考此議題的提交'],
@@ -223,6 +264,8 @@ export default {
     ]
   ],
   mergeText: [
+    // 新時間軸使用 data-testid 標示計數，類別名稱已不再包含 remainingItemsHeading。
+    'h3:has(> [data-testid^="issue-timeline-load-more-count-"])',
     // 时间线“加载更多”的标题：计数与 remaining / items 分在嵌套 span 中（LoadMore.module.css 的 remainingItemsHeading）
     'h3[class*="remainingItemsHeading__"]'
   ]

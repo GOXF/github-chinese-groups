@@ -264,6 +264,10 @@ export default {
       '對拉取請求強制執行最低行涵蓋率門檻。此規則會評估已上傳的涵蓋率資料，但不會等待涵蓋率上傳。若要確保合併前評估涵蓋率，請將每個與涵蓋率上傳關聯的狀態檢查設為必要狀態檢查。',
     'Minimum line coverage percentage': '最低行涵蓋率百分比',
     'Maximum line coverage drop': '行涵蓋率最大降幅',
+    'The absolute minimum line coverage percentage required. Pull requests with line coverage below this threshold will be blocked.':
+      '要求的最低行涵蓋率百分比。行涵蓋率低於此門檻的拉取請求將被封鎖。',
+    'The maximum percentage points that line coverage may drop relative to the default branch. Pull requests that reduce line coverage by more than this amount will be blocked.':
+      '相對於預設分支，行涵蓋率允許下降的最大百分點數。行涵蓋率降幅超過此值的拉取請求將被封鎖。',
 
     // 多选参数
     'Click to add values': '按一下以新增值',

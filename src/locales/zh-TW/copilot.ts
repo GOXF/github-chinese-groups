@@ -5,6 +5,7 @@ import app from './copilot/app'
 import chat from './copilot/chat'
 import code from './copilot/code'
 import composer from './copilot/composer'
+import followup from './copilot/followup'
 import models from './copilot/models'
 import plans from './copilot/plans'
 import sessionLog from './copilot/session-log'
@@ -28,5 +29,6 @@ export default mergeDictionaries(
   code,
   composer,
   app,
-  plans
+  plans,
+  followup
 ) satisfies PageDictionary

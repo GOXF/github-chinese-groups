@@ -47,7 +47,7 @@ export default {
     'your dependencies': '你的依赖',
     ', your': '、你的',
     'explore tab': '探索标签页',
-    'trending repositories': '趋势存储库',
+    'trending repositories': '热门存储库',
     ', or': '，或',
     collections: '集合',
     '. When a repository has the Sponsor graphic, you can sponsor them directly.': '。存储库带有赞助标识时，可直接赞助。',

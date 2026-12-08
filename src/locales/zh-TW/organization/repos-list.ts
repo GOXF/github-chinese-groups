@@ -39,6 +39,8 @@ export function sortDirection(order: string): string {
 
 export default {
   static: {
+    'The listed users and repositories cannot be searched either because the resources do not exist or you do not have permission to view them.':
+      '無法搜尋列出的使用者和儲存庫，因為這些資源不存在或你沒有檢視權限。',
     // /repos 的分页标题
     'User repositories': '使用者儲存庫',
 
@@ -77,6 +79,7 @@ export default {
       '別忘了你可以建立已儲存的檢視來隨時掌握最重要的儲存庫！'
   },
   scoped: {
+    'Invalid query': '查詢無效',
     'Comfortable display density': '舒適顯示密度',
     'Compact display density': '精簡顯示密度',
     Relevance: '相關性',

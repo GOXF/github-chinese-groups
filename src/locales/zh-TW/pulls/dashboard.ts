@@ -16,17 +16,24 @@ const INBOX_SECTION: Readonly<Record<string, string>> = {
   'Your drafts': '你的草稿',
   'Waiting for review or checks': '等待審查或檢查',
   'Needs action': '需要採取動作',
+  'Failing checks': '檢查失敗',
   'Ready to merge': '可以合併',
   Merging: '合併中'
 }
 
-/** 分区名中的撇号可能是直撇号或弯撇号 */
-const INBOX_SECTION_SOURCE = Object.keys(INBOX_SECTION)
-  .map(name => name.replace("'", "['’]"))
-  .join('|')
+/** 轉義動態正規表示式片段，並將所有直撇號擴充為直／彎撇號。 */
+export function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+export function inboxSectionSource(name: string): string {
+  return escapeRegExp(name).replace(/'/g, "['’]")
+}
+
+const INBOX_SECTION_SOURCE = Object.keys(INBOX_SECTION).map(inboxSectionSource).join('|')
 
 function inboxSection(name: string): string {
-  return INBOX_SECTION[name.replace('’', "'")] ?? name
+  return INBOX_SECTION[name.replace(/’/g, "'")] ?? name
 }
 
 /** 更新时间筛选（与提交活动页的时间筛选同译；Any time 取 Chromium 繁中「不限時間」） */
@@ -81,6 +88,7 @@ const REPO_FILTER_VALUE: Readonly<Record<string, string>> = {
  */
 export default {
   static: {
+    'No repositories to show.': '沒有可顯示的儲存庫。',
     // 分区空状态
     'Pull requests that need your review will appear here.': '需要你審查的拉取請求會顯示在這裡。',
     "Pull requests that need your teams' review will appear here.": '需要你的團隊審查的拉取請求會顯示在這裡。',
@@ -91,6 +99,8 @@ export default {
     'Pull requests with failing checks, merge conflicts, or required changes will appear here.':
       '檢查失敗、有合併衝突或需要變更的拉取請求會顯示在這裡。',
     'Pull requests that are ready to merge will appear here.': '可以合併的拉取請求會顯示在這裡。',
+    'Pull requests with failing checks, merge conflicts, outdated branches, or required changes will appear here.':
+      '檢查失敗、存在合併衝突、分支過時或需要變更的拉取請求會顯示在這裡。',
 
     // 自定义分区对话框
     'Loading customize sections...': '正在載入自訂區段...',
@@ -115,6 +125,25 @@ export default {
     'Your drafts': '你的草稿',
     'Waiting for review or checks': '等待審查或檢查',
     'Needs action': '需要採取動作',
+    'Failing checks': '檢查失敗',
+    'No assignees': '無負責人',
+    'Group assignees': '群組負責人',
+    'Filter by user': '依使用者篩選',
+    'Copy query for Needs your review to clipboard': '將需要你審查的查詢複製到剪貼簿',
+    'Open search for Needs your review': '開啟需要你審查的搜尋',
+    "Copy query for Needs your teams' review to clipboard": '將需要你的團隊審查的查詢複製到剪貼簿',
+    "Open search for Needs your teams' review": '開啟需要你的團隊審查的搜尋',
+    'Copy query for Your drafts to clipboard': '將你的草稿的查詢複製到剪貼簿',
+    'Open search for Your drafts': '開啟你的草稿的搜尋',
+    'Copy query for Waiting for review or checks to clipboard': '將等待審查或檢查的查詢複製到剪貼簿',
+    'Open search for Waiting for review or checks': '開啟等待審查或檢查的搜尋',
+    'Copy query for Changes requested to clipboard': '將已要求變更的查詢複製到剪貼簿',
+    'Open search for Changes requested': '開啟已要求變更的搜尋',
+    'Copy query for Failing checks to clipboard': '將檢查失敗的查詢複製到剪貼簿',
+    'Open search for Failing checks': '開啟檢查失敗的搜尋',
+    'Copy query for Ready to merge to clipboard': '將可以合併的查詢複製到剪貼簿',
+    'Open search for Ready to merge': '開啟可以合併的搜尋',
+    'Pull requests that are waiting for review or have running checks will appear here.': '等待審查或檢查執行中的拉取請求會顯示在這裡。',
     // 自定义分区对话框（与 Hidden「已隱藏」成对，与 dashboard 词典同译）
     Visible: '已顯示',
     'Move up': '上移',

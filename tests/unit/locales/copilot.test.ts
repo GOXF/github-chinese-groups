@@ -459,6 +459,17 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ["You're now using additional usage until your included credits reset soon."]
   },
   {
+    hits: [['Gathering what I need....', '正在收集所需信息....']],
+    misses: ['Gathering what I need..', 'Gathering what I need.....']
+  },
+  {
+    hits: [
+      ['Results of /repos/octo/app and 1 other tool call', '/repos/octo/app 及另外 1 个工具调用的结果'],
+      ['Results of /repos/octo/app and 12 other tool calls', '/repos/octo/app 及另外 12 个工具调用的结果']
+    ],
+    misses: ['Results of repo and 1 other tool call', 'Results of /repos/octo/app and other tool calls']
+  },
+  {
     hits: [['An error occurred when searching for “react hooks”', '搜索“react hooks”时出错']],
     misses: ['An error occurred when searching']
   },
@@ -1081,6 +1092,14 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
+      ['0 runs', '0 次运行'],
+      ['1 run', '1 次运行'],
+      ['1,234 runs', '1,234 次运行']
+    ],
+    misses: ['Several runs', 'Runs started by users']
+  },
+  {
+    hits: [
       ['3 tool calls', '3 个工具调用'],
       ['1 tool call', '1 个工具调用']
     ],
@@ -1284,6 +1303,32 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     ],
     misses: ['Copilot finished the session']
   },
+  {
+    hits: [
+      ['0 / 4,000 characters', '0 / 4,000 个字符'],
+      ['30 / 100 characters', '30 / 100 个字符']
+    ],
+    misses: ['30 / 100 character', 'many / 100 characters']
+  },
+  { hits: [['2 sources', '2 个来源']], misses: ['two sources', '2 source'] },
+  {
+    hits: [
+      ['Total percent used: 0%', '总使用率：0%'],
+      ['Total percent used: 2%', '总使用率：2%'],
+      ['Total percent used: 2.5%', '总使用率：2.5%'],
+      ['Total percent used: 100%', '总使用率：100%']
+    ],
+    misses: [
+      'Total percent used: two%',
+      'Total percent used: -1%',
+      'Total percent used: 2..5%',
+      'Total percent used: 2,5%',
+      'Total percent used: 2',
+      'Total percent used: 2% extra'
+    ]
+  },
+  { hits: [['Manage New Space 2', '管理 新建空间 2']], misses: ['Manage My Space', 'Manage New Space one'] },
+  { hits: [['New Space 2', '新建空间 2']], misses: ['New Space one', 'My New Space 2'] },
   {
     hits: [
       ['Private resources owned by octo-org will not be duplicated to the new space.', '归属于 octo-org 的专用资源不会复制到新空间。']
@@ -1500,8 +1545,34 @@ const REGEXP_CASES: readonly RegExpCase[] = [
       ['You will be billed $100.00/year starting', '按每年 $100.00 计费的起始日期为']
     ],
     misses: ['You will be billed monthly starting']
-  }
+  },
   // 营销同意复选框的第二句由 common/pages.ts 的全站正则翻译（见 common-pages.test.ts）
+  { hits: [['Actions for task: Improve build', '任务操作：Improve build']], misses: ['Actions for task'] },
+  { hits: [['Filter contains 1 issue:', '筛选器有 1 处错误：']], misses: ['Filter contains issues:'] },
+  { hits: [['Empty value for type', 'type 的值为空']], misses: ['Empty value'] },
+  { hits: [['Searching for support documents..', '正在搜索支持文档..']], misses: ['Searching for support documents.'] },
+  { hits: [['Clone repository octocat/hello-world', '克隆存储库 octocat/hello-world']], misses: ['Clone repository settings'] },
+  { hits: [["Start 'example-tools' MCP server", '启动 MCP 服务器“example-tools”']], misses: ['Start MCP server'] },
+  {
+    hits: [['MCP server started successfully with 21 tools', 'MCP 服务器已启动，提供 21 个工具']],
+    misses: ['MCP server started successfully']
+  },
+  {
+    hits: [['Get pull request on octocat/hello-world#42', '获取 octocat/hello-world#42 的拉取请求']],
+    misses: ['Get pull request on this code']
+  },
+  { hits: [['Get diff on octocat/hello-world#42', '获取 octocat/hello-world#42 的差异']], misses: ['Get diff on this code'] },
+  {
+    hits: [
+      [
+        'You will be billed $10.00 today, which unlocks up to $15.00 in Copilot agentic credits. Your next payment will be $10.00 on December 30, 2026.',
+        '今天将收取 $10.00，可获得最高 $15.00 的 Copilot 智能体额度。下次付款金额为 $10.00，付款日期为 2026年12月30日。'
+      ]
+    ],
+    misses: [
+      'You will be billed $10.00 today, which unlocks up to $15.00 in Copilot agentic credits. Your next payment will be $10.00 on tomorrow.'
+    ]
+  }
 ]
 
 const HITS = REGEXP_CASES.flatMap(item => item.hits)

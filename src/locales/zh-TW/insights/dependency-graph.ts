@@ -1,6 +1,13 @@
 import type { PageDictionary } from '../../../core/types'
 import { DATE_SOURCE, joinCjk, translateTime } from '../helpers'
 
+const ALERT_SEVERITY: Readonly<Record<string, string>> = {
+  critical: '重大',
+  high: '高嚴重性',
+  moderate: '中嚴重性',
+  low: '低嚴重性'
+}
+
 /**
  * 依赖项关系图：依赖项（/network/dependencies）、被依赖（/network/dependents）、
  * Dependabot 更新（/network/updates）、依赖路径对话框、SBOM 导出、未启用状态。
@@ -31,6 +38,11 @@ export default {
     'You can view transitive paths for packages within supported ecosystems.': '你可以查看受支援生態系中套件的間接相依路徑。',
     'Show dependency options': '顯示相依項目選項',
     'No dependencies found.': '找不到相依項目。',
+    'No dependencies matched your search.': '沒有與搜尋相符的相依項目。',
+    'Clear your search': '清除搜尋',
+    'or try a different search query.': '或嘗試其他搜尋字詞。',
+    'Dependency file checks have': '相依性檔案檢查發現',
+    'View Dependabot alert': '查看 Dependabot 警示',
     // To view your dependency graph, … define dependencies in <one of the supported manifest file types>, like …
     'To view your dependency graph, your repository must define dependencies in': '若要查看相依性圖表，儲存庫必須將相依項目定義在',
     'Detect additional dependencies with GitHub Actions': '使用 GitHub 動作偵測更多相依項目',
@@ -115,6 +127,9 @@ export default {
     'Recent jobs': '最近的作業'
   },
   scoped: {
+    // 检查状态异步加载，提交哈希由独立链接承载；未知结构按片段兜底
+    'Dependency file check in progress for commit': '正在檢查以下提交的相依性檔案',
+    'for commit': '對應提交',
     // 链接文字含句末的「中」：…必須將相依項目定義在 <任一種支援的資訊清單檔案中>，例如 …
     'one of the supported manifest file types': '任一種支援的資訊清單檔案中',
     ', like': '，例如',
@@ -129,7 +144,24 @@ export default {
     // 生态系统筛选项（与 npm 并列）；产品名按用户规定译出，同 security 公告的生态系统选项
     'GitHub Actions': 'GitHub 動作'
   },
+  inline: [
+    // 检测工具名由 strong 包装，日期与许可证同处尾部文本节点。
+    [
+      new RegExp(`^\\{\\} · \\{\\} · Detected by \\{\\} on (${DATE_SOURCE})(?: · (.+))?$`),
+      (_, date, license) => `{} · {} · 由 {} ${joinCjk('偵測於', translateTime(date))}${license ? ` · ${license}` : ''}`
+    ],
+    // 状态前可能带 SVG 图标；只调整文字，保留提交链接与时间元素
+    ['{} Dependency file check in progress for commit {}…', '{} 正在檢查提交 {} 的相依性檔案…'],
+    ['Dependency file check in progress for commit {}…', '正在檢查提交 {} 的相依性檔案…']
+  ],
   regexp: [
+    [new RegExp(`^Detected by dependabot on (${DATE_SOURCE})$`), (_, date) => joinCjk('由 Dependabot 偵測於', translateTime(date))],
+    [/^Dependency file checks? (?:has|have) ([\d,]+) errors?\.$/, '相依性檔案檢查發現 $1 個錯誤。'],
+    [/^([\d,]+) errors?$/, '$1 個錯誤'],
+    [
+      /^([\d,]+) (critical|high|moderate|low)(?: · ([\d,]+) total)?$/,
+      (_, count, severity, total) => `${count} 個${ALERT_SEVERITY[severity]}警示${total ? ` · 共 ${total} 個` : ''}`
+    ],
     // 依赖条目元信息：· Detected automatically on Oct 18, 2026 · MIT
     [
       new RegExp(`^· Detected automatically on (${DATE_SOURCE})(?: · (.+))?$`),

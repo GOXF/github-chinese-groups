@@ -3,7 +3,7 @@ import { nextTick } from 'vue'
 import { fakeBrowser } from 'wxt/testing/fake-browser'
 import { clearToasts } from '../../../src/components/toast'
 import { EXPORT_FILE_NAME } from '../../../src/shared/custom-entries'
-import { REPOSITORY_URL } from '../../../src/shared/extension'
+import { FEEDBACK_URL, REPOSITORY_URL } from '../../../src/shared/extension'
 import { customEntriesItem, getCustomEntries, getSettings, settingsItem, updateSettings } from '../../../src/shared/settings'
 import '../../../src/entrypoints/options/options.css'
 import { deleteSelected, mockVersion, seedChineseUi, settle, ZH_SETTINGS } from './helpers'
@@ -127,7 +127,7 @@ describe.skipIf(!App)('设置页组件', () => {
   })
 
   describe('布局', () => {
-    it('先是汉化设置（汉化开关、汉化付款表单开关、排除路径；自定义词库、内置词库两个标签）、加速设置、净化设置、增强设置（自动加载、下载次数、新标签页打开、更新时间着色、时间格式五个标签）、企业版设置、分组六个标签页，再是关于；常规开关、语言下拉、快捷键都不在这里', async () => {
+    it('先是汉化设置（汉化开关、汉化付款表单开关、排除路径；自定义词库、内置词库两个标签）、加速设置、净化设置、增强设置（自动加载、下载次数、新标签页打开、更新时间着色、时间格式、中英对照六个标签）、企业版设置、分组六个标签页，再是关于；常规开关、语言下拉、快捷键都不在这里', async () => {
       const wrapper = await render()
       expect(wrapper.get('h1').text()).toBe('GitHub 中文化 + 仓库分组')
       expect(wrapper.get('[role="tablist"]').attributes('aria-label')).toBe('设置')
@@ -141,10 +141,13 @@ describe.skipIf(!App)('设置页组件', () => {
         '创建令牌',
         '隐私',
         '范围',
+        '范围',
         '时段范围',
         '文字颜色',
         '背景颜色',
         '时间格式',
+        '对照样式',
+        '范围',
         '存储位置',
         '更新',
         '关于'
@@ -155,8 +158,8 @@ describe.skipIf(!App)('设置页组件', () => {
           .get('[role="tablist"][aria-label="增强设置"]')
           .findAll('[role="tab"]')
           .map(item => item.text())
-      ).toEqual(['自动加载', '下载次数', '新标签页打开', '更新时间着色', '时间格式'])
-      for (const title of ['自动加载', '下载次数', '新标签页打开', '更新时间着色', '时间格式']) {
+      ).toEqual(['自动加载', '下载次数', '新标签页打开', '更新时间着色', '时间格式', '中英对照'])
+      for (const title of ['自动加载', '下载次数', '新标签页打开', '更新时间着色', '时间格式', '中英对照']) {
         expect(
           section(wrapper, title).element.closest('.options-main > .ui-tabs > [role="tabpanel"]')?.getAttribute('aria-labelledby')
         ).toBe(tab(wrapper, '增强设置').attributes('id'))
@@ -171,7 +174,7 @@ describe.skipIf(!App)('设置页组件', () => {
       expect(section(wrapper, '关于').element.closest('[role="tabpanel"]')).toBeNull()
       const main = wrapper.get('main').element
       expect(main.firstElementChild?.contains(wrapper.get('[role="tablist"]').element)).toBe(true)
-      // 开关只有汉化、汉化付款表单、加速的三个与各分类的自动隐藏、净化搜索，以及自动加载、下载次数、新标签页打开及其范围、更新时间着色及其背景色、自动检查更新（图片预览、下载文件夹只在弹出页）
+      // 开关只有汉化、汉化付款表单、加速的三个与各分类的自动隐藏、净化搜索，以及自动加载、下载次数、新标签页打开与中英对照及其范围、更新时间着色及其范围与背景色、自动检查更新（图片预览、下载文件夹只在弹出页）
       expect(wrapper.findAll('.ui-switch-label').map(item => item.text())).toEqual([
         '汉化',
         '汉化付款表单',
@@ -205,17 +208,29 @@ describe.skipIf(!App)('设置页组件', () => {
         '个人与组织主页',
         '探索',
         '更新时间着色',
+        '文件列表与最近提交',
+        '搜索结果',
         '启用',
+        '中英对照',
+        '存储库（代码、操作、发行版等）',
+        '议题',
+        '拉取请求',
+        '安全',
+        '个人、存储库与组织设置',
+        '个人与组织主页',
+        '搜索结果',
+        '其他页面',
         '存储库分组',
         '在组织的存储库页启用',
         '在他人主页的存储库页启用',
         '自动检查更新'
       ])
-      // 下拉只有时间格式、内置词库的翻译语言、加速设置的替换原链接与检查频率、分组的存储方式；没有界面语言下拉
+      // 下拉只有时间格式、中英对照样式、内置词库的翻译语言、加速设置的替换原链接与检查频率、分组的存储方式；没有界面语言下拉
       expect(wrapper.findAll('[role="combobox"]').map(item => item.attributes('data-test'))).toEqual([
         'dictionary-language',
         'replace-category',
         'time-format',
+        'bilingual-style',
         'groups-backend',
         'update-interval'
       ])
@@ -289,6 +304,36 @@ describe.skipIf(!App)('设置页组件', () => {
       expect(link.text()).toBe(REPOSITORY_URL.replace('https://', ''))
     })
 
+    it('顶部反馈按钮右侧的打赏作者按钮打开含收款码的弹窗', async () => {
+      const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
+      const wrapper = await render()
+      const feedback = wrapper.get('[data-test="feedback"]')
+      const donateButton = wrapper.get('[data-test="donate-author"]')
+      expect(feedback.attributes('href')).toBe(FEEDBACK_URL)
+      expect(feedback.element.nextElementSibling).toBe(donateButton.element)
+      expect(donateButton.text()).toBe('打赏作者')
+
+      const dialog = wrapper.get('[data-test="donate-dialog"]')
+      expect((dialog.element as HTMLDialogElement).open).toBe(false)
+      expect(getComputedStyle(dialog.element).display).toBe('none')
+      await donateButton.trigger('click')
+      await settle()
+      expect(showModal).toHaveBeenCalledOnce()
+      expect((dialog.element as HTMLDialogElement).open).toBe(true)
+      expect(dialog.get('h3').text()).toBe('打赏作者')
+      const images = dialog.findAll('[data-test="donate-image"]')
+      expect(images).toHaveLength(3)
+      expect(images.map(image => image.attributes('src'))).toEqual(
+        expect.arrayContaining(['qq.webp', 'alipay.webp', 'wx.webp'].map(name => expect.stringContaining(name)))
+      )
+      expect(images.map(image => image.attributes('alt'))).toEqual(['QQ 支付', '支付宝', '微信支付'])
+      expect(dialog.findAll('figcaption').map(caption => caption.text())).toEqual(['QQ 支付', '支付宝', '微信支付'])
+
+      await dialog.get('[data-test="donate-close"]').trigger('click')
+      await settle()
+      expect((dialog.element as HTMLDialogElement).open).toBe(false)
+    })
+
     it.each([
       [
         'en',
@@ -304,10 +349,13 @@ describe.skipIf(!App)('设置页组件', () => {
           'Create a token',
           'Privacy',
           'Scope',
+          'Scope',
           'Date ranges',
           'Text colors',
           'Background colors',
           'Time format',
+          'Display style',
+          'Scope',
           'Storage',
           'Updates',
           'About'
@@ -328,10 +376,13 @@ describe.skipIf(!App)('设置页组件', () => {
           '建立權杖',
           '隱私權',
           '範圍',
+          '範圍',
           '時段範圍',
           '文字顏色',
           '背景顏色',
           '時間格式',
+          '對照樣式',
+          '範圍',
           '儲存位置',
           '更新',
           '關於'

@@ -123,7 +123,7 @@ function parenName(name: string): string {
 /**
  * 安全日志（/settings/security-log）、赞助日志（/settings/sponsors-log）、预定提醒（/settings/reminders）。
  * 安全日志事件描述被链接拆开的整句与组织审核日志共用（org-settings/audit-events）；其余按片段收录，未被拆开的整句由正则匹配。
- * 事件代码（user.login 等）和原始字段保留英文。
+ * 事件代码（user.login 等）与用户数据保留原文；详情字段由共享区域词条白名单处理。
  * 术语：audit log → 稽核記錄，security log → 安全性記錄，sponsors log → 贊助記錄，
  * scheduled reminders → 排定的提醒，challenge（双重验证）→ 挑戰。
  */
@@ -269,6 +269,9 @@ export default {
     'Show more details': '顯示更多詳細資料',
     'Clear current search query': '清除目前的搜尋查詢',
     'Logged in': '已登入',
+    'Logged out': '已登出',
+    'GitHub System': 'GitHub 系統',
+    'Copilot SWE Agent': 'Copilot 軟體工程代理',
     integration: '整合',
     'integration:': '整合：',
     // Copilot 审查强度事件「… changed from <span>Adaptive</span> to …」的取值（组织设置由 org-settings/copilot 收录）
@@ -321,5 +324,9 @@ export default {
     [/^Updated profile picture for (.+)$/, '更新了 $1 的頭像'],
     // 事件地点：Hong Kong, , Hong Kong → 香港
     [new RegExp(`^(${PLACE_SOURCE}?), (${PLACE_SOURCE}?), (${PLACE_SOURCE})$`), eventLocation]
+  ],
+  ignore: [
+    // 阻止通用词典遍历原始数据；引擎单独处理字段名及明确的类型值。
+    '.entry-details-table'
   ]
 } satisfies PageDictionary

@@ -1,5 +1,43 @@
 import type { PageDictionary } from '../../../core/types'
-import { DATE_SOURCE, joinCjk, translateTime } from '../helpers'
+import { DATE_SOURCE, MONTH_SOURCE, joinCjk, translateTime } from '../helpers'
+import { WEEKDAY_DATE_SOURCE, translateTokenDate } from '../settings-developer/tokens'
+
+/** 账单图表的完整日期允许省略星期后的逗号；纯年份只在账单句型中转换。 */
+const BILLING_FULL_DATE_SOURCE = `(?:${WEEKDAY_DATE_SOURCE.replace(', ', ',? ')}|${MONTH_SOURCE} \\d{1,2} \\d{4}|${DATE_SOURCE})`
+const BILLING_DATE_SOURCE = `(?:${BILLING_FULL_DATE_SOURCE}|\\d{4})`
+
+function billingDate(date: string): string {
+  if (/^\d{4}$/.test(date)) return `${date}年`
+  return translateTokenDate(date.replace(/^([A-Za-z]+) (?=[A-Za-z])/, '$1, ').replace(/^([A-Za-z]+ \d{1,2}) (\d{4})$/, '$1, $2'))
+}
+
+/** 只接受已知产品、SKU 或明确的 owner/repo，避免把任意文字当作图表系列名。 */
+const USAGE_SERIES: Readonly<Record<string, string>> = {
+  Usage: '使用量',
+  Actions: '動作',
+  'Actions Linux': '動作 Linux',
+  'Actions Windows': '動作 Windows',
+  'Actions macOS': '動作 macOS',
+  'Actions storage': '動作儲存空間',
+  Codespaces: '程式碼空間',
+  'Codespaces compute': '程式碼空間的運算',
+  'Codespaces storage': '程式碼空間的儲存空間',
+  'Code Security AI Credits': '程式碼安全性 AI 點數',
+  'Advanced Security': '進階安全性',
+  'All other': '其他',
+  'Git LFS': 'Git LFS',
+  Packages: '套件',
+  Copilot: 'Copilot',
+  Models: '模型',
+  Spark: 'Spark',
+  Sandbox: '沙箱'
+}
+const USAGE_SERIES_SOURCE = `(?:${Object.keys(USAGE_SERIES).join('|')}|Actions (?:Linux|Windows|macOS) \\d+-core|Codespaces compute \\d+-core|[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+)`
+
+function usageSeriesName(series: string): string {
+  const core = /^(Actions (?:Linux|Windows|macOS)|Codespaces compute) (\d+)-core$/.exec(series)
+  return core ? `${lookup(USAGE_SERIES, core[1]!) ?? core[1]} ${core[2]} 核心` : (lookup(USAGE_SERIES, series) ?? series)
+}
 
 /** 日期范围：Oct 1 - Oct 31, 2026 */
 const DATE_RANGE_RE = new RegExp(`^(${DATE_SOURCE}) - (${DATE_SOURCE})$`)
@@ -129,7 +167,7 @@ function periodName(period: string): string {
   const preset = lookup(TIMEFRAMES, period)
   if (preset !== undefined) return preset
   const range = DATE_RANGE_RE.exec(period)
-  return range ? `${translateTime(range[1]!)} - ${translateTime(range[2]!)}` : translateTime(period)
+  return range ? `${billingDate(range[1]!)} - ${billingDate(range[2]!)}` : billingDate(period)
 }
 
 /** 排名：Top three → 前三名（two 作「兩」：前兩名；与 org-settings/billing.ts 一致） */
@@ -373,6 +411,7 @@ export default {
     'Coding Agent model': '程式開發代理模型',
     'Each GitHub AI credit costs $0.01.': 'GitHub AI 點數每點的費用為 $0.01。',
     'New Copilot AI Credits': '新的 Copilot AI 點數',
+    'Edit Copilot AI Credits': '編輯 Copilot AI 點數',
     'Overage spend': '超額支出',
 
     // 预算和警示
@@ -394,6 +433,7 @@ export default {
     'All AI Credit SKUs': '所有 AI 點數 SKU',
     'AI credits budget': 'AI 點數預算',
     'Set a budget for all SKUs that consume AI credits': '為所有耗用 AI 點數的 SKU 設定預算',
+    'A budget for all SKUs that consume AI credits.': '涵蓋所有耗用 AI 點數的 SKU 的預算。',
     'About GitHub Actions storage billing': '關於 GitHub 動作儲存空間計費',
     'Enable to use the this feature.': '啟用以使用此功能。',
     'Budgets let you set monthly usage limits for specific GitHub products or SKUs. If no budget is set, usage for that product is unlimited.':
@@ -431,6 +471,10 @@ export default {
     'Set a budget amount to track your spending on a monthly basis.': '設定預算金額以按月追蹤支出。',
     "Usage before budget creation isn't counted in the current billing cycle.": '建立預算前的使用量不會計入目前的帳單週期。',
     'Usage before budget creation isn’t counted in the current billing cycle.': '建立預算前的使用量不會計入目前的帳單週期。',
+    "Usage before budget creation isn't counted in the current billing cycle": '建立預算前的使用量不會計入目前的帳單週期',
+    'Usage before budget creation isn’t counted in the current billing cycle': '建立預算前的使用量不會計入目前的帳單週期',
+    'A budget for this product and scope already exists. Please edit the existing budget instead of creating another.':
+      '此產品和範圍的預算已存在。請編輯現有預算，不要另外建立。',
     'Budget amount': '預算金額',
     'Stop usage when budget limit is reached': '達到預算上限時停止使用',
     'Limit usage when budget limit is reached': '達到預算上限時限制使用',
@@ -449,6 +493,9 @@ export default {
     'Create budget': '建立預算',
     'Update budget': '更新預算',
     'Delete budget': '刪除預算',
+    'Once deleted, the budget will no longer exist and unlimited usage will be allowed.': '刪除後，該預算將不再存在，使用量將不受限制。',
+    'Budget deleted': '預算已刪除',
+    'Your budget has been updated': '你的預算已更新',
     'Please add a payment method to use budgets.': '請新增付款方式以使用預算。'
   },
   scoped: {
@@ -538,7 +585,7 @@ export default {
     [/^Discount for usage in public repositories \((\d+%) off\)$/, '公開儲存庫使用量折扣（減免 $1）'],
     [/^Based on (\d[\d,]*) additional premium requests? beyond your included usage\.$/, '依據超出所含使用量的 $1 個額外進階請求。'],
     // AI 點數计数不加量词：額外 1,500 AI 點數
-    [/^Based on (\d[\d,]*) additional AI credits? beyond your included usage\.$/, '依據超出所含使用量的額外 $1 AI 點數。'],
+    [/^Based on (\d[\d,]*(?:\.\d+)?) additional AI credits? beyond your included usage\.$/, '依據超出所含使用量的額外 $1 AI 點數。'],
     [
       /^Cost calculated based on additional (\d[\d,]*) premium requests? for Copilot and Spark\.$/,
       '費用依 Copilot 和 Spark 的 $1 個額外進階請求計算。'
@@ -583,10 +630,21 @@ export default {
     ],
     [new RegExp(`^(${DATE_SOURCE}) \\(All times in UTC\\)$`), (_, date: string) => `${translateTime(date)}（所有時間皆為 UTC）`],
     [
-      new RegExp(`^Usage for (${DATE_SOURCE})(?: - (${DATE_SOURCE}))?(\\.?)$`),
-      (_, start: string, end: string | undefined, dot: string) =>
-        `${joinCjk(periodName(end ? `${start} - ${end}` : start), '的使用量')}${dot ? '。' : ''}`
+      new RegExp(`^Usage for (${BILLING_DATE_SOURCE})(?: - (${BILLING_DATE_SOURCE}))?( \\(All times in UTC\\))?(\\.?)$`),
+      (_, start: string, end: string | undefined, utc: string | undefined, dot: string) =>
+        `${joinCjk(end ? `${billingDate(start)} - ${billingDate(end)}` : billingDate(start), '的使用量')}${utc ? '（所有時間皆為 UTC）' : ''}${dot ? '。' : ''}`
     ],
+    // Highcharts tooltip 的表头和点的 aria-label：产品/SKU/仓库前缀与日期在同一文本中。
+    [
+      new RegExp(`^(${USAGE_SERIES_SOURCE}) (${BILLING_DATE_SOURCE}), Gross: ${MONEY} Billed: ${MONEY} Discount: ${MONEY}\\.$`),
+      (_, series: string, date: string, gross: string, billed: string, discount: string) =>
+        `${usageSeriesName(series)} ${billingDate(date)}，總額：${gross} 已計費：${billed} 折扣：${discount}。`
+    ],
+    [
+      new RegExp(`^(${USAGE_SERIES_SOURCE}) (${BILLING_DATE_SOURCE})$`),
+      (_, series: string, date: string) => `${usageSeriesName(series)} ${billingDate(date)}`
+    ],
+    [new RegExp(`^(${BILLING_FULL_DATE_SOURCE})$`), (_, date: string) => billingDate(date)],
     // 使用量明细标题后接授权说明时
     [
       new RegExp(
@@ -618,6 +676,12 @@ export default {
         `${joinAll(`圖表有 ${count} 條顯示`, lookup(AXIS_NAMES, name) ?? name, '的')} ${axis} 軸。資料範圍為 ${from} 至 ${to}。`
     ],
     // 预算
+    [
+      new RegExp(`^Are you sure you want to delete the (.+?) budget for (?:(` + Object.keys(BUDGET_SCOPES).join('|') + `) )?(.+)\\?$`),
+      (_, budget: string, scope: string | undefined, name: string) =>
+        joinAll('確定要刪除', scope ? (BUDGET_SCOPES[scope] ?? scope) : '', name, '的', lookup(BUDGET_NAMES, budget) ?? budget, '預算嗎？')
+    ],
+    [/^Showing (\d+) of (\d+) repositories$/, '顯示 $2 個儲存庫中的 $1 個'],
     [/^(\d+) budgets?$/, '$1 個預算'],
     [new RegExp(`^${MONEY} spent$`), '已支出 $1'],
     [new RegExp(`^/ ${MONEY} spent$`), '/ 已支出 $1'],

@@ -2,14 +2,13 @@ import type { PageDictionary, RegExpRule } from '../../core/types'
 
 /** GitHub 登录名（机器人带 [bot] 后缀） */
 const LOGIN = '[A-Za-z0-9][A-Za-z0-9-]*(?:\\[bot\\])?'
-/** 逗号分隔的登录名列表：a, b, c */
-const LOGIN_LIST = `${LOGIN}(?:, ${LOGIN})*`
 /** 存储库全名：owner/repo */
 const REPO = '[\\w.-]+\\/[\\w.-]+'
 
 /** a, b, c → a、b、c */
-function joinLogins(list: string): string {
-  return list.split(', ').join('、')
+function joinLogins(list: string): string | undefined {
+  const names = list.split(', ')
+  return names.every(name => /^[A-Za-z0-9][A-Za-z0-9-]*(?:\[bot\])?$/.test(name)) ? names.join('、') : undefined
 }
 
 /** 发布表单提交失败的原因：There was an error creating your Release: tag name can't be blank, … */
@@ -47,10 +46,19 @@ const regexp: readonly RegExpRule[] = [
   // 贡献者：a and b / a, b, and 8 other contributors / a, b, and c
   [new RegExp(`^(${LOGIN}) and (${LOGIN})$`), '$1 和 $2'],
   [
-    new RegExp(`^(${LOGIN_LIST}), and (\\d+) other contributors?$`),
-    (_, list: string, count: string) => `${joinLogins(list)} 和另外 ${count} 个贡献者`
+    /^(.+), and (\d+) other contributors?$/,
+    (_, list: string, count: string) => {
+      const names = joinLogins(list)
+      return names === undefined ? undefined : `${names} 和另外 ${count} 个贡献者`
+    }
   ],
-  [new RegExp(`^(${LOGIN_LIST}), and (${LOGIN})$`), (_, list: string, last: string) => `${joinLogins(list)} 和 ${last}`],
+  [
+    /^(.+), and ([A-Za-z0-9][A-Za-z0-9-]*(?:\[bot\])?)$/,
+    (_, list: string, last: string) => {
+      const names = joinLogins(list)
+      return names === undefined ? undefined : `${names} 和 ${last}`
+    }
+  ],
   // 标签页：切换提交消息按钮的提示
   [/^Toggle (.+?)['’]s commit message$/, '切换 $1 的提交消息'],
   // 编辑 / 删除按钮的无障碍名称

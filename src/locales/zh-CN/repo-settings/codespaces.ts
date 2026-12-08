@@ -1,5 +1,14 @@
 import type { PageDictionary } from '../../../core/types'
 
+const REGIONS: Readonly<Record<string, string>> = {
+  'US East': '美国东部',
+  'Southeast Asia': '东南亚',
+  'Europe West': '欧洲西部',
+  'US West': '美国西部',
+  Australia: '澳大利亚'
+}
+const REGION_SOURCE = Object.keys(REGIONS).join('|')
+
 /**
  * 存储库设置 · 代码空间：预生成配置列表、新建 / 编辑预生成配置（触发器、区域可用性、模板历史记录、
  * 失败通知、高级选项）。
@@ -8,7 +17,11 @@ export default {
   static: {
     // 列表
     'Prebuild configuration created': '预生成配置已创建',
+    'Prebuild configuration updated': '预生成配置已更新',
+    'Prebuild workflow run triggered': '已触发预生成工作流运行',
     'Prebuild configuration deleted': '预生成配置已删除',
+    "There was a problem saving your prebuild configuration: Branch can't be blank": '保存预生成配置时出错：分支不能为空',
+    'There was a problem saving your prebuild configuration:': '保存预生成配置时出错：',
     'Prebuild configuration': '预生成配置',
     'Set up prebuild': '设置预生成',
     'There are no prebuilds configured for this repository': '此存储库尚未配置预生成',
@@ -24,6 +37,7 @@ export default {
       '确定要删除此预生成配置吗？正在运行的工作流可能会失败，与此配置关联的模板也将被删除。',
 
     // 新建 / 编辑
+    'Codespaces New Prebuild Configuration': '新建代码空间预生成配置',
     '/ New prebuild configuration': '/ 新建预生成配置',
     '/ Edit configuration': '/ 编辑配置',
     'Prebuilds consume storage space that will incur a billable charge. Learn more about': '预生成会占用存储空间并产生费用。了解',
@@ -37,13 +51,18 @@ export default {
     'Prebuild triggers': '预生成触发器',
     'You can specify how often to prebuild your codespace based on changes to your repository or a schedule to manage Actions usage.':
       '你可以根据存储库更改或计划指定预生成代码空间的频率，以管理操作使用量。',
+    'Choose when prebuilds run based on changes to your repository or a schedule to manage Actions usage.':
+      '根据存储库更改或计划选择运行预生成的时间，以管理操作使用量。',
     'Learn about prebuild triggers': '了解预生成触发器',
     'Every push': '每次推送',
     'Your codespace will prebuild on every push to this branch': '每次推送到此分支时预生成代码空间',
+    'A prebuild will run on every push to this branch': '每次推送到此分支时运行预生成',
     'Configuration change': '配置更改',
     'Your codespace will prebuild when a change is detected on the devcontainer.json and associated configuration files':
       '检测到 devcontainer.json 及相关配置文件有更改时预生成代码空间',
+    'A prebuild will run when a change is detected in the prebuild configuration': '检测到预生成配置有更改时运行预生成',
     'Your codespace will prebuild on a schedule': '按计划预生成代码空间',
+    'Prebuilds will run on a schedule': '按计划运行预生成',
     'Every day': '每天',
     'Region availability': '区域可用性',
     'Reduce prebuild availability to only specific regions': '仅在特定区域提供预生成',
@@ -78,6 +97,10 @@ export default {
     'Hide advanced options': '隐藏高级选项'
   },
   scoped: {
+    'Available in': '可用区域',
+    Cancelled: '已取消',
+    'Queued...': '已排队...',
+    'Queued…': '已排队…',
     Scheduled: '按计划',
     Days: '日期',
     Weekdays: '工作日',
@@ -91,10 +114,21 @@ export default {
     Saturday: '星期六',
     versions: '个版本',
     'Find a branch': '查找分支',
-    'Select branch': '选择分支'
+    'Select branch': '选择分支',
+    "Branch can't be blank": '分支不能为空'
   },
   regexp: [
     // 模板历史记录：保留的版本数
-    [/^(\d+) versions?$/, '$1 个版本']
+    [/^(\d+) versions?$/, '$1 个版本'],
+    [/^(\d+) regions?$/, '$1 个区域'],
+    // 区域汇总作为单一文本节点显示；只翻译已知区域名称，保留分隔符与顺序。
+    [
+      new RegExp(`^(?:${REGION_SOURCE})(?: • (?:${REGION_SOURCE}))+$`),
+      text =>
+        text
+          .split(' • ')
+          .map(region => REGIONS[region] ?? region)
+          .join(' • ')
+    ]
   ]
 } satisfies PageDictionary

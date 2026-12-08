@@ -42,6 +42,7 @@ export default {
     'Open Deployment environments': '打开部署环境',
     'Environment management': '环境管理',
     'Filter environments': '筛选环境',
+    'No matching loaded environments': '已加载的环境中没有匹配项',
     'Filter environments...': '筛选环境...',
     'Filter environments…': '筛选环境…',
     'Manage environments': '管理环境',

@@ -16,10 +16,14 @@ const TWO_FACTOR_VERB: Readonly<Record<string, string>> = { removed: '移除了'
 /** Dependabot 规则事件中的规则名称（未收录的照原文） */
 const DEPENDABOT_RULE: Readonly<Record<string, string>> = { 'Dismiss package malware alerts': '解除套件惡意軟體警示' }
 
+/** 事件摘要中的动作，不作为可误中用户名或时间片段的短词条收录。 */
+const CODESPACE_ACTION: Readonly<Record<string, string>> = { Created: '建立了', Started: '啟動了', Stopped: '停止了', Deleted: '刪除了' }
+const BUDGET_ACTION: Readonly<Record<string, string>> = { created: '建立了', updated: '更新了', deleted: '刪除了' }
+
 /**
  * 审核日志事件说明：组织审核日志（/organizations/<组织>/settings/audit-log）与个人安全日志（/settings/security-log）共用。
  * 事件说明被用户、存储库、组织等链接或 span 拆开，按行内句收录（槽位顺序不能调换）；槽位里的取值见 scoped。
- * 预算事件的动作「updated」与全站时间片段不同，只在组织审核日志收录（见 archive.ts）。
+ * 预算与超额策略按真实事件摘要整句翻译，避免动作和布尔值影响其他页面或原始日志字段。
  */
 export default {
   static: {
@@ -40,7 +44,112 @@ export default {
     yourself: '你自己',
     admin: '管理員'
   },
+  contextual: [
+    // 仅由详情表白名单处理器读取；字段值不能进入通用词典遍历。
+    [
+      '.entry-details-table th',
+      {
+        '@timestamp': '時間戳',
+        _document_id: '文件 ID',
+        action: '操作',
+        actor: '參與者',
+        actor_id: '參與者 ID',
+        created_at: '建立時間',
+        devcontainer_path: '開發容器路徑',
+        machine_type: '電腦類型',
+        name: '名稱',
+        operation_type: '操作類型',
+        org: '組織',
+        owner: '擁有者',
+        public_repo: '公開儲存庫',
+        pull_request_id: '提取要求 ID',
+        repo: '儲存庫',
+        repo_id: '儲存庫 ID',
+        request_access_security_header: '要求存取安全性標頭',
+        request_id: '要求 ID',
+        user: '使用者',
+        user_agent: '使用者代理程式',
+        user_id: '使用者 ID',
+        requested_permissions: '要求的權限',
+        revoked_permissions: '撤銷的權限',
+        token_scopes: '權杖範圍',
+        uuid: '唯一識別碼',
+        status: '狀態',
+        target_amount: '目標金額',
+        target_type: '目標類型',
+        alert_enabled: '警示已啟用',
+        budget_limit_type: '預算限制類型',
+        old_expires_at: '原到期時間',
+        org_id: '組織 ID',
+        customer_id: '客戶 ID',
+        expires_at: '到期時間',
+        pricing_target_id: '計費目標 ID',
+        pricing_target_type: '計費目標類型',
+        origin_repository: '來源儲存庫',
+        hashed_token: '權杖雜湊值',
+        integration: '整合',
+        token_id: '權杖 ID',
+        target_id: '目標 ID',
+        oauth_application_name: 'OAuth 應用程式名稱'
+      }
+    ],
+    [
+      '.entry-details-table td',
+      {
+        access: '存取',
+        authentication: '驗證',
+        create: '建立',
+        modify: '修改',
+        remove: '移除',
+        restore: '還原',
+        transfer: '移轉',
+        true: '是',
+        false: '否',
+        nil: '無',
+        success: '成功',
+        Repo: '儲存庫',
+        CustomerResource: '客戶資源',
+        PreventFurtherUsage: '阻止繼續使用',
+        ProductPricing: '產品計費',
+        BundlePricing: '組合計費',
+        // 由计算机规格的数字槽位填充，普通文本不按这些片段拆译。
+        '{} cores, {} GB RAM, {} GB storage': '{} 核心、{} GB 記憶體、{} GB 儲存空間'
+      }
+    ]
+  ],
+  mergeText: ['.audit-log-details-cont > .actor-and-action + div'],
+  regexp: [
+    // 无链接的事件整句；预算与超额策略通过 mergeText 合并 strong / span 后匹配。
+    [
+      /^(Created|Started|Stopped|Deleted) codespace for ([\w.-]+\/[\w.-]+)$/,
+      (_: string, action: string, repository: string) => `${CODESPACE_ACTION[action] ?? action}以下儲存庫的程式碼空間 ${repository}`
+    ],
+    [/^Auth token refreshed and used in codespace on ([\w.-]+\/[\w.-]+)$/, '已重新整理驗證權杖並用於以下儲存庫的程式碼空間 $1'],
+    [/^Deleted GitHub Pages site in ([\w.-]+\/[\w.-]+)$/, '刪除了以下儲存庫的 GitHub 頁面網站 $1'],
+    [
+      /^authorized permissions for codespaces for(?: (.*?))? :: requested = (\{.*\}) :: revoked = (\{.*\})$/,
+      (_: string, target: string, requested: string, revoked: string) =>
+        `為${target ? ` ${target} ` : ''}程式碼空間授予了權限 :: 請求 = ${requested} :: 撤銷 = ${revoked}`
+    ],
+    [
+      /^Budget was (created|updated|deleted) (?:with a limit of|to a new limit of) (\d[\d,]*(?:\.\d+)?) \(([^()]*)\)\.(?: Budget alerts (?:are|were) (enabled|disabled)\.)?$/,
+      (_: string, action: string, limit: string, policy: string, alerts: string) =>
+        `${BUDGET_ACTION[action] ?? action}預算，限額為 ${limit}${policy ? `（${policy === 'PreventFurtherUsage' ? '阻止繼續使用' : policy}）` : ''}。${alerts ? `預算警示${alerts === 'enabled' ? '已啟用' : '已停用'}。` : ''}`
+    ],
+    [
+      /^Overage policy was (true|false) for policy type (.+?) and name (.+?)\.$/,
+      (_: string, enabled: string, type: string, name: string) =>
+        `超額用量政策已設為${enabled === 'true' ? '開啟' : '關閉'}，政策類型為${type === 'product' ? '產品' : type}，名稱為${name === 'sandbox' ? '沙箱' : name}。`
+    ]
+  ],
   inline: [
+    // 代码空间与页面站点：末尾链接后不一定有文本节点，译文全部放在链接前。
+    ['Created codespace for {}', '建立了以下儲存庫的程式碼空間 {}'],
+    ['Started codespace for {}', '啟動了以下儲存庫的程式碼空間 {}'],
+    ['Stopped codespace for {}', '停止了以下儲存庫的程式碼空間 {}'],
+    ['Deleted codespace for {}', '刪除了以下儲存庫的程式碼空間 {}'],
+    ['Auth token refreshed and used in codespace on {}', '已重新整理驗證權杖並用於以下儲存庫的程式碼空間 {}'],
+    ['Deleted GitHub Pages site in {}', '刪除了以下儲存庫的 GitHub 頁面網站 {}'],
     // 存储库、依赖项更新、源 IP 显示
     ['Renamed the repository {} to {}', '將儲存庫 {} 重新命名為 {}'],
     ['Created the repository {}', '建立了儲存庫 {}'],

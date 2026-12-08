@@ -1,4 +1,18 @@
 import type { PageDictionary } from '../../../core/types'
+import { formatDate } from '../helpers'
+
+/** 社区图的数字月日只在横轴区域匹配；省略「日」以免末尾刻度超出 SVG 裁切边界。 */
+const MONTH_DAYS = Object.fromEntries(
+  [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].flatMap((days, index) =>
+    Array.from({ length: days }, (_, dayIndex) => {
+      const month = index + 1
+      const day = dayIndex + 1
+      return [String(month), String(month).padStart(2, '0')].flatMap(m =>
+        [String(day), String(day).padStart(2, '0')].map(d => [`${m}/${d}`, formatDate(undefined, month, day).replace(/日$/, '')])
+      )
+    }).flat()
+  )
+)
 
 /** 社区标准（/community）、社区洞察图（/graphs/community）、洞察功能升级提示 */
 export default {
@@ -60,6 +74,13 @@ export default {
     'Count of unique new users to Discussions who have reacted, upvoted, marked an answer, commented, or posted in the selected period.':
       '所选时间段内首次在讨论中做出反应、投票、标记答案、评论或发帖的独立用户数。'
   },
+  contextual: [
+    [
+      'svg.highcharts-root .highcharts-legend-item, svg.highcharts-root .highcharts-tooltip, #community-insights-contributions svg.viz .legend-text',
+      { discussions: '讨论', issues: '议题', 'pull requests': '拉取请求' }
+    ],
+    ['#community-insights-contributions svg.viz .tick-labels-x, #discussion-page-views svg.viz .tick-labels-x', MONTH_DAYS]
+  ],
   scoped: {
     'Code of conduct': '行为准则',
     README: '自述文件',
@@ -73,5 +94,11 @@ export default {
     Timeline: '时间线',
     'logged in': '已登录',
     anonymous: '匿名'
-  }
+  },
+  regexp: [
+    [/^([\d,]+) issues? created$/, '已创建 $1 个议题'],
+    [/^([\d,]+) pull requests? created$/, '已创建 $1 个拉取请求'],
+    [/^([\d,]+) anonymous visits$/, '$1 次匿名访问'],
+    [/^([\d,]+) logged in visits$/, '$1 次已登录访问']
+  ]
 } satisfies PageDictionary

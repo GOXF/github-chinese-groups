@@ -95,8 +95,10 @@ export default {
     'Advanced Security is only available for Organizations': '進階安全性僅適用於組織',
     'Code scanning for private repositories is part of GitHub Advanced Security': '私人儲存庫的程式碼掃描屬於 GitHub 進階安全性',
     'Code scanning configuration error': '程式碼掃描設定錯誤',
+    'Code scanning: one or more analysis tools are reporting problems': '程式碼掃描：一或多個分析工具回報了問題',
     // CodeQL is reporting errors. Check the <status page> for help.
     'CodeQL is reporting errors. Check the': 'CodeQL 回報了錯誤。查看',
+    'CodeQL is reporting warnings. Check the': 'CodeQL 回報了警告。查看',
     'Checking code scanning status...': '正在檢查程式碼掃描狀態...',
     'Checking code scanning status…': '正在檢查程式碼掃描狀態…',
     'Code scanning is not enabled': '未啟用程式碼掃描',

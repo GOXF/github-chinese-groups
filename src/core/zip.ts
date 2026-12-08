@@ -5,7 +5,7 @@
  */
 
 export interface ZipEntry {
-  /** 压缩包内的路径，用 / 分隔 */
+  /** 压缩包内的相对路径，用 / 分隔；不能包含路径穿越、Windows 特殊路径或与其他条目冲突。 */
   readonly name: string
   readonly data: Uint8Array
 }
@@ -20,6 +20,45 @@ export interface ZipOptions {
 /** ZIP 的上限：文件数（16 位）与偏移、大小（32 位） */
 export const MAX_ZIP_ENTRIES = 0xffff
 const MAX_UINT32 = 0xffffffff
+const UNSAFE_PATH_CHARACTER_RE = /[\\:*?"<>|\p{Cc}]/u
+const WINDOWS_DEVICE_NAME_RE = /^(?:con|prn|aux|nul|conin\$|conout\$|com[1-9¹²³]|lpt[1-9¹²³])$/i
+
+/**
+ * ZIP 可被其他平台的解压器读取：只接受明确的相对文件路径，不静默改名或规整 ..。
+ * Windows 把反斜线视为分隔符、冒号视为驱动器/数据流，并会规整尾部点和空格；这些名称均拒绝。
+ * 同时拒绝设备名、大小写/Unicode 规范形式碰撞和文件-目录冲突，避免解压时覆盖其他条目。
+ */
+export function validateZipEntryNames(names: readonly string[]): void {
+  const files = new Set<string>()
+  const directories = new Set<string>()
+  const encoder = new TextEncoder()
+  for (const name of names) {
+    const parts = name.split('/')
+    if (
+      UNSAFE_PATH_CHARACTER_RE.test(name) ||
+      parts.some(
+        part =>
+          part === '' || part === '.' || part === '..' || /[. ]$/.test(part) || WINDOWS_DEVICE_NAME_RE.test(part.split('.')[0]!.trimEnd())
+      )
+    )
+      throw new Error(`ZIP 条目路径不安全：${JSON.stringify(name)}`)
+    // TextEncoder 会把孤立的 UTF-16 代理项替换成 U+FFFD，不能让不同名称静默写成同一文件。
+    for (const character of name) {
+      const code = character.charCodeAt(0)
+      if (character.length === 1 && code >= 0xd800 && code <= 0xdfff) throw new Error(`ZIP 条目路径不安全：${JSON.stringify(name)}`)
+    }
+    if (encoder.encode(name).length > MAX_ZIP_ENTRIES) throw new Error('ZIP 条目路径过长')
+    const normalized = parts.map(part => part.normalize('NFC').toUpperCase())
+    let path = ''
+    for (let index = 0; index < normalized.length; index += 1) {
+      path += (path ? '/' : '') + normalized[index]
+      const file = index === normalized.length - 1
+      if (files.has(path) || (file && directories.has(path))) throw new Error(`ZIP 条目路径冲突：${JSON.stringify(name)}`)
+      if (file) files.add(path)
+      else directories.add(path)
+    }
+  }
+}
 
 const STORE = 0
 const DEFLATE = 8
@@ -120,16 +159,18 @@ function endRecord(count: number, size: number, offset: number): Uint8Array {
   return bytes
 }
 
-/** 打包成 ZIP；超出上限（文件数、4 GB）时拒绝 */
+/** 打包成 ZIP；不安全/冲突路径、超出上限（文件数、4 GB）时拒绝。所有路径先校验，再压缩任何文件。 */
 export async function createZip(entries: readonly ZipEntry[], options: ZipOptions = {}): Promise<Blob> {
   if (entries.length > MAX_ZIP_ENTRIES) throw new Error('文件数超出 ZIP 上限')
+  const source = entries.map(({ name, data }) => ({ name, data }))
+  validateZipEntryNames(source.map(entry => entry.name))
   const stamp = dosDateTime(options.date ?? new Date())
   const compress = options.compress ?? deflateRaw
   const encoder = new TextEncoder()
   const parts: Uint8Array[] = []
   const packed: Packed[] = []
   let offset = 0
-  for (const entry of entries) {
+  for (const entry of source) {
     const deflated = entry.data.length > 0 ? await compress(entry.data) : undefined
     const useDeflate = deflated !== undefined && deflated.length < entry.data.length
     const item: Packed = {

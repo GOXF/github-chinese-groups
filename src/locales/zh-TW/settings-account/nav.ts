@@ -21,7 +21,6 @@ export default {
     'Note: Billing for any selected organization will be delegated to the enterprise account.': '注意：所選組織的計費將委派給企業帳號。',
     'Learn about changes to your billing during trial': '瞭解試用期間的計費變化',
     'For Copilot access, please': '如需 Copilot 存取權，請',
-    'Verifying...': '驗證中...',
     // 页头
     'Your personal account': '你的個人帳號',
     'Go to your personal profile': '前往你的個人檔案',

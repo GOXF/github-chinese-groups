@@ -8,6 +8,7 @@ import type { PageDictionary } from '../../../core/types'
  */
 export default {
   static: {
+    'Create a collection': '建立精選集',
     // 子导航与标签页标题
     'Explore navigation': '探索導覽',
     'Explore GitHub': '探索 GitHub',

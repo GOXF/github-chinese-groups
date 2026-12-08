@@ -94,6 +94,13 @@ function composerRule(rule: RegExpRule): RegExpRule {
  */
 export default {
   static: {
+    // 任务列表、筛选器与升级提示
+    'No active sessions': '没有活动会话',
+    'Search authors...': '搜索作者...',
+    'Exclude author': '排除作者',
+    'Do more with Copilot': '用 Copilot 完成更多工作',
+    'Make Copilot a full development partner in your GitHub workflow. Upgrade to unlock more powerful tools, skills, and MCP on the web and on mobile, plus more credits to use wherever you work.':
+      '让 Copilot 成为 GitHub 工作流中的全能开发伙伴。升级以解锁网页端和移动端更强大的工具、技能和 MCP，并获得更多额度，随时随地开展工作。',
     // 会话类型与客户端
     'Cloud agents': '云端智能体',
     'Cloud session': '云端会话',
@@ -114,6 +121,10 @@ export default {
     'Local machine': '本地计算机',
     'New chat session': '新建聊天会话',
     'New remote session': '新建远程会话',
+    'Control your CLI sessions from the web via copilot --remote.': '通过 copilot --remote 从网页控制 CLI 会话。',
+    'You have not created any sessions yet. Click': '你尚未创建任何会话。点击',
+    'to learn more about --remote or': '了解 --remote 或点击',
+    'to start a free trial of Copilot cloud agent.': '开始免费试用 Copilot 云端智能体。',
     'Runs on GitHub-managed compute.': '在 GitHub 托管的计算资源上运行。',
     'Runs on a user-managed device — Copilot CLI or an IDE-embedded client (VS Code / JetBrains).':
       '在用户管理的设备上运行——Copilot CLI 或 IDE 内嵌客户端 (VS Code / JetBrains)。',
@@ -125,6 +136,16 @@ export default {
     'Explain this repository and help me understand the codebase': '解释此存储库并帮我理解代码库',
     'Analyze test coverage and add missing tests': '分析测试覆盖率并补充缺失的测试',
     'Create a detailed implementation plan for a feature': '为某个功能制定详细的实现计划',
+    // Cloud agent 任务页的自动计划步骤
+    'Inspect current checkout and recent commits': '检查当前检出内容和最近的提交',
+    'Verify commit-message workflow implementation': '验证提交消息工作流实现',
+    'Report Agent Merge outcome': '报告智能体合并结果',
+    'Confirm published merge commit and clean worktree': '确认已发布的合并提交和干净的工作树',
+    'Finalize merge commit with resolved checksums': '使用已解决的校验和完成合并提交',
+    'Review merged changes before committing': '提交前审查已合并的更改',
+    'Run pipeline configuration tests': '运行流水线配置测试',
+    'Verify conflict resolution and merge state': '验证冲突解决情况和合并状态',
+    'Compare dependency versions on both merge sides': '比较合并两侧的依赖版本',
     'Coding task prompt': '编程任务提示',
     'What would you like to do next?': '接下来想做什么？',
     'Setting up your cloud session…': '正在设置云端会话…',
@@ -150,6 +171,27 @@ export default {
     'Task cannot start in Sandbox': '任务无法在沙盒中启动',
     'Go back and try again from the previous page.': '返回上一页后重试。',
     'Go back to Automations': '返回自动化页面',
+    // 存储库自动化列表与运行记录
+    'Collapse Automations': '折叠自动化',
+    'Set up automations that run on a schedule or in response to events like new issues or updated pull requests.':
+      '设置按计划运行或响应新建议题、拉取请求更新等事件的自动化。',
+    'Learn more about automations': '了解自动化',
+    'Create automation': '创建自动化',
+    'Repository has no commits yet': '存储库尚无提交',
+    'Automations need a base branch to run, so they’re unavailable until the repository has at least one commit.':
+      '自动化需要基础分支才能运行，因此存储库至少有一次提交后才能使用。',
+    "Related automations that can share context, build on each other's work and improve themselves in response to feedback":
+      '相关自动化可以共享上下文、在彼此的工作基础上继续推进，并根据反馈改进自身',
+    'No automation groups in this repository': '此存储库没有自动化组',
+    'All automations': '所有自动化',
+    'No automations in this repository': '此存储库没有自动化',
+    'Automation runs': '自动化运行',
+    'Track automation progress and review results.': '跟踪自动化进度并查看结果。',
+    'Search or filter runs': '搜索或筛选运行',
+    'No automation runs yet': '尚无自动化运行',
+    'Runs started by the automations in this repository will appear here.': '此存储库中自动化启动的运行将显示在这里。',
+    'No runs match your search': '没有符合搜索条件的运行',
+    'Try a different search, or clear it to see every run.': '尝试其他搜索条件，或清除搜索以查看所有运行。',
     'Chat is only available for Cloud sessions. Choose a repository to create a task.': '聊天仅适用于云端会话。请选择存储库以创建任务。',
     'Submission error': '提交出错',
     'Startup may already have reached the environment. Restarting may send the first message again.':
@@ -614,6 +656,14 @@ export default {
     'Could not save your dismissal.': '无法保存关闭操作。'
   },
   scoped: {
+    Type: '类型',
+    Exclude: '排除',
+    Is: '是',
+    'Newest first': '从新到旧',
+    'Oldest first': '从旧到新',
+    Me: '我',
+    'Signed-in user': '已登录用户',
+    Export: '导出',
     // 会话状态与筛选
     Done: '已完成',
     Failed: '失败',
@@ -640,6 +690,9 @@ export default {
     NEW: '新',
     Unsupported: '不受支持',
     Automation: '自动化',
+    Automations: '自动化',
+    Runs: '运行',
+    Groups: '组',
     Mode: '模式',
     Interactive: '交互式',
     Autopilot: '自动驾驶',
@@ -807,12 +860,17 @@ export default {
     composerRule([
       /^(.+) could not be attached\. Text and PDF files must be (.+) or smaller, and you can attach up to (\d+) text, PDF, or image files at a time\.$/,
       '无法附加 $1。文本和 PDF 文件不能超过 $2，且一次最多可附加 $3 个文本、PDF 或图片文件。'
-    ])
+    ]),
+    [/^(\d[\d,]*) runs?$/, '$1 次运行']
   ],
   // 存档确认对话框（agent-sessions 的 ArchiveConfirmationDialog，正文是 Primer Dialog.Body 的直接子节点）：
   // 仅存档为“文字、{' '} 空格、<strong>Completed</strong>、文字”，有打开的拉取请求时空格在第一段文字末尾。
   // 标签页名由 <strong> 突出，原文无引号，整句翻译后中文之间不留空格
   inline: [
+    [
+      'You have not created any sessions yet. Click {} to learn more about --remote or {} to start a free trial of Copilot cloud agent.',
+      '你尚未创建任何会话。点击{}了解 --remote，或点击{}开始免费试用 Copilot 云端智能体。'
+    ],
     [
       'This session will be removed from your active sessions. You can find and restore it anytime from the {} tab in My sessions.',
       '此会话将从你的活动会话中移除。你可以随时在我的会话页面的{}标签页中找到并恢复它。'

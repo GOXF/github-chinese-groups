@@ -30,9 +30,17 @@ interface RegExpCase {
   readonly misses: readonly string[]
 }
 
-/** 按合并后的正则顺序排列（run → deployments → manage → new → workflows），每条正则至少一个正例、一个反例 */
+/** 按合并后的正则顺序排列（run → date-picker → deployments → manage → new → workflows），每条正则至少一个正例、一个反例 */
 const REGEXP_CASES: readonly RegExpCase[] = [
   // ---------- run ----------
+  {
+    hits: [
+      ['on: dynamic', '针对：动态工作流'],
+      ['on: pull_request', '针对：拉取请求'],
+      ['on: push', '针对：推送']
+    ],
+    misses: ['on: custom_event', 'on:']
+  },
   {
     hits: [
       ['Triggered via push', '由推送触发'],
@@ -54,6 +62,14 @@ const REGEXP_CASES: readonly RegExpCase[] = [
       ['1 error, 2 warnings, and 3 notices', '1 个错误、2 个警告和 3 个提示']
     ],
     misses: ['notices', '2 errors and']
+  },
+  {
+    hits: [
+      ['Check warning on line 1 in .github/workflows/pr-preview.yml', '检查警告位于 .github/workflows/pr-preview.yml 第 1 行'],
+      ['Check failure on line 12 to 34 in src/my file.ts', '检查失败位于 src/my file.ts 第 12 至 34 行'],
+      ['Check notice on line 5 in workflow.yml', '检查通知位于 workflow.yml 第 5 行']
+    ],
+    misses: ['Check warning on line one in workflow.yml', 'Check warning on line 1']
   },
   {
     hits: [
@@ -261,6 +277,25 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['1k', '1m44s']
   },
 
+  // ---------- date-picker ----------
+  {
+    hits: [['Dec 1, 2025 - Jan 5, 2026', `${day(2025, 12, 1)} - ${day(2026, 1, 5)}`]],
+    misses: ['Dec 1, 2025 - tomorrow']
+  },
+  { hits: [['Dec 1, 2026 -', `${day(2026, 12, 1)} -`]], misses: ['tomorrow -'] },
+  { hits: [['Week 6', '第 6 周']], misses: ['Week 12'] },
+  {
+    hits: [['Monday, October 26 (Today)', '10月26日星期一（今天）']],
+    misses: ['Monday, October 26 (Holiday)', 'Funday, October 26']
+  },
+  {
+    hits: [['Must be on or after Oct 1, 2025', `不能早于 ${day(2025, 10, 1)}`]],
+    misses: ['Must be on or after yesterday']
+  },
+  {
+    hits: [['Must be on or before Oct 26, 2026', `不能晚于 ${day(2026, 10, 26)}`]],
+    misses: ['Must be on or before yesterday']
+  },
   // ---------- deployments ----------
   {
     hits: [
@@ -742,7 +777,6 @@ describe('actions 静态词条', () => {
     // 产品名译中文：Actions → 操作，Codespaces → 代码空间
     ['Enable Actions on this repository', '在此存储库启用操作'],
     ['GitHub Actions is currently disabled for this workflow.', '此工作流当前已禁用 GitHub 操作。'],
-    ['Codespaces Prebuilds', '代码空间预生成'],
     ['prebuilding your codespaces.', '如何预生成代码空间。'],
     ['Could not load workflows. Try again.', '无法加载工作流。请重试。'],
     ['or try different filters.', '或尝试其他筛选器。'],

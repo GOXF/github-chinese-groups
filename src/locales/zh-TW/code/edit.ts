@@ -12,6 +12,17 @@ const EDITOR_KIND: Readonly<Record<string, string>> = {
 
 const EDITOR_KIND_SOURCE = '(workflow|dependabot|devcontainer|issue template|discussion template)'
 
+/** 工作流程編輯器側欄的預設市集類別；不用於翻譯動作名稱或工作流程程式碼。 */
+const MARKETPLACE_CATEGORIES: Readonly<Record<string, string>> = {
+  'Code quality': '程式碼品質',
+  'Continuous integration': '持續整合',
+  Deployment: '部署',
+  'Project management': '專案管理',
+  Monitoring: '監控',
+  Testing: '測試'
+}
+const MARKETPLACE_CATEGORY_BUTTON = 'button[class*="MarketplacePanel-"][class*="CategoryButton"]'
+
 /** 「工作流程檔案」「Dependabot 檔案」；未给类型时为「檔案」 */
 function editorFile(kind: string | undefined): string {
   return kind ? joinCjk(EDITOR_KIND[kind] ?? kind, '檔案') : '檔案'
@@ -24,6 +35,15 @@ function editorFile(kind: string | undefined): string {
  * 标点随原文：原文没有的冒号、逗号、括号不加。
  */
 export default {
+  contextual: [[MARKETPLACE_CATEGORY_BUTTON, MARKETPLACE_CATEGORIES]],
+  attributeRules: [
+    [
+      MARKETPLACE_CATEGORY_BUTTON,
+      'aria-label',
+      /^Search Marketplace for (Code quality|Continuous integration|Deployment|Project management|Monitoring|Testing) Actions$/,
+      (_, category: string) => '在市集中搜尋' + MARKETPLACE_CATEGORIES[category] + '動作'
+    ]
+  ],
   static: {
     // 编辑器头部
     'File name': '檔案名稱',
@@ -44,6 +64,7 @@ export default {
 
     // 编辑区：屏幕阅读器标题（新建文件时没有文件名）
     'Editing file contents': '編輯檔案內容',
+    'Enter file contents here': '在此輸入檔案內容',
     // 编辑区底部的焦点提示（含 kbd，整句匹配后按快捷键文字写回；整句未命中时用下方片段）
     'Use Control + Shift + m to toggle the tab key moving focus. Alternatively, use esc then tab to move to the next interactive element on the page.':
       '使用 Control + Shift + m 切換 tab 鍵是否移動焦點。也可以按 esc 再按 tab 移到頁面上的下一個互動元素。',
@@ -338,6 +359,7 @@ export default {
     'Commit choice': '提交方式',
     'Processing your files…': '正在處理檔案…',
     'Uploads are disabled.': '上傳已停用。',
+    'Add some files to include in this commit.': '請新增要包含在此次提交中的檔案。',
     'File uploads require push access to this repository.': '上傳檔案需要此儲存庫的推送權限。',
     'Learn more about pull requests.': '瞭解拉取請求。'
   },

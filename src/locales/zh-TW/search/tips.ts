@@ -14,7 +14,21 @@ const EMPTY_HEADINGS: Readonly<Record<string, string>> = {
   wikis: '沒有與搜尋相符的 Wiki',
   topics: '沒有與搜尋相符的主題',
   // 产品名译中文（用户定）：Marketplace → 市集；结果含应用程序与动作，统称「項目」
-  marketplace: '沒有與搜尋相符的市集項目'
+  marketplace: '沒有與搜尋相符的市集項目',
+  'AI resources': '沒有與搜尋相符的 AI 資源'
+}
+
+/** 不支持限定符的结果类型；限定符本身保留查询语法原文。 */
+const QUALIFIER_TARGETS: Readonly<Record<string, string>> = {
+  repositories: '儲存庫',
+  marketplace: '市集',
+  'the marketplace': '市集',
+  topics: '主題',
+  wikis: 'Wiki',
+  packages: '套件',
+  commits: '提交',
+  users: '使用者',
+  code: '程式碼'
 }
 
 /** 「However we found 3 repositories that matched…」中的类型 */
@@ -69,6 +83,19 @@ export default {
     'You could try one of the tips below.': '可嘗試以下提示。',
     'Try one of the tips below to find more code': '嘗試以下提示以找到更多程式碼',
     'Try one of the tips below to find more repositories': '嘗試以下提示以找到更多儲存庫',
+    'Try one of the tips below to find more discussions': '嘗試以下提示以找到更多討論',
+    'Try one of the tips below to find more issues': '嘗試以下提示以找到更多議題',
+    'Try one of the tips below to find more pull requests': '嘗試以下提示以找到更多拉取請求',
+    'Try one of the tips below to find more commits': '嘗試以下提示以找到更多提交',
+    'Try one of the tips below to find more packages': '嘗試以下提示以找到更多套件',
+    'Try one of the tips below to find more wikis': '嘗試以下提示以找到更多 Wiki',
+    'Try one of the tips below to find more marketplace': '嘗試以下提示以找到更多市集項目',
+    'Try one of the tips below to find more users': '嘗試以下提示以找到更多使用者',
+    'Try one of the tips below to find more topics': '嘗試以下提示以找到更多主題',
+    'Try one of the tips below to find more AI resources': '可嘗試以下提示尋找更多 AI 資源',
+    'Try one of the tips below to find more Al resources': '可嘗試以下提示尋找更多 AI 資源',
+    'Try searching for issues instead?': '改為搜尋議題？',
+    'Try searching for repositories instead?': '改為搜尋儲存庫？',
     'However we found': '不過找到了',
     'that matched your search query. Alternatively try one of the tips below.': '與搜尋查詢相符。也可嘗試以下提示。',
     'You could try an': '可以嘗試',
@@ -137,6 +164,13 @@ export default {
     'code result': '項程式碼結果'
   },
   regexp: [
+    [
+      new RegExp(
+        `^The (\\w+) qualifier is not supported when searching (${Object.keys(QUALIFIER_TARGETS).join('|')})\\.( Try searching for issues instead\\?)?$`
+      ),
+      (_, qualifier, kind, suggestion) =>
+        `${joinCjk(joinCjk('搜尋', QUALIFIER_TARGETS[kind] ?? kind), '時')}不支援 ${qualifier} 限定符。${suggestion ? '改為搜尋議題？' : ''}`
+    ],
     // 「Your search did not match any 」「repositories」拼接（类型词不单独收录，避免误译路径、代码中的同名单词）
     [new RegExp(`^Your search did not match any (${Object.keys(EMPTY_HEADINGS).join('|')})$`), (_, type) => EMPTY_HEADINGS[type] ?? type],
     [

@@ -248,9 +248,9 @@ export default {
     [new RegExp(`^Add ${USER} to this repository$`), '將 $1 加入此儲存庫'],
     [new RegExp(`^Add (@?[\\w.-]+) to ${FULL_REPO}$`), '將 $1 加入 $2'],
     [new RegExp(`^${USER} has been added as a collaborator on the repository\\.$`), '已將 $1 新增為儲存庫協作者。'],
-    // 搜索结果中的用户状态：octocat • Collaborator
+    // 搜索结果中的用户状态：octocat • Collaborator；服务端可能不在圆点后加空格。
     [
-      new RegExp(`^${USER} • (Collaborator|Invite collaborator)$`),
+      new RegExp(`^${USER} ?• ?(Collaborator|Invite collaborator)$`),
       (_, user: string, state: string) => `${user} • ${state === 'Collaborator' ? '協作者' : '邀請協作者'}`
     ],
     // 对邀请的回应（接受或拒绝），不是 reply（回覆）

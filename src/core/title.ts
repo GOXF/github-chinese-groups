@@ -1,3 +1,4 @@
+import { SCANNING_TITLES } from './ignore'
 import { normalizeText } from './matcher'
 import { accountLogin, pageSite, pathSegments, repositoryName } from './page'
 
@@ -14,6 +15,11 @@ const WIKI_SEGMENT_SUFFIX = ' Wiki'
 /** 仓库 Wiki 页的路径：/owner/repo/wiki 之后的部分 */
 const WIKI_PATH_RE = /^\/[^/]+\/[^/]+\/wiki(?:\/(.*))?$/
 const WORKFLOW_PATH_RE = /^\/[^/]+\/[^/]+\/actions\/workflows\/[^/]+/
+/** 警报详情标题的首段通常来自规则或安全公告，不能按通用界面词翻译 */
+const SECURITY_ALERT_PATH_RE = /^\/[^/]+\/[^/]+\/security\/(dependabot|code-scanning)\/[0-9]+\/?$/
+const SECURITY_ADVISORY_PATH_RE = /^\/[^/]+\/[^/]+\/security\/advisories\/GHSA-[\w-]+\/?$/i
+/** 数字项目详情页的标签页标题是自定义项目名称，可含分段符 */
+const PROJECT_PATH_RE = /^\/(?:orgs|users)\/[^/]+\/projects\/[0-9]+(?:\/|$)/
 /** 仓库首页标题「GitHub - owner/repo: 描述」的前缀，小写 */
 const DESCRIPTION_SITE_PREFIX = 'github - '
 /** /owner/ 之后的 gist 编号：十六进制或旧式数字编号 */
@@ -48,19 +54,28 @@ function isRulesPage(parts: readonly string[]): boolean {
 
 /**
  * 标题开头属于用户内容的段数：
- * - 工作流页的工作流名、带描述的仓库首页的「owner/repo: 描述」：站点名段之前的全部段（名称、描述可能含分段符）；
+ * - 工作流页的工作流名、数字项目页的项目名、带描述的仓库首页的「owner/repo: 描述」：站点名段之前的全部段；
  * - 内容标记段（Issue #N、Pull Request #N、Discussion #N、owner/repo@sha）之前的段，取最右边的标记；
+ * - 安全警报详情的警报编号、公告详情的 Advisory 标记之前的自定义内容段；
  * - Wiki 页面（路径 wiki 之后各段都不以 _ 开头）中「… Wiki」段之前的段，取最右边的「… Wiki」段。
  * @param end 站点名段之前的段数（见 contentLength）
  */
 function userSegmentCount(segments: readonly string[], pathname: string, end: number): number {
-  if (WORKFLOW_PATH_RE.test(pathname) || isDescriptionTitle(segments[0] ?? '', pathname)) return end
+  if (WORKFLOW_PATH_RE.test(pathname) || PROJECT_PATH_RE.test(pathname) || isDescriptionTitle(segments[0] ?? '', pathname)) return end
   const wiki = WIKI_PATH_RE.exec(pathname)
   const wikiPage = wiki !== null && !(wiki[1] ?? '').split('/').some(part => part.startsWith('_'))
+  const alertType = SECURITY_ALERT_PATH_RE.exec(pathname)?.[1]
+  const alertMarker = alertType === 'dependabot' ? /^Dependabot alert #[0-9]+$/ : alertType ? /^Code scanning alert #[0-9]+$/ : undefined
+  const advisory = SECURITY_ADVISORY_PATH_RE.test(pathname)
   let count = 0
   segments.forEach((segment, i) => {
     const normalized = normalizeText(segment)
-    if (CONTENT_MARKER_RE.test(normalized) || (wikiPage && normalized.endsWith(WIKI_SEGMENT_SUFFIX))) {
+    if (
+      CONTENT_MARKER_RE.test(normalized) ||
+      alertMarker?.test(normalized) ||
+      (advisory && normalized === 'Advisory') ||
+      (wikiPage && normalized.endsWith(WIKI_SEGMENT_SUFFIX))
+    ) {
       count = Math.max(count, i)
     }
   })
@@ -87,6 +102,7 @@ function gistUserSegment(pathname: string, end: number): UserSegment | undefined
  * 标题中的用户内容段：
  * - userSegmentCount 计出的开头各段；
  * - 与地址中账号同名的段（登录名，如用户 today 的主页「today · GitHub」）；
+ * - 与地址中的仓库完整名称同名的段（owner/repo）；
  * - 规则集页站点名段之前的末段，与仓库名同名且不是首段时（「Settings · Rulesets · documentation」
  *   「Rulesets · documentation · GitHub」）；
  * - 主题页与主题名同名的首段（「bot · GitHub Topics · GitHub」）；
@@ -97,15 +113,23 @@ function userSegment(segments: readonly string[], pathname: string, hostname: st
   const site = pageSite({ hostname, pathname })
   if (site.kind === 'gist') return gistUserSegment(site.pathname, end) ?? (() => false)
   const skip = userSegmentCount(segments, pathname, end)
+  // 只有完整标题恰为已收录的标准扫描诊断才可翻译；多段或同名界面词仍属于用户内容。
+  const knownScanningTitle =
+    skip === 1 && SECURITY_ALERT_PATH_RE.exec(pathname)?.[1] === 'code-scanning' && SCANNING_TITLES.has(normalizeText(segments[0] ?? ''))
   const parts = pathSegments(pathname)
   const login = accountLogin(pathname)
   const repository = repositoryName(pathname)
+  const repositoryFullName = repository === undefined ? undefined : parts.slice(0, 2).join('/')
   const repositoryIndex = end > 1 && isRulesPage(parts) ? end - 1 : -1
   const [first, topic] = parts
   return (normalized, i) => {
     const lower = normalized.toLowerCase()
     return (
-      i < skip || lower === login || (i === repositoryIndex && lower === repository) || (i === 0 && first === 'topics' && lower === topic)
+      (i < skip && !(knownScanningTitle && i === 0)) ||
+      lower === login ||
+      lower === repositoryFullName ||
+      (i === repositoryIndex && lower === repository) ||
+      (i === 0 && first === 'topics' && lower === topic)
     )
   }
 }
@@ -122,7 +146,28 @@ export function translateTitleText(
   pathname = '',
   hostname = 'github.com'
 ): string {
+  // 高级搜索沿用站点后备标题；按路由补出语义标题，账号页的同一后备标题仍保持原样。
+  if (/^\/search\/advanced\/?$/.test(pathname) && title.split(TITLE_SEPARATOR).length === 2) {
+    const [site, tagline] = title.split(TITLE_SEPARATOR).map(normalizeText)
+    if (site === SITE_SEGMENT && HOMEPAGE_TAGLINES.has(tagline ?? '')) {
+      const translated = translate('Advanced search')
+      if (translated) return `${translated}${TITLE_SEPARATOR}${SITE_SEGMENT}`
+    }
+  }
   const segments = title.split(TITLE_SEPARATOR)
+  if (/^\/git-guides\/?$/.test(pathname) && normalizeText(segments[0] ?? '') === 'Git') {
+    const translated = translate('Git Guides')
+    if (translated) return [translated, ...segments.slice(1)].join(TITLE_SEPARATOR)
+  }
+  // 系统 Dependabot 工作流的名称固定；同名的普通工作流仍受用户内容标题规则保护。
+  if (
+    /^\/[^/]+\/[^/]+\/actions\/workflows\/dependabot\/dependabot-updates\/?$/.test(pathname) &&
+    contentLength(segments) === 1 &&
+    normalizeText(segments[0] ?? '') === 'Dependabot Updates'
+  ) {
+    const translated = translate('Dependabot updates.')?.replace(/[.。]$/, '')
+    if (translated) return [translated, ...segments.slice(1)].join(TITLE_SEPARATOR)
+  }
   const isUser = userSegment(segments, pathname, hostname)
   return segments
     .map((segment, i) => {

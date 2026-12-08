@@ -500,6 +500,7 @@ export default {
       '欢迎使用 GitHub Copilot。告诉我们你的工作方式，我们会推荐相关任务。',
     'Welcome to GitHub Copilot': '欢迎使用 GitHub Copilot',
     'Skip guided setup': '跳过引导设置',
+    'We could not save your guided setup. Please try again.': '无法保存引导设置。请重试。',
     'Saving guided setup': '正在保存引导设置',
     'Close guided setup': '关闭引导设置',
     'Suggest tasks': '推荐任务',

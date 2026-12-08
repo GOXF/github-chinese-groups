@@ -214,6 +214,7 @@ export default {
     'Your new personal access token': '你的新个人访问令牌',
     // 「Your new personal access token <strong>名称</strong> will be ready for use immediately. It will expire on <strong>日期</strong>.」
     'will be ready for use immediately. It will expire on': '将立即可用。过期日期为',
+    'will be ready for use immediately. It will never expire.': '将立即可用。此令牌永不过期。',
     'will be ready for use immediately.': '将立即可用。',
 
     // 精细令牌详情 / 重新生成：「Access on <a>@用户</a>」「Access on the <strong>组织</strong> organization」

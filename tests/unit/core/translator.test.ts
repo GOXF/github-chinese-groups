@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { TRANSLATABLE_ATTRIBUTES } from '../../../src/core/ignore'
 import { createTranslator, type Translator, type TranslatorOptions } from '../../../src/core/translator'
 import type { LocaleBundle } from '../../../src/core/types'
+import { DEFAULT_BILINGUAL_SCOPES } from '../../../src/shared/bilingual'
 import { $, settle, TEST_BUNDLE, testMatcher, texts } from './helpers'
 
 const HOME = '/vuejs/core/issues'
@@ -502,7 +503,15 @@ describe('统计', () => {
   it('pages 反映当前页面类型', () => {
     const t = createTranslator({ matcher: testMatcher(), host: window })
     expect(t.pages).toEqual(['common', 'repository', 'issues'])
-    expect(t.features).toEqual({ translateTime: true, timeFormat: '', translateTitle: true, collectUntranslated: false })
+    expect(t.features).toEqual({
+      bilingual: false,
+      bilingualStyle: 'inline',
+      bilingualScopes: DEFAULT_BILINGUAL_SCOPES,
+      translateTime: true,
+      timeFormat: '',
+      translateTitle: true,
+      collectUntranslated: false
+    })
   })
 })
 

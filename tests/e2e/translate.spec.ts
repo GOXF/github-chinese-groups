@@ -19,7 +19,7 @@ const REPO_TABS: ReadonlyArray<readonly [item: string, text: string]> = [
   ['actions', '操作'],
   ['projects', '项目'],
   ['security', '安全'],
-  ['insights', '见解'],
+  ['insights', '洞察'],
   ['settings', '设置']
 ]
 
@@ -88,10 +88,10 @@ test.describe('离线夹具：存储库首页', () => {
     const times = page.locator('relative-time')
     await expect(times).toHaveCount(3)
     await expect(page.locator('relative-time:not([lang="zh-CN"])')).toHaveCount(0)
-    // 夹具中的 relative-time 按 lang 用 Intl 渲染 shadow DOM；中文与数字之间补空格
+    // 夹具中的 relative-time 按 lang 用 Intl 渲染 shadow DOM，保持原生中文的数字间距。
     const rendered = (): Promise<string> => times.first().evaluate(element => element.shadowRoot?.textContent ?? '')
     await expect.poll(rendered).toMatch(CJK)
-    expect(await rendered()).not.toMatch(/\d[一-鿿]|[一-鿿]\d/)
+    expect(await rendered()).not.toMatch(/\d\s+[一-鿿]|[一-鿿]\s+\d/)
   })
 })
 

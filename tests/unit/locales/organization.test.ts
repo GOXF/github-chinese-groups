@@ -667,7 +667,7 @@ describe('organization 静态词条', () => {
 
 describe('organization 页面词条', () => {
   it.each([
-    ['People', '人员'],
+    ['People', '成员'],
     ['Members', '成员'],
     ['Secret', '机密'],
     ['pin repositories', '置顶存储库'],

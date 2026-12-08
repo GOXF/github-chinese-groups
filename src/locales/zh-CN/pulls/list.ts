@@ -77,9 +77,12 @@ const ITEM_STATUS: Readonly<Record<string, string>> = {
   'Archived (abandoned)': '已存档（已放弃）'
 }
 
-const ITEM_STATUS_SOURCE = Object.keys(ITEM_STATUS)
-  .map(status => status.replace(/[()]/g, '\\$&'))
-  .join('|')
+/** 转义动态正则片段；状态名来自词典，但仍完整处理反斜杠与重复元字符。 */
+export function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+const ITEM_STATUS_SOURCE = Object.keys(ITEM_STATUS).map(escapeRegExp).join('|')
 
 /** 列表名称：No more pull requests、No issues and pull requests matched your search 等 */
 const DASHBOARD_LABEL: Readonly<Record<string, string>> = {
@@ -102,6 +105,7 @@ const STATUS_CHECK_STATE: Readonly<Record<string, string>> = {
  */
 export default {
   static: {
+    'You approved this pull request': '你已批准此拉取请求',
     // 列表头部
     'Search pull requests': '搜索拉取请求',
     'Search all pull requests': '搜索所有拉取请求',

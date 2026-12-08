@@ -41,6 +41,7 @@ export default {
 
     // 致谢
     'Add a user by username, full name, or email': '按用户名、全名或电子邮件添加用户',
+    'Choose a credit type': '选择致谢类型',
 
     // 侧栏：访问与可见性
     'Access and visibility': '访问与可见性',
@@ -65,6 +66,34 @@ export default {
     // 描述编辑器的已保存回复为空：You can create one in your <a>settings</a>.（前段由 common-ui 翻译）
     settings: '设置'
   },
+  contextual: [
+    // 新建公告表单的固定填写说明使用 markdown-body，正文仍由忽略规则保护。
+    [
+      'form#new_repository_advisory #description-summary.markdown-body > p',
+      {
+        'A short summary of the problem. Make the impact and severity as clear as possible.':
+          '简要概述此问题。请尽可能清楚地说明影响和严重性。'
+      }
+    ],
+    [
+      'form#new_repository_advisory #description-details.markdown-body > p',
+      {
+        'Give all details on the vulnerability. Pointing to the incriminated source code is very helpful for the maintainer.':
+          '提供此漏洞的所有详细信息。指出存在问题的源代码对维护者非常有帮助。'
+      }
+    ],
+    [
+      'form#new_repository_advisory #description-proof_of_concept.markdown-body > p',
+      {
+        'Complete instructions, including specific configuration details, to reproduce the vulnerability.':
+          '提供重现此漏洞的完整步骤，包括具体的配置信息。'
+      }
+    ],
+    [
+      'form#new_repository_advisory #description-impact.markdown-body > p',
+      { 'What kind of vulnerability is it? Who is impacted?': '这是什么类型的漏洞？谁会受到影响？' }
+    ]
+  ],
   regexp: [
     // 输入框占位符：e.g. CVE-2026-######、e.g. < 1.2.3、e.g. example.js
     [/^e\.g\. (\S.*)$/, '例如 $1']

@@ -1,9 +1,29 @@
+import { sanitizeScopes, toggleScope } from './scope-list'
+
 /**
- * 更新时间着色的时段与颜色（设置项 freshnessRanges、freshnessBackground，处理见 core/freshness）。
+ * 更新时间着色的范围、时段与颜色（设置项 freshnessScopes、freshnessRanges、freshnessBackground，处理见 core/freshness）。
  * 时段按天数从近到远排列（「N 天内」，天数不重复），其后是「更早」；各时段的文字颜色、背景色按 GitHub 的浅色、深色主题各一项：
  * 值为 CSS 颜色或渐变（hex 统一为小写 #rrggbb），空字符串为默认。
  * 默认颜色按时段的先后取色调（成功、提示、严重、危险、完成、强调），更早的文字不变、背景为中性色
  */
+
+/** 更新时间着色的范围：文件列表与最近提交、搜索结果 */
+export const FRESHNESS_SCOPES = ['repository', 'search'] as const
+
+export type FreshnessScope = (typeof FRESHNESS_SCOPES)[number]
+
+/** 默认全部开启（总开关仍默认关闭） */
+export const DEFAULT_FRESHNESS_SCOPES: readonly FreshnessScope[] = FRESHNESS_SCOPES
+
+/** 读取存储中的范围：不是数组时用默认值；丢弃未知项，去重，按 FRESHNESS_SCOPES 的顺序 */
+export function sanitizeFreshnessScopes(value: unknown): readonly FreshnessScope[] {
+  return sanitizeScopes(FRESHNESS_SCOPES, value, DEFAULT_FRESHNESS_SCOPES)
+}
+
+/** 开关一个范围，返回新的范围列表（按 FRESHNESS_SCOPES 的顺序） */
+export function toggleFreshnessScope(scopes: readonly FreshnessScope[], scope: FreshnessScope, on: boolean): readonly FreshnessScope[] {
+  return toggleScope(FRESHNESS_SCOPES, scopes, scope, on)
+}
 
 /** 时段的期限（天）：默认的两个时段 */
 export const FRESH_DAYS = 30

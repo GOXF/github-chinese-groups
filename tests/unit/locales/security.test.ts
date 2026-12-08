@@ -4,6 +4,7 @@ import { createTranslator, type Translator } from '../../../src/core/translator'
 import { formatDate } from '../../../src/locales/zh-CN/helpers'
 import security from '../../../src/locales/zh-CN/security'
 import securityTW from '../../../src/locales/zh-TW/security'
+import { qualityPrefix } from '../../fixtures/security-codeql-diagnostics-20261129'
 
 const matcher = createMatcher([['security', security]])
 
@@ -23,6 +24,17 @@ interface RegExpCase {
 
 /** 按词典中的正则顺序排列，每条正则至少一个正例、一个反例 */
 const REGEXP_CASES: readonly RegExpCase[] = [
+  // Dependabot 高级筛选器操作提示
+  {
+    hits: [
+      ['Delete filter 1: Relationship, IsOneOf,', '删除筛选器 1：Relationship, IsOneOf,'],
+      ['Enter a text', '输入文本'],
+      ['Enter a number', '输入数字']
+    ],
+    misses: ['Delete filter: Relationship', 'Enter a date']
+  },
+  // 机密扫描筛选器校验提示
+  { hits: [['Filter contains 1 issue:', '筛选器有 1 处错误：']], misses: ['Filter contains many issues:'] },
   // 概述、严重性
   { hits: [['Security: octo-org/hello-world', '安全：octo-org/hello-world']], misses: ['Security: octo-org'] },
   {
@@ -137,6 +149,17 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   // 存储库安全公告
   {
+    hits: [['Delete hello-world-ghsa-abcd-1234-wxyz', '删除 hello-world-ghsa-abcd-1234-wxyz']],
+    misses: ['Delete hello-world', 'Delete hello-world-ghsa-invalid']
+  },
+  {
+    hits: [
+      ['· 0 comments', '· 0 条评论'],
+      ['· 1 comment', '· 1 条评论']
+    ],
+    misses: ['· many comments']
+  },
+  {
     hits: [
       ['3 Draft', '3 个草稿'],
       ['1,024 Published', '1,024 个已发布的'],
@@ -234,6 +257,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['Remote (R)']
   },
   // Dependabot
+  { hits: [['Dependabot alert #208', 'Dependabot 警报 #208']], misses: ['Dependabot alert #many'] },
   {
     hits: [
       ['#38 opened', '#38 打开于'],
@@ -249,8 +273,19 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['Upgrade lodash to fix Dependabot alerts in package-lock.json']
   },
   {
+    hits: [
+      ['Upgrade lodash to fix', '升级 lodash 以修复'],
+      ['Upgrade @scope/sample to fix', '升级 @scope/sample 以修复']
+    ],
+    misses: ['Upgrade sample package to fix', 'Upgrade lodash to fix this issue']
+  },
+  {
     hits: [['Upgrade lodash to version 4.17.21 or later. For example:', '将 lodash 升级到 4.17.21 或更高版本。例如：']],
     misses: ['Upgrade lodash to the latest version. For example:']
+  },
+  {
+    hits: [['Upgrade lodash to version', '将 lodash 升级到']],
+    misses: ['Upgrade sample package to version']
   },
   {
     hits: [['Dependabot cannot update lodash to a non-vulnerable version', 'Dependabot 无法将 lodash 更新到无漏洞的版本']],
@@ -267,7 +302,78 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     hits: [['Filter alerts by Potentially reachable reachability', '筛选可达性为可能可达的警报']],
     misses: ['Filter alerts by Maybe reachability']
   },
+  {
+    hits: [['Detected in @xmldom/xmldom (npm)', '检测于 @xmldom/xmldom (npm)']],
+    misses: ['Detected in sample package (npm)', 'Detected in sharp ()']
+  },
+  {
+    hits: [['Started generating a security update for sharp.', '已开始为 sharp 生成安全更新。']],
+    misses: ['Started generating a security update for sample package.']
+  },
+  {
+    hits: [['Creating a security update for @scope/sample', '正在为 @scope/sample 创建安全更新']],
+    misses: ['Creating a security update for sample package']
+  },
+  {
+    hits: [
+      [
+        'Dependabot is creating a security update to fix 3 Dependabot alerts on sharp in pnpm-lock.yaml.',
+        'Dependabot 正在创建安全更新以修复 pnpm-lock.yaml 中 sharp 的 3 个 Dependabot 警报。'
+      ]
+    ],
+    misses: ['Dependabot is creating a security update to fix many Dependabot alerts on sharp in pnpm-lock.yaml.']
+  },
   // 代码扫描
+  {
+    hits: [
+      [
+        ", has an unescaped '.' before 'w3.org/1999/xlink', so it might match more hosts than expected.",
+        '用作正则表达式，其中“w3.org/1999/xlink”前的“.”未经转义，因此可能匹配比预期更多的主机。'
+      ]
+    ],
+    misses: [
+      ", has an escaped '.' before 'w3.org/1999/xlink', so it might match more hosts than expected.",
+      ", has an unescaped '.' before 'w3.org/1999/xlink', so it might match more hosts than expected"
+    ]
+  },
+  {
+    hits: [
+      ["This replaces '-' with itself.", '这会将“-”替换为其自身。'],
+      ["This replaces 'xyz' with itself.", '这会将“xyz”替换为其自身。']
+    ],
+    misses: ["This replaces '-' with another value.", "This replaces '-' with itself. Extra context"]
+  },
+  {
+    hits: [
+      [`This replaces only the first occurrence of "'".`, `这仅替换“'”的首次出现。`],
+      ['This replaces only the first occurrence of "sample".', '这仅替换“sample”的首次出现。']
+    ],
+    misses: ['This replaces every occurrence of "sample".', 'This replaces only the first occurrence of sample.']
+  },
+  {
+    hits: [
+      [
+        "This string, which is used as a regular expression here, has an unescaped '.' before 'w3.org/1999/xlink', so it might match more hosts than expected.",
+        '此字符串在这里用作正则表达式，其中“w3.org/1999/xlink”前的“.”未经转义，因此可能匹配比预期更多的主机。'
+      ],
+      [
+        "This string, which is used as a regular expression here, has an unescaped '.' before 'example.org/path', so it might match more hosts than expected.",
+        '此字符串在这里用作正则表达式，其中“example.org/path”前的“.”未经转义，因此可能匹配比预期更多的主机。'
+      ]
+    ],
+    misses: [
+      "This string, which is used as a regular expression here, has an escaped '.' before 'example.org/path', so it might match more hosts than expected.",
+      "This string, which is used as a regular expression here, has an unescaped '.' before 'example.org/path', so it might match more hosts than expected"
+    ]
+  },
+  {
+    hits: [
+      ['Fixed in branch', '已修复于分支'],
+      ['battle.worker.ts:497 on branch', 'battle.worker.ts:497 位于分支']
+    ],
+    misses: ['Fixed on branch', 'Fixed in branch main']
+  },
+  { hits: [['Code scanning alert #29', '代码扫描警报 #29']], misses: ['Code scanning alert #many'] },
   { hits: [['via pull request #1234', '通过拉取请求 #1234']], misses: ['via pull request 1234'] },
   { hits: [['via commit 1a2b3c4d', '通过提交 1a2b3c4d']], misses: ['via commit XYZ'] },
   {
@@ -284,6 +390,16 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   { hits: [['#12 was closed', '#12 已关闭']], misses: ['#12 was reopened'] },
   { hits: [['#12 was merged into', '#12 已合并到']], misses: ['#12 was merged'] },
+  {
+    hits: [
+      [
+        'Rule actions/unpinned-tag is not supported by Copilot Autofix for CodeQL',
+        'CodeQL 的 Copilot 自动修复不支持规则 actions/unpinned-tag'
+      ]
+    ],
+    misses: ['Rule actions/unpinned tag is not supported by Copilot Autofix for CodeQL']
+  },
+  { hits: [['Rule actions/unpinned-tag', '规则 actions/unpinned-tag']], misses: ['Rule actions/unpinned tag'] },
   {
     hits: [
       ['Commit autofixes to new branch', '将自动修复提交到新分支'],
@@ -333,19 +449,86 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
-      ['12/30 files scanned', '已扫描 12/30 个文件'],
-      ['1/1 file scanned', '已扫描 1/1 个文件']
+      ['No summary of scanned files reported by AI Scan', 'AI Scan 未报告已扫描文件的摘要'],
+      ['No summary of scanned files reported by CodeQL', 'CodeQL 未报告已扫描文件的摘要'],
+      ['No summary of scanned files reported by Custom Scanner v2', 'Custom Scanner v2 未报告已扫描文件的摘要']
     ],
-    misses: ['12 files scanned']
+    misses: ['No summary of scanned files reported by', 'No summary of scanned files reported']
   },
+  {
+    hits: [
+      ['12/30 files scanned', '已扫描 12/30 个文件'],
+      ['1/1 file scanned', '已扫描 1/1 个文件'],
+      ['1,010/2,000 files scanned', '已扫描 1,010/2,000 个文件'],
+      ['1.01k/1.01k files scanned', '已扫描 1.01k/1.01k 个文件'],
+      ['999/1.01k files scanned', '已扫描 999/1.01k 个文件'],
+      ['1k/1.2k files scanned', '已扫描 1k/1.2k 个文件']
+    ],
+    misses: [
+      '12 files scanned',
+      '1.01k/ files scanned',
+      '1..01k/1.01k files scanned',
+      '1,01/1,000 files scanned',
+      '1.01/2 files scanned',
+      '1234,567/2,000 files scanned',
+      'foo/1.01k files scanned',
+      '1.01K/1.01K files scanned',
+      '1.01k/1.01k files scanned today'
+    ]
+  },
+  {
+    hits: [["Unpinned 3rd party Action '构建 Github Pages' step", '步骤“构建 Github Pages”使用了未固定的第三方操作']],
+    misses: ["Unpinned 3rd party Action '构建 Github Pages' job"]
+  },
+  {
+    hits: [["uses 'pnpm/action-setup' with ref 'v4', not a pinned commit hash", '使用的“pnpm/action-setup”引用为“v4”，而非固定的提交哈希']],
+    misses: ["uses 'pnpm/action-setup' with branch 'v4', not a pinned commit hash"]
+  },
+  {
+    hits: [
+      ['2 paths available', '有 2 条可用路径'],
+      ['1 path available', '有 1 条可用路径']
+    ],
+    misses: ['many paths available']
+  },
+  { hits: [['27 steps in', '27 个步骤位于']], misses: ['many steps in'] },
   {
     hits: [
       ['3 steps in src/index.js', 'src/index.js 中的 3 个步骤'],
       ['1 step in app.py', 'app.py 中的 1 个步骤']
     ],
-    misses: ['3 steps in']
+    misses: ['many steps in src/index.js']
   },
   { hits: [['Step 2', '步骤 2']], misses: ['Step two'] },
+  // 工具状态页的配置与诊断计数
+  { hits: [['Warnings detected in 1 configuration.', '1 个配置中检测到警告。']], misses: ['Warnings detected in one configuration.'] },
+  {
+    hits: [
+      ['1 warning', '1 条警告'],
+      ['2 warnings', '2 条警告']
+    ],
+    misses: ['many warnings']
+  },
+  { hits: [['1 warning and 3 suggestions', '1 条警告和 3 条建议']], misses: ['one warning and 3 suggestions'] },
+  { hits: [['2 more', '另外 2 项']], misses: ['many more'] },
+  {
+    hits: [
+      [
+        'A parse error occurred while processing src/i18n/write_trans_temp.py, and as a result this file could not be analyzed. Check the syntax of the file using the python -m py_compile command and correct any invalid syntax.',
+        '处理 src/i18n/write_trans_temp.py 时发生解析错误，因此无法分析此文件。请使用 python -m py_compile 命令检查文件语法并更正无效语法。'
+      ]
+    ],
+    misses: ['A parse error occurred while processing src/i18n/write_trans_temp.py.']
+  },
+  {
+    hits: [
+      [
+        normalizeText(qualityPrefix()),
+        'Java 代码扫描已成功完成，但扫描过程中遇到问题。这可能是依赖项识别问题或使用生成的源代码所致。数据库质量指标如下：已解析调用目标的调用占比：60 %（阈值 85 %）；已知类型的表达式占比：80 %（阈值 85 %）。理想情况下，这些指标应高于阈值。建议解决这些问题，以避免误报或漏报。若无法解决，请考虑使用'
+      ]
+    ],
+    misses: [normalizeText(qualityPrefix().replace('Percentage of calls with call target', 'Custom quality metric'))]
+  },
   // 机密扫描
   {
     hits: [

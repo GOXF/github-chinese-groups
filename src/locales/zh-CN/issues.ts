@@ -1,6 +1,7 @@
 import type { PageDictionary } from '../../core/types'
 import { mergeDictionaries } from './helpers'
 import viewer from './issues/viewer'
+import artifacts from './issues/artifacts'
 import timeline from './issues/timeline'
 import metadata from './issues/metadata'
 import create from './issues/create'
@@ -19,6 +20,7 @@ import datePicker from './commits/date-picker'
  */
 export default mergeDictionaries(
   viewer,
+  artifacts,
   timeline,
   metadata,
   create,

@@ -18,7 +18,8 @@ const RESULT_HEADINGS: Readonly<Record<string, string>> = {
   wikis: 'Wiki 搜索结果',
   topics: '主题搜索结果',
   // 产品名译中文（用户定）：Marketplace → 市场
-  marketplace: '市场搜索结果'
+  marketplace: '市场搜索结果',
+  ai_resources: 'AI 资源搜索结果'
 }
 
 /** 排序菜单（各结果类型的并集），排序按钮复用 */
@@ -126,6 +127,10 @@ const SIGNATURE_STATES: Readonly<Record<string, string>> = {
  */
 const LANGUAGE_NAME = '[data-testid="results-list"] li[class*="footerItem__"] > [class*="languageCircleWrapper__"] + span'
 
+/** 侧栏语言名称：其他导航同样携带 language: 查询，不能凭 href 忽略整个链接。 */
+const LANGUAGE_FILTER_NAME =
+  '[data-testid="filter-groups"] a[data-component="Link"]:has([class*="languageCircle__"]) [data-component="ActionList.Item.Label"]'
+
 /**
  * 搜索首页与结果页（React）：侧栏筛选、结果头部与排序、各类结果条目、
  * 赞助对话框、右侧推广与提示、代码结果、未登录代码搜索提示。
@@ -146,6 +151,11 @@ export default {
     'Wiki search results': 'Wiki 搜索结果',
     'Topic search results': '主题搜索结果',
     'Marketplace search results': '市场搜索结果',
+    'AI resource search results': 'AI 资源搜索结果',
+    'AI resources': 'AI 资源',
+    'Resource types': '资源类型',
+    'MCP Server': 'MCP 服务器',
+    Plugin: '插件',
 
     // 侧栏与结果头部
     'Advanced search': '高级搜索',
@@ -225,6 +235,9 @@ export default {
 
     // 代码结果（登录后）
     'Files with identical content are grouped together.': '内容相同的文件已归为一组。',
+    'Only showing a subset of file paths with this content. Refine your search to see more.':
+      '仅显示部分包含此内容的文件路径。请缩小搜索范围以查看更多。',
+    'Show all files': '显示所有文件',
     'Hide these extra files instead': '改为隐藏这些重复文件',
     'This file contains': '此文件另有',
     'not shown.': '未显示。',
@@ -273,6 +286,9 @@ export default {
     Hash: '哈希',
     Symbol: '符号',
     Location: '所在地',
+    Exclude: '排除',
+    'Results for {}': '{} 的搜索结果',
+    'Loading AI resources for {}': '正在加载 {} 的 AI 资源',
 
     // 结果条目：Opened + 时间、posted + 时间、Last updated + 时间（Updated、committed 由 common 收录）
     Opened: '打开于',
@@ -304,6 +320,9 @@ export default {
     // 结果数（含 1.2B 这类缩写）
     [/^(\d[\d.,]*[kKMB]?) (results?|files?)$/, (_, count, kind) => countLabel(count, kind)],
     [/^More than (\d[\d.,]*[kKMB]?) (results?|files?)$/, (_, count, kind) => `超过 ${countLabel(count, kind)}`],
+    [/^(\d[\d.,]*[kKMB]?) (?:ai|AI) resources?$/, '$1 个 AI 资源'],
+    // 侧栏排除按钮的整段提示；语言、存储库和路径值保持原样。
+    [/^Exclude (.+)$/, '排除 $1'],
     // 耗时：React 把「 (」「210」「 」「ms」「)」拆成相邻文本节点，拼接后为 (210 ms)；数字与单位之间加空格：（210 毫秒）
     [/^\((\d+(?:\.\d+)?) ?(ms|s)\)$/, (_, amount, unit) => `（${amount} ${unit === 'ms' ? '毫秒' : '秒'}）`],
     // 排序按钮：「Sort by: 」「Best match」拼接
@@ -328,11 +347,16 @@ export default {
     // 软件包结果
     [new RegExp(`^(${Object.keys(PACKAGE_TYPES).join('|')}) type$`), (_, type) => PACKAGE_TYPES[type] ?? type],
     // 代码结果
+    [/^Hiding (\d[\d,]*) files? with identical content\.$/, '已隐藏 $1 个内容相同的文件。'],
+    [/^\+(\d[\d,]*) more files? with the same content$/, '+$1 个内容相同的文件'],
+    // Blankslate 错误信息中的状态码及服务端消息保持原值。
+    [/^Status: (\d{3}) Message:(.*)$/, '状态：$1 消息：$2'],
     [/^Show (\d[\d,]*) more match(?:es)?$/, '再显示 $1 处匹配'],
     [/^This file contains (\d[\d,]*) more match(?:es)? not shown\.$/, '此文件另有 $1 处匹配未显示。'],
     [/^See all (\d[\d,]*) match(?:es)? in the full file$/, '查看完整文件中的全部 $1 处匹配'],
     // 搜索首页页脚：「GitHub, Inc. © 」「2026」拼接，品牌与年份保持原样（同 common 的全站页脚）
-    [/^GitHub, Inc\. © (\d{4})$/, 'GitHub, Inc. © $1']
+    [/^GitHub, Inc\. © (\d{4})$/, 'GitHub, Inc. © $1'],
+    [/^(\d[\d.,]*[kKMB]?) results? for (.+)$/, '$2 的 $1 个结果']
   ],
   ignore: [
     // 结果中的用户内容：摘要与描述（Marketplace 应用描述不带 search-match）、主题名、提交与讨论作者名、用户所在地
@@ -348,12 +372,19 @@ export default {
     '[id^="funding-links-modal-"] a.color-fg-default',
     '[id^="funding-links-modal-"] a[target="_blank"]',
     // 编程语言名：侧栏语言筛选项、结果中的语言
-    'a[href*="language%3A"]',
+    LANGUAGE_FILTER_NAME,
     LANGUAGE_NAME,
     // 头部搜索框按钮显示的当前查询（占位文字带 kbd，不忽略）；高亮层与尺寸层由全局忽略规则处理
     '#qb-input-query:not(:has(kbd))',
+    // AI 搜索标题含用户查询，由原生标题处理保留查询的大小写、空格及语法。
+    'div[class*="ResultsHeader__"] > h2#search-results-count[data-component="Heading"]',
+    'div[class*="ResultsHeader__"] > span[aria-hidden="true"][class*="ResultsHeading__"]',
     // 搜索建议中的限定符取值（state:open 的 open 等，及存储库名、用户名）
     '[data-type="filter-item"] .ActionListItem-label'
+  ],
+  contextual: [
+    // 结果计数后的存储库范围令牌；查询、路径、结果正文中的 in 保持原样。
+    ['[class*="resultCountWrapper__"] > [class*="filterTokenWrapper__"]', { in: '位于' }]
   ],
   attributeRules: [
     // 结果中语言名的无障碍名称：Vue language → Vue 语言（语言名原样）

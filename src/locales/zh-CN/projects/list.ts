@@ -67,6 +67,7 @@ export default {
       '项目表格如同电子表格，为你提供实时画布，可对议题和拉取请求进行筛选、排序和分组。还可通过自定义字段和已保存的视图按需定制表格。',
     'Learn more about projects': '了解项目',
     "You don't have any projects yet.": '你还没有任何项目。',
+    "There aren't any project templates yet": '还没有任何项目模板',
     'There are no projects matching your search.': '没有与搜索匹配的项目。',
     'Clear current search query and sorts': '清除当前搜索查询和排序',
     'New template': '新建模板',
@@ -99,6 +100,8 @@ export default {
     'Project type': '项目类型',
     'Recently updated': '最近更新',
     'Least recently updated': '最久未更新',
+    // /projects 的项目列表会以小写形式显示更新时间标签。
+    updated: '更新于',
     Newest: '最新',
     Oldest: '最早',
     Name: '名称',

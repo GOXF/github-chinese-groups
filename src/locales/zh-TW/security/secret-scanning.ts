@@ -95,6 +95,35 @@ export default {
   scoped: {
     // 其他区域也出现的同形文字，本区域内单独生效
     'Push protection': '推送保護',
+    // 機密掃描進階篩選器：保留 is 等查詢語法，翻譯可讀的限定詞和選項名稱。
+    Location: '位置',
+    'Repository content': '儲存庫內容',
+    'Commit metadata': '提交中繼資料',
+    'Commit comments': '提交留言',
+    'Actions logs': 'Actions 記錄',
+    'Clear locations': '清除位置',
+    'Clear validity': '清除有效性',
+    Assignee: '負責人',
+    Campaign: '活動',
+    'Secret Type': '機密類型',
+    Resolution: '處理結果',
+    False: '否',
+    'Invalid value for': '無效值',
+    'Invalid query.': '查詢無效。',
+    'Try removing invalid search terms, or': '請嘗試移除無效的搜尋詞，或',
+    'clear filters': '清除篩選器',
+    'No is': '不含 is',
+    Exclude: '排除',
+    Me: '我',
+    'Publicly leaked': '已公開洩漏',
+    'Multi-repository': '多個儲存庫',
+    'Exclude validity': '排除有效性',
+    'No assignee': '無負責人',
+    'Has assignee': '有負責人',
+    'Exclude assignee': '排除負責人',
+    'Exclude resolution': '排除處理結果',
+    'Recently Updated': '最近更新',
+    'Least Recently Updated': '最久未更新',
     Inactive: '無效',
     True: '是',
     Qualifier: '限定詞',
@@ -129,6 +158,8 @@ export default {
       /^Closed as (revoked|false positive|used in tests|won['’]t fix)$/i,
       (_, reason) => `已關閉並標示為${CLOSE_REASON[reason.toLowerCase()]}`
     ],
+    // 進階篩選器驗證提示中的 issue 指篩選錯誤，數字和單複數由 GitHub 動態產生。
+    [/^Filter contains ([\d,]+) issues?:$/, '篩選器有 $1 處錯誤：'],
     // 筛选栏 aria-label：Advanced filter dialog: 1 valid filter
     [/^Advanced filter dialog: ([\d,]+) valid filters?$/, '進階篩選器對話方塊：$1 個有效篩選器']
   ],

@@ -135,6 +135,9 @@ export default {
     // 其他入口
     'Explain error': '說明錯誤',
     'Copy as prompt': '複製為提示',
+    'Preparing your preview...': '正在準備預覽...',
+    'Preparing your preview…': '正在準備預覽…',
+    'Download file': '下載檔案',
     'Configure coding tools': '設定程式開發工具',
     'Copilot avatar': 'Copilot 頭像',
     'Start new session': '開始新的工作階段',

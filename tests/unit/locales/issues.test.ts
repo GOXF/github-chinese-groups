@@ -9,12 +9,15 @@ import issues from '../../../src/locales/zh-CN/issues'
 import { LABEL_SUGGESTION_IGNORE } from '../../../src/locales/zh-CN/issues/filter'
 import { labelName } from '../../../src/locales/zh-CN/issues/labels'
 import { formatDate } from '../../../src/locales/zh-CN/helpers'
-import { joinName } from '../../../src/locales/zh-CN/issues/list'
+import { escapeRegExp as escapeIssueStatusCn, joinName } from '../../../src/locales/zh-CN/issues/list'
+import { escapeRegExp as escapeMilestoneCn } from '../../../src/locales/zh-CN/issues/milestones'
 import pulls from '../../../src/locales/zh-CN/pulls'
 import { zhCN } from '../../../src/locales/zh-CN/index'
 import { zhTW } from '../../../src/locales/zh-TW/index'
 import { LABEL_SUGGESTION_IGNORE as TW_LABEL_SUGGESTION_IGNORE } from '../../../src/locales/zh-TW/issues/filter'
 import { labelName as twLabelName } from '../../../src/locales/zh-TW/issues/labels'
+import { escapeRegExp as escapeIssueStatusTw } from '../../../src/locales/zh-TW/issues/list'
+import { escapeRegExp as escapeMilestoneTw } from '../../../src/locales/zh-TW/issues/milestones'
 
 /** 以通用类型访问词条，便于用任意字符串取值 */
 const dict: PageDictionary = issues
@@ -39,6 +42,8 @@ interface RegExpCase {
 const REGEXP_CASES: readonly RegExpCase[] = [
   // viewer：头部
   { hits: [['Issue #123', '议题 #123']], misses: ['Issue #abc'] },
+  { hits: [['Line 47 in', '第 47 行，提交']], misses: ['Line 47 in file'] },
+  { hits: [['Lines 1 to 8 in', '第 1 至 8 行，提交']], misses: ['Lines 1 to 8'] },
   {
     hits: [['Parent issue: Improve onboarding flow', '父议题：Improve onboarding flow']],
     misses: ['Parent issue Improve onboarding flow']
@@ -229,6 +234,30 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   { hits: [['moved this to Done in', '将此议题移至 Done 于']], misses: ['moved this to Done'] },
   // timeline：交叉引用
+  {
+    hits: [
+      ['Mentioned in 2 issues', '在 2 个议题中被提及'],
+      ['Mentioned in 1 pull request and 2 issues', '在 1 个拉取请求、2 个议题中被提及'],
+      ['Mentioned in 4 pull requests (3 merged), 2 issues and 3 commits', '在 4 个拉取请求（3 个已合并）、2 个议题、3 个提交中被提及']
+    ],
+    misses: ['Mentioned in important issues', 'Mentioned in 2 issues (1 merged)', 'Mentioned in 2 issues and unknown']
+  },
+  {
+    hits: [
+      ['5 mentions', '5 次提及'],
+      ['1 mention', '1 次提及'],
+      ['1,234+ mentions', '1,234+ 次提及']
+    ],
+    misses: ['many mentions']
+  },
+  {
+    hits: [
+      ['mkvlrn, alexr00, lramos15 and 2 others', 'mkvlrn, alexr00, lramos15 和其他 2 人'],
+      ['octocat and 1 other', 'octocat 和其他 1 人'],
+      ['dependabot[bot], Octocat and 12 others', 'dependabot[bot], Octocat 和其他 12 人']
+    ],
+    misses: ['Mona Lisa and 2 others', 'octocat and many others']
+  },
   { hits: [['mentioned this in 3 issues', '在 3 个议题中提及了此议题']], misses: ['mentioned this in an issue'] },
   {
     hits: [['mentioned this in 2 pull requests', '在 2 个拉取请求中提及了此议题']],
@@ -536,6 +565,10 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   { hits: [['Write tests checklist item', 'Write tests 清单项']], misses: ['Checklist item'] },
 
   // create：对话框标题
+  {
+    hits: [['Add an issue template to setube/fluffy-giggle', '为 setube/fluffy-giggle 添加议题模板']],
+    misses: ['Add an issue template to fluffy-giggle', 'Add an issue template to setube/fluffy-giggle extra']
+  },
   { hits: [['Create new sub-issue', '新建子议题']], misses: ['Create new sub-issues'] },
   {
     hits: [
@@ -1337,7 +1370,11 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [['Actions for Fix login bug', 'Fix login bug 的操作']],
-    misses: ["Actions for octocat's comment, 7:05 AM on October 19", 'Actions for']
+    misses: [
+      "Actions for octocat's comment, 7:05 AM on October 19",
+      'Actions for comment by skube, 9:31 PM on December 3, 2015',
+      'Actions for'
+    ]
   },
   // 议题字段的日期选择器（与提交列表同一词典 commits/date-picker）
   {
@@ -1364,11 +1401,26 @@ const HITS = REGEXP_CASES.flatMap(item => item.hits)
 const MISSES = REGEXP_CASES.flatMap(item => item.misses)
 const RULES = dict.regexp ?? []
 
+const ESCAPE_REGEXP_CASES = [
+  ['简体议题状态', escapeIssueStatusCn],
+  ['繁体议题状态', escapeIssueStatusTw],
+  ['简体里程碑错误', escapeMilestoneCn],
+  ['繁体里程碑错误', escapeMilestoneTw]
+] as const
+
 function firstRule(input: string): number {
   return RULES.findIndex(([pattern]) => pattern.test(input))
 }
 
 describe('issues 正则词条', () => {
+  it.each(ESCAPE_REGEXP_CASES)('%s 的动态正则片段完整转义反斜杠、重复元字符与引号', (_, escapeRegExp) => {
+    const input = "a\\b''..()[]{}+?^$|"
+    const pattern = new RegExp(`^${escapeRegExp(input)}$`)
+    expect(pattern.test(input)).toBe(true)
+    expect(pattern.test("ab''..()[]{}+?^$|")).toBe(false)
+    expect(pattern.test("a\\b''xx()[]{}+?^$|")).toBe(false)
+  })
+
   it.each(HITS)('%s → %s', (input, expected) => {
     expect(dict.static?.[input]).toBeUndefined()
     expect(dict.scoped?.[input]).toBeUndefined()
@@ -1616,6 +1668,7 @@ describe('issues 页面词条', () => {
     ['React', '添加反应'],
     ['closed this as', '将此议题关闭为'],
     ['added', '添加了'],
+    ['created', '创建了'],
     ['in', '于'],
     ['blocked', '阻止了'],
     ['temporarily blocked', '暂时阻止了'],
@@ -2205,6 +2258,9 @@ const GAP_CASES: readonly (readonly [string, string, string])[] = [
   // create
   ['Submit new issue', '提交新议题', '送出新議題'],
   ['issue form', '议题表单', '議題表單'],
+  ['Effort:', '工作量：', '工作量：'],
+  ['Start date:', '开始日期：', '開始日期：'],
+  ['Target date:', '目标日期：', '目標日期：'],
   ['Template name', '模板名称', '範本名稱'],
   ['Documentation has changed since you last contributed', '自你上次贡献以来文档已更改', '自你上次貢獻以來說明文件已變更'],
   ['. Take a look before submitting an issue:', '。提交议题前请先查看：', '。送出議題前請先查看：'],

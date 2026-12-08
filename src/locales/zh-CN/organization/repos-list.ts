@@ -36,6 +36,8 @@ export function sortDirection(order: string): string {
 
 export default {
   static: {
+    'The listed users and repositories cannot be searched either because the resources do not exist or you do not have permission to view them.':
+      '无法搜索列出的用户和存储库，因为这些资源不存在或你没有查看权限。',
     // /repos 的标签页标题
     'User repositories': '用户存储库',
 
@@ -74,6 +76,7 @@ export default {
       '别忘了可以创建已保存的视图来跟踪你最重要的存储库！'
   },
   scoped: {
+    'Invalid query': '查询无效',
     'Comfortable display density': '宽松显示密度',
     'Compact display density': '紧凑显示密度',
     Relevance: '相关性',

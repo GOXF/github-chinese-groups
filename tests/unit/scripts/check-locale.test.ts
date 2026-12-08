@@ -77,6 +77,14 @@ function checkSource(source: string, args: readonly string[] = []): CheckResult 
 }
 
 describe('check-locale 正则写法', { timeout: CHECK_TIMEOUT_MS * 2 }, () => {
+  it('只允许区域词条包含数字日期键；全局词条仍要求英文', () => {
+    const valid = checkSource('export default { contextual: [[".chart-axis", { "10/29": "10月29日" }]] }')
+    expect(valid.status, valid.output).toBe(0)
+    const invalid = checkSource('export default { static: { "10/29": "10月29日" } }')
+    expect(invalid.status, invalid.output).toBe(1)
+    expect(invalid.output).toContain('键不含英文字母，不会被匹配')
+  })
+
   it('带 m / u / v 标志：报错，退出码 1', () => {
     const rules: Rule[] = [
       [/^Sample (\d+)$/m, '示例 $1'],
@@ -234,6 +242,12 @@ describe('check-locale 回溯检查', { timeout: CHECK_TIMEOUT_MS * 2 }, () => {
 })
 
 describe('check-locale 标点', { timeout: CHECK_TIMEOUT_MS * 2 }, () => {
+  it('原文末尾的问叹号允许翻译为中文问号与叹号', () => {
+    const { status, output } = checkSource(staticSource({ 'What‽': '怎么回事？！' }))
+
+    expect(status, output).toBe(0)
+  })
+
   it('原文含破折号：译文可用破折号', () => {
     const { status, output } = checkSource(staticSource({ 'Sample — text': '示例——文本' }))
 

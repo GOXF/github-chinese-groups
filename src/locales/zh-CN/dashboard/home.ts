@@ -1,4 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
+import { DATE_SOURCE, joinCjk, translateTime } from '../helpers'
 
 /** 智能体会话的状态 */
 const SESSION_STATES: Readonly<Record<string, string>> = {
@@ -35,6 +36,23 @@ const SECTIONS: Readonly<Record<string, string>> = {
  */
 export default {
   static: {
+    'CodeQL 2.27.5/6 improves precision and updates bundled JDK': 'CodeQL 2.27.5/6 提高精确度并更新捆绑的 JDK',
+    'GitHub Copilot server-to-server authentication is now generally available': 'GitHub Copilot 服务器到服务器身份验证现已全面可用',
+    'Pull request Overview updates for comments and reviews': '拉取请求概述页的评论和审查更新',
+    'Copilot code review: Dependency vulnerability and license compliance scans': 'Copilot 代码审查：依赖项漏洞和许可证合规扫描',
+    'Focused issue timeline in public preview': '聚焦议题时间线现已开放公开预览',
+    'Deprecating redirect URI fragments for OAuth and GitHub Apps': '弃用 OAuth 与 GitHub 应用的重定向 URI 片段',
+    'Automation and more in GitHub Copilot for JetBrains': '适用于 JetBrains 的 GitHub Copilot 新增自动化等功能',
+    'GitHub Code Quality enablement and disablement fixes': 'GitHub 代码质量启用与禁用问题修复',
+    'Per-model token breakdown in the AI usage REST API': 'AI 使用情况 REST API 中新增按模型分类的令牌明细',
+    'Billing usage report API limited to the past 24 months': '账单用量报告 API 现在仅支持查询过去 24 个月',
+    'Usage reports now include a user ID column': '用量报告现已包含用户 ID 列',
+    'pull_request_target enforcement begins December 2': 'pull_request_target 强制执行将于 12 月 2 日开始',
+    'Copilot usage metrics API adds user pull request activity': 'Copilot 使用情况指标 API 新增用户拉取请求活动数据',
+    'GitHub Copilot in VS Code, November 2026 releases': 'GitHub Copilot 在 VS Code 中的 2026 年 11 月版本更新',
+    'Repository code coverage view is now in public preview': '存储库代码覆盖率视图现已开放公开预览',
+    'Billing contact email verification is now available': '账单联系邮箱验证现已可用',
+    'New GitHub Apps and OAuth apps require expiring user tokens': '新建的 GitHub 应用和 OAuth 应用必须使用会过期的用户令牌',
     // 仪表板上下文切换
     'Switch dashboard context': '切换仪表板上下文',
     // 新版首页侧栏：上下文区域的读屏名称（切换菜单、常用存储库图标的读屏名称见 scoped）
@@ -64,6 +82,43 @@ export default {
     // 右侧栏：最新变更、探索存储库
     'Latest changes': '最新变更',
     'View changelog →': '查看更新日志 →',
+    'Secret scanning reduces false positives for Slack': '机密扫描减少 Slack 误报',
+    'Issue statuses and repository boards are in public preview': '议题状态和存储库看板现已开放公开预览',
+    'More predictable notifications on GitHub.com': 'GitHub.com 的通知更加可预测',
+    'Copilot code review billing will default to the organization': 'Copilot 代码审查将默认向组织计费',
+    // 右上角用户菜单：功能预览
+    'Colorblind themes': '色盲主题',
+    'Varying by gender and geography, color blindness can affect on average 8% of men and up to 0.5% of women. Our previous colorblind theme has been split into two new themes:':
+      '受性别和地理位置影响，色盲平均会影响 8% 的男性和最多 0.5% 的女性。我们之前的色盲主题现已拆分为两个新主题：',
+    'Light/dark Protanopia & Deuteranopia for red/green color blindness.': '用于红绿色盲的浅色/深色红色盲与绿色盲主题。',
+    'Light/dark Tritanopia for blue/yellow color blindness.': '用于蓝黄色盲的浅色/深色蓝黄色盲主题。',
+    'Quickly navigate and jump between your organizations or repositories and search recent issues, pull requests, projects and more with the new command palette. You can also execute time saving commands all without lifting your fingers off the keyboard!':
+      '使用新的命令面板，在组织或存储库之间快速导航和跳转，并搜索最近的议题、拉取请求、项目等。你还可以执行节省时间的命令，全程无需将手指移开键盘！',
+    'To open the command palette:': '打开命令面板：',
+    'macOS: ⌘ k or ⌘ opt k': 'macOS：⌘ K 或 ⌘ Option K',
+    'other: Ctrl k or Ctrl alt k': '其他系统：Ctrl K 或 Ctrl Alt K',
+    'Organization administrators can apply custom instructions across all Copilot chats in github.com.':
+      '组织管理员可以在 github.com 的所有 Copilot 聊天中应用自定义说明。',
+    'Jupyter Notebook': 'Jupyter Notebook',
+    'Enables rich diffs of Jupyter Notebooks in pull requests': '启用拉取请求中 Jupyter Notebook 的丰富差异视图',
+    'Note: commenting on rich diff views of notebooks is not yet supported': '注意：目前还不支持在 Notebook 丰富差异视图中发表评论',
+    'New Pull Requests Overview': '新的拉取请求概述',
+    'Try the new focused issue timeline that keeps comments and key events together. Find issues and pull requests that mention the issue in Mentioned in, and open Activity to search and filter the full issue history.':
+      '试用新的精简议题时间线，将评论与关键事件集中展示。在“提及此议题”中查找提及该议题的议题和拉取请求，打开“活动”即可搜索和筛选完整的议题历史。',
+    'Try the new pull request landing page, which replaces Conversation, and is designed to help you gain context faster and understand what actions you need to take next.':
+      '试用新的拉取请求落地页。它取代了“对话”，旨在帮助你更快了解上下文并明确下一步需要执行的操作。',
+    'Feature enabling the new Files Changed Page': '启用新的已更改文件页面',
+    'Performance improvement for reviewing large pull requests in the New Files Changed experience. When enabled, the new experience uses virtualization to reduces the number of DOM elements and event listeners the browser has to manage. This can significantly improve memory utilization and the responsiveness of the page.':
+      '改进在新的“已更改文件”体验中审查大型拉取请求时的性能。启用后，新体验会使用虚拟化，减少浏览器需要管理的 DOM 元素和事件监听器数量，从而显著改善内存利用率和页面响应速度。',
+    'Note: this features only works when the New Files Changed Experience feature preview is enabled.':
+      '注意：此功能仅在启用“新的已更改文件体验”功能预览后生效。',
+    'New Repository Pull Requests Dashboard': '新的存储库拉取请求仪表板',
+    'The updated repository pull requests page unifies the experience with the new sidebar view and enhanced search, making it easier to organize and find pull requests.':
+      '更新后的存储库拉取请求页面结合了新的侧栏视图和增强搜索，统一了使用体验，让整理和查找拉取请求更加容易。',
+    'Slash commands make it easier to type more complex Markdown, such as tables, tasklists, and code blocks.':
+      '斜杠命令让输入表格、任务列表和代码块等复杂 Markdown 变得更加容易。',
+    'Simply type / on Issues, PRs and Discussions to check out a list of available commands!':
+      '只需在议题、PR 和讨论中输入 /，即可查看可用命令列表！',
     'Explore repositories': '探索存储库',
     'Explore more →': '探索更多 →',
 
@@ -138,6 +193,8 @@ export default {
     'Member statuses': '成员状态'
   },
   scoped: {
+    On: '开',
+    Off: '关',
     // 左侧栏
     'Recent activity': '最近活动',
     'Switch back': '切回旧版',
@@ -179,6 +236,8 @@ export default {
     'organization!': '组织！'
   },
   regexp: [
+    // 更新日志标题里的日期可变，模型名保持原文。
+    [new RegExp(`^(.+) deprecated on (${DATE_SOURCE})$`), (_, model, date) => `${model} ${joinCjk('已于', translateTime(date))}弃用`],
     // 上下文切换按钮
     [/^Switch dashboard: (.+)$/, '切换仪表板：$1'],
     // 新版首页侧栏的上下文切换按钮（读屏名称）：Go to octocat dashboard
@@ -206,8 +265,7 @@ export default {
     [/^Create a repository for (\S+)$/, '为 $1 创建存储库'],
     [/^Edit (\S+)[’']s settings$/, '编辑 $1 的设置'],
     [/^Check out (\S+)[’']s public profile$/, '查看 $1 的公开个人资料'],
-    // 顶部提示：删除存储库、接受 / 拒绝继任者邀请后跳转到首页
-    [/^Your repository ["“]([^"”]+)["”] was successfully deleted\.$/, '存储库“$1”已删除。'],
+    // 顶部提示：接受 / 拒绝继任者邀请后跳转到首页（删除存储库后的提示由 common-ui 全站覆盖）
     [/^You are now the designated successor for @?([\w-]+)[’']s account\.$/, '你已成为 $1 帐户的指定继任者。'],
     [/^You have declined to become the designated successor for @?([\w-]+)[’']s account\.$/, '已拒绝成为 $1 帐户的指定继任者。']
   ],

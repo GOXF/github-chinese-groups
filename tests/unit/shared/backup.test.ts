@@ -45,6 +45,20 @@ describe('设置备份', () => {
       })
     })
 
+    it('双语设置：全量备份保留开关、样式与范围，导入时校验非法值', () => {
+      const settings = { ...DEFAULT_SETTINGS, bilingual: true, bilingualStyle: 'brackets', bilingualScopes: ['pulls', 'other'] } as const
+      const data = parseBackup(serializeBackup({ settings }, new Date('2026-11-29T00:00:00.000Z')))
+      expect(data?.settings).toEqual(settings)
+      expect(
+        parseBackup(file({ settings: { bilingual: 'yes', bilingualStyle: 'stacked', bilingualScopes: ['other', 'unknown', 'pulls'] } }))
+          ?.settings
+      ).toEqual({
+        bilingual: false,
+        bilingualStyle: 'inline',
+        bilingualScopes: ['pulls', 'other']
+      })
+    })
+
     it('分类、分类顺序、加速源、替换原链接：文件中有其中一项时一并导入，其余为默认', () => {
       expect(parseBackup(file({ settings: { replaceCategory: 'ghfast' } }))?.settings).toEqual({
         categories: DEFAULT_SETTINGS.categories,

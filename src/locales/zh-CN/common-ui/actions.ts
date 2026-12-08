@@ -194,6 +194,7 @@ export default {
     'Copied to clipboard': '已复制到剪贴板',
     'Copied to clipboard!': '已复制到剪贴板！',
     'Copy link': '复制链接',
+    'Copy text': '复制文本',
     'Copy code': '复制代码',
     'Copy code to clipboard': '复制代码到剪贴板',
     'Copy URL': '复制 URL',

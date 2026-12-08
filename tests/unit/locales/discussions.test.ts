@@ -128,6 +128,13 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['suggested answers']
   },
   // viewer：详情
+  {
+    hits: [
+      ['Answered 1 discussion in this repository', '已在此存储库回答 1 个讨论'],
+      ['Answered 1,234 discussions in this repository', '已在此存储库回答 1,234 个讨论']
+    ],
+    misses: ['Answered many discussions in this repository', 'Answered 1 discussion']
+  },
   { hits: [['Answered by monalisa', '回答者 monalisa']], misses: ['Answered by two people'] },
   {
     hits: [
@@ -140,9 +147,9 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   {
     hits: [
       // 原文没有括号：日期放进句中；原文有句点才加句号
-      ['This discussion was converted from issue #123 on January 5, 2024', '此讨论于 2024年1月5日由议题 #123 转换而来'],
-      ['This discussion was converted from issue #7 on Jan 5, 2024.', '此讨论于 2024年1月5日由议题 #7 转换而来。'],
-      ['This discussion was converted from issue #42.', '此讨论由议题 #42 转换而来。']
+      ['This discussion was converted from issue #123 on January 5, 2024', '本讨论由议题 #123 于 2024年1月5日 转换而来'],
+      ['This discussion was converted from issue #7 on Jan 5, 2024.', '本讨论由议题 #7 于 2024年1月5日 转换而来。'],
+      ['This discussion was converted from issue #42.', '本讨论由议题 #42 转换而来。']
     ],
     misses: ['This discussion was converted from issue #abc']
   },
@@ -222,6 +229,18 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   // viewer：页面标题段
   { hits: [['Discussion #100709', '讨论 #100709']], misses: ['Discussion #abc'] },
+  {
+    hits: [['on December 02, 2026 00:23.', '于 2026年12月2日 0:23。']],
+    misses: ['on December 02, 2026 24:23.', 'on December 02, 2026 00:23']
+  },
+  {
+    hits: [
+      ['Create new label "000"', '创建新标签“000”'],
+      ['Create new label “000”', '创建新标签“000”'],
+      ['Create new label “”', '创建新标签“”']
+    ],
+    misses: ['Create new label', 'Create new label “000"']
+  },
   // compose：选择类别页的按钮名称
   {
     hits: [

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createMatcher, normalizeText } from '../../../src/core/matcher'
+import { applyRule, createMatcher, normalizeText } from '../../../src/core/matcher'
 import { detectPages } from '../../../src/core/page'
 import { createTranslator, type Translator } from '../../../src/core/translator'
 import type { PageDictionary } from '../../../src/core/types'
@@ -182,13 +182,10 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   {
     hits: [
       ['control + k or control + alt + k (default)', 'control + k 或 control + alt + k（默认）'],
-      ['command + k or command + option + k (default)', 'command + k 或 command + option + k（默认）']
+      ['command + k or command + option + k (default)', 'command + k 或 command + option + k（默认）'],
+      ['control + k (default)', 'control + k（默认）']
     ],
-    misses: ['control + k or nothing (default)']
-  },
-  {
-    hits: [['control + k (default)', 'control + k（默认）']],
-    misses: ['k (default)']
+    misses: ['control + k or nothing (default)', 'k (default)']
   },
 
   // 通知设置
@@ -669,7 +666,10 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['Based on additional premium requests beyond your included usage.']
   },
   {
-    hits: [['Based on 1,500 additional AI credits beyond your included usage.', '基于超出包含的使用量的 1,500 个额外 AI 额度。']],
+    hits: [
+      ['Based on 1,500 additional AI credits beyond your included usage.', '基于超出包含的使用量的 1,500 个额外 AI 额度。'],
+      ['Based on 131.45 additional AI credits beyond your included usage.', '基于超出包含的使用量的 131.45 个额外 AI 额度。']
+    ],
     misses: ['Based on some additional AI credits beyond your included usage.']
   },
   {
@@ -778,9 +778,50 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     hits: [
       ['Usage for Oct 26, 2025', '2025年10月26日的使用情况'],
       ['Usage for Oct 26, 2025.', '2025年10月26日的使用情况。'],
-      ['Usage for Oct 1 - Oct 31, 2026.', '10月1日 - 2026年10月31日的使用情况。']
+      ['Usage for Oct 1 - Oct 31, 2026.', '10月1日 - 2026年10月31日的使用情况。'],
+      ['Usage for Tuesday, Dec 1, 2026.', '2026年12月1日周二的使用情况。'],
+      ['Usage for Tuesday Dec 1, 2026', '2026年12月1日周二的使用情况'],
+      ['Usage for 2026.', '2026年的使用情况。'],
+      ['Usage for 2025 (All times in UTC).', '2025年的使用情况（UTC 时间）。'],
+      ['Usage for August 2026.', '2026年8月的使用情况。']
     ],
     misses: ['Usage for today', 'Usage for Oct 1 - later.']
+  },
+  {
+    hits: [
+      [
+        'Actions Linux Tuesday, Dec 1, 2026, Gross: $1.25 Billed: $1.00 Discount: $0.25.',
+        '操作 Linux 2026年12月1日周二，总额：$1.25 计费：$1.00 折扣：$0.25。'
+      ],
+      [
+        'setube/ogame-vue-ts August 2026, Gross: $1,234.50 Billed: $234.50 Discount: $1,000.00.',
+        'setube/ogame-vue-ts 2026年8月，总额：$1,234.50 计费：$234.50 折扣：$1,000.00。'
+      ]
+    ],
+    misses: [
+      'Unknown product Dec 1, 2026, Gross: $1.25 Billed: $1.00 Discount: $0.25.',
+      'Actions Linux Dec 1, 2026, Gross: 1.25 Billed: $1.00 Discount: $0.25.'
+    ]
+  },
+  {
+    hits: [
+      ['Usage Tuesday, Dec 1, 2026', '使用情况 2026年12月1日周二'],
+      ['Usage August 2026', '使用情况 2026年8月'],
+      ['Actions Linux Tuesday, Dec 1, 2026', '操作 Linux 2026年12月1日周二'],
+      ['Actions macOS 3-core Dec 1, 2026', '操作 macOS 3 核 2026年12月1日'],
+      ['Codespaces compute 2-core Dec 1, 2026', '代码空间计算 2 核 2026年12月1日'],
+      ['setube/ogame-vue-ts Tuesday, Dec 1, 2026', 'setube/ogame-vue-ts 2026年12月1日周二']
+    ],
+    misses: ['Unknown product Dec 1, 2026', 'Usage tomorrow']
+  },
+  {
+    hits: [
+      ['Tuesday, Dec 1, 2026', '2026年12月1日周二'],
+      ['Tuesday Dec 1, 2026', '2026年12月1日周二'],
+      ['August 2026', '2026年8月'],
+      ['Dec 1, 2026', '2026年12月1日']
+    ],
+    misses: ['2026', 'Tuesday, later']
   },
   {
     hits: [
@@ -851,6 +892,23 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
 
   // 预算
+  {
+    hits: [
+      [
+        'Are you sure you want to delete the Actions budget for setube/vue-idle-cishen?',
+        '确定要删除 setube/vue-idle-cishen 的操作预算吗？'
+      ],
+      ['Are you sure you want to delete the All AI Credit SKUs budget for Account mona?', '确定要删除帐户 mona 的所有 AI 额度 SKU 预算吗？']
+    ],
+    misses: ['Are you sure you want to delete the Actions budget for ?', 'Are you sure you want to delete the Actions budget?']
+  },
+  {
+    hits: [
+      ['Showing 10 of 26 repositories', '显示 26 个存储库中的 10 个'],
+      ['Showing 0 of 0 repositories', '显示 0 个存储库中的 0 个']
+    ],
+    misses: ['Showing some of 26 repositories', 'Showing 10 of many repositories']
+  },
   {
     hits: [
       ['3 budgets', '3 个预算'],
@@ -935,6 +993,46 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   {
     hits: [["The usage report will be emailed when it's ready to mona@example.com.", '报告就绪后将通过电子邮件发送至 mona@example.com。']],
     misses: ["The usage report will be emailed when it's ready."]
+  },
+  // 计费补漏：保留用量小数精度、核数和仓库标识
+  {
+    hits: [
+      ['2025 (All times in UTC)', '2025年（所有时间均为 UTC）'],
+      ['2031 (All times in UTC)', '2031年（所有时间均为 UTC）']
+    ],
+    misses: ['202 (All times in UTC)', '2025 (All times in GMT)']
+  },
+  {
+    hits: [
+      ['131.45 credits', '131.45 额度'],
+      ['1 credit', '1 额度'],
+      ['1,234.567 credits', '1,234.567 额度']
+    ],
+    misses: ['1,23 credits', 'credits']
+  },
+  {
+    hits: [
+      ['0.125 GB-months', '0.125 GB·月'],
+      ['1 GB-month', '1 GB·月'],
+      ['1,234.5 GB-months', '1,234.5 GB·月']
+    ],
+    misses: ['0. GB-months', 'GB-months']
+  },
+  {
+    hits: [
+      ['Actions Linux 2-core usage', '操作 Linux 2 核使用情况'],
+      ['Actions Windows 4-core usage', '操作 Windows 4 核使用情况'],
+      ['Actions macOS 3-core usage', '操作 macOS 3 核使用情况']
+    ],
+    misses: ['Actions Linux 2 cores usage', 'Actions ARM 2-core usage']
+  },
+  {
+    hits: [
+      ['setube/ogame-vue-ts usage grouped by Product', '按产品分组的 setube/ogame-vue-ts 使用情况'],
+      ['setube/github-chinese usage grouped by skus', '按 SKU 分组的 setube/github-chinese 使用情况'],
+      ['acme/private.repo usage grouped by Cost centers', '按成本中心分组的 acme/private.repo 使用情况']
+    ],
+    misses: ['setube/ogame-vue-ts usage grouped by Day', 'my repository usage grouped by Product']
   }
 ]
 
@@ -943,7 +1041,7 @@ const MISSES = REGEXP_CASES.flatMap(item => item.misses)
 const RULES = dict.regexp ?? []
 
 function firstRule(input: string): number {
-  return RULES.findIndex(([pattern]) => pattern.test(input))
+  return RULES.findIndex(rule => applyRule(input, rule) !== undefined)
 }
 
 describe('settings-account 正则词条', () => {
@@ -1208,6 +1306,8 @@ describe('settings-account 静态词条', () => {
     ["Don't get locked out, configure additional authentication methods", '为防止无法访问帐户，请配置更多身份验证方法'],
     ['Alternative 2FA option:', '其他 2FA 方法：'],
     ['Jobs profile', '求职个人资料'],
+    ['Trending settings', '热门页面设置'],
+    ['Save Trending settings', '保存热门页面设置'],
     // 原文无冒号，译文不加
     ['e.g. 2 hours ago', '例如 2小时前'],
     // 产品名、方案名按用户规定译成中文（Actions → 操作、Codespaces → 代码空间、Packages → 软件包、Pages → 页面、

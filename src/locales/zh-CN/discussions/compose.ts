@@ -49,6 +49,8 @@ export default {
     'Category selection': '选择类别'
   },
   scoped: {
+    "Check out the repository's": '请查看此存储库的',
+    'Check out the repository’s': '请查看此存储库的',
     'Get started': '开始使用',
     'Category:': '类别：',
     Option: '选项',

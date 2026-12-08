@@ -82,6 +82,17 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     ],
     misses: ['Move up', 'Move to top']
   },
+  {
+    hits: [['Deleted "1".', '已删除“1”。']],
+    misses: ['Deleted.']
+  },
+  {
+    hits: [
+      ["This will remove janestreet/agent_skills from the 1 list that it's been added to.", '此操作会将 janestreet/agent_skills 从其所在的 1 个列表中删除。'],
+      ['This will remove octo-org/repo from the 2 lists that it’s been added to.', '此操作会将 octo-org/repo 从其所在的 2 个列表中删除。']
+    ],
+    misses: ['This will remove a repository from a list.']
+  },
 
   // 贡献图
   {
@@ -379,6 +390,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     hits: [['@antfu is sponsoring 12 organizations or users.', '@antfu 正在赞助 12 个组织或用户。']],
     misses: ['@antfu is sponsoring many users.']
   },
+  { hits: [['has sponsored 13 organizations or users.', '曾赞助过 13 个组织或用户。']], misses: ['has sponsored many users.'] },
   {
     hits: [['@antfu coauthored commits on merged pull requests.', '@antfu 在已合并的拉取请求中合著了提交。']],
     misses: ['@antfu coauthored commits.']
@@ -578,6 +590,7 @@ describe('profile 静态词条', () => {
 
 describe('profile 页面词条', () => {
   it.each([
+    ['Built by', '构建者'],
     ['Less', '较少'],
     ['January', '1月'],
     ['Jan', '1月'],
@@ -620,6 +633,11 @@ describe('profile 页面词条', () => {
     )
     expect(read(['octocat', 'has sponsored', '3', 'organizations and maintainers in the past'])).toBe('octocat 曾赞助过 3 个组织和维护者')
     expect(matcher.translate('in the past', ['common', 'repository'])).toBeUndefined()
+  })
+
+  it('翻译带动态数量的公开赞助成就描述（繁体）', () => {
+    const twMatcher = createMatcher(zhTW)
+    expect(twMatcher.translate('has sponsored 13 organizations or users.', ['common', 'profile'])).toBe('曾贊助過 13 個組織或使用者。')
   })
 
   it('筛选摘要片段按顺序读通', () => {

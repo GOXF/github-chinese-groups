@@ -189,8 +189,7 @@ export default {
       '$1 也可以請求使用者對下列資源的權限。這些權限將依個別使用者請求並授權。'
     ],
     // 订单页「已安装」对话框的标题（读屏可见）
-    [/^You already have (.+) installed\.$/, '你已安裝 $1。'],
-    [/^Install (.+)$/, '安裝 $1']
+    [/^You already have (.+) installed\.$/, '你已安裝 $1。']
   ],
   inline: [
     // 订单页「已安装」对话框：「… You can view your <a>current installation</a> or continue with setting up this plan.」

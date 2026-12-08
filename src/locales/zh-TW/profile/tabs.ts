@@ -137,6 +137,7 @@ export default {
     'Create list': '建立清單',
     'Edit list': '編輯清單',
     'Delete list': '刪除清單',
+    'Validation failed': '驗證失敗',
     'Are you sure you want to delete this list?': '確定要刪除此清單嗎？',
     'Show all lists...': '顯示所有清單...',
     'Show all lists…': '顯示所有清單…',
@@ -277,6 +278,11 @@ export default {
     'Get started': '開始使用'
   },
   regexp: [
+    [/^Deleted "(.+)"\.$/, '已刪除「$1」。'],
+    [
+      /^This will remove ([\w.-]+\/[\w.-]+) from the ([\d,]+) lists? that it[’']s been added to\.$/,
+      '這會將 $1 從其所在的 $2 個清單中移除。'
+    ],
     // 星号分页按钮：Type: Forks / Language: Swift / Sort by: Most stars
     [new RegExp(`^Type: (${Object.keys(TYPE_LABELS).join('|')})$`), (_, type: string) => `類型：${TYPE_LABELS[type] ?? type}`],
     [/^Language: (.+)$/, (_, language: string) => `語言：${language === 'All' ? '全部' : language}`],

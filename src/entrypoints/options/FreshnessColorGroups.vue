@@ -86,7 +86,7 @@
 <style scoped>
   .schemes {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
     gap: 12px;
   }
 

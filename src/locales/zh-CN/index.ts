@@ -17,6 +17,9 @@ import insights from './insights'
 import issues from './issues'
 import marketplace from './marketplace'
 import marketplaceHook from './marketplace-hook'
+import marketplaceInstall from './marketplace-install'
+import marketingPages from './marketing-pages'
+import gitGuides from './git-guides'
 import mcp from './mcp'
 import newPages from './new'
 import notifications from './notifications'
@@ -32,6 +35,7 @@ import pulls from './pulls'
 import releases from './releases'
 import repoSettings from './repo-settings'
 import repository from './repository'
+import repositoryFeedback from './repository-feedback'
 import search from './search'
 import security from './security'
 import settingsAccount from './settings-account'
@@ -45,6 +49,7 @@ import wiki from './wiki'
 export const zhCN: LocaleBundle = [
   ['common', common],
   ['common', commonUi],
+  ['common', repositoryFeedback],
   ['dashboard', dashboard],
   ['explore', explore],
   ['profile', profile],
@@ -76,6 +81,9 @@ export const zhCN: LocaleBundle = [
   ['copilot', copilot],
   ['auth', auth],
   ['marketplace', marketplace],
+  ['marketplace-install', marketplaceInstall],
+  ['marketing-pages', marketingPages],
+  ['git-guides', gitGuides],
   ['marketplace-hook', marketplaceHook],
   ['sponsors', sponsors],
   ['education', education],

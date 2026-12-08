@@ -1,4 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
+import { TRIGGER_EVENTS } from '../actions/format'
 import { duration, DURATION_SOURCE } from './mergebox'
 
 /** 检查 / 作业状态图标的无障碍名称：This check passed、This job was skipped */
@@ -53,18 +54,32 @@ function annotationCounts(text: string): string {
  * “检查”标签页：检查套件列表、检查运行详细信息（状态、耗时、详细信息链接）、作业日志工具栏、注释、重新运行。
  * 作业日志的通用文字（Search logs、Set up job 等）由 actions 词典的 static 收录；
  * 这里补充 actions 词典放在 scoped、在拉取请求页不生效的短词。
- * 套件名、检查名、工作流名是用户内容，不收录。
+ * 套件名、检查名、工作流名是用户内容；仅按用户明确要求精确翻译固定安全检查名称。
  */
 export default {
   static: {
     'Code scanning results': '代码扫描结果',
     'Check suites': '检查套件',
     'Check run summary': '检查运行摘要',
+    'Select a check to view from the sidebar': '从侧栏选择要查看的检查',
+    'Workflow runs completed with no jobs': '工作流运行已完成且没有作业',
     'Re-running checks...': '正在重新运行检查...',
     'Re-running checks…': '正在重新运行检查…',
     'This check run has no output.': '此检查运行没有输出。'
   },
   scoped: {
+    // 用户明确指定的第三方检查名称；其他自定义检查名保持原文。
+    'Cursor Security Agent: Security Reviewer': 'Cursor 安全智能体：安全审查者',
+    'GitHub Advanced Security': 'GitHub 高级安全',
+    'GitHub Advanced Security / CodeQL': 'GitHub 高级安全 / CodeQL',
+    'GitHub Advanced Security / Trivy': 'GitHub 高级安全 / Trivy',
+    'GitHub Advanced Security / zizmor': 'GitHub 高级安全 / zizmor',
+    'View all branch alerts.': '查看所有分支警报。',
+    'View all branch alerts': '查看所有分支警报',
+    'No secrets detected': '未检测到机密',
+    'Included in': '包含于',
+    'Cannot update this protected ref.': '无法更新此受保护的引用。',
+    'All CLA requirements met.': '已满足所有 CLA 要求。',
     'on:': '针对：',
     // 运行状态（小写）
     queued: '已排队',
@@ -100,7 +115,67 @@ export default {
     'Go to next result': '转到下一个结果',
     'Go to previous result': '转到上一个结果'
   },
+  contextual: [
+    // 检查结果说明，前方成功耗时由独立子节点呈现；自定义检查名称不在此区域。
+    [
+      '[class*="titleDescription__"]',
+      {
+        // Vercel 的结果说明与分隔符、成功图标可能共用同一个文本节点。
+        '— Deployment has completed': '— 部署已完成',
+        '— No unresolved feedback': '— 没有未解决的反馈',
+        '✅ No unresolved feedback': '✅ 没有未解决的反馈',
+        '— ✅ No unresolved feedback': '— ✅ 没有未解决的反馈',
+        'No dependency changes': '没有依赖项更改',
+        '— No dependency changes': '— 没有依赖项更改',
+        'Not Found': '未找到',
+        '— Not Found': '— 未找到',
+        Finished: '已完成',
+        '— Finished': '— 已完成',
+        'Review paused': '审查已暂停',
+        '— Review paused': '— 审查已暂停',
+        '— Waiting to run this check...': '— 正在等待运行此检查...',
+        '— Waiting to run this check…': '— 正在等待运行此检查…',
+        'Read the Docs build succeeded!': 'Read the Docs 构建成功！',
+        '— Read the Docs build succeeded!': '— Read the Docs 构建成功！',
+        'Project Report: Success': '项目报告：成功',
+        '— Project Report: Success': '— 项目报告：成功',
+        '— Completed successfully': '— 已成功完成',
+        '— ✅ Completed successfully': '— ✅ 已成功完成'
+      }
+    ],
+    // 原生操作失败横幅的服务器错误，不把同名的用户标题或检查名称当作界面文字。
+    ['[role="alert"]:has([data-banner-title])', { 'Not Found': '未找到' }]
+  ],
+  inline: [
+    [
+      /^\{\}: Code scanning cannot determine the alerts introduced by this pull request, because (\d+) configurations? present on\{\}(?:was|were) not found:$/,
+      '{}：代码扫描无法确定此拉取请求引入的警报，因为未找到 {} 上存在的 $1 个配置：'
+    ],
+    ['Actions workflow ({})', '操作工作流（{}）'],
+    // CodeQL 检查摘要的前导状态 span 即使为空也保留；不截取任意工具日志。
+    [/^\{\}— (\d+) configurations? not found$/, '{} — 未找到 $1 个配置']
+  ],
   regexp: [
+    // 第三方检查的固定结果模板；数量、用户名、PR 编号及平台标识保留。
+    [
+      /^(— )?Package: added (\d[\d,]*), removed (\d[\d,]*), changed (\d[\d,]*) — Rebuild: linux (\d[\d,]*), darwin (\d[\d,]*)$/,
+      (_, prefix, added, removed, changed, linux, darwin) =>
+        `${prefix}软件包：新增 ${added}，移除 ${removed}，更改 ${changed} — 重新构建：linux ${linux}，darwin ${darwin}`
+    ],
+    [/^(— )?Found (\d[\d,]*) merged PRs? by ([A-Za-z0-9-]+(?:\[bot\])?)\.$/, '$1找到 $3 的 $2 个已合并拉取请求。'],
+    [/^(— )?Pull Request #(\d+) Alerts: Skipped$/, '$1拉取请求 #$2 警报：已跳过'],
+    // VS Code 检查的固定输出标题；批准数量由检查服务动态提供。
+    [
+      /^(— )?Awaiting approvals \((\d+)\/(\d+)\)$/,
+      (_, prefix, received, required) => `${prefix || ''}正在等待批准（${received}/${required}）`
+    ],
+    [/^Attested by @([\w-]+(?:\[bot\])?) \(Entra sign-in\)$/, '由 @$1 证明（Entra 登录）'],
+    [/^on: (dynamic|pull_request|push)$/, (_, event) => `针对：${TRIGGER_EVENTS[event.replaceAll('_', ' ')]}`],
+    [/^(\d+) errors? \/ (\d+) warnings?$/, '$1 个错误 / $2 个警告'],
+    // 第三方检查的作业名是用户内容，只翻译后缀状态。
+    [/^(.+) succeeded( with issues)?$/, (_, name, warnings) => `${name} 已成功${warnings ? '但存在问题' : ''}`],
+    // 检查摘要也可能不包含前导状态槽位，保留原文的破折号。
+    [/^(— )?(\d+) configurations? not found$/, (_, prefix, count) => `${prefix ?? ''}未找到 ${count} 个配置`],
     [
       new RegExp(`^This (check|job) (${CHECK_RESULT_SOURCE})$`),
       (_, subject, result) => `${CHECK_SUBJECT[subject] ?? subject}${CHECK_RESULT[result] ?? result}`

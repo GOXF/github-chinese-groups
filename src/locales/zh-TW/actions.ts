@@ -1,4 +1,5 @@
 import type { PageDictionary } from '../../core/types'
+import datePicker from './commits/date-picker'
 import { mergeDictionaries } from './helpers'
 import run from './actions/run'
 import deployments from './actions/deployments'
@@ -11,4 +12,4 @@ import workflows from './actions/workflows'
  * 缓存、运行器、使用情况指标、性能指标、部署与环境、新建工作流。
  * 正则按合并顺序匹配：workflows 末尾有 Pin X、Download X、Delete X 等宽泛规则，须排在最后。
  */
-export default mergeDictionaries(run, deployments, manage, newWorkflow, workflows) satisfies PageDictionary
+export default mergeDictionaries(run, datePicker, deployments, manage, newWorkflow, workflows) satisfies PageDictionary

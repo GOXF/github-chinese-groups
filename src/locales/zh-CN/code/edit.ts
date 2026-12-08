@@ -12,6 +12,17 @@ const EDITOR_KIND: Readonly<Record<string, string>> = {
 
 const EDITOR_KIND_SOURCE = '(workflow|dependabot|devcontainer|issue template|discussion template)'
 
+/** 工作流编辑器侧栏的预置市场类别；不用于翻译操作名称或工作流代码。 */
+const MARKETPLACE_CATEGORIES: Readonly<Record<string, string>> = {
+  'Code quality': '代码质量',
+  'Continuous integration': '持续集成',
+  Deployment: '部署',
+  'Project management': '项目管理',
+  Monitoring: '监控',
+  Testing: '测试'
+}
+const MARKETPLACE_CATEGORY_BUTTON = 'button[class*="MarketplacePanel-"][class*="CategoryButton"]'
+
 /** 「工作流文件」「Dependabot 文件」；未给类型时为「文件」 */
 function editorFile(kind: string | undefined): string {
   return kind ? joinCjk(EDITOR_KIND[kind] ?? kind, '文件') : '文件'
@@ -24,6 +35,15 @@ function editorFile(kind: string | undefined): string {
  * 标点随原文：原文没有的冒号、逗号、括号不加。
  */
 export default {
+  contextual: [[MARKETPLACE_CATEGORY_BUTTON, MARKETPLACE_CATEGORIES]],
+  attributeRules: [
+    [
+      MARKETPLACE_CATEGORY_BUTTON,
+      'aria-label',
+      /^Search Marketplace for (Code quality|Continuous integration|Deployment|Project management|Monitoring|Testing) Actions$/,
+      (_, category: string) => '在市场中搜索' + MARKETPLACE_CATEGORIES[category] + '操作'
+    ]
+  ],
   static: {
     // 编辑器头部
     'File name': '文件名',
@@ -44,6 +64,7 @@ export default {
 
     // 编辑区：屏幕阅读器标题（新建文件时没有文件名）
     'Editing file contents': '编辑文件内容',
+    'Enter file contents here': '在此输入文件内容',
     // 编辑区底部的焦点提示（含 kbd，整句匹配后按快捷键文字写回；整句未命中时用下方片段）
     'Use Control + Shift + m to toggle the tab key moving focus. Alternatively, use esc then tab to move to the next interactive element on the page.':
       '使用 Control + Shift + m 切换 tab 键是否移动焦点。也可以按 esc 再按 tab 移到页面上的下一个交互元素。',
@@ -336,6 +357,7 @@ export default {
     'Commit choice': '提交方式',
     'Processing your files…': '正在处理文件…',
     'Uploads are disabled.': '上传已禁用。',
+    'Add some files to include in this commit.': '请添加要包含在此次提交中的文件。',
     'File uploads require push access to this repository.': '上传文件需要此存储库的推送权限。',
     'Learn more about pull requests.': '了解拉取请求。'
   },

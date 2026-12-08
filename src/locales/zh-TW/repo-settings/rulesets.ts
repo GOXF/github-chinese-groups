@@ -437,7 +437,22 @@ export default {
     edited: '編輯於',
     Unauthorized: '未授權'
   },
+  contextual: [
+    ['.ref-selector-button-text-container > [class*="RefSelectorText__"]', { All: '全部' }],
+    // 绕过参与者列表的删除按钮提示；应用名称保持原样。
+    [
+      '[data-telemetry-action="settings.actor_list.remove"] + [data-component="Tooltip"]',
+      {
+        'Delete utterances': '刪除 utterances',
+        'Delete Deploy keys': '刪除部署金鑰',
+        'Delete Sourcery AI': '刪除 Sourcery AI'
+      }
+    ]
+  ],
   regexp: [
+    // 手动输入参数值与删除数值参数；不匹配任意名称，避免把应用或 glob 名称当作删除命令。
+    [/^Add manually: (.{1,200})$/, '手動新增：$1'],
+    [/^Delete (\d[\d.,]*)$/, '刪除 $1'],
     // 规则集列表：6 branch rules • targeting 1 branch（超过 100 显示 100+）
     [
       new RegExp(String.raw`^${COUNT} (branch|tag|push|repository) rules?(?: [•·] targeting ${TARGET})?$`),
@@ -494,8 +509,8 @@ export default {
       /^No (roles|teams|apps|users|agents|other actors) in (bypass|allow) list$/,
       (_, category: string, list: string) => `${list === 'allow' ? '允許清單' : '繞過清單'}中沒有${ACTOR_CATEGORY[category] ?? category}`
     ],
-    // 新增绕过面板候选项的说明：Team • @devs、App • octo-org（团队名、应用程式拥有者原样保留）
-    [/^(Team|App) • (.{1,100})$/, (_, type: string, name: string) => `${type === 'Team' ? '團隊' : '應用程式'} • ${name}`],
+    // 新增绕过面板候选项的说明：Team • @devs、App(s) • octo-org（团队名、应用程式拥有者原样保留）
+    [/^(Team|Apps?) • (.{1,100})$/, (_, type: string, name: string) => `${type === 'Team' ? '團隊' : '應用程式'} • ${name}`],
     // 列表：缺少目标条件
     [
       /^(Branch|Tag|Repository|Organization|Workflow) conditions missing$/,
