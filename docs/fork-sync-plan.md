@@ -8,7 +8,14 @@
 - 上游 setube/github-chinese@main；默认分支 main 即定制（「仓库分组」等，领先 56）。
 - 2026-12-08 已手动同步一次（PR #2，普通合并），现在落后 0。无自动同步、无台账。
 
-## 要做
+## 进度（本项目接手，2026-12-08 北京）
+- [x] 4. CUSTOMIZATIONS.md（GX-001～GX-008）
+- [x] 5. AGENTS.md 分支说明
+- [x] 3 的文件：.github/workflows/sync-upstream.yml（UPSTREAM_REPO=setube/github-chinese）
+- [x] 1 的文件改动：release.yml 只按 tag 触发，没有写死 main；security.yml 的 main 改为 [main, goxf]
+- [ ] 线上：建 goxf、设默认分支、备份 main、重置 main、Actions 权限、SYNC_PAT、手动跑一次（先问用户）
+
+## 要做（原计划）
 1. 从 main 建 goxf，设为默认分支；release.yml 里写死 main 的地方改成 goxf。
 2. 推备份 backup/main-20261208 后，main 重置为上游 main。
 3. 拷同步工作流模板，UPSTREAM_REPO=setube/github-chinese；上游会改 .github/workflows/，需在 Secrets 加 SYNC_PAT（见 docs/fork-sync.md）。手动跑一次。
