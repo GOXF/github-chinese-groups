@@ -44,7 +44,7 @@ jobs:
         id: version
         run: |
           version="$(jq -r .version package.json)"
-          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ] && [[ "$GITHUB_REF_NAME" != "v$version"-groups.* ]]; then
             echo "::error::标签 $GITHUB_REF_NAME 与 package.json 的版本 $version 不符"
             exit 1
           fi
@@ -92,7 +92,7 @@ jobs:
           if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             flags=(--draft --title "$GITHUB_REF_NAME" --generate-notes --verify-tag)
             # 带 - 的版本（如 v1.0.0-beta.1）作预发布
-            case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
+            case "$GITHUB_REF_NAME" in *-groups.*) ;; *-*) flags+=(--prerelease) ;; esac
             gh release create "$GITHUB_REF_NAME" "${flags[@]}"
           fi
 
