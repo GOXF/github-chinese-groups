@@ -174,7 +174,11 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['Weekly from yesterday to today']
   },
   {
-    hits: [['Week of 7 Dec, 2025', `${day(2025, 12, 7)}所在周`]],
+    hits: [
+      ['Week of 7 Dec, 2025', `${day(2025, 12, 7)}所在周`],
+      ['Week of 2026年12月6日', `${day(2026, 12, 6)}所在周`],
+      ['Week of 2026 年 12 月 6 日', `${day(2026, 12, 6)}所在周`]
+    ],
     misses: ['Week of feature-freeze']
   },
   {
@@ -416,7 +420,8 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   {
     hits: [
       ['33 PRs merged · 196 opened', '33 个 PR 已合并 · 196 个已创建'],
-      ['PRs merged · 196 opened', '个 PR 已合并 · 196 个已创建']
+      ['PRs merged · 196 opened', '个 PR 已合并 · 196 个已创建'],
+      ['PR merged · 2 opened', '个 PR 已合并 · 2 个已创建']
     ],
     misses: ['PRs merged · many opened']
   },

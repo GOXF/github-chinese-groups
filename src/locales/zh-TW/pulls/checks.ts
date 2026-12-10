@@ -15,8 +15,8 @@ const CHECK_RESULT: Readonly<Record<string, string>> = {
   'requires action': '需要採取動作',
   'is in progress': '進行中',
   'is queued': '已排入佇列',
-  // Pending（检查）→ 擱置中（与 actions、commits 词典的检查状态一致）
-  'is pending': '擱置中',
+  // Pending（检查）→ 待處理（与 actions、commits 词典的检查状态一致）
+  'is pending': '待處理',
   'is waiting': '等待中',
   'is stale': '已過時',
   'had a startup failure': '啟動失敗'
@@ -87,7 +87,7 @@ export default {
     'in progress': '進行中',
     requested: '已請求',
     waiting: '等待中',
-    pending: '擱置中',
+    pending: '待處理',
     // 检查运行头部、作业标题后接时间：completed <时间> in 30s、succeeded <时间> in 1m 41s（与 actions 词典同译）
     completed: '完成於',
     succeeded: '成功於',
@@ -171,7 +171,7 @@ export default {
       (_, prefix, received, required) => `${prefix || ''}正在等待核准（${received}/${required}）`
     ],
     [/^Attested by @([\w-]+(?:\[bot\])?) \(Entra sign-in\)$/, '由 @$1 證明（Entra 登入）'],
-    [/^on: (dynamic|pull_request|push)$/, (_, event) => `針對：${TRIGGER_EVENTS[event.replaceAll('_', ' ')]}`],
+    [/^on: (dynamic|pull_request(?:_target)?|push)$/, (_, event) => `針對：${TRIGGER_EVENTS[event.replaceAll('_', ' ')]}`],
     [/^(\d+) errors? \/ (\d+) warnings?$/, '$1 個錯誤 / $2 個警告'],
     // 第三方检查的作业名是用户内容，只翻译后缀状态。
     [/^(.+) succeeded( with issues)?$/, (_, name, warnings) => `${name} 已成功${warnings ? '但存在問題' : ''}`],

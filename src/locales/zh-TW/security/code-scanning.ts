@@ -393,6 +393,12 @@ export default {
     'Default setup': '預設設定',
     Configuration: '設定',
     Configurations: '設定',
+    'Workflow runs failing': '工作流程執行失敗',
+    'The most recent run for this workflow failed.': '此工作流程最近一次執行失敗。',
+    'Actions workflow': '動作工作流程',
+    'View workflow': '查看工作流程',
+    'Workflow path': '工作流程路徑',
+    Schedule: '排程',
     Extensions: '擴充功能',
     'last scan': '上次掃描',
     // #12 opened <时间> merges into <分支>；整句见 inline，这里是整句未命中时的片段
@@ -473,7 +479,13 @@ export default {
     [/^(.+\.[^ ]+:\d+) on branch$/, '$1 位於分支'],
     [/^Code scanning alert #([0-9]+)$/, '程式碼掃描警示 #$1'],
     [/^Warnings detected in ([\d,]+) configurations?\.$/, '$1 個設定中偵測到警告。'],
+    [/^Errors detected in ([\d,]+) configurations?\.$/, '在 $1 個設定中偵測到錯誤。'],
+    [
+      /^At (\d{1,2}:\d{2}), only on (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/,
+      (_, time: string, day: string) => `僅在${{ Monday: '星期一', Tuesday: '星期二', Wednesday: '星期三', Thursday: '星期四', Friday: '星期五', Saturday: '星期六', Sunday: '星期日' }[day]} ${time}`
+    ],
     [/^([\d,]+) warnings?$/, '$1 則警告'],
+    [/^([\d,]+) errors?$/, '$1 個錯誤'],
     [/^([\d,]+) warnings? and ([\d,]+) suggestions?$/, '$1 則警告和 $2 則建議'],
     [
       /^A parse error occurred while processing (.+), and as a result this file could not be analyzed\. Check the syntax of the file using the python -m py_compile command and correct any invalid syntax\.$/,
@@ -533,6 +545,19 @@ export default {
   ],
   // 被元素拆开的整句（结构见 code-scanning-shared、code-scanning-development-section 组件源码）
   inline: [
+    // CodeQL 的檔案路徑與檢查命令可能分別位於程式碼或連結節點中，保留這些節點。
+    [
+      'A parse error occurred while processing {}, and as a result this file could not be analyzed. Check the syntax of the file using the {} command and correct any invalid syntax.',
+      '處理 {} 時發生剖析錯誤，因此無法分析此檔案。請使用 {} 命令檢查檔案語法並更正無效語法。'
+    ],
+    [
+      'A parse error occurred while processing {}, and as a result this file could not be analyzed. Check the syntax of the file using the python -m py_compile command and correct any invalid syntax.',
+      '處理 {} 時發生剖析錯誤，因此無法分析此檔案。請使用 python -m py_compile 命令檢查檔案語法並更正無效語法。'
+    ],
+    [
+      /^A parse error occurred while processing (.+), and as a result this file could not be analyzed\. Check the syntax of the file using the \{\} command and correct any invalid syntax\.$/,
+      '處理 $1 時發生剖析錯誤，因此無法分析此檔案。請使用 {} 命令檢查檔案語法並更正無效語法。'
+    ],
     [
       "'{}' can be anywhere in the URL, and arbitrary hosts may come before or after it.",
       '「{}」可能出現在 URL 中的任意位置，其前後可能包含任意主機名稱。'

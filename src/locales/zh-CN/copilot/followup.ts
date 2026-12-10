@@ -1,13 +1,14 @@
 import type { PageDictionary } from '../../../core/types'
 import { DATE_SOURCE, translateTime } from '../helpers'
 
-/** 任务操作、筛选与通用工具状态；任务名、存储库名与工具参数始终原样保留。 */
+/** 任务操作、筛选与通用工具状态；仅收录已确认的系统任务标题，其余任务名、存储库名与工具参数保持原样。 */
 export default {
   static: {
     'Get pull request on': '获取拉取请求',
     'Get diff on': '获取差异'
   },
   scoped: {
+    'Analyzing and fixing GitHub Actions workflow failure': '分析并修复 GitHub 操作工作流故障',
     'Empty value for': '值为空的筛选条件'
   },
   regexp: [
@@ -26,6 +27,15 @@ export default {
       ),
       (_, amount: string, credits: string, next: string, date: string) =>
         `今天将收取 ${amount}，可获得最高 ${credits} 的 Copilot 智能体额度。下次付款金额为 ${next}，付款日期为 ${translateTime(date)}。`
+    ]
+  ],
+  contextual: [
+    [
+      '[data-telemetry-action="copilot.task.toggle_tool"]',
+      {
+        'Get details of GitHub Actions resources (workflows, workflow runs, jobs, and artifacts)':
+          '获取 GitHub 操作资源的详细信息（工作流、工作流运行、作业和产物）'
+      }
     ]
   ],
   inline: [

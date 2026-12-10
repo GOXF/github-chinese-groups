@@ -13,7 +13,7 @@ const ROW_ACTION: Readonly<Record<string, string>> = {
  * 存储库设置 · 机密和变量（Actions、Codespaces、Dependabot、代理）、部署密钥、自定义属性。
  * 译法沿用组织设置机密页（org-settings/secrets.ts）。
  * 术语：Actions → 動作（原文只写 actions 而指整个产品的句子作「GitHub 動作」），credential → 認證資訊，
- * alphanumeric → 英數字元，underscore → 底線，prefix → 前置詞，passphrase → 複雜密碼（同 gist.ts），
+ * alphanumeric → 英數字元，underscore → 底線，prefix → 前綴，passphrase → 通關密語（同 gist.ts），
  * private registry → 私人登錄庫，readonly → 唯讀，This action cannot be undone → 此動作無法復原。
  */
 export default {
@@ -67,7 +67,7 @@ export default {
     'instead for fine grained control over repositories and': '以精細控制儲存庫並獲得',
     // 「Deploy keys」+ 本段 +「GitHub Apps」+「instead.」：instead 前移到本段末尾（改用），末段只留句号
     'use an SSH key to grant readonly or write access to a single repository. They are not protected by a passphrase and can be a security risk if your server is compromised. If you have a complex project or want more fine-grain control over permissions, consider using':
-      '使用 SSH 金鑰授予單一儲存庫的唯讀或寫入權限。部署金鑰不受複雜密碼保護，伺服器遭入侵時可能帶來安全性風險。如果專案較複雜或需要更精細的權限控制，請考慮改用',
+      '使用 SSH 金鑰授予單一儲存庫的唯讀或寫入權限。部署金鑰不受通關密語保護，伺服器遭入侵時可能帶來安全性風險。如果專案較複雜或需要更精細的權限控制，請考慮改用',
     'Add deploy key': '新增部署金鑰',
     'There are no deploy keys for this repository': '此儲存庫沒有部署金鑰',
     'guide on deploy keys': '部署金鑰指南',
@@ -86,9 +86,9 @@ export default {
     // 自定义属性（新版页面标题与说明在前）
     'Repository custom properties': '儲存庫自訂屬性',
     'Add metadata to your repositories, such as compliance frameworks, data sensitivity, or project details.':
-      '為儲存庫加上中繼資料，例如合規性架構、資料敏感度或專案詳細資料。',
+      '為儲存庫加上中繼資料，例如法規遵循架構、資料敏感度或專案詳細資料。',
     'Custom properties allow you to decorate your repository with information such as compliance frameworks, data sensitivity, or project details.':
-      '自訂屬性可讓你為儲存庫加上合規性架構、資料敏感度或專案詳細資料等資訊。',
+      '自訂屬性可讓你為儲存庫加上法規遵循架構、資料敏感度或專案詳細資料等資訊。',
     'No custom properties have been set for this repository': '此儲存庫尚未設定自訂屬性',
     'No custom properties set for this repository.': '此儲存庫未設定自訂屬性。',
     'No custom properties have been defined for this organization': '此組織尚未定義自訂屬性',
@@ -161,7 +161,7 @@ export default {
     'Variable names cannot start with a number.': '變數名稱不能以數字開頭。',
     // 「Variable names cannot start with」+ GITHUB_ +「prefix.」
     'Variable names cannot start with': '變數名稱不能以',
-    'prefix.': '前置詞開頭。',
+    'prefix.': '前綴開頭。',
     // 「Development environment secrets are environment variables that are」+「encrypted」+「. Secrets are not passed to forks.」
     'Development environment secrets are environment variables that are': '開發環境機密是經過',
     '. Secrets are not passed to forks.': '的環境變數。機密不會傳遞給分叉。',

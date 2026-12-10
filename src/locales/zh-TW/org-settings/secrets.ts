@@ -4,7 +4,7 @@ import type { PageDictionary } from '../../../core/types'
  * 组织机密和变量：Actions 机密 / 变量、Codespaces 机密、Dependabot 机密、Private registry（产品名译法见 nav.ts 文件头）。
  * 与存储库设置共用的列表、表单、删除对话框文字放 scoped。
  * 术语：Actions → 動作（原文只写 Actions 的句子作「GitHub 動作」），private registry → 私人登錄庫，
- * credential → 認證資訊，alphanumeric → 英數字元，underscore → 底線，prefix → 前置詞。
+ * credential → 認證資訊，alphanumeric → 英數字元，underscore → 底線，prefix → 前綴。
  */
 export default {
   static: {
@@ -132,11 +132,11 @@ export default {
       '變數名稱只能包含英數字元 ([a-z], [A-Z], [0-9]) 或底線 (_)。',
     'Variable names cannot start with a number.': '變數名稱不能以數字開頭。',
     'Variable names cannot start with': '變數名稱不能以',
-    'prefix.': '前置詞開頭。',
+    'prefix.': '前綴開頭。',
     'Variable name can only contain alphanumeric characters. Special characters and spaces are not allowed.':
       '變數名稱只能包含英數字元。不允許使用特殊字元和空格。',
     'Variable name can only start with a letter or underscore.': '變數名稱只能以字母或底線開頭。',
-    'Variable name cannot start with "GITHUB_" prefix.': '變數名稱不能以「GITHUB_」前置詞開頭。',
+    'Variable name cannot start with "GITHUB_" prefix.': '變數名稱不能以「GITHUB_」前綴開頭。',
     'Add variable': '新增變數',
     '/ Update variable': '/ 更新變數',
     'Update variable': '更新變數',

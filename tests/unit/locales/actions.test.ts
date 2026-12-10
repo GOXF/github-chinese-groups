@@ -37,6 +37,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     hits: [
       ['on: dynamic', '针对：动态工作流'],
       ['on: pull_request', '针对：拉取请求'],
+      ['on: pull_request_target', '针对：拉取请求目标'],
       ['on: push', '针对：推送']
     ],
     misses: ['on: custom_event', 'on:']
@@ -362,6 +363,13 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   // ---------- manage ----------
   {
     hits: [
+      ['Invalid value for runner_type: invalid', '无效值 runner_type: invalid'],
+      ['Invalid value for job_name: example', '无效值 job_name: example']
+    ],
+    misses: ['Invalid value for: runner_type']
+  },
+  {
+    hits: [
       ['12 caches', '12 个缓存'],
       ['1 cache', '1 个缓存'],
       ['1,024 caches', '1,024 个缓存']
@@ -527,6 +535,13 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['More actions for workflow run']
   },
   { hits: [['View pull request #16026', '查看拉取请求 #16026']], misses: ['View pull request'] },
+  {
+    hits: [
+      ['View #62', '查看 #62'],
+      ['View #1234', '查看 #1234']
+    ],
+    misses: ['View #', 'View #branch']
+  },
   { hits: [['#16026 (comment)', '#16026（评论）']], misses: ['16026 (comment)'] },
   {
     hits: [
@@ -624,7 +639,15 @@ const REGEXP_CASES: readonly RegExpCase[] = [
       ['Exclude branch', '排除分支'],
       ['Exclude key', '排除键']
     ],
-    misses: ['Exclude label']
+    misses: ['Excluded workflow']
+  },
+  {
+    hits: [
+      ['Exclude label', '排除 label'],
+      ['Exclude runner_type: invalid', '排除 runner_type: invalid'],
+      ['Exclude runner_labels: ubuntu-latest', '排除 runner_labels: ubuntu-latest']
+    ],
+    misses: ['Excluded runner_type']
   },
   {
     hits: [

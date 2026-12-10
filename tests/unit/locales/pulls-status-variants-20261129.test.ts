@@ -43,7 +43,7 @@ const LOCALES = [
     mergebox: twMergebox,
     overview: twOverview,
     workflow: '7 個工作流程等待核准',
-    required: '18 個必要檢查擱置中',
+    required: '18 個必要檢查待處理',
     unresolved: '3 則未解決的留言',
     collapseChecks: '摺疊檢查',
     expandChecks: '展開檢查',
@@ -122,14 +122,18 @@ describe.each(LOCALES)('新版 PR 状态摘要实际文案变体（$name）', lo
     expect(matcher.translate(`${CLEAN_CODE},`, PULL_PAGES)).toBe(`${locale.clean}，`)
   })
 
-  it('真实检查描述保留破折号与 emoji，区域词条只在标题说明中提供', () => {
+  it('真实检查描述保留破折号与 emoji，区域词条限定于标题说明及队列检查行', () => {
     for (const [source, expected] of [
       ['— No secrets detected ✅', `— ${locale.secrets} ✅`],
       ['— All CLA requirements met.', `— ${locale.cla}`],
       [`— ${CURSOR_NAME}`, `— ${locale.cursor}`]
     ] as const) {
       expect(matcher.translate(` ${source}`, PULL_PAGES)).toBeUndefined()
-      expect(matcher.contextual(` ${source}`, PULL_PAGES)).toEqual([['[class*="titleDescription__"]', ` ${expected}`]])
+      const regions =
+        source === '— All CLA requirements met.'
+          ? ['.merge-status-item .col-10.css-truncate', '[class*="titleDescription__"]']
+          : ['[class*="titleDescription__"]']
+      expect(matcher.contextual(` ${source}`, PULL_PAGES)).toEqual(regions.map(selector => [selector, ` ${expected}`]))
       expect(matcher.contextual(source, ISSUE_PAGES)).toEqual([])
     }
   })

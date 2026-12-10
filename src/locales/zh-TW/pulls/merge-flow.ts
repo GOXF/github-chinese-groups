@@ -1,4 +1,6 @@
 import type { PageDictionary } from '../../../core/types'
+import { TIME_SOURCE, translateTime } from '../helpers'
+import { duration, DURATION_SOURCE } from './mergebox'
 
 /** 自动合并动作 */
 const AUTO_MERGE_ACTION: Readonly<Record<string, string>> = {
@@ -30,6 +32,12 @@ export default {
     'Auto-merge cannot be enabled because this pull request is already in a mergeable state.': '此拉取請求因已可合併而無法啟用自動合併。',
 
     // 合并队列
+    'Estimated time to merge': '預計合併時間',
+    'opened and enqueued by': '由下列使用者建立並加入佇列',
+    'Queue entry status details': '佇列項目狀態詳細資訊',
+    '30 day merge count': '近 30 天合併數量',
+    'No pull requests queued for merging.': '沒有排入佇列等待合併的拉取請求。',
+    'Use the "Merge when ready" button on a pull request to add it to the queue.': '使用拉取請求上的「準備就緒時合併」按鈕將其加入佇列。',
     'Merge when ready': '準備就緒時合併',
     'Confirm merge when ready': '確認準備就緒時合併',
     'Queue and merge in a group': '排入佇列並分組合併',
@@ -130,7 +138,7 @@ export default {
     'Loading stack status…': '正在載入堆疊狀態…',
     'Waiting on status checks...': '正在等待狀態檢查...',
     'Waiting on status checks…': '正在等待狀態檢查…',
-    'Some of the pull requests in this stack have pending status checks.': '此堆疊中部分拉取請求有擱置中的狀態檢查。',
+    'Some of the pull requests in this stack have pending status checks.': '此堆疊中部分拉取請求有待處理的狀態檢查。',
     'Could not determine stack status': '無法判斷堆疊狀態',
     'Cancelling stack merge': '正在取消堆疊合併',
     'Collapse stack details': '摺疊堆疊詳細資料',
@@ -187,6 +195,7 @@ export default {
     'Unable to load proof of presence. Try again later.': '無法載入在場證明。請稍後再試。'
   },
   scoped: {
+    Queued: '已排入佇列',
     // 合并队列片段：This repository uses the <merge queue> for all merges into the <main> branch.
     'Not enabled for this repository': '此儲存庫未啟用',
     'This repository uses the': '此儲存庫使用',
@@ -249,6 +258,16 @@ export default {
   },
   regexp: [
     // 合并队列
+    [new RegExp(`^(${DURATION_SOURCE})$`), (_, time: string) => duration(time)],
+    [/^([\d,]+) Queued$/, '$1 個已排入佇列'],
+    [
+      new RegExp(`^(• )?enqueued (${TIME_SOURCE}|less than a minute ago)$`),
+      (_, bullet = '', time: string) => `${bullet}${time === 'less than a minute ago' ? '不到1分鐘前' : translateTime(time)}加入佇列`
+    ],
+    [
+      new RegExp(`^(• )?Estimated merge in (${DURATION_SOURCE})$`),
+      (_, bullet = '', time: string) => `${bullet}預計 ${duration(time)}後合併`
+    ],
     [/^for all merges into the (.+) branch\.$/, '來合併所有變更到 $1 分支。'],
     [/^There (?:is|are) (\d+) pull requests? ahead of this one in the$/, '此拉取請求在下列佇列中前面還有 $1 個拉取請求'],
     [

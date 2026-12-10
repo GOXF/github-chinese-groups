@@ -84,7 +84,7 @@ export default {
     'Most powerful at complex tasks': '最擅长复杂任务',
     'Org default': '组织默认',
     'Max context': '最大上下文',
-    'Cost / 1M tokens': '费用 / 100 万个令牌',
+    'Cost / 1M tokens': '费用 / 100 万额度',
     'Cached input:': '缓存输入：',
     'Retry with…': '换用模型重试…',
     'Retry with model': '换用模型重试',
@@ -147,14 +147,14 @@ export default {
     'Extended reasoning for harder tasks': '适合更难任务的深入推理',
     'Maximum reasoning for the hardest tasks': '适合最难任务的最大推理',
 
-    // 令牌使用情况（GLOSSARY usage 行：Token usage → 令牌使用情况；数量、金额义才作“使用量”）
+    // 额度使用量（GLOSSARY usage 行：Token usage → 额度使用量）
     'View message info': '查看消息信息',
     'Message info': '消息信息',
-    'View message token usage': '查看消息令牌使用情况',
-    'Message token usage': '消息令牌使用情况',
-    'View token usage': '查看令牌使用情况',
-    'Token usage': '令牌使用情况',
-    'Session token usage': '会话令牌使用情况',
+    'View message token usage': '查看消息额度使用量',
+    'Message token usage': '消息额度使用量',
+    'View token usage': '查看额度使用量',
+    'Token usage': '额度使用量',
+    'Session token usage': '会话额度使用量',
     'AI Credits cost unavailable': 'AI 额度费用不可用',
 
     // 使用情况面板
@@ -326,8 +326,8 @@ export default {
     [/^([\d,]+(?:\.\d+)?) AI credits?$/, '$1 AI 额度'],
     [/^([\d,.]+) AI credits used$/, '已使用 $1 AI 额度'],
     [/^([\d,.]+) \/ ([\d,.]+) AI credits$/, '$1 / $2 AI 额度'],
-    // 会话令牌使用情况：输入：<1,234 tokens>
-    [/^([\d,]+) tokens?$/, '$1 个令牌'],
+    // 会话额度使用量：输入：<1,234 tokens>
+    [/^([\d,]+) tokens?$/, '$1 额度'],
     [/^(\d+) premium requests?$/, '$1 个高级请求'],
     // 智能体会话页标题栏的用量：分隔符、数字与单位是同一 span 里的相邻文本节点
     [/^· (\d+) premium requests?$/, '· $1 个高级请求'],

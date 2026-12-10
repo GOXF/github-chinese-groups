@@ -36,15 +36,19 @@ const SECTIONS: Readonly<Record<string, string>> = {
  */
 export default {
   static: {
+    'Dependabot self-hosted runners will require Docker 23+': 'Dependabot 自架執行器將要求使用 Docker 23 以上版本',
+    'Dependabot alerts now pause on inactive repositories': 'Dependabot 警示現在會在不活躍的儲存庫中暫停',
+    'Manage custom pattern dry runs via REST API': '透過 REST API 管理自訂模式的試執行',
+    'Secret scanning for GitHub Actions workflow logs is generally available': 'GitHub Actions 工作流程記錄的機密掃描現已正式推出',
     'CodeQL 2.27.5/6 improves precision and updates bundled JDK': 'CodeQL 2.27.5/6 提高精確度並更新隨附的 JDK',
     'GitHub Copilot server-to-server authentication is now generally available': 'GitHub Copilot 伺服器對伺服器驗證現已正式推出',
     'Pull request Overview updates for comments and reviews': '拉取請求概觀頁的留言與審查更新',
-    'Copilot code review: Dependency vulnerability and license compliance scans': 'Copilot 程式碼審查：相依性弱點與授權合規掃描',
+    'Copilot code review: Dependency vulnerability and license compliance scans': 'Copilot 程式碼審查：相依性弱點與授權條款遵循掃描',
     'Focused issue timeline in public preview': '聚焦議題時間軸現已開放公開預覽',
     'Deprecating redirect URI fragments for OAuth and GitHub Apps': '淘汰 OAuth 與 GitHub 應用程式的重新導向 URI 片段',
     'Automation and more in GitHub Copilot for JetBrains': '適用於 JetBrains 的 GitHub Copilot 新增自動化等功能',
     'GitHub Code Quality enablement and disablement fixes': 'GitHub 程式碼品質啟用與停用問題修正',
-    'Per-model token breakdown in the AI usage REST API': 'AI 使用量 REST API 中新增依模型分類的權杖明細',
+    'Per-model token breakdown in the AI usage REST API': 'AI 使用量 REST API 中新增依模型分類的額度明細',
     'Billing usage report API limited to the past 24 months': '帳單使用量報告 API 現在僅支援查詢過去 24 個月',
     'Usage reports now include a user ID column': '使用量報告現已包含使用者 ID 欄',
     'pull_request_target enforcement begins December 2': 'pull_request_target 強制執行將於 12 月 2 日開始',
@@ -53,6 +57,7 @@ export default {
     'Repository code coverage view is now in public preview': '儲存庫程式碼涵蓋率檢視現已開放公開預覽',
     'Billing contact email verification is now available': '帳單聯絡電子郵件驗證現已推出',
     'New GitHub Apps and OAuth apps require expiring user tokens': '新的 GitHub 應用程式和 OAuth 應用程式必須使用會到期的使用者權杖',
+    'Severity filters for GitHub Copilot code review': 'GitHub Copilot 程式碼審查的嚴重性篩選器',
     // 仪表板上下文切换
     'Switch dashboard context': '切換儀表板帳號',
     // 新版首页侧栏：上下文区域的读屏名称（切换菜单、常用存储库图标的读屏名称见 scoped）

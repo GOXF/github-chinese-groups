@@ -24,6 +24,10 @@ export default {
     'Only the most recent 250 commits are being shown.': '僅顯示最近 250 個提交。'
   },
   regexp: [
+    [
+      new RegExp(`^([\\w-]+(?:\\[bot\\])?) committed on (${DATE_SOURCE}|(?:\\d{4}年)?\\d{1,2}月\\d{1,2}日)$`),
+      (_, author: string, date: string) => `${author} 提交於 ${translateTime(date)}`
+    ],
     // 日期分组标题：Commits on Oct 26, 2026
     [new RegExp(`^Commits on (${DATE_SOURCE})$`), (_, date: string) => joinCjk(translateTime(date), '的提交')],
     [/^Copy full SHA for ([0-9a-f]{7,40})$/, '複製 $1 的完整 SHA'],

@@ -1878,6 +1878,9 @@ export function createTranslator(options: TranslatorOptions): Translator {
   const searchResultHeadings = new Map<Element, Text>()
   const markdownUiLabels = new Map<Element, Text>()
   const rulesetRefFilters = new Map<Element, Text>()
+  const advisoryAuthorLabels = new Map<Element, Text>()
+  const advisoryAuthorSelector =
+    '.discussion-sidebar-item span.js-hovercard-left[data-hovercard-type="user"] > span.ml-1 > span.Label[data-view-component]'
   const rulesetRefFilterSelector = '.ref-selector-button-text-container > [class*="RefSelectorText__"]'
   const dashboardReleaseReadMoreLabels = new Map<Element, Text>()
   const markdownClampSelector =
@@ -2069,10 +2072,41 @@ export function createTranslator(options: TranslatorOptions): Translator {
     }
   }
 
-  /** 规则列表的 All 过滤器复用分支名容器，只处理这个固定选项，具体分支名仍受保护。 */
+  /** 公告协作者的作者徽章位于用户悬停容器中，只翻译固定角色，账号名仍受保护。 */
+  function refreshAdvisoryAuthorLabels(elements: Iterable<Element>): void {
+    const candidates = new Set(advisoryAuthorLabels.keys())
+    const activeHere =
+      pages.includes('security') && /^\/[^/]+\/[^/]+\/security\/advisories\/(?:new|GHSA-[\w-]+)\/?$/.test(host.location.pathname)
+    const hardSkip = '.markdown-body, .comment-body, ' + HARD_SKIP_SELECTOR
+    if (activeHere) {
+      for (const scope of nativeLabelScopes(elements, hardSkip)) {
+        if (safeMatches(scope, advisoryAuthorSelector)) candidates.add(scope)
+        for (const badge of scope.querySelectorAll('span.Label[data-view-component]')) {
+          if (safeMatches(badge, advisoryAuthorSelector)) candidates.add(badge)
+        }
+      }
+    }
+    for (const badge of candidates) {
+      const node = badge.firstChild
+      const valid =
+        activeHere &&
+        badge.isConnected &&
+        safeMatches(badge, advisoryAuthorSelector) &&
+        !badge.closest(hardSkip) &&
+        node === badge.lastChild &&
+        isTextNode(node)
+      syncNativeLabel(advisoryAuthorLabels, badge, valid && isTextNode(node) ? node : null, source =>
+        normalizeText(source) === 'Author' ? translate(source) : undefined
+      )
+    }
+  }
+
+  /** 规则列表和活动页的固定筛选项复用分支名容器，具体分支名仍受保护。 */
   function refreshRulesetRefFilters(elements: Iterable<Element>): void {
     const candidates = new Set(rulesetRefFilters.keys())
-    const activeHere = pages.includes('repo-settings') && /^\/[^/]+\/[^/]+\/settings\/rules\/?$/.test(host.location.pathname)
+    const rulesetPage = pages.includes('repo-settings') && /^\/[^/]+\/[^/]+\/settings\/rules\/?$/.test(host.location.pathname)
+    const activityPage = pages.includes('commits') && /^\/[^/]+\/[^/]+\/activity\/?$/.test(host.location.pathname)
+    const activeHere = rulesetPage || activityPage
     const hardSkip = '.markdown-body, .comment-body, ' + HARD_SKIP_SELECTOR
     if (activeHere) {
       for (const scope of nativeLabelScopes(elements, hardSkip)) {
@@ -2082,6 +2116,11 @@ export function createTranslator(options: TranslatorOptions): Translator {
     }
     for (const filter of candidates) {
       const node = filter.firstChild
+      const button = filter.closest('button[data-telemetry-action="code_view.ref_selector.open"]')
+      const activityFilter =
+        activityPage &&
+        button !== null &&
+        records.attributeSource(button, 'aria-label', button.getAttribute('aria-label')) === 'Filter by branch: All branches'
       const valid =
         activeHere &&
         filter.isConnected &&
@@ -2089,11 +2128,12 @@ export function createTranslator(options: TranslatorOptions): Translator {
         !filter.closest(hardSkip) &&
         node === filter.lastChild &&
         isTextNode(node)
-      syncNativeLabel(rulesetRefFilters, filter, valid && isTextNode(node) ? node : null, source =>
-        normalizeText(source) === 'All'
-          ? matcher.contextual(source, pages).find(([selector]) => selector === rulesetRefFilterSelector)?.[1]
-          : undefined
-      )
+      syncNativeLabel(rulesetRefFilters, filter, valid && isTextNode(node) ? node : null, source => {
+        if (rulesetPage && normalizeText(source) === 'All')
+          return matcher.contextual(source, pages).find(([selector]) => selector === rulesetRefFilterSelector)?.[1]
+        if (activityFilter && normalizeText(source) === 'All branches') return translate(source)
+        return undefined
+      })
     }
   }
 
@@ -3231,6 +3271,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
     refreshIssueKeywordTooltips([])
     refreshSearchResultHeadings([root])
     refreshRulesetRefFilters([root])
+    refreshAdvisoryAuthorLabels([root])
     refreshDashboardReleaseReadMore([root])
     refreshMarkdownUiLabels([])
     endRound()
@@ -3395,6 +3436,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
     refreshIssueKeywordTooltips([...roots, ...changed.keys(), ...reshaped, ...rewritten])
     refreshSearchResultHeadings([...roots, ...changed.keys(), ...reshaped, ...rewritten])
     refreshRulesetRefFilters([...roots, ...changed.keys(), ...reshaped, ...rewritten])
+    refreshAdvisoryAuthorLabels([...roots, ...changed.keys(), ...reshaped, ...rewritten])
     refreshDashboardReleaseReadMore([...roots, ...changed.keys(), ...reshaped, ...rewritten])
     refreshMarkdownUiLabels([...roots, ...changed.keys(), ...reshaped, ...rewritten])
     endRound()
@@ -4459,6 +4501,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
       for (const node of diffReactionLabels.values()) records.restoreText(node)
       for (const node of searchResultHeadings.values()) records.restoreText(node)
       for (const node of rulesetRefFilters.values()) records.restoreText(node)
+      for (const node of advisoryAuthorLabels.values()) records.restoreText(node)
       for (const node of markdownUiLabels.values()) records.restoreText(node)
       for (const button of diffReactionButtons.values()) records.restoreAttributes(button, ['aria-label'])
       for (const state of copilotCodeBlocks.values()) {
@@ -4490,6 +4533,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
       diffReactionButtons.clear()
       searchResultHeadings.clear()
       rulesetRefFilters.clear()
+      advisoryAuthorLabels.clear()
       dashboardReleaseReadMoreLabels.clear()
       markdownUiLabels.clear()
       copilotCodeBlocks.clear()
@@ -4553,7 +4597,8 @@ export function createTranslator(options: TranslatorOptions): Translator {
         searchResultHeadings,
         dashboardReleaseReadMoreLabels,
         markdownUiLabels,
-        rulesetRefFilters
+        rulesetRefFilters,
+        advisoryAuthorLabels
       ]) {
         for (const node of labels.values()) if (records.ownText(node)) navigationWrites.add(node)
       }
@@ -4581,6 +4626,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
       refreshIssueKeywordTooltips([])
       refreshSearchResultHeadings([])
       refreshRulesetRefFilters([])
+      refreshAdvisoryAuthorLabels([])
       refreshDashboardReleaseReadMore([])
       refreshMarkdownUiLabels([])
       for (const control of [...packageCopyControls]) translatePackageCopyControl(control)

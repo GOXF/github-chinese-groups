@@ -22,6 +22,7 @@ export default {
     // 依赖项列表
     'Search all dependencies': '搜索所有依赖项',
     'Filter ecosystems': '筛选生态系统',
+    Ecosystems: '生态系统',
     'Filter by ecosystem': '按生态系统筛选',
     'Filter by ecosystem options': '按生态系统筛选选项',
     'No ecosystems found.': '未找到生态系统。',
@@ -87,6 +88,9 @@ export default {
     'Filter by Package': '按软件包筛选',
     'Package:': '软件包：',
     'Repositories that depend on': '依赖以下软件包的存储库',
+    'Repositories owned by': '存储库的所有者为',
+    'that depend on': '且依赖以下软件包',
+    Relationships: '依赖关系',
     'Packages that depend on': '依赖以下软件包的软件包',
     'These counts are approximate and may not exactly match the dependents shown below.':
       '这些计数为近似值且可能与下方显示的被依赖项不完全一致。',
@@ -119,7 +123,17 @@ export default {
     'can also help keep dependencies updated.': '也可以帮助保持依赖项为最新。',
     'Monitored dependency files': '受监控的依赖文件',
     'Check for updates': '检查更新',
-    'Recent jobs': '最近的作业'
+    'Recent jobs': '最近的作业',
+    'Update check processed': '更新检查已处理',
+    'No PRs affected': '没有受影响的拉取请求',
+    'Started checking for updated dependencies.': '已开始检查依赖项更新。',
+    'Running version update job now': '正在运行版本更新作业',
+    'Dependabot update logs': 'Dependabot 更新日志',
+    'Dependabot update logs provide information on what we attempted to update and why. Logs will also show details of any errors or warnings that may have occurred.':
+      'Dependabot 更新日志提供我们尝试更新的内容及原因等信息。日志还会详细记录可能出现的错误或警告。',
+    'Logs are retained according to your retention policy': '日志会根据你的保留策略保留',
+    'Dependabot cannot open any more pull requests': 'Dependabot 无法再创建更多拉取请求',
+    'Errored with the message "Dependabot cannot open any more pull requests"': '出错并显示消息“Dependabot 无法再创建更多拉取请求”'
   },
   scoped: {
     // 检查状态异步加载，提交哈希由独立链接承载；未知结构按片段兜底
@@ -134,11 +148,22 @@ export default {
     'Dependabot version updates': 'Dependabot 版本更新',
     'Dependabot security updates': 'Dependabot 安全更新',
     'view logs': '查看日志',
+    'View logs': '查看日志',
+    Finished: '已完成',
+    'Running now': '正在运行',
+    'Version update': '版本更新',
+    Affected: '受影响',
+    'Logs are': '日志会',
+    retained: '保留',
+    'according to your retention policy': '根据你的保留策略',
     'Secret scanning': '机密扫描',
     // 生态系统筛选项（与 npm 并列）；产品名按用户规定译出，同 security 公告的生态系统选项
     'GitHub Actions': 'GitHub 操作'
   },
   inline: [
+    // 保留策略说明中的 retained 是独立链接，译文将链接放在句末。
+    ['Logs are {} according to your retention policy', '日志会根据你的保留策略{}'],
+    ['Errored with the message "{}"', '出错并显示消息“{}”'],
     // 检测工具名由 strong 包装，日期与许可证同处尾部文本节点。
     [
       new RegExp(`^\\{\\} · \\{\\} · Detected by \\{\\} on (${DATE_SOURCE})(?: · (.+))?$`),

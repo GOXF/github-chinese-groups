@@ -41,7 +41,9 @@ export const SKIP_TAG_RELEASE_SELECTORS: readonly string[] = [
   'svg.highcharts-root',
   // 社区贡献图与讨论浏览量图使用独立 SVG；只放行 GitHub 固定图表容器，用户 SVG 仍跳过
   '#community-insights-contributions svg.viz',
-  '#discussion-page-views svg.viz'
+  '#discussion-page-views svg.viz',
+  '#discussions-daily-contributors svg.viz',
+  '#discussions-new-contributors svg.viz'
 ]
 
 /** 通用退出标记：其内不翻译，重新进入区域也不越过 */

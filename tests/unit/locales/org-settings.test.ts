@@ -484,8 +484,8 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
-      ['Cost calculated based on additional 4 token units', '费用按 4 个额外令牌单位计算'],
-      ['Cost calculated based on additional 4 token units.', '费用按 4 个额外令牌单位计算。']
+      ['Cost calculated based on additional 4 token units', '费用按 4 个额外额度单位计算'],
+      ['Cost calculated based on additional 4 token units.', '费用按 4 个额外额度单位计算。']
     ],
     misses: ['Cost calculated based on additional token units']
   },

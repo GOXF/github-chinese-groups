@@ -56,6 +56,19 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   {
     hits: [
       [
+        "Username can't be blank, is too long (maximum is 39 characters), and may only contain alphanumeric characters or single hyphens, and cannot begin or end with a hyphen",
+        '用户名不能为空，长度不能超过 39 个字符，且只能包含字母数字字符或单个连字符，不能以连字符开头或结尾'
+      ],
+      [
+        'Username can’t be blank, is too long (maximum is 40 characters), and may only contain alphanumeric characters or single hyphens, and cannot begin or end with a hyphen.',
+        '用户名不能为空，长度不能超过 40 个字符，且只能包含字母数字字符或单个连字符，不能以连字符开头或结尾。'
+      ]
+    ],
+    misses: ["Username can't be blank, is too long (maximum is unknown characters)"]
+  },
+  {
+    hits: [
+      [
         'Username octocat is not available. Please choose another. To submit a trademark claim, please see our',
         '用户名 octocat 不可用。请另选一个。如需提交商标申诉，请参阅我们的'
       ]
@@ -74,7 +87,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [['Username octocat is not available.', '用户名 octocat 不可用。']],
-    misses: ['Username is not available.']
+    misses: ['Username octocat is not available']
   },
   {
     hits: [
@@ -686,7 +699,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['Cost calculated based on usage.']
   },
   {
-    hits: [['Cost calculated based on additional 4 token units', '费用按 4 个额外令牌单位计算']],
+    hits: [['Cost calculated based on additional 4 token units', '费用按 4 个额外额度单位计算']],
     misses: ['Cost calculated based on additional token units']
   },
   {
@@ -1338,7 +1351,7 @@ describe('settings-account 静态词条', () => {
     // 功能名 playground 按官方文档译“操场”
     [
       'The playground and free API usage are rate limited by requests per minute, requests per day, tokens per request, and concurrent requests.',
-      '操场和免费 API 的使用受每分钟请求数、每天请求数、每个请求的令牌数和并发请求数限制。'
+      '操场和免费 API 的使用受每分钟请求数、每天请求数、每个请求的额度数和并发请求数限制。'
     ],
     // 原文没有的括号、逗号不加，用定语代替
     [

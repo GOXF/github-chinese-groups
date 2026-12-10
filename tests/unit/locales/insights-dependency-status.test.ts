@@ -25,7 +25,10 @@ const CASES = [
     prefix: '正在检查以下提交的依赖文件',
     progress: `正在检查提交 ${HASH} 的依赖文件…`,
     completed: '依赖文件检查于',
-    commit: '对应提交'
+    commit: '对应提交',
+    logs: 'Dependabot 更新日志',
+    retention: '日志会根据你的保留策略保留',
+    errored: '出错并显示消息“Dependabot 无法再创建更多拉取请求”'
   },
   {
     name: '繁体',
@@ -34,7 +37,10 @@ const CASES = [
     prefix: '正在檢查以下提交的相依性檔案',
     progress: `正在檢查提交 ${HASH} 的相依性檔案…`,
     completed: '相依性檔案檢查於',
-    commit: '對應提交'
+    commit: '對應提交',
+    logs: 'Dependabot 更新記錄',
+    retention: '記錄會依你的保留原則保留',
+    errored: '發生錯誤並顯示訊息「Dependabot 無法再建立更多拉取請求」'
   }
 ] as const
 
@@ -46,14 +52,15 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-function start(bundle: LocaleBundle): void {
-  const pages = detectPages(new globalThis.URL(URL))
+function start(bundle: LocaleBundle, url = URL): void {
+  const pages = detectPages(new globalThis.URL(url))
   expect(pages).toEqual(PAGES)
   translator = createTranslator({ matcher: createMatcher(bundle), host: window, resolvePages: () => pages })
   translator.start()
 }
 
-describe.each(CASES)('依赖文件检查状态（$name）', ({ bundle, dictionary, prefix, progress, completed, commit }) => {
+describe.each(CASES)('依赖文件检查状态（$name）', testCase => {
+  const { bundle, dictionary, prefix, progress, completed, commit } = testCase
   it('补齐分段文字，短片段仅在洞察页面生效', () => {
     const matcher = createMatcher([['insights', dictionary]])
     expect(matcher.translateRaw('Dependency file check in progress for commit ', PAGES)).toBe(`${prefix} `)
@@ -116,5 +123,27 @@ describe.each(CASES)('依赖文件检查状态（$name）', ({ bundle, dictionar
     const original = body.innerHTML
     start(bundle)
     expect(body.innerHTML).toBe(original)
+  })
+
+  it('更新日志保留说明和错误消息保留原有链接及强调元素', () => {
+    document.body.innerHTML = `
+    <main>
+      <h2 id="logs">Dependabot update logs</h2>
+      <p id="retention">Logs are <a href="https://docs.github.com/retention">retained</a> according to your retention policy</p>
+      <p id="error">Errored with the message "<strong>Dependabot cannot open any more pull requests</strong>"</p>
+    </main>`
+    const link = document.querySelector('#retention a')!
+    const message = document.querySelector('#error strong')!
+    start(bundle, 'https://github.com/setube/github-chinese/network/updates/48034065/jobs')
+
+    expect(document.querySelector('#logs')?.textContent).toBe(testCase.logs)
+    expect(document.querySelector('#retention')?.textContent).toBe(testCase.retention)
+    expect(document.querySelector('#error')?.textContent).toBe(testCase.errored)
+    expect(document.querySelector('#retention a')).toBe(link)
+    expect(link.getAttribute('href')).toBe('https://docs.github.com/retention')
+    expect(document.querySelector('#error strong')).toBe(message)
+    translator!.stop()
+    expect(document.querySelector('#retention')?.textContent).toBe('Logs are retained according to your retention policy')
+    expect(document.querySelector('#error')?.textContent).toBe('Errored with the message "Dependabot cannot open any more pull requests"')
   })
 })

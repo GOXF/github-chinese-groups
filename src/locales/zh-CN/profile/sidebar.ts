@@ -1,4 +1,4 @@
-import type { PageDictionary } from '../../../core/types'
+import type { PageDictionary, RegExpRule } from '../../../core/types'
 
 /** 本地时间差：「1h」「5.5h」「5h30m」「30m」→ 1小时、5.5小时、5小时 30分钟、30分钟 */
 function formatOffset(offset: string): string {
@@ -7,6 +7,11 @@ function formatOffset(offset: string): string {
   const parts = [hours === undefined ? '' : `${hours}小时`, minutes === undefined ? '' : `${minutes}分钟`]
   return parts.filter(Boolean).join(' ')
 }
+
+export const PROFILE_TIME_OFFSET_RULE: RegExpRule = [
+  /^- (\d+(?:\.\d+)?h(?: ?\d+m)?|\d+m) (ahead|behind)$/,
+  (_, offset, direction) => `- ${direction === 'ahead' ? '快' : '慢'} ${formatOffset(offset)}`
+]
 
 /**
  * 个人主页头部与侧栏：标签导航、名片信息、关注与赞助、亮点、置顶存储库、私密个人资料提示、
@@ -147,10 +152,7 @@ export default {
     [/^Home location: (.+)$/, '所在地：$1'],
     [/^Email: (\S+@\S+)$/, '电子邮件：$1'],
     // 本地时间：- 1h ahead / - 7h behind / - 5h30m ahead（时与分之间不带空格；带空格的写法同样接受）
-    [
-      /^- (\d+(?:\.\d+)?h(?: ?\d+m)?|\d+m) (ahead|behind)$/,
-      (_, offset, direction) => `- ${direction === 'ahead' ? '快' : '慢'} ${formatOffset(offset)}`
-    ],
+    PROFILE_TIME_OFFSET_RULE,
     // 组织头像溢出：+ 12 more
     [/^\+ (\d+) more$/, '另有 $1 个'],
     [/^(\d+) security advisory credits?$/, '$1 次安全公告致谢'],

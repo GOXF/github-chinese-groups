@@ -635,7 +635,7 @@ export default {
     'Get a report on your work from the last day': '取得過去一天的工作報告',
     'Search all session content by keyword or topic': '依關鍵字或主題搜尋所有工作階段內容',
     'Get personalized tips based on usage patterns': '根據使用模式取得個人化建議',
-    'Get personalized tips to reduce token usage and cost': '取得降低權杖使用量和費用的個人化建議',
+    'Get personalized tips to reduce token usage and cost': '取得降低額度使用量和費用的個人化建議',
     'Suggest improvements to copilot-instructions.md': '為 copilot-instructions.md 提出改進建議',
 
     // 调试日志
@@ -707,7 +707,7 @@ export default {
     Balanced: '平衡',
     Detailed: '詳細',
     Shared: '已分享',
-    Tokens: '權杖',
+    Tokens: '額度',
     Context: '上下文',
     Sessions: '工作階段',
     Folder: '資料夾',

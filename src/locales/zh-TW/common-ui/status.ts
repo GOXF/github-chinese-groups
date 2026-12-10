@@ -152,7 +152,7 @@ export default {
     bot: '機器人',
     mannequin: '佔位帳號',
     Staff: '員工',
-    // 审查评论的待提交徽章；检查、作业、部署的 Pending（擱置中）由页面词典收录
+    // Pending → 待處理；审查留言为待提交状态，检查、作业与部署同译
     Pending: '待處理',
     'This review comment is pending': '此審查留言尚未送出',
     'This is a mannequin user.': '這是佔位帳號。',

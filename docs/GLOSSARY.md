@@ -180,7 +180,7 @@ GitHub App、OAuth app 按官方词汇表译「GitHub 应用」「OAuth 应用�
 | recovery codes | 恢复代码 | 官方词汇表、正文（80 / 恢复码 0）。Download recovery codes → 下载恢复代码 |
 | SSH key / GPG key / deploy key | SSH 密钥 / GPG 密钥 / 部署密钥 | 官方正文。SSH and GPG keys → SSH 和 GPG 密钥；New SSH key → 新建 SSH 密钥；Add deploy key → 添加部署密钥；Allow write access → 允许写入权限；signing key → 签名密钥 |
 | vigilant mode / verified | 警戒模式 / 已验证 | 官方正文。Partially verified → 部分验证；Unverified → 未验证 |
-| personal access token / fine-grained | 个人访问令牌 / 精细 | 官方正文（精细 99 / 细粒度 32）。Fine-grained tokens → 精细令牌；Tokens (classic) → 令牌（经典）；token → 令牌（含 OAuth token、模型用量的 token）：N tokens → N 个令牌，input / output tokens → 输入 / 输出令牌。经典令牌列表的作用域代码显示为说明、以顿号分隔（admin:enterprise, admin:gpg_key → 完全控制企业、完全控制用户公开 GPG 密钥），新建、编辑表单里的代码不译 |
+| personal access token / fine-grained | 个人访问令牌 / 精细 | 官方正文（精细 99 / 细粒度 32）。Fine-grained tokens → 精细令牌；Tokens (classic) → 令牌（经典）；身份验证用的 token（含 OAuth token）→ 令牌；AI 模型用量的 token / tokens → 额度（用户要求，#45），N tokens → N 额度，input / output tokens → 输入 / 输出额度。经典令牌列表的作用域代码显示为说明、以顿号分隔（admin:enterprise, admin:gpg_key → 完全控制企业、完全控制用户公开 GPG 密钥），新建、编辑表单里的代码不译 |
 | ruleset / branch protection rule | 规则集 / 分支保护规则 | 官方正文。New branch ruleset / New tag ruleset → 新建分支规则集 / 新建标签规则集；Add classic branch protection rule → 添加经典分支保护规则；Branch name pattern → 分支名称模式；protected branch → 受保护分支 |
 | enforce | 强制实施 | 官方正文（214 / 强制执行 86）。Enforce HTTPS → 强制实施 HTTPS；Enforcement status → 强制实施状态 |
 | policy / allow list | 策略 / 允许列表 | 组织设置的存储库策略：Repository policies → 存储库策略；New repository policy → 新建存储库策略；allow list → 允许列表。法律文件仍作“政策”：Privacy policy → 隐私政策 |
@@ -214,7 +214,7 @@ GitHub App、OAuth app 按官方词汇表译「GitHub 应用」「OAuth 应用�
 | public preview | 公开预览 | 官方正文（113 / 公共预览 11）。Preview（徽章）→ 预览；Beta 保留 |
 | agent | 智能体 | 用户规定（议题 #9）。Agents → 智能体；agent session → 智能体会话；agent mode → 智能体模式；coding agent → 编码智能体；cloud agent → 云端智能体；custom agent → 自定义智能体；Copilot cloud agent / Copilot coding agent → Copilot 云端智能体 / Copilot 编码智能体 |
 | custom instructions / prompt | 自定义说明 / 提示 | 官方正文（自定义说明 401 / 自定义指令 229；提示文件 173 / 提示词文件 0）。repository / personal custom instructions → 存储库 / 个人自定义说明；prompt file → 提示文件；system prompt → 系统提示 |
-| usage | 使用情况 | 官方正文（界面名 Usage → 使用情况 4）。Metered usage → 按流量计费的使用情况；included usage → 包含的使用量；usage limit → 使用限制；usage report → 使用情况报告；Token usage → 令牌使用情况 |
+| usage | 使用情况 | 官方正文（界面名 Usage → 使用情况 4）。Metered usage → 按流量计费的使用情况；included usage → 包含的使用量；usage limit → 使用限制；usage report → 使用情况报告；Token usage → 额度使用量 |
 | developer | 开发人员 | 官方正文（开发人员 634 / 开发者 115；Developer settings → 开发人员设置）。Developer Program → 开发人员计划；sponsored developer → 被赞助的开发者（官方固定说法） |
 | keyboard shortcuts / accessibility | 键盘快捷方式 / 辅助功能 | 官方正文（快捷方式 57 / 快捷键 19；辅助功能 34 / 可访问性 5） |
 | codespace / prebuild | 代码空间 / 预生成 | 用户规定（第 3 节；官方正文 codespace 1610 / 代码空间 891）；预生成 286 / 预构建 82。Create codespace → 创建代码空间；Your codespaces → 你的代码空间；Prebuild configuration → 预生成配置；dev container → 开发容器 |

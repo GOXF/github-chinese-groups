@@ -54,6 +54,9 @@ function commentLabel(text: string, suffix = ''): string {
  */
 export default {
   static: {
+    "This comment was generated using this repository's": '此评论生成时使用了此存储库的',
+    'This comment was generated using this repository’s': '此评论生成时使用了此存储库的',
+    'agent skills.': '智能体技能。',
     'Comments and review threads will appear here.': '评论和审查线程将显示在这里。',
     // 评论列表
     'Loading previous comments': '正在加载之前的评论',

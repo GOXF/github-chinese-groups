@@ -440,6 +440,7 @@ export default {
     ],
     [/^(More )?actions for workflow run (\d+)$/, (_, more: string, number: string) => `工作流程執行 ${number} 的${more ? '更多' : ''}動作`],
     [/^View pull request #(\d+)$/, '查看拉取請求 #$1'],
+    [/^View #(\d+)$/, '查看 #$1'],
     [/^#(\d+) \(comment\)$/, '#$1（留言）'],
     // 运行数量
     [/^([\d,]+\+?) workflow runs?( results?)?$/, (_, count: string, results: string) => runCount(count, results)],
@@ -470,6 +471,8 @@ export default {
       (_, value: string, provider: string) => suggestionLabel(value, provider)
     ],
     [new RegExp(`^Exclude (${Object.keys(EXCLUDE_KEYS).join('|')})$`), (_, key: string) => `排除${pick(EXCLUDE_KEYS, key) ?? key}`],
+    // 动态筛选内容在已知筛选键之后兜底，避免遮住工作流、状态等专门译法。
+    [/^Exclude (.+)$/, '排除 $1'],
     // 计划工作流因不活跃被禁用
     [
       /^This scheduled workflow is disabled because there hasn['’]t been activity in this repository for at least (\d+) days\.( Enable this workflow to resume scheduled runs\.)?$/,

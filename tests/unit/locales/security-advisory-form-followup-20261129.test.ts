@@ -80,6 +80,77 @@ describe.each([
     return translator
   }
 
+  it('报告说明跨安全策略链接和仓库名拼接，保留链接与表单值', () => {
+    const t = start(
+      '<p class="Banner-title"><strong id="policy-title">Review this project\'s security policy.</strong> ' +
+        'Before reporting, please read <a id="policy" href="/setube/github-chinese/security/policy">SECURITY.md</a> ' +
+        "for this repository's disclosure expectations and supported versions.</p>" +
+        '<aside class="discussion-sidebar-item"><p id="visibility">Until it is published, this draft security advisory will only be visible to the maintainers of ' +
+        '<strong id="repo">setube/github-chinese</strong> and invited collaborators.</p><h3 id="credit">Credit</h3></aside>' +
+        '<input id="ai" type="checkbox" value="true"><label for="ai" id="ai-label">I used AI assistance to find or write up this report</label>'
+    )
+    const cn = locale.index === 2
+    expect(document.getElementById('policy-title')!.textContent).toBe(cn ? '请阅读此项目的安全策略。' : '請閱讀此專案的安全性政策。')
+    expect(document.querySelector('.Banner-title')!.textContent).not.toMatch(/Before reporting|disclosure expectations/)
+    expect(document.getElementById('policy')!.getAttribute('href')).toBe('/setube/github-chinese/security/policy')
+    expect(document.getElementById('policy')!.textContent).toBe('SECURITY.md')
+    expect(document.getElementById('visibility')!.textContent).toBe(
+      cn
+        ? '发布前，此安全公告草稿仅对 setube/github-chinese 的维护者和受邀协作者可见。'
+        : '發布前，此安全性公告草稿僅對 setube/github-chinese 的維護者和受邀協作者可見。'
+    )
+    expect(document.getElementById('repo')!.textContent).toBe('setube/github-chinese')
+    expect(document.getElementById('credit')!.textContent).toBe(cn ? '致谢' : '致謝')
+    const ai = document.getElementById('ai') as HTMLInputElement
+    expect(ai.value).toBe('true')
+    expect(ai.checked).toBe(false)
+    expect(document.getElementById('ai-label')!.textContent).toBe(
+      cn ? '我借助了 AI 来发现此问题或撰写此报告' : '我借助了 AI 來發現此問題或撰寫此報告'
+    )
+    t.stop()
+    expect(document.getElementById('ai-label')!.textContent).toBe('I used AI assistance to find or write up this report')
+  })
+
+  it('原生协作者身份行只翻译作者徽章，用户名及未知角色保持原文并支持还原', () => {
+    const t = start(
+      '<div class="discussion-sidebar-item"><span class="js-hovercard-left" data-hovercard-type="user">' +
+        '<a class="assignee" href="/Author" id="username">Author</a><span class="ml-1">' +
+        '<span id="role" class="Label" data-view-component="true">Author</span></span></span></div>' +
+        '<div id="body" class="markdown-body"></div>'
+    )
+    const role = document.getElementById('role')!
+    const holder = role.parentElement!
+    expect(role.textContent).toBe('作者')
+    expect(document.getElementById('username')!.textContent).toBe('Author')
+    role.firstChild!.textContent = 'Custom role'
+    t.flush()
+    expect(role.textContent).toBe('Custom role')
+    role.firstChild!.textContent = 'Author'
+    t.flush()
+    expect(role.textContent).toBe('作者')
+    document.getElementById('body')!.append(role)
+    t.flush()
+    expect(role.textContent).toBe('Author')
+    holder.append(role)
+    t.flush()
+    expect(role.textContent).toBe('作者')
+    t.stop()
+    expect(role.textContent).toBe('Author')
+  })
+
+  it('异步插入的作者资料卡翻译加入时间，账号名与简介保持原文', () => {
+    const t = start('<div id="portal"></div>')
+    document.getElementById('portal')!.innerHTML =
+      '<div class="js-hovercard-content"><span id="joined">Joined GitHub this month</span>' +
+      '<a data-hovercard-type="user" href="/Author" id="name">Author</a>' +
+      '<div id="bio" class="dashboard-break-word">Joined GitHub this month</div></div>'
+    t.flush()
+    expect(document.getElementById('joined')!.textContent).toBe('本月加入 GitHub')
+    expect(document.getElementById('name')!.textContent).toBe('Author')
+    expect(document.getElementById('bio')!.textContent).toBe('Joined GitHub this month')
+    t.stop()
+  })
+
   it.each(INSTRUCTIONS)('固定填写说明 %s 仅在真实新建表单的指定段落译出', (id, source, cn, tw) => {
     expect(matcher.translate(source, SCOPE)).toBeUndefined()
     const t = start(

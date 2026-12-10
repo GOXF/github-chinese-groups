@@ -40,6 +40,11 @@ function reasonPrefix(reason: string | undefined): string {
 export default {
   static: {
     'What was wrong with this review?': '這次審查有什麼問題？',
+    "Shouldn't be approved": '不應核准',
+    'Shouldn’t be approved': '不應核准',
+    'Should have been approved': '本應核准',
+    'Findings are incorrect': '發現的問題不正確',
+    'Findings are nitpicky': '發現的問題過於吹毛求疵',
     "Shouldn't need a closer look": '不需要進一步檢查',
     'Shouldn’t need a closer look': '不需要進一步檢查',
     'Comment is too verbose': '留言過於冗長',

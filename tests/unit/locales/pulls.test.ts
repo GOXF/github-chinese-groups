@@ -536,6 +536,33 @@ const REGEXP_CASES: readonly RegExpCase[] = [
 
   // merge-flow：合并队列
   {
+    hits: [
+      ['17m 47s', '17分钟 47秒'],
+      ['2h 3m', '2小时 3分钟'],
+      ['9s', '9秒']
+    ],
+    misses: ['17m 47s later', 'main', '17m foo']
+  },
+  {
+    hits: [
+      ['0 Queued', '0 个已排队'],
+      ['1,234 Queued', '1,234 个已排队']
+    ],
+    misses: ['Some Queued']
+  },
+  {
+    hits: [
+      ['enqueued 1 minute ago', '1分钟前加入队列'],
+      ['• enqueued 8 minutes ago', '• 8分钟前加入队列'],
+      ['enqueued less than a minute ago', '不到1分钟前加入队列']
+    ],
+    misses: ['enqueued main']
+  },
+  {
+    hits: [['• Estimated merge in 16m 5s', '• 预计 16分钟 5秒后合并']],
+    misses: ['Estimated merge in main']
+  },
+  {
     hits: [['for all merges into the main branch.', '来合并所有更改到 main 分支。']],
     misses: ['for all merges into the main branch']
   },
@@ -754,7 +781,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     ],
     misses: ['Checks passed']
   },
-  { hits: [['2 checks failed', '2 个检查失败']], misses: ['Checks failed'] },
+  { hits: [['2 checks failed', '2 个检查失败']], misses: ['Several checks failed'] },
   // timeline：评论
   { hits: [['3 similar comments', '3 条相似评论']], misses: ['Similar comments'] },
   { hits: [['5 previous comments', '5 条之前的评论']], misses: ['Previous comments'] },
@@ -1136,6 +1163,14 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   // commits
   {
     hits: [
+      ['Copilot committed on Feb 16, 2026', 'Copilot 提交于 2026年2月16日'],
+      ['octocat committed on 2月16日', 'octocat 提交于 2月16日'],
+      ['github-actions[bot] committed on 2026年2月16日', 'github-actions[bot] 提交于 2026年2月16日']
+    ],
+    misses: ['Copilot committed on main']
+  },
+  {
+    hits: [
       ['Commits on Oct 26, 2026', '2026年10月26日的提交'],
       ['Commits on Jan 5', '1月5日的提交']
     ],
@@ -1213,6 +1248,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     hits: [
       ['on: dynamic', '针对：动态工作流'],
       ['on: pull_request', '针对：拉取请求'],
+      ['on: pull_request_target', '针对：拉取请求目标'],
       ['on: push', '针对：推送']
     ],
     misses: ['on: custom_event', 'on: unknown']

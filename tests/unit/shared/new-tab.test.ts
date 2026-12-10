@@ -94,6 +94,9 @@ describe('isSiteLink', () => {
 
   it.each([
     ['example.com', 'github.com'],
+    ['docs.github.com', 'github.com'],
+    ['Docs.GitHub.Com', 'gist.github.com'],
+    ['docs.github.com', 'github.example.com'],
     ['github.example.com', 'github.com'],
     ['example.com', 'github.example.com'],
     ['example.com', 'gist.github.example.com'],

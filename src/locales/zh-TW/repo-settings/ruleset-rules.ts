@@ -256,7 +256,7 @@ export default {
     'Secrets tied to a specific service provider.': '與特定服務提供者關聯的機密。',
     'Secrets detected using regular expression patterns defined by your organization.': '使用組織定義的規則運算式模式偵測到的機密。',
     'Secrets not tied to a specific provider, detected with deterministic methods.': '不與特定提供者關聯、以確定性方法偵測到的機密。',
-    'Require license compliance results before merging': '要求合併前取得授權條款合規性結果',
+    'Require license compliance results before merging': '要求合併前取得授權條款遵循結果',
     "Enforce any added or changed dependencies to comply with the organization's license policy.":
       '強制要求新增或變更的相依項目符合組織的授權條款政策。',
     'Restrict code coverage': '限制程式碼涵蓋率',

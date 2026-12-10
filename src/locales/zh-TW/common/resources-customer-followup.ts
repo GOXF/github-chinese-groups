@@ -119,7 +119,7 @@ export default {
     'By balancing cloud and on-premises management, Wayfair creates a customer experience that edges out the competition.':
       'Wayfair 透過平衡雲端與內部部署管理，打造超越競爭對手的客戶體驗。',
     'Coinbase creates a culture of empowerment while maintaining security or compliance.':
-      'Coinbase 在維護安全或合規的同時，打造賦能文化。',
+      'Coinbase 在維護安全或法規遵循的同時，打造賦能文化。',
     'With GitHub, Globant’s globally distributed workforce helps companies keep their edge.':
       'Globant 透過 GitHub，依靠分布全球的員工，協助企業維持競爭優勢。',
     'Tokopedia goes from monolith to microservices to support 7+ million entrepreneurs and 90+ million monthly active users.':
@@ -163,7 +163,7 @@ export default {
     'VA modernizes its approach to make healthcare more accessible to millions of veterans.':
       'VA 採用現代化方法，讓數百萬退伍軍人更容易取得醫療服務。',
     'Big data can lead to compliance headaches for regulated industries. Discover how Anaplan is growing their team while staying secure with GitHub Enterprise.':
-      '巨量資料可能給監管嚴格的產業帶來合規難題。瞭解 Anaplan 如何透過 GitHub 企業版，在擴大團隊的同時保障安全。',
+      '巨量資料可能給監管嚴格的產業帶來法規遵循難題。瞭解 Anaplan 如何透過 GitHub 企業版，在擴大團隊的同時保障安全。',
     'Through collaboration and innersourcing, The Hartford uses GitHub to evolve into a customer-centric insurance company.':
       'The Hartford 透過協作與內部開源，藉助 GitHub 轉型為以客戶為中心的保險公司。',
     'Stripe’s commitment to open source on GitHub creates a friendly and empowering experience for all developers.':
@@ -284,7 +284,7 @@ export default {
     'Three steps to augment your security intelligence with publicly available resources': '利用公開資源增強安全情報的三個步驟',
     'A quick-reference diagram to show howAI and automation can help power DevSecOps': '透過速查圖解展示 AI 和自動化如何驅動 DevSecOps',
     'By baking security into every step of the SDLC, organizations take a proactive, rather than reactive, approach to security. Prioritizing security instead of making it an afterthought enables organizations to minimize security risks, improve compliance, save on increasingly expensive remediation costs by catching vulnerabilities earlier, and deliver value to their customers more quickly.':
-      '將安全融入 SDLC 的每個步驟，組織就能採取主動而非被動的安全策略。優先考慮安全，而非事後補救，有助於組織降低安全風險、改善合規性，透過及早發現漏洞節省日益高昂的修復成本，並更快為客戶交付價值。',
+      '將安全融入 SDLC 的每個步驟，組織就能採取主動而非被動的安全策略。優先考慮安全，而非事後補救，有助於組織降低安全風險、改善法規遵循，透過及早發現漏洞節省日益高昂的修復成本，並更快為客戶交付價值。',
     'Copy link to share': '複製連結以分享',
     'Share on Facebook': '分享到 Facebook',
     'Share on X': '分享到 X',

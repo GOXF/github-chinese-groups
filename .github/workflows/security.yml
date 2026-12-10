@@ -60,7 +60,7 @@ jobs:
             src scripts wxt.config.ts
 
       - name: 上传 Semgrep 结果
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: ${{ runner.temp }}/semgrep.sarif
           category: semgrep
@@ -97,7 +97,7 @@ jobs:
           timeout: 10m
 
       - name: 上传 Trivy 结果
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: ${{ runner.temp }}/trivy.sarif
           category: trivy

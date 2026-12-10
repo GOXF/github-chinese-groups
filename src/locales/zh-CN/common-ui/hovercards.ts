@@ -1,4 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
+import { PROFILE_TIME_OFFSET_RULE } from '../profile/sidebar'
 
 /**
  * 悬停卡片：用户、组织、存储库、议题、拉取请求、讨论、提交的悬停卡片界面文字。
@@ -30,6 +31,7 @@ const PERIODS: Readonly<Record<string, string>> = {
 export default {
   static: {
     'Press escape to close this hovercard': '按 Esc 关闭此悬停卡片',
+    'Joined GitHub this month': '本月加入 GitHub',
     'Hovercard is unavailable': '悬停卡片不可用',
     // 悬停卡片的无障碍名称（按卡片类型）
     Hovercard: '悬停卡片',
@@ -64,6 +66,7 @@ export default {
     'Owns this repository': '拥有此存储库',
     'Committed to this repository': '曾向此存储库提交代码',
     'Opened this issue': '打开了此议题',
+    'Opened this issue (their first ever)': '打开了此议题（其第一个议题）',
     'Opened this pull request': '创建了此拉取请求',
     'Opened this pull request (their first ever)': '创建了此拉取请求（其第一个拉取请求）',
     'Opened this discussion': '发起了此讨论',
@@ -97,6 +100,7 @@ export default {
     fork: '复刻'
   },
   regexp: [
+    PROFILE_TIME_OFFSET_RULE,
     [/^This pull request closes issue #(\d+)\.$/, '此拉取请求将关闭议题 #$1。'],
     [
       /^Committed to this repository in the past (day|week|month|year)$/,
@@ -112,6 +116,10 @@ export default {
     [
       /^Started (\d[\d,]*) discussions? in this repository(?: in the past (day|week|month|year))?$/,
       (_, count, period) => `${period ? `过去${PERIODS[period]!}内` : ''}在此存储库发起了 ${count} 个讨论`
+    ],
+    [
+      /^Answered (\d[\d,]*) discussions? in this repository(?: in the past (day|week|month|year))?$/,
+      (_, count, period) => `${period ? `过去${PERIODS[period]!}内` : ''}在此存储库回答了 ${count} 个讨论`
     ],
     [new RegExp(`^Started (\\d[\\d,]*) discussions? in ${REPO}$`), '在 $2 中发起了 $1 个讨论'],
     [new RegExp(`^Answered (\\d[\\d,]*) discussions? in ${REPO}$`), '在 $2 中回答了 $1 个讨论'],

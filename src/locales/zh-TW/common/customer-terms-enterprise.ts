@@ -124,7 +124,7 @@ export default {
         'Updates.': '更新。',
         'Customer will provide GitHub with a Software-generated report upon 30 days’ notice, verifying that its use is in accordance with the Agreement. For any unlicensed use, Customer will order sufficient licenses within 30 days to cover the period of its unlicensed use.':
           '客戶應在收到提前 30 天發出的通知後，向 GitHub 提供由軟體生成的報告，以驗證其使用符合本合約。對於任何未經授權的使用，客戶應在 30 天內訂購足夠的授權，以涵蓋未經授權的使用期間。',
-        'Verifying compliance.': '驗證合規性。',
+        'Verifying compliance.': '驗證法規遵循。',
         'The Software includes components licensed to GitHub by third parties, including software whose licenses require GitHub to make the source code for those components available. The source code for such components will be provided upon request.':
           '本軟體包含第三方向 GitHub 授權的元件，包括授權要求 GitHub 提供其原始碼的軟體。如有請求，將提供這些元件的原始碼。',
         'Third-party components.': '第三方元件。',

@@ -155,13 +155,26 @@ describe('shouldOpenInNewTab', () => {
     expect(shouldOpenInNewTab(inNav, page(), settings)).toBe(false)
   })
 
-  it.each(['https://docs.github.com/en', 'https://gist.github.com/octocat', 'https://raw.githubusercontent.com/vuejs/core/main/README.md'])(
+  it.each(['https://gist.github.com/octocat', 'https://raw.githubusercontent.com/vuejs/core/main/README.md'])(
     'GitHub 自己的站点不算站外：%s',
     href => {
       goTo('/vuejs/core')
       expect(shouldOpenInNewTab(addLink(href), page(), { ...settings, newTabScopes: ['external'] })).toBe(false)
     }
   )
+
+  it('文档站按站外链接打开，关闭站外范围后恢复普通点击', () => {
+    goTo('/vuejs/core/pull/2')
+    settings = { ...settings, newTabScopes: ['external'] }
+    const docs = 'https://docs.github.com/en/pull-requests'
+    const anchor = addLink(docs, {}, addContainer('<nav></nav>'))
+    expect(click(anchor)).toBe(true)
+    expect(open).toHaveBeenCalledExactlyOnceWith(docs, false)
+    expect(shouldOpenInNewTab(anchor, new URL('https://github.example.com/vuejs/core'), settings)).toBe(true)
+    settings = { ...settings, newTabScopes: [] }
+    expect(click(anchor)).toBe(false)
+    expect(open).toHaveBeenCalledTimes(1)
+  })
 
   it('企业版站点的页面：本站及其子域名、GitHub 自己的站点不算站外，其他网站算', () => {
     const only = { ...settings, newTabScopes: ['external'] as const }

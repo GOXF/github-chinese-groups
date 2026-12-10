@@ -107,6 +107,7 @@ export default {
     'No customization': '無自訂',
     'No data found': '找不到資料',
     'PRs merged': '已合併的 PR',
+    'merged ·': '已合併 ·',
     'PRs merged ·': '個 PR 已合併 ·',
     'PRs merged:': '已合併的 PR：',
     'Merge time (days)': '合併耗時（天）',
@@ -118,7 +119,7 @@ export default {
     [/^([\d,]+) of ([\d,]+) comments$/, '$2 則留言中的 $1 則'],
     // 图表说明的两个数字可能在同一文本节点，也可能分别在 span 中。
     [
-      /^(?:([\d,]+) )?PRs merged · ([\d,]+) opened$/,
+      /^(?:([\d,]+) )?PRs? merged · ([\d,]+) opened$/,
       (_, merged, opened) => `${merged ? `${merged} ` : ''}個 PR 已合併 · ${opened} 個已建立`
     ],
     [/^PR merged · ([\d,]+)$/, '已合併的 PR · $1'],

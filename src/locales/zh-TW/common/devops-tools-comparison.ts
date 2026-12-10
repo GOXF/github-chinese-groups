@@ -97,7 +97,7 @@ export default {
         'Isolated environments via GitLab Workspaces': '透過 GitLab Workspaces 提供隔離環境',
         'No native cloud dev environment': '沒有原生雲端開發環境',
         'Third-party integrations': '第三方整合',
-        'Platform security and compliance': '平台安全性與合規性',
+        'Platform security and compliance': '平台安全性與法規遵循',
         'Native capabilities': '原生功能',
         'Data residency': '資料落地',
         available: '可用',

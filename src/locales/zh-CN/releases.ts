@@ -219,6 +219,15 @@ export default {
       '创建与分支同名的标签可能导致选择引用时产生歧义。发布此发行版时仍会创建该标签。',
     'Tag name unavailable': '标签名称不可用',
     'Tags previously bound to immutable releases can never be reused.': '曾用于不可变发行版的标签无法再次使用。',
+    'You will not be able to edit the tag or assets after publishing because immutable releases are enabled.':
+      '由于已启用不可变发行版，发布后将无法编辑标签或资产。',
+    'Learn more about immutable releases': '了解不可变发行版',
+    'You cannot edit the tag or assets on a published immutable release.': '无法编辑已发布的不可变发行版的标签或资产。',
+    'Confirm to publish': '确认发布',
+    'You will not be able to make changes to the tag or release assets once you publish. Verify that the release is accurate and complete.':
+      '发布后将无法更改标签或发行版资产。请确认发行版准确且完整。',
+    'Save your work as a draft if you’re not ready to publish.': '如果尚未准备好发布，请将当前内容保存为草稿。',
+    "Save your work as a draft if you're not ready to publish.": '如果尚未准备好发布，请将当前内容保存为草稿。',
 
     // 发布表单：目标
     'Target:': '目标：',

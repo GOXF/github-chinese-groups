@@ -179,7 +179,7 @@ export default {
       'SAML 單一登入 (SSO) 讓 GitHub 企業版帳號能夠控制和保護對儲存庫、議題、拉取請求等組織資源的存取。',
     'With an SSH certificate authority, enterprise accounts can provide SSH certificates that members can use to access your resources with Git.':
       '透過 SSH 憑證授權單位，企業帳號可以提供 SSH 憑證，供成員透過 Git 存取你的資源。',
-    'Certified for compliance': '合規認證',
+    'Certified for compliance': '法規遵循認證',
     'GitHub Enterprise Cloud is certified for SOC 1 Type 2, SOC 2 Type 2, FedRAMP LiSaaS. Enterprise customers can download these reports, and more, at any time.':
       'GitHub 企業雲端已通過 SOC 1 Type 2、SOC 2 Type 2、FedRAMP LiSaaS 認證。企業客戶可以隨時下載這些報告及更多內容。',
     'Team Synchronization': '團隊同步',
@@ -368,7 +368,7 @@ export default {
     'Restrict email notifications to only approved or verified domains': '僅向已核准或已驗證的網域傳送電子郵件通知',
 
     // 合规
-    'Compliance reports': '合規性報告',
+    'Compliance reports': '法規遵循報告',
     'ISO/IEC 27001:2022 certification': 'ISO/IEC 27001:2022 認證',
     'ISO/IEC 27001:2013 certification': 'ISO/IEC 27001:2013 認證',
     'Cloud Security Alliance CAIQ self-assessment (CSA CAIQ - Level 1)': '雲端安全聯盟 CAIQ 自我評估 (CSA CAIQ - Level 1)'

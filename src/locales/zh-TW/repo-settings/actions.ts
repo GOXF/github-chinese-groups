@@ -11,7 +11,7 @@ const OWNER = '([\\w.-]+)'
  * 术语（与 org-settings/actions.ts 一致）：Actions → 動作（原文只写 Actions 而指整个产品时作「GitHub 動作」），
  * reusable workflow → 可重複使用的工作流程，self-hosted → 自架，GitHub-hosted → GitHub 代管，artifact → 成品，
  * log → 記錄，retention → 保留 / 保留期限，evict → 清除（与 actions/manage.ts 一致），wildcard → 萬用字元，
- * prefix → 前置詞，policy → 政策，trigger → 觸發條件，claim → 宣告，subject → 主體，block → 封鎖，
+ * prefix → 前綴，policy → 政策，trigger → 觸發條件，claim → 宣告，subject → 主體，block → 封鎖，
  * pin（锁定到某个提交）→ 固定（GLOSSARY.zh-TW 繁体补充，与界面上的「釘選」分开）。
  */
 export default {
@@ -30,7 +30,7 @@ export default {
     'Enter a comma-separated list of actions and reusable workflows': '輸入以逗號分隔的動作和可重複使用的工作流程清單',
     'Wildcards, tags, and SHAs are allowed.': '可以使用萬用字元、標記和 SHA。',
     'Wildcards, tags, and SHAs are allowed. Use': '可以使用萬用字元、標記和 SHA。使用',
-    'prefix to block.': '前置詞表示封鎖。',
+    'prefix to block.': '前綴表示封鎖。',
     'Action examples:': '動作範例：',
     'Reusable workflow examples:': '可重複使用的工作流程範例：',
     'Entire organization or repository examples:': '整個組織或儲存庫範例：',
@@ -212,9 +212,9 @@ export default {
     'Improve security by including unique identifiers in the subject claim, ensuring that trust policies cannot be assumed by a different repository or organization with the same name.':
       '在主體宣告中包含唯一識別碼以提升安全性，確保同名的其他儲存庫或組織無法冒用信任政策。',
     'Learn more about immutable subject claims.': '瞭解不可變的主體宣告。',
-    'Default subject claim prefix': '預設主體宣告前置詞',
-    'Use this prefix when configuring trust policies in your cloud provider.': '在雲端提供者中設定信任政策時使用此前置詞。',
-    'Copy subject claim prefix': '複製主體宣告前置詞',
+    'Default subject claim prefix': '預設主體宣告前綴',
+    'Use this prefix when configuring trust policies in your cloud provider.': '在雲端提供者中設定信任政策時使用此前綴。',
+    'Copy subject claim prefix': '複製主體宣告前綴',
     'Save subject claim': '儲存主體宣告'
   },
   scoped: {

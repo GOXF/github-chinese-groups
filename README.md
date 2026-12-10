@@ -542,7 +542,7 @@ bun run test:e2e:live   # 线上冒烟：访问 github.com/vuejs/core，截图�
 <summary><b>目录结构</b></summary>
 
 ```text
-.github/                 议题模板、发布工作流
+.github/                 议题模板、拉取请求模板、发布工作流
 assets/icon.svg          图标源文件
 docs/GLOSSARY.md         翻译规范与术语表
 docs/GLOSSARY.zh-TW.md   繁体翻译规范与术语表

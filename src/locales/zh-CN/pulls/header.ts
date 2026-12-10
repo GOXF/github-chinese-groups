@@ -320,6 +320,7 @@ export default {
       (_, verb) => `此拉取请求${verb === 'resolved' ? '已解决' : '将解决'}一个 Dependabot 警报`
     ]
   ],
+  contextual: [['span:has(> a[data-hovercard-type="user"]):has(> a[data-hovercard-type="copilot"])', { with: '与' }]],
   inline: [
     // Dependabot 安全更新横幅（React，<span> 内为 HTML 字符串）：包名提到警报链接之前；原文无标点，不加逗号。
     // 严重性写作“严重性为 X 的”（同 security 词典），避免 critical 译出“严重严重性”。

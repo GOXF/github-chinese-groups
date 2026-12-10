@@ -89,6 +89,10 @@ export default {
     'Your contribution graph, achievements, and activity overview will show your private contributions without revealing any repository or organization information.':
       '你的贡献图、成就和活动概述将显示私密贡献，但不会透露任何存储库或组织信息。',
     'Update preferences': '更新首选项',
+    'Visitors will now see your public and anonymized private contributions. Your profile is now private.':
+      '访客现在会看到你的公开贡献和匿名化的私密贡献。你的个人资料现已设为私密。',
+    'Your profile is now private.': '你的个人资料现已设为私密。',
+    'Your profile is now public.': '你的个人资料现已设为公开。',
 
     // 个人资料设置（PRO 徽章指 Pro 方案，与个人主页徽章的“专业版”一致）
     'Profile settings': '个人资料设置',

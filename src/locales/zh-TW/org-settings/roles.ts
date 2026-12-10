@@ -169,8 +169,8 @@ const ROLE_DETAIL_PERMISSIONS: Readonly<Record<string, string>> = {
   'View organization Actions usage metrics': '查看組織動作使用量指標',
   'Edit organization hosted compute network configurations': '編輯組織代管運算網路設定',
   'Bypass secret scanning alert closure requests': '繞過機密掃描警示關閉請求',
-  'Review license compliance closure requests': '審查授權合規關閉請求',
-  'View license compliance closure requests': '查看授權合規關閉請求',
+  'Review license compliance closure requests': '審查授權條款遵循關閉請求',
+  'View license compliance closure requests': '查看授權條款遵循關閉請求',
   'View repository license policy': '查看儲存庫授權政策'
 }
 
@@ -255,7 +255,7 @@ export default {
       '授予管理組織動作政策、執行器、執行器群組、網路設定、機密、變數和使用量指標的管理員權限。',
     'Open-source license manager': '開放原始碼授權管理員',
     'Grants the ability to review open-source license compliance closure requests and update repository license policies.':
-      '授予審查開放原始碼授權合規關閉請求和更新儲存庫授權政策的權限。',
+      '授予審查開放原始碼授權條款遵循關閉請求和更新儲存庫授權政策的權限。',
     'Base repository role:': '基本儲存庫角色：',
     'Apps and automation': '應用程式和自動化',
     'All read permissions plus…': '所有讀取權限，外加…',

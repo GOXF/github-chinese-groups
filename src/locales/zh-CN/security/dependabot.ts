@@ -28,6 +28,8 @@ const FILTER_LABEL: Readonly<Record<string, string>> = {
   'EPSS percentage': 'EPSS 百分比',
   Topic: '主题',
   'Vulnerability scope': '漏洞范围',
+  Has: '有',
+  Text: '文本',
   Exclude: '排除'
 }
 
@@ -48,6 +50,51 @@ const ADVANCED_FILTER_LABEL: Readonly<Record<string, string>> = {
   Patch: '补丁',
   'No assignee': '无受理人',
   'Has assignee': '有受理人'
+}
+
+/** 删除提示包含限定符、内部运算符名和原始值；只改写已知的界面名称。 */
+const FILTER_FIELDS: Readonly<Record<string, string>> = {
+  ...FILTER_LABEL,
+  Is: '是',
+  No: '无',
+  Package: '软件包',
+  Ecosystem: '生态系统',
+  Manifest: '清单',
+  Severity: '严重性',
+  Scope: '范围',
+  'Closed as': '关闭原因',
+  Location: '位置',
+  Provider: '提供程序',
+  Resolution: '处理结果',
+  'Secret Type': '机密类型',
+  Validity: '有效性',
+  Bypassed: '已绕过',
+  Campaign: '活动',
+  Sort: '排序'
+}
+
+const FILTER_OPERATORS: Readonly<Record<string, string>> = {
+  IsOneOf: '属于其中之一',
+  IsNotOneOf: '不是以下之一',
+  Is: '是',
+  IsNot: '不是',
+  EqualTo: '等于',
+  GreaterThan: '大于',
+  GreaterThanOrEqualTo: '大于或等于',
+  LessThan: '小于',
+  LessThanOrEqualTo: '小于或等于',
+  Between: '介于'
+}
+
+function filterName(map: Readonly<Record<string, string>>, name: string): string {
+  return Object.hasOwn(map, name) ? map[name]! : name
+}
+
+function filterDescription(description: string): string {
+  const match = /^([^,]+), ([^,]+),(.*)$/.exec(description)
+  if (!match) return description
+  const [, field, operator, value] = match
+  return `${filterName(FILTER_FIELDS, field!)}，${filterName(FILTER_OPERATORS, operator!)}，${value}`
 }
 
 /** 搜索建议的读屏说明；只维护当前语言的译文。 */
@@ -280,10 +327,14 @@ export default {
     Opened: '打开于',
     // dependabot opened this <时间>
     'opened this': '打开于',
-    'View logs': '查看日志'
+    'View logs': '查看日志',
+    'Filter values': '筛选值',
+    'Signed-in user': '已登录用户'
   },
   contextual: [
     ['[role="dialog"]', ADVANCED_FILTER_LABEL],
+    ['.advanced-filter-dialog-content', FILTER_FIELDS],
+    ['[data-telemetry-action="shared.filter.select_operator"] [data-component="ActionList.Item.Label"]', ADVANCED_FILTER_LABEL],
     // 关闭原因菜单的可见名称与真实查询值分离；query / data-id 以及查询建议回显均不改写。
     [
       DEPENDABOT_RESOLUTION_LABEL_SELECTOR,
@@ -298,13 +349,18 @@ export default {
       }
     ],
     [
-      'li[role="menuitemradio"][data-telemetry-action="shared.filter.select_qualifier"][data-component="ActionList.Item"] [data-component="ActionList.Item.Label"]',
+      ':is([data-telemetry-action="shared.filter.select_qualifier"], [data-telemetry-action="shared.filter.add_filter"])[data-component="ActionList.Item"] [data-component="ActionList.Item.Label"]',
       FILTER_LABEL
     ],
     [`${DEPENDABOT_FILTER_SUGGESTION_SELECTOR} [data-component="ActionList.Item.Label"]`, FILTER_LABEL]
   ],
   regexp: [
-    [/^Delete filter (\d+): (.+)$/, '删除筛选器 $1：$2'],
+    [/^Delete filter (\d+): (.+)$/, (_, number, description) => `删除筛选器 ${number}：${filterDescription(description)}`],
+    [
+      /^(.+), (Qualifier|Operator) (\d+)$/,
+      (_, name, type, number) =>
+        `${filterName(type === 'Qualifier' ? FILTER_FIELDS : ADVANCED_FILTER_LABEL, name)}，${type === 'Qualifier' ? '限定符' : '运算符'} ${number}`
+    ],
     [/^Enter a (text|number)$/, (_, type) => (type === 'text' ? '输入文本' : '输入数字')],
     [/^Dependabot alert #([0-9]+)$/, 'Dependabot 警报 #$1'],
     // 列表条目：#38 opened 3 days ago • Detected in …

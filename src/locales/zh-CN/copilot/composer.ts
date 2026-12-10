@@ -84,7 +84,6 @@ export default {
   },
   scoped: {
     'Show more...': '显示更多...',
-    'Upgrade plan': '升级计划',
     'An unexpected error occurred. Please try again.': '发生意外错误。请重试。'
   },
   regexp: [

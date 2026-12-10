@@ -183,10 +183,22 @@ export default {
 
     // 举报：This comment violates <a>@owner's</a> Code of Conduct and should be submitted…
     'Report to repository admins': '向儲存庫管理員檢舉',
+    'This content violates': '此內容違反了',
+    'This content violates @': '此內容違反了 @',
+    "'s Code of Conduct and should be submitted to the maintainers of this repository for review.":
+      '的行為準則，應送交此儲存庫的維護者審查。',
+    '’s Code of Conduct and should be submitted to the maintainers of this repository for review.':
+      '的行為準則，應送交此儲存庫的維護者審查。',
+    'Contact GitHub Support about this user’s spammy or abusive behavior.': '就此使用者的垃圾內容或濫用行為聯絡 GitHub 支援團隊。',
+    'reporting abuse to GitHub Support': '向 GitHub 支援團隊檢舉濫用',
+    'Report abuse to GitHub Support': '向 GitHub 支援團隊檢舉濫用',
+    'requesting that maintainers moderate content': '請求維護者審核內容',
+    'Your report has been submitted for review.': '你的檢舉已送交審查。',
     'Report abuse to GitHub support': '向 GitHub 支援團隊檢舉濫用',
     'To repository admins': '向儲存庫管理員',
     'To GitHub support': '向 GitHub 支援團隊',
     'Report submitted': '已送出檢舉',
+    'cannot be reported more than once': '不能重複檢舉',
     'Unable to submit report': '無法送出檢舉',
     'Code of Conduct and should be submitted to the maintainers of this repository for review.': '行為準則，應送交此儲存庫的維護者審查。',
     'This report, as well as your username as the reporter, will be viewable by all admins of this repository.':
@@ -405,7 +417,10 @@ export default {
         `${REACTIONS[name]!} (${count})：${author}，${translateCompactDate(date)}`
     ],
     [/^(\d[\d,]*) (?:people|person) reacted$/, '$1 人做出表情回應'],
-    [new RegExp('^(\\d[\\d,]*) (?:people|person) reacted with ' + REACTION_SOURCE + '$'), (_, count: string, name: string) => '有 ' + count + ' 人做出「' + REACTIONS[name]! + '」表情回應'],
+    [
+      new RegExp('^(\\d[\\d,]*) (?:people|person) reacted with ' + REACTION_SOURCE + '$'),
+      (_, count: string, name: string) => '有 ' + count + ' 人做出「' + REACTIONS[name]! + '」表情回應'
+    ],
     // 反应摘要（发行版卡片等）：自己与他人都做出反应时
     [/^You and (\d[\d,]*) others? reacted$/, '你和其他 $1 人做出表情回應'],
 
@@ -446,6 +461,10 @@ export default {
     ['details[data-clamped-content-rest] > button[data-clamped-content-collapse]', 'aria-label', /^Collapse, (.+)$/, '摺疊，$1']
   ],
   inline: [
+    [
+      "This content violates @{}'s Code of Conduct and should be submitted to the maintainers of this repository for review.",
+      '此內容違反了 @{} 的行為準則，應送交此儲存庫的維護者審查。'
+    ],
     // 批量取消订阅提示：数量可能由 strong 等叶子元素单独呈现，只匹配数字槽位并保留元素。
     [/^You['’]ve been unsubscribed from \{#\} threads?\.$/, '你已取消訂閱 {#} 個討論串。'],
     // 组织取消阻止对话框（Dialog.Body）：Are you sure you want to unblock <strong>user</strong> from <strong>org</strong>?

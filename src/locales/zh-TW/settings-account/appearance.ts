@@ -19,8 +19,8 @@ function defaultShortcut(source: string): string | undefined {
  * 外观（/settings/appearance）：布景主题偏好设定与布景主题名称、对比、表情符号肤色、定位字元宽度、Markdown 编辑器字型、时间戳记显示；
  * 无障碍（/settings/accessibility）：键盘快速键、命令面板、动态效果、连结底线、暂留卡片、编辑器设定、辅助技术提示。
  * 「Increase contrast」「Light mode」「Dark mode」「Keyboard shortcuts」「Command palette」由 common 收录。
- * 术语：theme → 佈景主題，preferences → 偏好設定，hovercard → 暫留卡片（与 common-ui/hovercards.ts 一致），
- * modifier key → 輔助按鍵，render → 轉譯，screen reader → 螢幕閱讀器。
+ * 术语：theme → 佈景主題，preferences → 偏好設定，hovercard → 懸浮資訊卡（与 common-ui/hovercards.ts 一致），
+ * modifier key → 輔助按鍵，render → 顯示，screen reader → 螢幕閱讀器。
  */
 export default {
   static: {
@@ -94,7 +94,7 @@ export default {
     'Medium-Dark Skin Tone': '中深膚色',
     'Dark Skin Tone': '深膚色',
     'Tab size preference': '定位字元寬度偏好設定',
-    'Choose the number of spaces a tab is equal to when rendering code': '選擇轉譯程式碼時一個定位字元等於幾個空格',
+    'Choose the number of spaces a tab is equal to when rendering code': '選擇顯示程式碼時一個定位字元等於幾個空格',
     'Markdown editor font preference': 'Markdown 編輯器字型偏好設定',
     'Font preference for plain text editors that support Markdown styling (e.g. pull request and issue descriptions, comments.)':
       '支援 Markdown 樣式的純文字編輯器（例如拉取請求和議題的描述、留言）的字型偏好設定',
@@ -154,11 +154,11 @@ export default {
     'Save content preferences': '儲存內容偏好設定',
     'Link underline preferences successfully saved.': '已儲存連結底線偏好設定。',
     'preview information about other parts of GitHub.': '可預覽 GitHub 其他部分的資訊。',
-    'Show hovercards': '顯示暫留卡片',
+    'Show hovercards': '顯示懸浮資訊卡',
     'Enable previewing link content via mouse hover or keyboard focus before navigation. Move focus to hovercard content using':
-      '在前往連結前透過滑鼠暫留或鍵盤焦點預覽連結內容。將焦點移至暫留卡片內容可使用',
-    'Save hovercard preferences': '儲存暫留卡片偏好設定',
-    'Hovercard preferences successfully saved.': '已儲存暫留卡片偏好設定。',
+      '在前往連結前透過滑鼠懸停或鍵盤焦點預覽連結內容。將焦點移至懸浮資訊卡內容可使用',
+    'Save hovercard preferences': '儲存懸浮資訊卡偏好設定',
+    'Hovercard preferences successfully saved.': '已儲存懸浮資訊卡偏好設定。',
 
     // 编辑器设定
     'Editor settings': '編輯器設定',
@@ -178,7 +178,7 @@ export default {
     'Enable screen reader hint': '啟用螢幕閱讀器提示',
     'Disable screen reader hint': '停用螢幕閱讀器提示',
     'Save assistive technology hint preferences': '儲存輔助技術提示偏好設定',
-    'Hovercard assistive technology hint preferences successfully saved.': '已儲存暫留卡片輔助技術提示偏好設定。'
+    'Hovercard assistive technology hint preferences successfully saved.': '已儲存懸浮資訊卡輔助技術提示偏好設定。'
   },
   scoped: {
     'Sync with system': '與系統同步',
@@ -192,7 +192,7 @@ export default {
     General: '一般',
     Motion: '動態效果',
     Content: '內容',
-    Hovercards: '暫留卡片',
+    Hovercards: '懸浮資訊卡',
     On: '開啟',
     Off: '關閉',
     // 表情符号肤色：预设（无肤色修饰）

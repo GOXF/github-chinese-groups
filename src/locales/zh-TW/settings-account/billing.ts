@@ -333,7 +333,7 @@ export default {
     'GitHub Models rate limits': 'GitHub 模型速率限制',
     // playground（GitHub 模型的功能名）取微软繁中（Azure AI Foundry）的「遊樂場」
     'The playground and free API usage are rate limited by requests per minute, requests per day, tokens per request, and concurrent requests.':
-      '遊樂場和免費 API 的使用量受每分鐘請求數、每日請求數、每個請求的權杖數和並行請求數的速率限制。',
+      '遊樂場和免費 API 的使用量受每分鐘請求數、每日請求數、每個請求的額度數和並行請求數的速率限制。',
     'Learn more about GitHub Models rate limits': '瞭解 GitHub 模型速率限制',
     'GitHub Copilot is moving to AI credits': 'GitHub Copilot 將改用 AI 點數計費',
     'Starting June 1, 2026 Copilot usage will be measured and billed in AI credits instead of Premium request units. AI credits give you more granular visibility into your usage across models and features. Preview how this change will affect your billing based on your recent usage.':
@@ -596,7 +596,7 @@ export default {
     ],
     [
       /^Cost calculated based on additional (\d[\d,]*) token units?(\.?)$/,
-      (_, count: string, dot: string) => `費用依 ${count} 個額外權杖單位計算${dot ? '。' : ''}`
+      (_, count: string, dot: string) => `費用依 ${count} 個額外額度單位計算${dot ? '。' : ''}`
     ],
     [
       /^Cost calculated based on (\d[\d,]*) Spark premium requests? that exceed the premium request usage included with your Copilot licenses\.$/,

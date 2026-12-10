@@ -630,7 +630,7 @@ export default {
     'Get a report on your work from the last day': '获取过去一天的工作报告',
     'Search all session content by keyword or topic': '按关键字或主题搜索所有会话内容',
     'Get personalized tips based on usage patterns': '根据使用模式获取个性化建议',
-    'Get personalized tips to reduce token usage and cost': '获取降低令牌使用量和费用的个性化建议',
+    'Get personalized tips to reduce token usage and cost': '获取降低额度使用量和费用的个性化建议',
     'Suggest improvements to copilot-instructions.md': '为 copilot-instructions.md 提出改进建议',
 
     // 调试日志
@@ -702,7 +702,7 @@ export default {
     Balanced: '均衡',
     Detailed: '详细',
     Shared: '已分享',
-    Tokens: '令牌',
+    Tokens: '额度',
     Context: '上下文',
     Sessions: '会话',
     Folder: '文件夹',

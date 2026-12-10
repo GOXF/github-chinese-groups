@@ -192,7 +192,14 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   // blob：追溯（日期由 helpers 生成，与前面的中文隔空格；原文只有逗号，译文不换成括号）
   {
-    hits: [['Blame prior to change 20ea62d, made on Feb 3, 2023', '追溯 20ea62d 之前的版本，该更改提交于 2023年2月3日']],
+    hits: [
+      ['Blame prior to change 20ea62d, made on Feb 3, 2023', '追溯 20ea62d 之前的版本，该更改提交于 2023年2月3日'],
+      ['Blame prior to change 23e640a, made on 2026年9月16日', '追溯 23e640a 之前的版本，该更改提交于 2026年9月16日'],
+      [
+        'Blame prior to change 0123456789abcdef0123456789abcdef01234567, made on 2025年1月2日',
+        '追溯 0123456789abcdef0123456789abcdef01234567 之前的版本，该更改提交于 2025年1月2日'
+      ]
+    ],
     misses: ['Blame prior to change 20ea62d']
   },
   // blob：符号面板

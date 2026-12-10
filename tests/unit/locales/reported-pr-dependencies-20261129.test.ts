@@ -77,7 +77,7 @@ const LOCALES: readonly FeedbackLocale[] = [
     ],
     dynamic: [
       ['7 workflow approvals pending', '7 個工作流程等待核准'],
-      ['18 required pending', '18 個必要檢查擱置中'],
+      ['18 required pending', '18 個必要檢查待處理'],
       ['1 still required', '仍需 1 個'],
       ['1 approval requirement outstanding', '1 個核准要求未滿足'],
       ['1 approval requirement outstanding. Expand approvals', '1 個核准要求未滿足。展開核准'],

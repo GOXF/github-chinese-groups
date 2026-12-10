@@ -27,7 +27,7 @@ export const RUN_STATUS: Readonly<Record<string, string>> = {
   'In progress': '進行中',
   Queued: '已排入佇列',
   Waiting: '等待中',
-  Pending: '擱置中',
+  Pending: '待處理',
   Requested: '已請求',
   Completed: '已完成',
   'Action required': '需要採取動作',
@@ -108,7 +108,7 @@ export const DEPLOYMENT_STATES: Readonly<Record<string, string>> = {
   'Failed to deploy': '部署失敗',
   // 单独的进度动名词作「X中」
   Deploying: '部署中',
-  Pending: '擱置中',
+  Pending: '待處理',
   Queued: '已排入佇列',
   Waiting: '等待中',
   'In progress': '進行中',
@@ -127,7 +127,7 @@ export const DEPLOYMENT_PHASES: Readonly<Record<string, string>> = {
   'in progress': '進行中',
   in_progress: '進行中',
   queued: '已排入佇列',
-  pending: '擱置中',
+  pending: '待處理',
   waiting: '等待中',
   inactive: '非作用中'
 }

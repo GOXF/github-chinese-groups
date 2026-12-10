@@ -10,7 +10,7 @@ const CHECK_STATE: Readonly<Record<string, string>> = {
   'timed out': '已逾時',
   cancelled: '已取消',
   stale: '過時',
-  pending: '擱置中',
+  pending: '待處理',
   'in progress': '進行中',
   requested: '已請求',
   queued: '已排入佇列',

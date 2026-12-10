@@ -326,7 +326,7 @@ export default {
 
   regexp: [
     // 检查页展示的触发事件标识，保留工作流文件中的机器值。
-    [/^on: (dynamic|pull_request|push)$/, (_, event) => `针对：${TRIGGER_EVENTS[event.replaceAll('_', ' ')]}`],
+    [/^on: (dynamic|pull_request(?:_target)?|push)$/, (_, event) => `针对：${TRIGGER_EVENTS[event.replaceAll('_', ' ')]}`],
     // 摘要：Triggered via push
     [/^Triggered via (.+)$/, (_, event: string) => triggeredVia(event)],
     // 注释数量：2 errors and 6 notices

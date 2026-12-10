@@ -79,7 +79,7 @@ const PAGES = [
     copy: [
       'Meet regulatory standards and secure your supply chain by leveraging  AI-powered compliance features and natively-embedded application security testing.',
       '利用 AI 驱动的合规功能和原生内置的应用安全测试，满足监管标准并保护供应链。',
-      '運用 AI 驅動的合規性功能與原生內建的應用程式安全性測試，符合監管標準並保護供應鏈。'
+      '運用 AI 驅動的法規遵循功能與原生內建的應用程式安全性測試，符合監管標準並保護供應鏈。'
     ],
     action: ['Learn more about DevOps', '了解 DevOps', '瞭解 DevOps']
   },
