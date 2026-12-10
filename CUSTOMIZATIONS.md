@@ -14,7 +14,6 @@
 | GX-006 | 分组文档 | GROUPS.md | 说明用法、存储、令牌与登录 | 否 | 现役 |
 | GX-007 | 分组测试与上游测试里的名称断言 | tests/unit/groups/、tests/e2e/groups.spec.ts、tests/e2e/fixtures/groups-*.html、tests/unit/ui/*.test.ts | 跟着 GX-001～GX-005 | 否 | 现役 |
 | GX-008 | 二开同步：sync-upstream.yml；security.yml 的分支加 goxf；本台账；AGENTS.md | .github/workflows/sync-upstream.yml、.github/workflows/security.yml、CUSTOMIZATIONS.md、AGENTS.md | 按 ai-workflow fork-sync 持续拿上游更新 | 否 | 现役 |
-| GX-009 | 锁定 typescript ~6.0.3，不跟上游升到 7 | package.json（devDependencies.typescript）、bun.lock | 上游 9b90c06 升到 ~7.0.2 后 vue-tsc、typescript-eslint（peer <6.1.0）、wxt prepare 都不能用；等这些工具支持 TS 7 再放开 | 否 | 现役 |
+| GX-009 | 锁定 typescript ~6.0.3，不跟上游升到 7 | package.json（devDependencies.typescript）、bun.lock | 上游 9b90c06 升到 ~7.0.2 后 vue-tsc、typescript-eslint（peer <6.1.0）、wxt prepare 都不能用；等这些工具支持 TS 7 再放开 | 否 | 退役：上游 5bc77ec 已恢复 TypeScript 6，与上游一致 |
 | GX-010 | 发布工作流放行 -groups 标签 | .github/workflows/release.yml（核对版本号、创建 Release 草稿） | 二开标签 v<版本>-groups.<n> 与 package.json 版本不同，原检查必失败；-groups 标签不当预发布 | 否 | 现役 |
-
 发版：Release 从 goxf 打 tag，命名 v<上游版本>-groups.<n>（如 v1.7.5-groups.6）。
