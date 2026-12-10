@@ -53,9 +53,9 @@ export default {
     'Your Country/Region*': '國家/地區*',
     'Select Country/Region': '選擇國家/地區',
     "For compliance reasons, we're required to collect country information to send you occasional updates and announcements.":
-      '基於合規要求，我們必須收集國家/地區資訊，以便不定期向你傳送更新和公告。',
+      '基於法規遵循要求，我們必須收集國家/地區資訊，以便不定期向你傳送更新和公告。',
     'For compliance reasons, we’re required to collect country information to send you occasional updates and announcements.':
-      '基於合規要求，我們必須收集國家/地區資訊，以便不定期向你傳送更新和公告。',
+      '基於法規遵循要求，我們必須收集國家/地區資訊，以便不定期向你傳送更新和公告。',
     'Receive occasional product updates and announcements': '不定期接收產品更新和公告',
     'Create account': '建立帳號',
     'By creating an account, you agree to the': '建立帳號即表示你同意',

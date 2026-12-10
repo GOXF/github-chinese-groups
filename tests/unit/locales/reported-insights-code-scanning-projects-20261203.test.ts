@@ -88,4 +88,59 @@ describe.each([
     expect(matcher.translate('updated', pages)).toBe(expected.updated)
     expect(matcher.translate('Updated recently', pages)).toBeUndefined()
   })
+
+  it('异步诊断跨路径和命令节点翻译，路径更新、节点身份及还原不受影响', () => {
+    const path = 'src/i18n/write_trans_temp.py'
+    const command = 'python -m py_compile'
+    const message = (file: string, compile: string): string =>
+      'A parse error occurred while processing ' +
+      file +
+      ', and as a result this file could not be analyzed. ' +
+      'Check the syntax of the file using the ' +
+      compile +
+      ' command and correct any invalid syntax.'
+    history.replaceState({}, '', CODE_SCANNING_URL.pathname)
+    document.body.innerHTML =
+      '<toggle-message><div id="detail" class="cs-status-message"></div></toggle-message>' +
+      '<div class="markdown-body" id="user-body">' +
+      message('<code>' + path + '</code>', '<code>' + command + '</code>') +
+      '</div>' +
+      '<pre id="raw-log">' +
+      message(path, command) +
+      '</pre>'
+    translator = createTranslator({ matcher, host: window })
+    translator.start()
+    const detail = document.getElementById('detail')!
+    for (const layout of ['path', 'command', 'both', 'link']) {
+      const file =
+        layout === 'command'
+          ? path
+          : layout === 'link'
+            ? '<a id="file" href="/setube/stackprism/blob/main/' + path + '">' + path + '</a>'
+            : '<code id="file">' + path + '</code>'
+      const compile = layout === 'path' ? command : '<code id="command">' + command + '</code>'
+      const source = '<p class="md-paragraph">' + message(file, compile) + '</p>'
+      detail.innerHTML = source
+      const fileNode = document.getElementById('file')
+      const commandNode = document.getElementById('command')
+      const href = fileNode?.getAttribute('href')
+      translator.flush()
+      expect(detail.textContent).toBe(expected.parseError(path))
+      expect(document.getElementById('file')).toBe(fileNode)
+      expect(document.getElementById('command')).toBe(commandNode)
+      if (fileNode) {
+        expect(fileNode.textContent).toBe(path)
+        expect(fileNode.getAttribute('href')).toBe(href)
+        fileNode.firstChild!.textContent = 'src/another file.py'
+        translator.flush()
+        expect(detail.textContent).toBe(expected.parseError('src/another file.py'))
+      }
+      if (commandNode) expect(commandNode.textContent).toBe(command)
+    }
+    expect(document.getElementById('user-body')!.textContent).toBe(message(path, command))
+    expect(document.getElementById('raw-log')!.textContent).toBe(message(path, command))
+    translator.stop()
+    expect(detail.textContent).toBe(message('src/another file.py', command))
+    expect(document.getElementById('file')!.getAttribute('href')).toBe('/setube/stackprism/blob/main/' + path)
+  })
 })

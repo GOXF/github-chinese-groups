@@ -199,7 +199,7 @@ GitHub App、OAuth app → GitHub 應用程式、OAuth 應用程式。现有繁�
 | explore / trending | 探索 / 熱門 | 现有繁体表同。Trending repositories / developers → 熱門儲存庫 / 熱門開發人員；趋势页分页 Repositories / Developers → 儲存庫 / 開發人員；See more trending developers → 查看更多熱門開發人員；Today / This week / This month → 今天 / 本週 / 本月 |
 | topic / collection | 主題 / 精選集 | collection 是人工挑选的储存库清单，取「精選集」（现有繁体表）。Manage topics → 管理主題；外观的 theme 作「佈景主題」，不与 topic 同名 |
 | workflow / run / job / step | 工作流程 / 執行 / 作業 / 步驟 | iThome 工作流程 63 次、「工作流」0 次；VS Code 繁中同。All workflows → 所有工作流程；Run workflow → 執行工作流程；workflow run → 工作流程執行；Re-run jobs / Re-run all jobs → 重新執行作業 / 重新執行所有作業；Cancel run → 取消執行；N runs → N 次執行 |
-| Queued / In progress / Success / Failure / Cancelled / Skipped | 已排入佇列 / 進行中 / 成功 / 失敗 / 已取消 / 已略過 | 运行、检查、部署状态。佇列、略過、逾時、擱置取 VS Code 繁中（佇列 20、略過 44、逾時 13、擱置 24）。Completed → 已完成；Timed out → 已逾時；Action required → 需要採取動作；Startup failure → 啟動失敗；Neutral → 中性；Stale → 過時；Expected → 等待回報；Waiting for status to be reported → 正在等待回報狀態；Waiting → 等待中；Pending（检查、作业、部署）→ 擱置中；pending runs / requests / review comments / invitations → 待處理；pending collaborators → 待加入的協作者 |
+| Queued / In progress / Success / Failure / Cancelled / Skipped | 已排入佇列 / 進行中 / 成功 / 失敗 / 已取消 / 已略過 | 运行、检查、部署状态。佇列、略過、逾時取 VS Code 繁中（佇列 20、略過 44、逾時 13）；Pending 统一作「待處理」（#46），不作表示 on hold 的「擱置中」。Completed → 已完成；Timed out → 已逾時；Action required → 需要採取動作；Startup failure → 啟動失敗；Neutral → 中性；Stale → 過時；Expected → 等待回報；Waiting for status to be reported → 正在等待回報狀態；Waiting → 等待中；Pending（检查、作业、部署）→ 待處理；pending runs / requests / review comments / invitations → 待處理；pending collaborators → 待加入的協作者 |
 | runner / artifact / cache | 執行器 / 成品 / 快取 | iThome 執行器 12 次；VS Code 繁中 成品 23、快取 84。GitHub-hosted runner → GitHub 代管的執行器（hosted 取微软「代管」，iThome「代管執行環境」）；self-hosted runner → 自架執行器（iThome「自架執行器」「自架Runner」）；larger runners → 較大型執行器；runner group → 執行器群組；artifact attestations → 成品證明；Copilot、議題、拉取請求中的 artifact 作「附件」（同简体） |
 | secret / variable | 機密 / 變數 | 改（现有繁体表「祕密」取自微软繁中）。凭据类 secret 取台湾媒体的「機密」（iThome「Actions機密憑證」「CI/CD機密」）。Secrets and variables → 機密和變數；Repository secrets / Environment secrets → 儲存庫機密 / 環境機密；secret scanning → 機密掃描；client secret → 用戶端密碼（微软繁中）。表示「不公开」的 secret 另作「祕密」：secret gist → 祕密程式碼片段；secret team → 祕密團隊 |
 | environment / deployment | 環境 / 部署 | Review deployments → 審查部署；Approve and deploy → 核准並部署；deployment protection rules → 部署保護規則；deployment history → 部署歷史記錄 |
@@ -240,7 +240,7 @@ GitHub App、OAuth app → GitHub 應用程式、OAuth 應用程式。现有繁�
 | recovery codes | 復原碼 | 微软繁中。Download recovery codes → 下載復原碼 |
 | SSH key / GPG key / deploy key | SSH 金鑰 / GPG 金鑰 / 部署金鑰 | SSH and GPG keys → SSH 和 GPG 金鑰；New SSH key → 新增 SSH 金鑰；Add deploy key → 新增部署金鑰；Allow write access → 允許寫入權限；signing key → 簽署金鑰；signature → 簽章 |
 | vigilant mode / verified | 警戒模式 / 已驗證 | Partially verified → 部分驗證；Unverified → 未驗證 |
-| personal access token / fine-grained | 個人存取權杖 / 精細 | iThome 個人存取權杖 5、「精細度存取權杖」3；權杖 65 / 令牌 19；VS Code 繁中「權杖」75。改（现有繁体表「細粒度」偏学术）。Fine-grained tokens → 精細權杖；Tokens (classic) → 權杖（傳統）；token → 權杖（含 OAuth token、模型用量的 token）：N tokens → N 個權杖，input / output tokens → 輸入 / 輸出權杖。经典令牌列表的作用域代码显示为说明、以顿号分隔（admin:enterprise, admin:gpg_key → 完全控制企業、完全控制使用者公開 GPG 金鑰），新建、编辑表单里的代码不译 |
+| personal access token / fine-grained | 個人存取權杖 / 精細 | iThome 個人存取權杖 5、「精細度存取權杖」3；權杖 65 / 令牌 19；VS Code 繁中「權杖」75。改（现有繁体表「細粒度」偏学术）。Fine-grained tokens → 精細權杖；Tokens (classic) → 權杖（傳統）；身份验证用的 token（含 OAuth token）→ 權杖；AI 模型用量的 token / tokens → 額度（用户要求，#45），N tokens → N 額度，input / output tokens → 輸入 / 輸出額度。经典令牌列表的作用域代码显示为说明、以顿号分隔（admin:enterprise, admin:gpg_key → 完全控制企業、完全控制使用者公開 GPG 金鑰），新建、编辑表单里的代码不译 |
 | ruleset / branch protection rule | 規則集 / 分支保護規則 | New branch ruleset / New tag ruleset → 新增分支規則集 / 新增標記規則集；Add classic branch protection rule → 新增傳統分支保護規則；Branch name pattern → 分支名稱模式；protected branch → 受保護的分支；classic → 傳統 |
 | enforce | 強制執行 | Enforcement status → 強制執行狀態；Enforce HTTPS → 強制使用 HTTPS |
 | app / integration | 應用程式 / 整合 | 改（现有繁体表 GitHub App、OAuth App 保留），见第 3 节。GitHub App → GitHub 應用程式；OAuth app → OAuth 應用程式；Authorized OAuth Apps → 已授權的 OAuth 應用程式；Authorized GitHub Apps → 已授權的 GitHub 應用程式；Install / Configure / Suspend → 安裝 / 設定 / 暫停 |
@@ -273,7 +273,7 @@ GitHub App、OAuth app → GitHub 應用程式、OAuth 應用程式。现有繁�
 | public preview | 公開預覽 | iThome 13 次。Preview（徽章）→ 預覽；Beta → 測試版（第 3 节）；research preview → 研究預覽 |
 | agent | 代理 | iThome「AI代理」；VS Code 繁中作「代理程式」，GitHub 界面取简短的「代理」。Agents → 代理；agent session → 代理工作階段；agent mode → 代理模式；coding agent → 程式開發代理；cloud agent → 雲端代理；custom agent → 自訂代理；Copilot cloud agent / Copilot coding agent → Copilot 雲端代理 / Copilot 程式開發代理 |
 | custom instructions / prompt | 自訂指示 / 提示 | VS Code 繁中「自訂指示」「提示檔案」。repository / personal custom instructions → 儲存庫 / 個人自訂指示；prompt file → 提示檔案；system prompt → 系統提示 |
-| usage | 使用量 | VS Code 繁中、iThome「依使用量收費」。Usage → 使用量；Metered usage → 計量使用量；included usage → 包含的使用量；usage limit → 使用量上限；usage report → 使用量報告；Token usage → 權杖使用量；premium requests → 進階請求（VS Code 繁中作「進階要求」；本表 request 名词统一作「請求」） |
+| usage | 使用量 | VS Code 繁中、iThome「依使用量收費」。Usage → 使用量；Metered usage → 計量使用量；included usage → 包含的使用量；usage limit → 使用量上限；usage report → 使用量報告；Token usage → 額度使用量；premium requests → 進階請求（VS Code 繁中作「進階要求」；本表 request 名词统一作「請求」） |
 | developer | 開發人員 | 界面用「開發人員」（VS Code 繁中 39 次，Android 繁中「開發人員選項」）；iThome 新闻多写「開發者」，界面不采用。Developer settings → 開發人員設定；Developer Program → 開發人員計畫；sponsored developer → 受贊助的開發人員 |
 | keyboard shortcuts / accessibility | 鍵盤快速鍵 / 無障礙 | VS Code 繁中「鍵盤快速鍵」31 次；accessibility 取 Chromium 繁中「無障礙」（台湾政府与网页通行；微软作「協助工具」，Apple 作「輔助使用」） |
 | codespace / prebuild | 程式碼空間 / 預先建置 | 用户规定（第 3 节）。Create codespace → 建立程式碼空間；Your codespaces → 你的程式碼空間；Prebuild configuration → 預先建置設定；dev container → 開發容器 |
@@ -310,10 +310,10 @@ GitHub App、OAuth app → GitHub 應用程式、OAuth 應用程式。现有繁�
 | 繁体补充：payload（攻击） | 酬載 | 安全性语境的攻击载荷（iThome「惡意酬載」）；webhook payload 仍作「承載」 |
 | 繁体补充：threshold | 門檻 | 台湾一般读者更熟悉；不用「閾值」。Alert threshold → 警示門檻 |
 | 繁体补充：best match | 最相符 | 搜寻排序 Best match → 最相符 |
-| 繁体补充：render | 顯示 / 轉譯 | 界面上「显示出来」义（Graph could not be rendered → 無法顯示圖表）作「顯示」；Markdown、程式码等的技术处理义作「轉譯」 |
+| 繁体补充：render | 顯示 / 呈現 / 算繪 | 界面、程式码区块等输出作「顯示 / 呈現」；图形绘制作「算繪」（#49）。Graph could not be rendered → 無法顯示圖表；Markdown rendering failed → Markdown 呈現失敗；「轉譯」留给 transpile |
 | 繁体补充：schedule / scheduled（Actions） | 排程 | 工作流程的 schedule 触发、scheduled workflow → 排程、排程工作流程；scheduled reminders 仍作「排定的提醒」 |
 | 繁体补充：trigger / dispatch / ref / lockfile | 觸發條件 / 分派 / 參考 / 鎖定檔 | workflow_dispatch → 工作流程分派；Select ref → 選擇參考；Lockfile → 鎖定檔 |
-| 繁体补充：compliance | 合規性 | 微软繁中 |
+| 繁体补充：compliance | 法規遵循 | #51；license compliance 按授權條款语境作「授權條款遵循」，不与法律合规混为一谈 |
 | 繁体补充：Built by（热门页） | 建立者 | 后接贡献者头像；不作「建置者」 |
 | 繁体补充：build（非技术义） | 打造 / 建立 | 营销语、「做出某物」义作「打造」（Build what's next → 打造未來；Where software is built → 打造軟體的地方）；组合查询、检视作「建立」（Build complex filter queries → 建立複雜的篩選查詢）；软件建置仍作「建置」 |
 | 繁体补充：agentic / runtime / queue time / exit code | 代理式 / 執行階段 / 佇列時間 / 結束碼 | runtime 取微软繁中；exit code 不写「結束代碼」 |
@@ -322,7 +322,7 @@ GitHub App、OAuth app → GitHub 應用程式、OAuth 應用程式。现有繁�
 | 繁体补充：library / highlight | 程式庫 / 醒目提示 | highlight 指编辑器、程式码行的醒目提示（VS Code 繁中） |
 | 繁体补充：Unified / Split（差异版面） | 統一 / 分割 | rich diff / source diff → 豐富差異 / 原始碼差異；Whitespace → 空白字元 |
 | 繁体补充：notice | 提示 / 通知 | 标注级别、警示类型 → 提示；横幅通知 → 通知 |
-| 繁体补充：command palette / breadcrumb / hovercard | 命令面板 / 導覽路徑 / 暫留卡片 | breadcrumb 不用「導覽標記」（与 tag 的「標記」撞词）；hover 取 VS Code 繁中「暫留」 |
+| 繁体补充：command palette / breadcrumb / hovercard | 命令面板 / 導覽路徑 / 懸浮資訊卡 | breadcrumb 不用「導覽標記」（与 tag 的「標記」撞词）；hover 动作译「懸停」；hovercard 译「懸浮資訊卡」（#48） |
 | 繁体补充：unlock（营销义、成就） / training / jump to | 解鎖 / 訓練、培訓 / 跳至 | unlock 指开放功能、成就（解鎖社群洞察、已解鎖青銅）；锁定操作的 unlock 仍作「解除鎖定」。模型训练 → 訓練，人员培训 → 培訓 |
 | 繁体补充：AI credits / billing entity | AI 點數 / 計費帳號 | |
 | 繁体补充：context | 上下文 | LLM、Actions 表达式；帐号切换器的 context 按语境（Switch settings context → 切換要設定的帳號） |
@@ -331,9 +331,9 @@ GitHub App、OAuth app → GitHub 應用程式、OAuth 應用程式。现有繁�
 | 繁体补充：Copilot in the cloud | 雲端 Copilot | |
 | 繁体补充：coverage | 涵蓋範圍 / 涵蓋率 | 百分比、门槛语境 → 涵蓋率 |
 | 繁体补充：check in / finding | 簽入 / 發現項目 | check in 与 checkout → 簽出 对称 |
-| 繁体补充：regular expression / prefix / escape / parse | 規則運算式 / 前置詞 / 逸出 / 剖析 | HTML tag → 標籤（与 Git tag 的「標記」分开） |
+| 繁体补充：regular expression / prefix / escape / parse | 規則運算式 / 前綴 / 逸出 / 剖析 | HTML tag → 標籤（与 Git tag 的「標記」分开） |
 | 繁体补充：exploit / reachability / snooze / manifest / transitive dependency | 漏洞利用程式 / 可達性 / 延後 / 資訊清單 / 間接相依項目 | |
-| 繁体补充：passphrase / passwordless / scope | 複雜密碼 / 免密碼、無密碼 / 範圍 | passwordless sign-in → 免密碼登入；passwordless authentication → 無密碼身分驗證；OAuth、权杖的 scope → 範圍 |
+| 繁体补充：passphrase / passwordless / scope | 通關密語 / 免密碼、無密碼 / 範圍 | passwordless sign-in → 免密碼登入；passwordless authentication → 無密碼身分驗證；OAuth、权杖的 scope → 範圍 |
 | 繁体补充：updates | 動態 / 電子郵件更新 | 赞助者通讯 → 動態；订阅推送的 email updates → 電子郵件更新 |
 | 繁体补充：account（金融） | 帳戶 | 银行、Stripe、PayPal 等收付款帐户 → 帳戶；登入帐号仍作「帳號」 |
 | 繁体补充：minimize（留言） / Ignoring（通知） | 最小化 / 已忽略 | This comment has been minimized. → 此留言已最小化。 |
@@ -449,7 +449,7 @@ export default {
 | 工作流 | 工作流程 | |
 | 运行（run）、运行器 | 執行、執行器 | |
 | 产物 | 成品 | |
-| 已排队、正在进行、挂起、超时、跳过 | 已排入佇列、進行中、擱置中、逾時、略過 | |
+| 已排队、正在进行、挂起、超时、跳过 | 已排入佇列、進行中、待處理、逾時、略過 | |
 | 包（package） | 套件 | |
 | 注册表 | 登錄庫 | |
 | 镜像（image） | 映像檔 | mirror 才是「鏡像」 |
@@ -539,7 +539,7 @@ export default {
 | 调用 | 呼叫 | |
 | 调试 | 偵錯 | |
 | 卸载 | 解除安裝 | |
-| 渲染 | 轉譯 | VS Code 繁中 轉譯 111 / 渲染 1 |
+| 渲染 | 顯示 / 呈現 / 算繪 | 按语境区分；「轉譯」对应 transpile |
 | 重定向、跳转 | 重新導向 | |
 
 ### 界面元素
@@ -578,7 +578,8 @@ export default {
 | 在线 | 線上 | 离线同作「離線」 |
 | 移动（mobile）、移动端 | 行動、行動裝置 | |
 | 辅助功能 | 無障礙 | |
-| 快捷方式、快捷键 | 快速鍵 | |
+| 快捷方式 | 捷徑 | 档案、网站连结等 shortcut |
+| 快捷键 | 快速鍵 | keyboard shortcut（#52） |
 | 时间线 | 時間軸 | |
 
 ### 技术名词
@@ -643,7 +644,7 @@ export default {
 | 通行密钥 | 密碼金鑰 | |
 | 恢复代码 | 復原碼 | |
 | 密钥 | 金鑰 | |
-| 令牌 | 權杖 | |
+| 令牌 | 權杖 / 額度 | 身份验证凭证作「權杖」；AI 模型用量作「額度」（#45） |
 | 凭据 | 認證資訊 | |
 | 证书 | 憑證 | |
 | 签名（名词、动词） | 簽章、簽署 | |

@@ -102,6 +102,10 @@ export default {
     'Copilot in the CLI': '在 CLI 中使用 Copilot',
     'Chat in GitHub Mobile': '在 GitHub 移动版中聊天',
     'More features': '更多功能',
+    'Built-in Office plugins for the GitHub Copilot app': 'GitHub Copilot 应用的内置 Office 插件',
+    'You can use the built-in Word, Excel, and PowerPoint plugins in the':
+      '你可以在 GitHub Copilot 应用中使用内置的 Word、Excel 和 PowerPoint 插件，',
+    'to read and edit Microsoft 365 documents.': '读取和编辑 Microsoft 365 文档。',
     'It appears you are not eligible to sign up to GitHub Copilot for free': '你似乎不符合免费注册 GitHub Copilot 的条件',
     'Your GitHub Copilot setup is incomplete. Select your preferences below to start using GitHub Copilot.':
       '你的 GitHub Copilot 设置尚未完成。请在下方选择首选项以开始使用 GitHub Copilot。',

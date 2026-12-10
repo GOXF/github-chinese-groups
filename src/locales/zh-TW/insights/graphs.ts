@@ -85,6 +85,7 @@ export default {
     'Custom range': '自訂範圍',
     Additions: '新增',
     Deletions: '刪除',
+    'Week of': '週起始於',
     // 拼接失败时的单节点兜底：Contributions per week to <main>, excluding merge commits
     'Contributions per week to': '每週貢獻至',
     ', excluding merge commits': '，不含合併提交',
@@ -115,8 +116,8 @@ export default {
       new RegExp(`^Weekly from ${WEEK_DATE} to ${WEEK_DATE}$`),
       (_, from, to) => `${joinCjk('自', weekDate(from))}${joinCjk('至', weekDate(to))}的每週統計`
     ],
-    // 图表提示框的周标题：Week of 7 Dec, 2025；重复空白由 matcher 统一处理。
-    [new RegExp(`^Week of (${DATE_SOURCE})$`), (_, date) => `${translateTime(date)}所在週`],
+    // 图表日期可能由 GitHub 本地化；沿用周期说明的英文和中文日期规则。
+    [new RegExp(`^Week of ${WEEK_DATE}$`), (_, date) => `${weekDate(date)}所在週`],
     // 单个贡献者提示框以当地周一为起点，日期与星期均为 Highcharts 提供的界面文字。
     [
       new RegExp(`^week from (Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday), (${DATE_SOURCE})$`),

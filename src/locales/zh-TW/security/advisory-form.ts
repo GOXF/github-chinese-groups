@@ -7,6 +7,22 @@ import type { PageDictionary } from '../../../core/types'
  */
 export default {
   static: {
+    'This submission will only be viewable to repository maintainers. You will be credited if the advisory is published.':
+      '此次提交僅對儲存庫維護者可見。如果公告發布，你將獲得致謝。',
+    "Review this project's security policy.": '請閱讀此專案的安全性政策。',
+    'Review this project’s security policy.': '請閱讀此專案的安全性政策。',
+    'Before reporting, please read': '回報前請閱讀',
+    "for this repository's disclosure expectations and supported versions.": '以瞭解此儲存庫的揭露要求和支援的版本。',
+    'for this repository’s disclosure expectations and supported versions.': '以瞭解此儲存庫的揭露要求和支援的版本。',
+    'and invited collaborators.': '和受邀協作者可見。',
+    'You will be automatically credited as a contributor. Your contribution will reflect the MITRE Credit System.':
+      '你將自動以貢獻者身分獲得致謝。你的貢獻將依照 MITRE 致謝體系記錄。',
+    'Community guidelines': '社群準則',
+    "Remember to be respectful and follow the Contribution Guidelines and respect GitHub's Code of Conduct.":
+      '請保持尊重，遵循貢獻指南並遵守 GitHub 行為準則。',
+    'Remember to be respectful and follow the Contribution Guidelines and respect GitHub’s Code of Conduct.':
+      '請保持尊重，遵循貢獻指南並遵守 GitHub 行為準則。',
+    'I used AI assistance to find or write up this report': '我借助了 AI 來發現此問題或撰寫此報告',
     // 页头说明（原文 discuss … and create 之间没有逗号，译文不加）
     "After the draft security advisory is open, you can privately discuss it with collaborators and create a temporary private fork where you can collaborate on a fix. If you've already fixed the vulnerability, just fill out the draft security advisory and then publish it.":
       '安全性公告草稿建立後，你可以與協作者私下討論並建立臨時私人分叉來協作修正。如果已修正此漏洞，填寫安全性公告草稿後直接發布。',
@@ -59,6 +75,7 @@ export default {
     'Dependabot language support': 'Dependabot 語言支援'
   },
   scoped: {
+    Credit: '致謝',
     // 描述模板的小标题
     Summary: '摘要',
     Impact: '影響',
@@ -93,6 +110,12 @@ export default {
     [
       'form#new_repository_advisory #description-impact.markdown-body > p',
       { 'What kind of vulnerability is it? Who is impacted?': '這是什麼類型的漏洞？誰會受到影響？' }
+    ]
+  ],
+  inline: [
+    [
+      'Until it is published, this draft security advisory will only be visible to the maintainers of {} and invited collaborators.',
+      '發布前，此安全性公告草稿僅對 {} 的維護者和受邀協作者可見。'
     ]
   ],
   regexp: [

@@ -78,6 +78,7 @@ describe('detectPages', () => {
     ['https://github.com/vuejs/core/agents', ['common', 'repository', 'copilot']],
     ['https://github.com/vuejs/core/pull/1/changes', ['common', 'repository', 'pulls']],
     ['https://github.com/pulls/inbox', ['common', 'pulls']],
+    ['https://github.com/microsoft/vscode/queue', ['common', 'repository', 'pulls']],
     ['https://gist.github.com/octocat/1', ['common', 'gist']],
     // GitHub 状态页：各路径同一作用域
     ['https://www.githubstatus.com/', ['common', 'status']],

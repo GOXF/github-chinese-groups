@@ -142,11 +142,11 @@ export default {
     'Sorry, this is too big to display.': '檔案過大，無法顯示。',
     'File display': '檔案顯示',
     'Viewer requires iframe.': '檢視器需要 iframe。',
-    'Unable to render code block': '無法轉譯程式碼區塊',
-    'Error rendering embedded code': '轉譯內嵌程式碼時發生錯誤',
+    'Unable to render code block': '無法顯示程式碼區塊',
+    'Error rendering embedded code': '顯示內嵌程式碼時發生錯誤',
     // 上一句下方逐行显示的渲染器错误（与「行號無效」同式）
     'Invalid PDF': 'PDF 無效',
-    'Unable to render rich display': '無法轉譯豐富顯示',
+    'Unable to render rich display': '無法呈現豐富顯示',
     'But you can view the': '但你可以查看',
     'raw file': '原始檔',
 
@@ -219,9 +219,9 @@ export default {
     'File successfully deleted.': '檔案已刪除。',
 
     // 实验性代码视图（taillights）
-    'Syntax rendering failed': '語法轉譯失敗',
+    'Syntax rendering failed': '語法呈現失敗',
     'Native text remains available.': '原生文字仍可使用。',
-    'Syntax rendering failed. Native text remains available.': '語法轉譯失敗。原生文字仍可使用。',
+    'Syntax rendering failed. Native text remains available.': '語法呈現失敗。原生文字仍可使用。',
     'Close annotations': '關閉標註',
     'CODEOWNERS error:': 'CODEOWNERS 錯誤：',
     'Selected line': '選取的行',
@@ -325,7 +325,7 @@ export default {
 
     // 追溯：Blame prior to change <SHA>, made on <日期>（原文只有逗号，译文不换成括号）
     [
-      new RegExp(`^Blame prior to change ([0-9a-f]{7,40}), made on (${DATE_SOURCE})$`),
+      new RegExp(`^Blame prior to change ([0-9a-f]{7,40}), made on (${DATE_SOURCE}|\\d{4}年\\d{1,2}月\\d{1,2}日)$`),
       (_, sha: string, date: string) => `追溯 ${sha} 之前的版本，${joinCjk('該變更提交於', translateTime(date))}`
     ],
 

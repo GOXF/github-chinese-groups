@@ -5,7 +5,7 @@ import type { PageDictionary } from '../../../core/types'
  * 电子邮件通知、自动链接引用、已安装的 GitHub 应用。
  * 译法沿用组织设置 Web 钩子页（org-settings/webhooks.ts，均为 scoped）。
  * 术语：webhook / hook → Web 鉤子，payload → 承載，delivery → 傳遞，endpoint → 端點，header → 標頭，
- * dismiss（警示）→ 解除、dismiss（审查、回应）→ 駁回，open（议题、拉取请求）→ 建立，prefix → 前置詞，
+ * dismiss（警示）→ 解除、dismiss（审查、回应）→ 駁回，open（议题、拉取请求）→ 建立，prefix → 前綴，
  * alphanumeric → 英數字元，mailing list → 郵寄清單，moderated → 受審核。
  * 事件说明按状态写作「X 已建立、編輯或刪除。」。
  */
@@ -254,9 +254,9 @@ export default {
     'Alphanumeric autolinks match': '英數字元自動連結會比對',
     '. They are not case sensitive.': '。不區分大小寫。',
     'Numeric autolinks only match': '數字自動連結只會比對',
-    'Reference prefix': '參考前置詞',
+    'Reference prefix': '參考前綴',
     'This prefix appended by a string will generate a link any time it is found in an issue, pull request, or commit.':
-      '只要議題、拉取請求或提交中出現此前置詞加上字串，就會產生連結。',
+      '只要議題、拉取請求或提交中出現此前綴加上字串，就會產生連結。',
     'Target URL': '目標 URL',
     // 「The URL must contain」+ <code>&lt;num&gt;</code> +「for the reference number.」
     'The URL must contain': 'URL 必須包含',

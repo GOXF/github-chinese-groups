@@ -384,6 +384,10 @@ export default {
     'Additional features': '其他功能',
     'Inline suggestions': '行内建议',
     'Copilot Spaces': 'Copilot 空间',
+    'Built-in Office plugins for the GitHub Copilot app': 'GitHub Copilot 应用的内置 Office 插件',
+    'You can use the built-in Word, Excel, and PowerPoint plugins in the':
+      '你可以在 GitHub Copilot 应用中使用内置的 Word、Excel 和 PowerPoint 插件，',
+    'to read and edit Microsoft 365 documents.': '读取和编辑 Microsoft 365 文档。',
     'Policies and management': '策略和管理',
     'Public code filter with code referencing': '带代码引用的公共代码筛选器',
     'Enterprise-grade security': '企业级安全性',

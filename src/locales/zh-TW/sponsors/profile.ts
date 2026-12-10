@@ -53,9 +53,9 @@ export default {
     // 与下方正则同在 #sponsors-custom-amount-message
     'Choose a custom amount.': '選擇自訂金額。',
     'A Public Sponsor achievement will be added to your profile.': PUBLIC_SPONSOR_ACHIEVEMENT,
-    // 后接加粗的「你是贊助者。」；原文没有逗号，译文不加。hover 取微软繁中的「暫留」
-    'Hover over your avatar to review the badge you’ll get that shows': '將游標暫留在頭像上可預覽你將獲得的徽章並看到它標示',
-    "Hover over your avatar to review the badge you'll get that shows": '將游標暫留在頭像上可預覽你將獲得的徽章並看到它標示',
+    // 后接加粗的「你是贊助者。」；原文没有逗号，译文不加。hover 动作译「懸停」
+    'Hover over your avatar to review the badge you’ll get that shows': '將游標懸停在頭像上可預覽你將獲得的徽章並看到它標示',
+    "Hover over your avatar to review the badge you'll get that shows": '將游標懸停在頭像上可預覽你將獲得的徽章並看到它標示',
 
     // 结帐
     'Sponsor as': '贊助身分',

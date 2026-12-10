@@ -197,7 +197,7 @@ export default {
     'This job failed': '此作業失敗',
     'This job was cancelled': '此作業已取消',
     'Starting job': '正在啟動作業',
-    'Waiting for pending jobs': '正在等待擱置中的作業',
+    'Waiting for pending jobs': '正在等待待處理的作業',
     'Set up job': '設定作業',
     'Complete job': '完成作業',
     'Initialize containers': '初始化容器',
@@ -280,7 +280,7 @@ export default {
     'Deployment protection rules': '部署保護規則',
 
     // 运行状态（摘要、作业筛选）；Success / Queued / Completed 由公共词典提供
-    // 公共词典的 Pending 是审查留言徽章（待處理），运行与作业状态作「擱置中」
+    // Pending 的审查留言徽章、运行与作业状态均作「待處理」
     Successful: '成功',
     Failure: '失敗',
     Failed: '失敗',
@@ -289,7 +289,7 @@ export default {
     Skipped: '已略過',
     'In progress': '進行中',
     Waiting: '等待中',
-    Pending: '擱置中',
+    Pending: '待處理',
     Requested: '已請求',
     'Action required': '需要採取動作',
     Neutral: '中性',
@@ -327,7 +327,7 @@ export default {
 
   regexp: [
     // 检查页展示的触发事件标识，保留工作流文件中的机器值。
-    [/^on: (dynamic|pull_request|push)$/, (_, event) => `針對：${TRIGGER_EVENTS[event.replaceAll('_', ' ')]}`],
+    [/^on: (dynamic|pull_request(?:_target)?|push)$/, (_, event) => `針對：${TRIGGER_EVENTS[event.replaceAll('_', ' ')]}`],
     // 摘要：Triggered via push
     [/^Triggered via (.+)$/, (_, event: string) => triggeredVia(event)],
     // 标注数量：2 errors and 6 notices

@@ -29,10 +29,10 @@ const CHECK_PART_RE = new RegExp(`(\\d+) (${CHECK_QUALIFIER_SOURCE})?(${CHECK_ST
  * 1 failing, 2 skipped, and 15 successful → 1 个检查失败、2 个已跳过、15 个成功；
  * 原文只有 and、没有逗号时不加标点：2 failing and 3 successful → 2 个检查失败和 3 个成功（与 commits 词典的检查汇总一致）
  */
-function checkSummary(list: string): string {
+function checkSummary(list: string, required = false): string {
   const parts = [...list.matchAll(CHECK_PART_RE)].map(
     ([, count, qualifier, state], i) =>
-      `${count} 个${qualifier ? (qualifier === 'required ' ? '必需' : '可选') : ''}${i === 0 || qualifier ? '检查' : ''}${CHECK_STATE[state!] ?? state}`
+      `${count} 个${qualifier ? (qualifier === 'required ' ? '必需' : '可选') : required ? '必需' : ''}${i === 0 || qualifier || required ? '检查' : ''}${CHECK_STATE[state!] ?? state}`
   )
   return list.includes(',') ? parts.join('、') : parts.join('和 ')
 }
@@ -212,8 +212,13 @@ export default {
     'Hide all reviewers': '隐藏所有审查者',
 
     // 检查
+    'Checks failed': '检查失败',
+    'Your email address must be verified before merging.': '合并前必须验证你的电子邮件地址。',
+    'Some required checks were not successful': '部分必需检查未成功',
     'All checks have passed': '所有检查均已通过',
     "Some checks haven't completed yet": '部分检查尚未完成',
+    "Some required checks haven't completed yet": '部分必需检查尚未完成',
+    'Some required checks haven’t completed yet': '部分必需检查尚未完成',
     'Some checks haven’t completed yet': '部分检查尚未完成',
     'Some checks are waiting for approval': '部分检查正在等待批准',
     'Some checks were not successful': '部分检查未成功',
@@ -516,9 +521,10 @@ export default {
     // 检查汇总：经典列表带 checks，概述迷你状态省略名词；按钮读屏名称另带展开/折叠操作。
     [
       new RegExp(
-        `^(${CHECK_PART_SOURCE}(?:(?:, and |, | and )${CHECK_PART_SOURCE})*)(?: checks?)?(?:\\. (Collapse|Expand) checks)?(\\.)?$`
+        `^(${CHECK_PART_SOURCE}(?:(?:, and |, | and )${CHECK_PART_SOURCE})*)(?: (required )?checks?)?(?:\\. (Collapse|Expand) checks)?(\\.)?$`
       ),
-      (_, list, action, period) => `${checkSummary(list)}${action ? `。${collapseOrExpand(action)}检查` : ''}${period ? '。' : ''}`
+      (_, list, required, action, period) =>
+        `${checkSummary(list, !!required)}${action ? `。${collapseOrExpand(action)}检查` : ''}${period ? '。' : ''}`
     ],
     [/^(\d+) checks?$/, '$1 个检查'],
     [

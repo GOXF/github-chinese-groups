@@ -55,7 +55,7 @@ export default {
     'Stay secure with automated alerts and pull requests and remediate faster using Copilot Autofix. Dependabot groups updates for faster reviews and merges.':
       '透過自動警示與拉取請求維持安全性，並使用 Copilot 自動修正加快修復。Dependabot 會將更新分組，以加快審查與合併。',
     'Protect agents, runners, and IDEs from installing malicious and risky packages with a firewall that works in real time (public preview). Enforce policies for the licenses your open source dependencies can use with enterprise-wide license compliance.':
-      '使用即時防火牆（公開預覽版），防止代理、執行器與 IDE 安裝惡意及高風險套件。透過全企業的授權合規功能，強制執行開源相依性可使用哪些授權的原則。',
+      '使用即時防火牆（公開預覽版），防止代理、執行器與 IDE 安裝惡意及高風險套件。透過全企業的授權條款遵循功能，強制執行開源相依性可使用哪些授權的原則。',
     'Explore package firewall': '探索套件防火牆',
     'GitHub Security Risk Assessments': 'GitHub 安全性風險評估',
     'How exposed is your organization? Run a free assessment to find out.': '你的組織面臨多大風險？執行免費評估即可瞭解。',
@@ -142,7 +142,7 @@ export default {
         'Code scanning for AI applications': '適用於 AI 應用程式的程式碼掃描',
         'Reachability analysis for Dependabot': 'Dependabot 可達性分析',
         'Package firewall': '套件防火牆',
-        'Open Source License Compliance': '開源授權合規',
+        'Open Source License Compliance': '開源授權條款遵循',
         'Run an assessment': '執行評估',
         'Run the assessment': '執行評估',
         'Review the results': '查看結果',

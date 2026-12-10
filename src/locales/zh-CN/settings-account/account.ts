@@ -139,6 +139,9 @@ export default {
     // 用户名可用性检查被 <strong>、建议按钮拆开时：
     // 「Username <foo> is not available. <foo-1>, <foo-2>, or <foo-3> are available.」「<foo> is available.」
     Username: '用户名',
+    'Username must be different.': '新用户名必须与当前用户名不同。',
+    'Username is not available': '用户名不可用',
+    'Username is not available.': '用户名不可用。',
     'is not available.': '不可用。',
     'are available.': '可用。',
     'is available.': '可用。',
@@ -158,11 +161,17 @@ export default {
     Pending: '待定',
     Declined: '已拒绝',
     Accepted: '已接受',
+    'Share invitation link': '分享邀请链接',
     // 危险区域
     'Danger zone': '危险区域',
     'Danger Zone': '危险区域'
   },
   regexp: [
+    [
+      /^Username can['’]t be blank, is too long \(maximum is (\d+) characters\), and may only contain alphanumeric characters or single hyphens, and cannot begin or end with a hyphen(\.?)$/,
+      (_, maximum: string, dot: string) =>
+        `用户名不能为空，长度不能超过 ${maximum} 个字符，且只能包含字母数字字符或单个连字符，不能以连字符开头或结尾${dot ? '。' : ''}`
+    ],
     // 更改用户名：可用性检查（标点随原文：句号不改成逗号）
     [
       new RegExp(`^Username ${LOGIN} is not available\\. Please choose another\\. To submit a trademark claim, please see our$`),
@@ -214,6 +223,7 @@ export default {
   // 更改用户名的完成页：「Remember to <a>update your local repositories</a> to point to the new location.」，
   // 链接文字由 static 译出，拼读为“记得更新本地存储库，使其指向新位置。”；按钮里的用户名包在元素中时见第二条
   inline: [
+    ['This link will only work for {}.', '此链接仅对 {} 有效。'],
     ['Remember to {} to point to the new location.', '记得{}，使其指向新位置。'],
     ['View {} settings', '查看 {} 的设置'],
     // 更改用户名的警告（与组织设置一致；单独的 We 不收，见 scoped 的说明）

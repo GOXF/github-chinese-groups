@@ -84,7 +84,6 @@ export default {
   },
   scoped: {
     'Show more...': '顯示更多...',
-    'Upgrade plan': '升級方案',
     'An unexpected error occurred. Please try again.': '發生未預期的錯誤。請再試一次。'
   },
   regexp: [

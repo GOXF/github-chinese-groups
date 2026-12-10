@@ -55,10 +55,10 @@ export default {
       '指定相關檔案路徑，將核准限制在修改特定目錄或檔案類型的拉取請求。留空則允許 Copilot 核准修改此儲存庫中任意檔案的拉取請求。每行輸入一個檔案 glob 模式，最多支援 15 個。',
     'Save file paths': '儲存檔案路徑',
     'Saved file paths.': '已儲存檔案路徑。',
-    'License compliance': '授權條款合規性',
+    'License compliance': '授權條款遵循',
     'Checks added dependencies for licenses outside a default set of commonly allowed open source licenses.':
       '檢查新增相依項目的授權條款是否超出預設允許的常用開放原始碼授權條款範圍。',
-    'Learn more about open source license compliance': '瞭解開放原始碼授權條款合規性',
+    'Learn more about open source license compliance': '瞭解開放原始碼授權條款遵循',
     'Dependency vulnerabilities': '相依項目漏洞',
     'Checks dependencies added in pull request diffs for known security vulnerabilities and advisories during code reviews.':
       '在程式碼審查期間，檢查拉取請求差異中新增的相依項目是否存在已知安全性漏洞和公告。',

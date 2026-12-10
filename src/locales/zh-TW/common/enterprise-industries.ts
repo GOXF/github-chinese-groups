@@ -80,7 +80,7 @@ export default {
     'Application security made simpler:': '簡化應用程式安全性：',
     'Native security tools embedded into the developer workflow, such as GitHub Advanced Security, help developers easily fix security issues, while providing more visibility and controls.':
       '內嵌於開發人員工作流程的原生安全性工具（如 GitHub 進階安全性）協助開發人員輕鬆修正安全性問題，並提供更高的可見性與更強的管控能力。',
-    'Centralize governance and compliance:': '集中管理治理與合規性：',
+    'Centralize governance and compliance:': '集中管理治理與法規遵循：',
     'Customers can access a range of administration features to help manage governance at scale and enforce business rules and policies to meet their specific needs.':
       '客戶可使用一系列管理功能，在大規模環境中落實治理，並執行業務規則與原則以滿足特定需求。',
     'Boost productivity and collaboration:': '提高生產力與協作效率：',
@@ -112,7 +112,7 @@ export default {
     'One of the key advantages of GitHub Enterprise Server is that it provides organizations with complete control over their source code and data. Organizations can choose where to store their repositories and can control who has access to them. Administrators can also customize the platform to meet specific needs, such as integrating other tools or implementing custom workflows.':
       'GitHub 企業伺服器的一大優勢是讓組織完全控制原始碼和資料。組織可選擇儲存庫的儲存位置，並控制誰能存取。管理員還能依特定需求自訂平台，例如整合其他工具或實作自訂工作流程。',
     'GitHub Enterprise Server also offers enhanced security and compliance features. Organizations can configure their instance to meet their specific security requirements, such as using LDAP or SAML for authentication, setting up two-factor authentication, or implementing network security measures. Compliance features are also included, such as audit logs, access controls, and vulnerability scanning.':
-      'GitHub 企業伺服器還提供強化的安全性與合規性功能。組織可依特定安全性需求設定執行個體，例如使用 LDAP 或 SAML 驗證身分、設定雙因素驗證，或實作網路安全措施。此外，還提供稽核記錄、存取控制及漏洞掃描等合規性功能。',
+      'GitHub 企業伺服器還提供強化的安全性與法規遵循功能。組織可依特定安全性需求設定執行個體，例如使用 LDAP 或 SAML 驗證身分、設定雙因素驗證，或實作網路安全措施。此外，還提供稽核記錄、存取控制及漏洞掃描等法規遵循功能。',
     'How secure is GitHub Enterprise?': 'GitHub 企業版有多安全？',
     'GitHub Enterprise is designed with security in mind and includes a range of features to help organizations protect their code and data. Here are some of the key security features that GitHub Enterprise offers:':
       'GitHub 企業版以安全性為設計基礎，提供一系列功能協助組織保護程式碼與資料。主要安全性功能包括：',
@@ -125,7 +125,7 @@ export default {
     'Audit logs: The platform provides detailed audit logs that record all user actions, including repository access, changes, and deletions. This helps organizations track and monitor user activity and identify potential security issues.':
       '稽核記錄：平台提供詳細的稽核記錄，記錄儲存庫存取、變更、刪除等所有使用者操作，協助組織追蹤和監視使用者活動，並找出潛在安全性問題。',
     'Customizable policies: GitHub Enterprise allows organizations to create custom policies for repository access. This can help enforce compliance requirements and prevent unauthorized access to sensitive data.':
-      '可自訂的原則：GitHub 企業版允許組織為儲存庫存取建立自訂原則，協助落實合規性要求並防止未經授權存取敏感資料。',
+      '可自訂的原則：GitHub 企業版允許組織為儲存庫存取建立自訂原則，協助落實法規遵循要求並防止未經授權存取敏感資料。',
     'Regular security updates: There is also a dedicated security team that provides regular updates, monitors for potential security threats, and responds quickly to any issues that arise.':
       '定期安全性更新：專責安全團隊會定期提供更新、監視潛在安全威脅，並迅速回應出現的問題。',
     'Is GitHub Enterprise free?': 'GitHub 企業版免費嗎？',
@@ -409,7 +409,7 @@ export default {
     'A single, integrated, enterprise-ready platform': '單一、整合、企業就緒的平台',
     'Drive healthcare innovation with AI': '以 AI 推動醫療保健創新',
     ', you can stay ahead of advancements and innovate services while remaining secure and compliant.':
-      '，即可在維持安全與合規性的同時，緊跟技術發展、創新服務。',
+      '，即可在維持安全與法規遵循的同時，緊跟技術發展、創新服務。',
     'Protect patient data': '保護病患資料',
     'Create more secure healthcare applications by detecting vulnerabilities in your codebase and preventing credentials from being exposed.':
       '透過偵測程式碼基底中的漏洞及防止認證資訊外洩，建立更安全的醫療保健應用程式。',
@@ -456,10 +456,10 @@ export default {
     'Build secure financial services on one platform—keeping developers in the flow': '在單一平台上建置安全的金融服務——讓開發人員保持專注',
     'Get ahead with AI-powered innovation': '藉由 AI 驅動的創新搶佔先機',
     'Stay at the forefront of technological advancements by using AI-powered tools to innovate services while remaining secure and compliant.':
-      '使用 AI 驅動的工具創新服務，在維持安全與合規性的同時，走在技術發展的前端。',
+      '使用 AI 驅動的工具創新服務，在維持安全與法規遵循的同時，走在技術發展的前端。',
     'Enhance regulatory compliance and security': '強化法規遵循與安全性',
     'Meet regulatory standards and secure your supply chain by leveraging AI-powered compliance features and natively-embedded application security testing.':
-      '運用 AI 驅動的合規性功能與原生內建的應用程式安全性測試，符合監管標準並保護供應鏈。',
+      '運用 AI 驅動的法規遵循功能與原生內建的應用程式安全性測試，符合監管標準並保護供應鏈。',
     'Accelerate software development': '加速軟體開發',
     'Automation is everything. Reduce time-to-market and improve responsiveness to customers by using enterprise-ready, scalable CI/CD.':
       '自動化至關重要。使用企業就緒、可擴充的 CI/CD，縮短上市時間並更快回應客戶需求。',
@@ -483,7 +483,7 @@ export default {
       '在單一平台上滿足製造業的複雜需求——讓開發人員保持專注',
     'Drive industrial innovation': '推動工業創新',
     'Boost developer productivity and innovation with AI-powered tools, while remaining secure and compliant.':
-      '藉由 AI 驅動的工具，提高開發人員的生產力與創新能力，同時維持安全與合規性。',
+      '藉由 AI 驅動的工具，提高開發人員的生產力與創新能力，同時維持安全與法規遵循。',
     'Secure your supply chain': '保護供應鏈',
     'Minimize the risk of disruptions and data breaches by using robust security features and best practices, embedded directly into the developer workflow.':
       '使用直接內嵌於開發人員工作流程的強大安全性功能與最佳做法，盡可能降低業務中斷及資料外洩的風險。',
@@ -496,10 +496,10 @@ export default {
     'Government solutions': '政府解決方案',
     'Empowering government agencies with secure, collaborative software development': '以安全、協作的軟體開發協助政府機構',
     'With seamless collaboration and robust compliance, GitHub helps government agencies build and innovate securely on a single, AI-powered platform.':
-      '藉由無縫協作與完善的合規性能力，GitHub 協助政府機構在統一的 AI 驅動平台上安全建置及創新。',
-    'Secure and compliant development': '安全合規的開發',
+      '藉由無縫協作與完善的法規遵循能力，GitHub 協助政府機構在統一的 AI 驅動平台上安全建置及創新。',
+    'Secure and compliant development': '安全且遵循法規的開發',
     'With FedRAMP authorization and industry-leading security features, GitHub meets the highest standards of compliance and protection.':
-      '憑藉 FedRAMP 授權與業界領先的安全性功能，GitHub 滿足最高標準的合規性與保護要求。',
+      '憑藉 FedRAMP 授權與業界領先的安全性功能，GitHub 滿足最高標準的法規遵循與保護要求。',
     'Efficient collaboration across teams': '跨團隊高效協作',
     'GitHub’s collaborative platform enables seamless code sharing, review, and feedback within your agency or with external partners.':
       'GitHub 協作平台讓你的機構內部或與外部合作夥伴之間，能無縫共用程式碼、審查及回饋。',
@@ -509,7 +509,7 @@ export default {
     'Transforming government software development with security, collaboration, and flexibility': '以安全性、協作及彈性革新政府軟體開發',
     'Protect sensitive data': '保護敏感資料',
     'Help keep your agency’s code secure with built-in vulnerability scanning, secret detection, and compliance monitoring, all seamlessly integrated into your development workflow.':
-      '將內建的漏洞掃描、機密偵測與合規性監視無縫整合至開發工作流程，協助保護機構程式碼的安全。',
+      '將內建的漏洞掃描、機密偵測與法規遵循監視無縫整合至開發工作流程，協助保護機構程式碼的安全。',
     'Accelerate development with AI-powered assistance': '藉由 AI 協助加速開發',
     'Whether drafting complex algorithms or automating tasks, GitHub Copilot empowers your agency to deliver mission-critical software with speed and precision.':
       '無論是撰寫複雜演算法或自動化工作，GitHub Copilot 都能讓你的機構快速、精準地交付關鍵任務軟體。',

@@ -25,7 +25,7 @@ const ICON_STATES: Readonly<Record<string, string>> = {
   failure: '失敗',
   error: '錯誤',
   inactive: '非作用中',
-  pending: '擱置中',
+  pending: '待處理',
   queued: '已排入佇列',
   in_progress: '進行中',
   'in progress': '進行中',

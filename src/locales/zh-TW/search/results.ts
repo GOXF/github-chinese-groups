@@ -67,7 +67,7 @@ const CHECK_STATES: Readonly<Record<string, string>> = {
   failing: '失敗',
   failed: '失敗',
   skipped: '已略過',
-  pending: '擱置中',
+  pending: '待處理',
   queued: '已排入佇列',
   'in progress': '進行中',
   cancelled: '已取消',
@@ -261,11 +261,11 @@ export default {
     ...pageOnly(SORT_OPTIONS),
     Tip: '提示',
 
-    // 搜索首页：Tip For an advanced search, use our prefixes（片段只在本页成立；prefix 与 gist.ts 同作「前置詞」）
+    // 搜索首页：Tip For an advanced search, use our prefixes（片段只在本页成立；prefix 与 gist.ts 同作「前綴」）
     'For an': '如需',
     'advanced search': '進階搜尋',
     ', use our': '，可使用',
-    prefixes: '前置詞',
+    prefixes: '前綴',
 
     // 侧栏与结果头部（侧栏的 Filter by type 由 copilot 的 static 全站收录；窄屏类型选择前的 Filter: 是名词标签，
     // 同 discussions、marketplace 作「篩選器：」）

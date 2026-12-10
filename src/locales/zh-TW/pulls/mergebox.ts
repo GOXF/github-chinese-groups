@@ -9,7 +9,7 @@ const CHECK_STATE: Readonly<Record<string, string>> = {
   'timed out': '已逾時',
   cancelled: '已取消',
   stale: '過時',
-  pending: '擱置中',
+  pending: '待處理',
   'in progress': '進行中',
   requested: '已請求',
   queued: '已排入佇列',
@@ -29,10 +29,10 @@ const CHECK_PART_RE = new RegExp(`(\\d+) (${CHECK_QUALIFIER_SOURCE})?(${CHECK_ST
  * 1 failing, 2 skipped, and 15 successful → 1 項檢查失敗、2 項已略過、15 項成功（检查量词作「項」）；
  * 原文只有 and、没有逗号时不加标点：2 failing and 3 successful → 2 項檢查失敗和 3 項成功（与 commits 词典的检查汇总一致）
  */
-function checkSummary(list: string): string {
+function checkSummary(list: string, required = false): string {
   const parts = [...list.matchAll(CHECK_PART_RE)].map(
     ([, count, qualifier, state], i) =>
-      `${count} 項${qualifier ? (qualifier === 'required ' ? '必要' : '選用') : ''}${i === 0 || qualifier ? '檢查' : ''}${CHECK_STATE[state!] ?? state}`
+      `${count} 項${qualifier ? (qualifier === 'required ' ? '必要' : '選用') : required ? '必要' : ''}${i === 0 || qualifier || required ? '檢查' : ''}${CHECK_STATE[state!] ?? state}`
   )
   return list.includes(',') ? parts.join('、') : parts.join('和 ')
 }
@@ -92,17 +92,17 @@ const REVIEW_REQUIREMENT: Readonly<Record<string, string>> = {
   'At least 1 approving review is required': '至少需要 1 位具有寫入權限的審查者核准。',
   'An approval on the most recent push is required': '最近一次推送需要具有寫入權限的審查者核准。',
   'Code owner review required': '需要具有寫入權限的程式碼擁有者審查。',
-  'A review from a compliance team is required': '需要具有寫入權限的合規團隊審查。'
+  'A review from a compliance team is required': '需要具有寫入權限的法規遵循團隊審查。'
 }
 
 const REVIEW_REQUIREMENT_SOURCE = Object.keys(REVIEW_REQUIREMENT).join('|')
 
-/** 服务端下发的必要状态检查状态（Pending 按术语表作「擱置中」） */
+/** 服务端下发的必要状态检查状态（Pending 按术语表作「待處理」） */
 const REQUIRED_CHECK_STATE: Readonly<Record<string, string>> = {
   expected: '尚未回報',
   failing: '失敗',
   'in progress': '進行中',
-  pending: '擱置中'
+  pending: '待處理'
 }
 
 /** 1 change requested, 2 approving reviews → 1 個變更要求、2 個核准審查 */
@@ -124,7 +124,7 @@ const collapseOrExpand = (action: string): string => (action === 'Collapse' ? '�
 /** 迷你合併狀態：可見摘要與讀屏文字使用相同狀態，但必要檢查的名詞可能省略。 */
 function pendingRequirement(count: string, kind: string): string {
   if (kind.startsWith('workflow')) return `${count} 個工作流程等待核准`
-  if (kind.startsWith('required')) return `${count} 個必要檢查擱置中`
+  if (kind.startsWith('required')) return `${count} 個必要檢查待處理`
   if (kind === 'still required') return `仍需 ${count} 個`
   return `${count} 個核准要求未滿足`
 }
@@ -196,7 +196,7 @@ export default {
     'At least 1 approving review is required': '至少需要 1 個核准審查',
     'An approval on the most recent push is required': '最近一次推送需要獲得核准',
     'Code owner review required': '需要程式碼擁有者審查',
-    'A review from a compliance team is required': '需要合規團隊審查',
+    'A review from a compliance team is required': '需要法規遵循團隊審查',
     'Review has been requested on this pull request. It is not required to merge.': '已請求審查此拉取請求。此審查不是合併的必要條件。',
     'Learn more about requesting a pull request review.': '瞭解如何請求拉取請求審查。',
     'Learn more about pull request reviews.': '瞭解拉取請求審查。',
@@ -212,8 +212,13 @@ export default {
     'Hide all reviewers': '隱藏所有審查者',
 
     // 检查
+    'Checks failed': '檢查失敗',
+    'Your email address must be verified before merging.': '合併前必須驗證你的電子郵件地址。',
+    'Some required checks were not successful': '部分必要檢查未成功',
     'All checks have passed': '所有檢查皆已通過',
     "Some checks haven't completed yet": '部分檢查尚未完成',
+    "Some required checks haven't completed yet": '部分必要檢查尚未完成',
+    'Some required checks haven’t completed yet': '部分必要檢查尚未完成',
     'Some checks haven’t completed yet': '部分檢查尚未完成',
     'Some checks are waiting for approval': '部分檢查正在等待核准',
     'Some checks were not successful': '部分檢查未成功',
@@ -430,7 +435,7 @@ export default {
     'Able to merge': '可以合併',
     'Unable to merge': '無法合併',
     'Cannot merge': '無法合併',
-    'Checks pending': '檢查擱置中',
+    'Checks pending': '檢查待處理',
     'Review requested': '已請求審查',
     'Merge is blocked': '合併受阻',
     'Merge method': '合併方式',
@@ -454,7 +459,7 @@ export default {
     'Action required': '需要採取動作',
     'failing checks': '失敗的檢查',
     'successful checks': '成功的檢查',
-    'pending checks': '擱置中的檢查',
+    'pending checks': '待處理的檢查',
     'in progress checks': '進行中的檢查',
     'skipped checks': '已略過的檢查',
     'neutral checks': '中性的檢查',
@@ -519,9 +524,10 @@ export default {
     // 检查汇总：经典列表带 checks，概述迷你状态省略名词；按钮读屏名称另带展开/折叠操作。
     [
       new RegExp(
-        `^(${CHECK_PART_SOURCE}(?:(?:, and |, | and )${CHECK_PART_SOURCE})*)(?: checks?)?(?:\\. (Collapse|Expand) checks)?(\\.)?$`
+        `^(${CHECK_PART_SOURCE}(?:(?:, and |, | and )${CHECK_PART_SOURCE})*)(?: (required )?checks?)?(?:\\. (Collapse|Expand) checks)?(\\.)?$`
       ),
-      (_, list, action, period) => `${checkSummary(list)}${action ? `。${collapseOrExpand(action)}檢查` : ''}${period ? '。' : ''}`
+      (_, list, required, action, period) =>
+        `${checkSummary(list, !!required)}${action ? `。${collapseOrExpand(action)}檢查` : ''}${period ? '。' : ''}`
     ],
     [/^(\d+) checks?$/, '$1 項檢查'],
     [

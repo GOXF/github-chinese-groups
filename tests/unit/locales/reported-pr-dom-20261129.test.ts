@@ -79,10 +79,10 @@ describe.each([
     const accessible = '18 required checks pending, 7 workflow approvals pending. Collapse checks'
     start(`<button aria-label="${accessible}" id="summary-button"><span id="check-summary">${visible}</span></button>`)
     expect(document.getElementById('check-summary')?.textContent).toBe(
-      expected('7 个工作流等待批准、18 个必需检查挂起', '7 個工作流程等待核准、18 個必要檢查擱置中')
+      expected('7 个工作流等待批准、18 个必需检查挂起', '7 個工作流程等待核准、18 個必要檢查待處理')
     )
     expect(document.getElementById('summary-button')?.getAttribute('aria-label')).toBe(
-      expected('18 个必需检查挂起、7 个工作流等待批准。折叠检查', '18 個必要檢查擱置中、7 個工作流程等待核准。摺疊檢查')
+      expected('18 个必需检查挂起、7 个工作流等待批准。折叠检查', '18 個必要檢查待處理、7 個工作流程等待核准。摺疊檢查')
     )
     translator?.stop()
     expect(document.getElementById('check-summary')?.textContent).toBe(visible)

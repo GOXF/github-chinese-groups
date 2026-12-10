@@ -184,7 +184,7 @@ const zhCN = {
 
   purifySection: '净化设置',
   purifySearch: '净化搜索',
-  searchDropdownOptimization: '搜索下拉面板优化',
+  searchDropdownOptimization: '优化搜索下拉',
   purifyBuiltin: '内置规则',
   contributeRules: '贡献规则',
   customRules: '自定义规则',

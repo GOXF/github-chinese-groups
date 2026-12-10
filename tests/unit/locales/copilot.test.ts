@@ -234,8 +234,8 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   { hits: [['12.5 / 300 AI credits', '12.5 / 300 AI 额度']], misses: ['Some / many AI credits'] },
   {
     hits: [
-      ['1,234 tokens', '1,234 个令牌'],
-      ['1 token', '1 个令牌']
+      ['1,234 tokens', '1,234 额度'],
+      ['1 token', '1 额度']
     ],
     misses: ['Many tokens']
   },
@@ -1194,10 +1194,10 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
-      ['Conversation compacted, removing 12k tokens.', '对话已压缩，删除了 12k 个令牌。'],
-      ['Conversation compacted, removing 1,024 tokens.', '对话已压缩，删除了 1,024 个令牌。'],
+      ['Conversation compacted, removing 12k tokens.', '对话已压缩，删除了 12k 额度。'],
+      ['Conversation compacted, removing 1,024 tokens.', '对话已压缩，删除了 1,024 额度。'],
       ['Conversation compacted, removing 5 messages.', '对话已压缩，删除了 5 条消息。'],
-      ['Conversation compacted, removing 12,345 tokens and 1 message.', '对话已压缩，删除了 12,345 个令牌和 1 条消息。']
+      ['Conversation compacted, removing 12,345 tokens and 1 message.', '对话已压缩，删除了 12,345 额度和 1 条消息。']
     ],
     misses: ['Conversation compacted, removing tokens']
   },
@@ -1725,9 +1725,9 @@ describe('copilot 静态词条', () => {
     ['Share conversation', '分享对话'],
     ['Duplicate space', '复制空间'],
     ['Try Copilot Pro for 30 days free', '免费试用 Copilot 专业版 30 天'],
-    // GLOSSARY usage 行：Token usage → 令牌使用情况（数量、金额义才作“使用量”）
-    ['Token usage', '令牌使用情况'],
-    ['Session token usage', '会话令牌使用情况'],
+    // GLOSSARY usage 行：Token usage → 额度使用量（数量、金额义才作“使用量”）
+    ['Token usage', '额度使用量'],
+    ['Session token usage', '会话额度使用量'],
     ['Copilot Code Review', 'Copilot 代码审查'],
     ['Try Copilot code review for 30 days free.', '免费试用 Copilot 代码审查 30 天。'],
     ['Changed files', '已更改的文件'],
@@ -1739,7 +1739,7 @@ describe('copilot 静态词条', () => {
     ['Manage billing', '管理计费'],
     ['Remove attachments', '删除附件'],
     ['Additional usage active', '额外使用量生效中'],
-    ['Cost / 1M tokens', '费用 / 100 万个令牌'],
+    ['Cost / 1M tokens', '费用 / 100 万额度'],
     ['· Last updated', '· 最后更新'],
     // 拉取请求的动词 open → 创建
     ['Fix and open pull request', '修复并创建拉取请求'],
@@ -1938,7 +1938,6 @@ describe('copilot 页面词条', () => {
     ['Efficiency', '效率'],
     ['Plan', '计划'],
     ['Never mind', '取消'],
-    ['Upgrade plan', '升级计划'],
     ['Layout', '布局'],
     ['Revert', '还原'],
     ['Spaces', '空间'],

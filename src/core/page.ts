@@ -103,6 +103,7 @@ const REPO_SECTION: Readonly<Record<string, readonly PageKey[]>> = {
   milestone: ['issues'],
   pull: ['pulls'],
   pulls: ['pulls'],
+  queue: ['pulls'],
   // 堆栈列表与堆栈详情：/{owner}/{repo}/stacks、/{owner}/{repo}/stack/{编号}（拉取请求仪表板内的页面）
   stacks: ['pulls'],
   stack: ['pulls'],

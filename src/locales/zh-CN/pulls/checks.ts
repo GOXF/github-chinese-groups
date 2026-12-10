@@ -170,7 +170,7 @@ export default {
       (_, prefix, received, required) => `${prefix || ''}正在等待批准（${received}/${required}）`
     ],
     [/^Attested by @([\w-]+(?:\[bot\])?) \(Entra sign-in\)$/, '由 @$1 证明（Entra 登录）'],
-    [/^on: (dynamic|pull_request|push)$/, (_, event) => `针对：${TRIGGER_EVENTS[event.replaceAll('_', ' ')]}`],
+    [/^on: (dynamic|pull_request(?:_target)?|push)$/, (_, event) => `针对：${TRIGGER_EVENTS[event.replaceAll('_', ' ')]}`],
     [/^(\d+) errors? \/ (\d+) warnings?$/, '$1 个错误 / $2 个警告'],
     // 第三方检查的作业名是用户内容，只翻译后缀状态。
     [/^(.+) succeeded( with issues)?$/, (_, name, warnings) => `${name} 已成功${warnings ? '但存在问题' : ''}`],

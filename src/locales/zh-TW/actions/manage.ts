@@ -200,6 +200,13 @@ export default {
     'less than': '小於',
     'greater than or equal to': '大於或等於',
     'less than or equal to': '小於或等於',
+    'Invalid value for': '無效值',
+    'Has Runner type': '有執行器類型',
+    'Has Runner labels': '有執行器標籤',
+    'Has runner type': '有執行器類型',
+    'Has runner labels': '有執行器標籤',
+    'Exclude runner_type': '排除執行器類型',
+    'Exclude runner_labels': '排除執行器標籤',
     // 运行器类型的取值（self-hosted 也是自托管运行器的默认标签，保留原文）
     hosted: '代管',
     'hosted-larger': '較大型代管',
@@ -228,6 +235,7 @@ export default {
   },
 
   regexp: [
+    [/^Invalid value for (.+)$/, '無效值 $1'],
     // 缓存
     [/^([\d,]+) caches?$/, '$1 個快取'],
     [/^([\d,]+) cache results?$/, '$1 項快取結果'],
@@ -276,6 +284,13 @@ export default {
     ]
   ],
 
+  // 效能指標篩選驗證提示：動態值和欄位由 <code> 拆成槽位。
+  inline: [['Invalid value {} for {}', '無效值 {} 用於篩選器 {}']],
+
+  contextual: [
+    // 仅翻译类型选择控件中的显示名称；runs-on 标签与真实查询值仍使用 self-hosted。
+    ['[data-component="SelectPanel"], [data-telemetry-action="shared.filter.select_suggestion"]', { 'self-hosted': '自架' }]
+  ],
   ignore: [
     // 运行器页自托管标签页：条目标题后的运行器标签（self-hosted、Linux、X64 等，runs-on 用的标识符），来源标签（accent）照常
     '[class*="SelfHostedRunners__"] [data-listview-item-title-container] > [data-component="Label"]:not([data-variant="accent"])'

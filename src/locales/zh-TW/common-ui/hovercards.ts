@@ -1,9 +1,10 @@
 import type { PageDictionary } from '../../../core/types'
+import { PROFILE_TIME_OFFSET_RULE } from '../profile/sidebar'
 
 /**
  * 悬停卡片：用户、组织、存储库、议题、拉取请求、讨论、提交的悬停卡片界面文字。
  * 卡片中的简介、所在地、正文摘要是用户内容，整块忽略；状态、计数、时间由其它子词典的通用规则翻译。
- * hovercard 按 VS Code 繁中的 hover（暫留）译「暫留卡片」。
+ * hovercard 译「懸浮資訊卡」，hover 动作译「懸停」。
  */
 
 const REPO = '([\\w.-]+/[\\w.-]+)'
@@ -30,29 +31,30 @@ const PERIODS: Readonly<Record<string, string>> = {
 
 export default {
   static: {
-    'Press escape to close this hovercard': '按 Esc 鍵關閉此暫留卡片',
-    'Hovercard is unavailable': '暫留卡片無法使用',
+    'Press escape to close this hovercard': '按 Esc 鍵關閉此懸浮資訊卡',
+    'Joined GitHub this month': '本月加入 GitHub',
+    'Hovercard is unavailable': '懸浮資訊卡無法使用',
     // 悬停卡片的无障碍名称（按卡片类型）
-    Hovercard: '暫留卡片',
-    'User Hovercard': '使用者暫留卡片',
-    'Organization Hovercard': '組織暫留卡片',
-    'Team Hovercard': '團隊暫留卡片',
-    'Repository Hovercard': '儲存庫暫留卡片',
-    'Issue Hovercard': '議題暫留卡片',
-    'Pull Request Hovercard': '拉取請求暫留卡片',
-    'Discussion Hovercard': '討論暫留卡片',
-    'Commit Hovercard': '提交暫留卡片',
-    'Project Hovercard': '專案暫留卡片',
-    'Package Hovercard': '套件暫留卡片',
-    'Integration Hovercard': '整合暫留卡片',
-    'Copilot Hovercard': 'Copilot 暫留卡片',
-    'Automated Reviewer Hovercard': '自動審查者暫留卡片',
-    'Sponsors Hovercard': '贊助暫留卡片',
-    'Achievement Hovercard': '成就暫留卡片',
-    'Advisory Hovercard': '公告暫留卡片',
-    'CWE Hovercard': 'CWE 暫留卡片',
-    'Security Alert Hovercard': '安全性警示暫留卡片',
-    'Dependabot Alert Hovercard': 'Dependabot 警示暫留卡片',
+    Hovercard: '懸浮資訊卡',
+    'User Hovercard': '使用者懸浮資訊卡',
+    'Organization Hovercard': '組織懸浮資訊卡',
+    'Team Hovercard': '團隊懸浮資訊卡',
+    'Repository Hovercard': '儲存庫懸浮資訊卡',
+    'Issue Hovercard': '議題懸浮資訊卡',
+    'Pull Request Hovercard': '拉取請求懸浮資訊卡',
+    'Discussion Hovercard': '討論懸浮資訊卡',
+    'Commit Hovercard': '提交懸浮資訊卡',
+    'Project Hovercard': '專案懸浮資訊卡',
+    'Package Hovercard': '套件懸浮資訊卡',
+    'Integration Hovercard': '整合懸浮資訊卡',
+    'Copilot Hovercard': 'Copilot 懸浮資訊卡',
+    'Automated Reviewer Hovercard': '自動審查者懸浮資訊卡',
+    'Sponsors Hovercard': '贊助懸浮資訊卡',
+    'Achievement Hovercard': '成就懸浮資訊卡',
+    'Advisory Hovercard': '公告懸浮資訊卡',
+    'CWE Hovercard': 'CWE 懸浮資訊卡',
+    'Security Alert Hovercard': '安全性警示懸浮資訊卡',
+    'Dependabot Alert Hovercard': 'Dependabot 警示懸浮資訊卡',
     // 用户卡片的区块名称（aria-label）
     'User avatar': '使用者頭像',
     'User login and name': '使用者名稱和姓名',
@@ -65,6 +67,7 @@ export default {
     'Owns this repository': '擁有此儲存庫',
     'Committed to this repository': '曾提交至此儲存庫',
     'Opened this issue': '建立了此議題',
+    'Opened this issue (their first ever)': '建立了此議題（其第一個議題）',
     'Opened this pull request': '建立了此拉取請求',
     'Opened this pull request (their first ever)': '建立了此拉取請求（其第一個拉取請求）',
     'Opened this discussion': '發起了此討論',
@@ -98,6 +101,7 @@ export default {
     fork: '分叉'
   },
   regexp: [
+    PROFILE_TIME_OFFSET_RULE,
     [/^This pull request closes issue #(\d+)\.$/, '此拉取請求將關閉議題 #$1。'],
     [
       /^Committed to this repository in the past (day|week|month|year)$/,
@@ -113,6 +117,10 @@ export default {
     [
       /^Started (\d[\d,]*) discussions? in this repository(?: in the past (day|week|month|year))?$/,
       (_, count, period) => `${period ? `過去${PERIODS[period]!}內` : ''}在此儲存庫發起了 ${count} 個討論`
+    ],
+    [
+      /^Answered (\d[\d,]*) discussions? in this repository(?: in the past (day|week|month|year))?$/,
+      (_, count, period) => `${period ? `過去${PERIODS[period]!}內` : ''}在此儲存庫回答了 ${count} 個討論`
     ],
     [new RegExp(`^Started (\\d[\\d,]*) discussions? in ${REPO}$`), '在 $2 中發起了 $1 個討論'],
     [new RegExp(`^Answered (\\d[\\d,]*) discussions? in ${REPO}$`), '在 $2 中回答了 $1 個討論'],

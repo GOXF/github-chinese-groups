@@ -43,7 +43,7 @@ export default {
     // 自定义属性：推荐属性的说明（属性名是标识符，不译）、新建 / 删除属性、设置值
     'What application does this support?': '此儲存庫支援哪個應用程式？',
     'Who owns this repository?': '誰擁有此儲存庫？',
-    'Which compliance frameworks apply?': '適用哪些合規框架？',
+    'Which compliance frameworks apply?': '適用哪些法規遵循框架？',
     'Are personal identifiers present?': '是否包含個人識別資訊？',
     'Is this repository a monorepo?': '此儲存庫是否為單一存放庫？',
     'No properties': '尚無屬性',
@@ -191,7 +191,7 @@ export default {
 
     // 自定义属性
     'Custom properties allow you to decorate your repositories with information such as compliance frameworks, data sensitivity, or project details.':
-      '自訂屬性可讓你為儲存庫加上合規架構、資料敏感度或專案詳細資料等資訊。',
+      '自訂屬性可讓你為儲存庫加上法規遵循架構、資料敏感度或專案詳細資料等資訊。',
     'New property': '新增屬性',
     'Set values': '設定值',
     'Save property': '儲存屬性',

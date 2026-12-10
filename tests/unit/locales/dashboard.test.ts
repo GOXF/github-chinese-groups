@@ -593,8 +593,8 @@ describe('dashboard 静态词条', () => {
     const cases = [
       [
         'Per-model token breakdown in the AI usage REST API',
-        'AI 使用情况 REST API 中新增按模型分类的令牌明细',
-        'AI 使用量 REST API 中新增依模型分類的權杖明細'
+        'AI 使用情况 REST API 中新增按模型分类的额度明细',
+        'AI 使用量 REST API 中新增依模型分類的額度明細'
       ],
       [
         'Billing usage report API limited to the past 24 months',

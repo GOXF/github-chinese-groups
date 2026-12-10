@@ -232,7 +232,7 @@ export default {
     'Transparency and security': '透明度和安全性',
     '1. Publisher': '1. 發行者',
     '2. Permissions': '2. 權限',
-    '3. Security & Compliance': '3. 安全性和合規性',
+    '3. Security & Compliance': '3. 安全性和法規遵循',
     'For more information on the terms of service on the GitHub Marketplace, please visit the':
       '如需 GitHub 市集服務條款的詳細資訊，請參閱',
     'Marketplace Developer Agreement': '市集開發人員協議',
@@ -244,7 +244,7 @@ export default {
       'OAuth 應用程式透過範圍依你目前的使用者權限授予存取權。你可以在完成授權前查看所請求的具體範圍。所請求的範圍可能隨時間和你能存取的資源而改變。GitHub 應用程式使用安裝時設定的固定、精細控制項。',
     'Learn more about OAuth and GitHub Apps': '瞭解 OAuth 應用程式和 GitHub 應用程式',
     'Security & Compliance information is self-attested by the publisher. Only the Publisher and Permissions information is verified by GitHub. Make sure to conduct your own security reviews.':
-      '安全性和合規性資訊由發行者自行聲明。只有發行者和權限資訊經過 GitHub 驗證。請務必自行審查安全性。',
+      '安全性和法規遵循資訊由發行者自行聲明。只有發行者和權限資訊經過 GitHub 驗證。請務必自行審查安全性。',
     'EU Trader': '歐盟交易商',
     'Publisher 2FA Required': '發行者要求 2FA',
     // 透明度表格取值：<Yes|No|Not applicable> - <说明>（服务端数据，原文已在应用页核实）

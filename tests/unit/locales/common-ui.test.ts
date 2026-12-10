@@ -800,6 +800,14 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   // 悬停卡片
   {
     hits: [
+      ['- 20h behind', '- 慢 20小时'],
+      ['- 5h30m ahead', '- 快 5小时 30分钟'],
+      ['- 5.5h behind', '- 慢 5.5小时']
+    ],
+    misses: ['behind', '- main behind']
+  },
+  {
+    hits: [
       ['Committed to this repository in the past week', '过去一周内曾向此存储库提交代码'],
       ['Committed to this repository in the past month', '过去一个月内曾向此存储库提交代码']
     ],
@@ -826,6 +834,14 @@ const REGEXP_CASES: readonly RegExpCase[] = [
       ['Started 1,234 discussions in this repository', '在此存储库发起了 1,234 个讨论']
     ],
     misses: ['Started 2 discussions in this repository in the past hour']
+  },
+  {
+    hits: [
+      ['Answered 1 discussion in this repository', '在此存储库回答了 1 个讨论'],
+      ['Answered 6 discussions in this repository in the past month', '过去一个月内在此存储库回答了 6 个讨论'],
+      ['Answered 1,234 discussions in this repository in the past year', '过去一年内在此存储库回答了 1,234 个讨论']
+    ],
+    misses: ['Answered 6 discussions', 'Answered 6 discussions in this repository in the past hour']
   },
   {
     hits: [['Started 1 discussion in octo-org/hello-world', '在 octo-org/hello-world 中发起了 1 个讨论']],

@@ -33,7 +33,7 @@ export const PERMISSION_TITLES: Readonly<Record<string, string>> = {
   Environments: '環境',
   'GitHub App installation repository access': 'GitHub 應用程式安裝的儲存庫存取權',
   Issues: '議題',
-  'License compliance alerts': '授權條款合規性警示',
+  'License compliance alerts': '授權條款遵循警示',
   'Merge queues': '合併佇列',
   Metadata: '中繼資料',
   Packages: '套件',
@@ -315,7 +315,7 @@ export const EVENT_TITLES: Readonly<Record<string, string>> = {
   'Discussion comment': '討論留言',
   'Dismissal request code scanning': '程式碼掃描解除請求',
   'Dismissal request dependabot': 'Dependabot 解除請求',
-  'Dismissal request license compliance': '授權條款合規性解除請求',
+  'Dismissal request license compliance': '授權條款遵循解除請求',
   'Dismissal request secret scanning': '機密掃描解除請求',
   'Exemption request push ruleset': '推送規則集豁免請求',
   'Exemption request secret scanning': '機密掃描豁免請求',
@@ -474,9 +474,9 @@ export default {
     'Access and manage code quality data for a repository.': '存取並管理儲存庫的程式碼品質資料。',
     'View and manage Copilot cloud agent settings for a repository.': '查看並管理儲存庫的 Copilot 雲端代理設定。',
     'Manage which GitHub Apps can access a repository': '管理哪些 GitHub 應用程式可以存取儲存庫',
-    'Retrieve license compliance alerts.': '擷取授權條款合規性警示。',
+    'Retrieve license compliance alerts.': '擷取授權條款遵循警示。',
     'Create repositories.': '建立儲存庫。',
-    'View the repository license policy and check package compliance.': '查看儲存庫授權條款政策並檢查套件合規性。',
+    'View the repository license policy and check package compliance.': '查看儲存庫授權條款政策並檢查套件授權條款遵循情況。',
 
     // 帐户权限说明
     'View and manage users blocked by the user.': '查看並管理該使用者封鎖的使用者。',
@@ -694,7 +694,7 @@ export default {
     'Deployment protection rule requested for an environment.': '已為環境請求部署保護規則。',
     'Deployment review requested, approved or rejected': '部署審查已請求、核准或拒絕',
     'License compliance alert closure request was created, cancelled, or received a response (approved or rejected).':
-      '授權條款合規性警示關閉請求已建立、取消或收到回應（核准或拒絕）。',
+      '授權條款遵循警示關閉請求已建立、取消或收到回應（核准或拒絕）。',
     // 回应被 dismiss 作「駁回」（同 repo-settings/webhooks.ts）
     'Push ruleset bypass request was created, cancelled, completed, received a response, or a response was dismissed. Note: Delegated bypass for push rules is currently in beta and subject to change.':
       '推送規則集繞過請求已建立、取消、完成、收到回應，或回應已被駁回。注意：推送規則的委派繞過目前為測試版，可能會有變動。',

@@ -39,6 +39,8 @@ export default {
     'Maintainers only': '僅限維護者',
     'Report a security vulnerability': '回報安全性漏洞',
     'Please review our security policy for more details': '詳情請參閱我們的安全性政策',
+    'Privately report a vulnerability to the maintainers. Review the security policy in the reporting form.':
+      '向維護者私下回報漏洞。請在回報表單中查看安全性政策。',
     'Edit templates': '編輯範本',
     'View templates': '查看範本',
     'Issues are disabled for the selected repository. Please select a different repository.': '選取的儲存庫已停用議題。請選擇其他儲存庫。',

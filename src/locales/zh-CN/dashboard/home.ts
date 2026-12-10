@@ -36,6 +36,10 @@ const SECTIONS: Readonly<Record<string, string>> = {
  */
 export default {
   static: {
+    'Dependabot self-hosted runners will require Docker 23+': 'Dependabot 自托管运行器将要求使用 Docker 23 及以上版本',
+    'Dependabot alerts now pause on inactive repositories': 'Dependabot 警报现在会在不活跃的存储库中暂停',
+    'Manage custom pattern dry runs via REST API': '通过 REST API 管理自定义模式的试运行',
+    'Secret scanning for GitHub Actions workflow logs is generally available': 'GitHub Actions 工作流日志的机密扫描现已全面可用',
     'CodeQL 2.27.5/6 improves precision and updates bundled JDK': 'CodeQL 2.27.5/6 提高精确度并更新捆绑的 JDK',
     'GitHub Copilot server-to-server authentication is now generally available': 'GitHub Copilot 服务器到服务器身份验证现已全面可用',
     'Pull request Overview updates for comments and reviews': '拉取请求概述页的评论和审查更新',
@@ -44,7 +48,7 @@ export default {
     'Deprecating redirect URI fragments for OAuth and GitHub Apps': '弃用 OAuth 与 GitHub 应用的重定向 URI 片段',
     'Automation and more in GitHub Copilot for JetBrains': '适用于 JetBrains 的 GitHub Copilot 新增自动化等功能',
     'GitHub Code Quality enablement and disablement fixes': 'GitHub 代码质量启用与禁用问题修复',
-    'Per-model token breakdown in the AI usage REST API': 'AI 使用情况 REST API 中新增按模型分类的令牌明细',
+    'Per-model token breakdown in the AI usage REST API': 'AI 使用情况 REST API 中新增按模型分类的额度明细',
     'Billing usage report API limited to the past 24 months': '账单用量报告 API 现在仅支持查询过去 24 个月',
     'Usage reports now include a user ID column': '用量报告现已包含用户 ID 列',
     'pull_request_target enforcement begins December 2': 'pull_request_target 强制执行将于 12 月 2 日开始',
@@ -53,6 +57,7 @@ export default {
     'Repository code coverage view is now in public preview': '存储库代码覆盖率视图现已开放公开预览',
     'Billing contact email verification is now available': '账单联系邮箱验证现已可用',
     'New GitHub Apps and OAuth apps require expiring user tokens': '新建的 GitHub 应用和 OAuth 应用必须使用会过期的用户令牌',
+    'Severity filters for GitHub Copilot code review': 'GitHub Copilot 代码审查的严重性筛选器',
     // 仪表板上下文切换
     'Switch dashboard context': '切换仪表板上下文',
     // 新版首页侧栏：上下文区域的读屏名称（切换菜单、常用存储库图标的读屏名称见 scoped）

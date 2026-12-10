@@ -97,6 +97,7 @@ export default {
     // CodeQL is reporting errors. Check the <status page> for help.
     'CodeQL is reporting errors. Check the': 'CodeQL 报告了错误。查看',
     'CodeQL is reporting warnings. Check the': 'CodeQL 报告了警告。查看',
+    'Trivy and zizmor are reporting errors. Check the': 'Trivy 和 zizmor 报告了错误。查看',
     'Checking code scanning status...': '正在检查代码扫描状态...',
     'Checking code scanning status…': '正在检查代码扫描状态…',
     'Code scanning is not enabled': '代码扫描未启用',

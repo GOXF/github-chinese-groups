@@ -207,7 +207,7 @@ export default {
     'What are Security Campaigns?': '什麼是安全性活動？',
     // 原文重复的 With With 照录在键里
     'Security campaigns provide a structured framework for planning, tracking, and implementing security fixes across multiple repositories and teams allowing you to systematically burn down security debt. With With security campaigns, security teams can group related vulnerabilities, prioritize remediation efforts, assign ownership, and monitor progress through a unified dashboard. Security campaigns can be organized by vulnerability type, security initiative, compliance requirement, or any other logical grouping to coordinate security improvements at scale.':
-      '安全性活動提供結構化的架構，可跨多個儲存庫和團隊規劃、追蹤並實作安全性修正，讓你有系統地清償安全性債務。透過安全性活動，安全性團隊可以將相關漏洞分組、排定修復工作的優先順序、指派負責人，並透過統一的儀表板監控進度。安全性活動可依漏洞類型、安全性舉措、合規要求或任何其他邏輯分組來組織，以大規模協調安全性改善。',
+      '安全性活動提供結構化的架構，可跨多個儲存庫和團隊規劃、追蹤並實作安全性修正，讓你有系統地清償安全性債務。透過安全性活動，安全性團隊可以將相關漏洞分組、排定修復工作的優先順序、指派負責人，並透過統一的儀表板監控進度。安全性活動可依漏洞類型、安全性舉措、法規遵循要求或任何其他邏輯分組來組織，以大規模協調安全性改善。',
     'What is dependency analysis?': '什麼是相依性分析？',
     "Dependency review scans pull requests for vulnerable dependencies before they're introduced into your codebase. It evaluates the security impact of dependency changes, identifying vulnerable packages and their severity levels to prevent security issues from being merged. The tool shows detailed dependency changes by comparing the base and head branches, highlighting added, removed, and updated dependencies along with their known vulnerabilities":
       '相依性審查會在有漏洞的相依項目引入程式碼庫之前掃描拉取請求。它會評估相依項目變更對安全性的影響，找出有漏洞的套件及其嚴重性等級，防止安全性問題遭到合併。這項工具會比較基底分支和來源分支，顯示詳細的相依項目變更，並標示新增、移除和更新的相依項目及其已知漏洞',
@@ -286,7 +286,7 @@ export default {
       'Dependabot 會根據遭利用的可能性、嚴重性分數和分類規則，優先呈現最重大的前 10% 警示。',
     'Distribute what you build': '分發你的建置成品',
     'Easily sign and verify your builds with artifact attestations—simplifying security and compliance.':
-      '透過成品證明輕鬆簽署並驗證建置——簡化安全性和合規性。',
+      '透過成品證明輕鬆簽署並驗證建置——簡化安全性和法規遵循。',
     'From dependencies to deployment, lock down your supply chain.': '從相依項目到部署，全面守住你的供應鏈。',
     'Understand your supply chain': '瞭解你的供應鏈',
     'Identify critical risks faster with EPSS scores and automated alerts. Map dependencies and dependents, including transitive ones, with one-click SBOMs.':
@@ -298,11 +298,11 @@ export default {
     'Explore Dependabot': '探索 Dependabot',
     'Prevent new risks': '防範新風險',
     'Enforce security and license compliance on pull requests with the dependency review action (available with GitHub Code Security).':
-      '透過相依性審查動作（隨 GitHub 程式碼安全性提供），在拉取請求上強制執行安全性和授權條款合規。',
+      '透過相依性審查動作（隨 GitHub 程式碼安全性提供），在拉取請求上強制執行安全性和授權條款遵循。',
     'Explore the Dependency Review Action': '探索相依性審查動作',
-    'Don’t just comply, be secure': '不只合規，更要安全',
+    'Don’t just comply, be secure': '不只遵循法規，更要安全',
     'Easily sign and verify builds with artifact attestations. Meet external compliance frameworks like SOC2 or strengthen internal security with SLSA—up to Build Level 3.':
-      '透過成品證明輕鬆簽署並驗證建置。符合 SOC2 等外部合規架構，或透過 SLSA 強化內部安全性——最高可達建置等級 3。',
+      '透過成品證明輕鬆簽署並驗證建置。符合 SOC2 等外部法規遵循架構，或透過 SLSA 強化內部安全性——最高可達建置等級 3。',
     'Explore artifact attestations': '探索成品證明',
     'Secure software from the start': '從一開始就確保軟體安全',
     'Whether you’re contributing to an open source project or choosing new tools for your team, your security needs are covered with GitHub.':

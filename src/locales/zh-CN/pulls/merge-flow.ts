@@ -1,4 +1,6 @@
 import type { PageDictionary } from '../../../core/types'
+import { TIME_SOURCE, translateTime } from '../helpers'
+import { duration, DURATION_SOURCE } from './mergebox'
 
 /** 自动合并动作 */
 const AUTO_MERGE_ACTION: Readonly<Record<string, string>> = {
@@ -30,6 +32,12 @@ export default {
     'Auto-merge cannot be enabled because this pull request is already in a mergeable state.': '此拉取请求因已可合并而无法启用自动合并。',
 
     // 合并队列
+    'Estimated time to merge': '预计合并时间',
+    'opened and enqueued by': '由以下用户创建并加入队列',
+    'Queue entry status details': '队列条目状态详情',
+    '30 day merge count': '近 30 天合并数量',
+    'No pull requests queued for merging.': '没有排队等待合并的拉取请求。',
+    'Use the "Merge when ready" button on a pull request to add it to the queue.': '使用拉取请求上的“准备就绪时合并”按钮将其加入队列。',
     'Merge when ready': '准备就绪时合并',
     'Confirm merge when ready': '确认准备就绪时合并',
     'Queue and merge in a group': '排队并分组合并',
@@ -184,6 +192,7 @@ export default {
     'Unable to load proof of presence. Try again later.': '无法加载在场证明。请稍后重试。'
   },
   scoped: {
+    Queued: '已排队',
     // 合并队列片段：This repository uses the <merge queue> for all merges into the <main> branch.
     'Not enabled for this repository': '此存储库未启用',
     'This repository uses the': '此存储库使用',
@@ -246,6 +255,16 @@ export default {
   },
   regexp: [
     // 合并队列
+    [new RegExp(`^(${DURATION_SOURCE})$`), (_, time: string) => duration(time)],
+    [/^([\d,]+) Queued$/, '$1 个已排队'],
+    [
+      new RegExp(`^(• )?enqueued (${TIME_SOURCE}|less than a minute ago)$`),
+      (_, bullet = '', time: string) => `${bullet}${time === 'less than a minute ago' ? '不到1分钟前' : translateTime(time)}加入队列`
+    ],
+    [
+      new RegExp(`^(• )?Estimated merge in (${DURATION_SOURCE})$`),
+      (_, bullet = '', time: string) => `${bullet}预计 ${duration(time)}后合并`
+    ],
     [/^for all merges into the (.+) branch\.$/, '来合并所有更改到 $1 分支。'],
     [/^There (?:is|are) (\d+) pull requests? ahead of this one in the$/, '此拉取请求在以下队列中前面还有 $1 个拉取请求'],
     [

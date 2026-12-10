@@ -324,7 +324,11 @@ export default {
       (_, date, hour, minute) => `本讨论由议题 {} 于 ${translateTime(date)} ${formatClock(hour, minute)} 转换而来。`
     ]
   ],
-  contextual: [['label[for="new-label-color"]', { Color: '颜色' }]],
+  contextual: [
+    ['label[for="new-label-color"]', { Color: '颜色' }],
+    ['.discussion-event-timeline-item .TimelineItem-body:has(> span > a[data-hovercard-type="discussion"])', { Marked: '标记了' }],
+    ['.discussion-event-timeline-item .TimelineItem-body > span:has(> a[data-hovercard-type="discussion"])', { an: '一个' }]
+  ],
   // 颜色按钮复用标签外观，按钮本身的固定无障碍操作仍需翻译。
   attributeRules: [['.js-new-label-color', 'aria-label', /^Get a new color$/, '获取新颜色']],
   ignore: [

@@ -7,9 +7,9 @@ import { zhTW } from '../../../src/locales/zh-TW/index'
 import { settle } from '../core/helpers'
 
 describe.each([
-  ['简体', zhCN, '频率', '贡献', '所在周'],
-  ['繁体', zhTW, '頻率', '貢獻', '所在週']
-] as const)('insights 图表标题与日期（%s）', (_locale, bundle, frequency, contributions, week) => {
+  ['简体', zhCN, '频率', '贡献', '所在周', '周起始于'],
+  ['繁体', zhTW, '頻率', '貢獻', '所在週', '週起始於']
+] as const)('insights 图表标题与日期（%s）', (_locale, bundle, frequency, contributions, week, weekStart) => {
   let translator: Translator | undefined
   const matcher = createMatcher(bundle)
 
@@ -101,6 +101,26 @@ describe.each([
     expect(axis.textContent).toBe('Contributions')
     expect(date.textContent).toBe('Nov 2026')
     expect(heading.textContent).toBe('Week of 29 Nov, 2026')
+  })
+
+  it('周标题兼容本地化日期和独立的日期元素', () => {
+    document.body.innerHTML = `
+      <svg class="highcharts-root"><g class="highcharts-tooltip">
+        <foreignObject><div xmlns="http://www.w3.org/1999/xhtml"><table><tbody>
+          <tr><th id="localized">Week of 2026年12月6日</th></tr>
+          <tr><th id="split">Week of <span id="date">2026年12月6日</span></th></tr>
+          <tr><th id="prefix">Week of</th></tr>
+        </tbody></table></div></foreignObject>
+      </g></svg>`
+    const date = document.querySelector('#date')!
+    start('graphs/contributors')
+
+    expect(document.querySelector('#localized')?.textContent).toBe(`2026年12月6日${week}`)
+    expect(document.querySelector('#split')?.textContent).toBe(`${weekStart} 2026年12月6日`)
+    expect(document.querySelector('#prefix')?.textContent).toBe(weekStart)
+    expect(document.querySelector('#date')).toBe(date)
+    translator!.stop()
+    expect(document.querySelector('#split')?.textContent).toBe('Week of 2026年12月6日')
   })
 
   it('其他页面的同形坐标轴标题与非日期周标题保持原文', () => {

@@ -147,6 +147,10 @@ export default {
 
     // 自定义设置对话框（column chart / bar chart 按台湾用法分作「直條圖」「橫條圖」）
     'Chart settings': '圖表設定',
+    'Color mode': '色彩模式',
+    'This preference is saved for charts with a single-color theme.': '此偏好設定會儲存並套用於採用單色佈景主題的圖表。',
+    Themed: '佈景主題色',
+    Multicolor: '多色',
     'Column & bar chart settings': '直條圖和橫條圖設定',
     'Line chart settings': '折線圖設定',
     'Adds gradients and outlines to increase contrast in charts.': '為圖表加上漸層和外框以提高對比度。',

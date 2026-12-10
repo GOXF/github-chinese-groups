@@ -10,6 +10,11 @@ import type { PageDictionary } from '../../../core/types'
  */
 export default {
   static: {
+    'Blocked by closed PR': '受已關閉的拉取請求封鎖',
+    "This stack can't be fully merged": '此堆疊無法全部合併',
+    'This stack can’t be fully merged': '此堆疊無法全部合併',
+    'was closed without merging. Reopen it or unstack to unblock any upstack pull requests.':
+      '已關閉且未合併。請重新開啟或取消堆疊，以解除對堆疊中後續拉取請求的封鎖。',
     // 列表头部的操作栏放不下排序按钮时的溢出菜单按钮：More + 操作栏名称 Actions
     'More Actions': '更多動作',
     // 窄屏时打开侧栏的按钮：Open + 侧栏名称 Pull requests navigation
@@ -41,6 +46,8 @@ export default {
     ['[class*="Meta__"] > span:has(+ a[data-component="BranchName"])', { stacked: '堆疊了', targeting: '目標分支為' }]
   ],
   inline: [
+    // 列表项的目标分支是子元素；不能将 targeting 作为区域词条，否则同名分支也会被翻译。
+    [/^(\d+) pull requests? targeting \{\}$/, '$1 個拉取請求 目標分支為 {}'],
     // 可堆叠横幅：句号与「瞭解堆疊」链接之间的空格是单独的文本节点，按片段会在「。」后留空格
     ['This pull request can be stacked with other pull requests. {}', '此拉取請求可以和其他拉取請求堆疊。{}'],
     // 堆栈创建横幅：堆栈引用是链接时（This pull request was added to <stack #4>）；不是链接时整段由 header.ts 的堆栈编号正则处理

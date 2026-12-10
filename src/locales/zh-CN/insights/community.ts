@@ -79,7 +79,10 @@ export default {
       'svg.highcharts-root .highcharts-legend-item, svg.highcharts-root .highcharts-tooltip, #community-insights-contributions svg.viz .legend-text',
       { discussions: '讨论', issues: '议题', 'pull requests': '拉取请求' }
     ],
-    ['#community-insights-contributions svg.viz .tick-labels-x, #discussion-page-views svg.viz .tick-labels-x', MONTH_DAYS]
+    [
+      '#community-insights-contributions svg.viz .tick-labels-x, #discussion-page-views svg.viz .tick-labels-x, #discussions-daily-contributors svg.viz .tick-labels-x, #discussions-new-contributors svg.viz .tick-labels-x',
+      MONTH_DAYS
+    ]
   ],
   scoped: {
     'Code of conduct': '行为准则',

@@ -128,7 +128,7 @@ export default {
     Configurations: '設定',
     'Global settings': '全域設定',
     'Deploy keys': '部署金鑰',
-    Compliance: '合規性',
+    Compliance: '法規遵循',
     'Secrets and variables': '機密和變數',
     'Private registries': '私人登錄庫',
     'Private Registries': '私人登錄庫',

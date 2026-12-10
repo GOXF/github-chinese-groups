@@ -26,8 +26,8 @@ export default {
     'Status checks': '狀態檢查',
     // 检查运行条目：应用头像链接的无障碍名称
     Avatar: '頭像',
-    // 检查运行状态（Pending 与 common-ui 的审查评论徽章「待處理」不同，检查状态作「擱置中」）
-    Pending: '擱置中',
+    // 检查运行状态（Pending 与 common-ui 的审查留言徽章同作「待處理」）
+    Pending: '待處理',
     'In progress': '進行中',
     Skipped: '已略過',
     Expected: '等待回報',

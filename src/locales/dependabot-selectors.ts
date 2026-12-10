@@ -30,9 +30,12 @@ export const DEPENDABOT_FILTER_SUGGESTION_SELECTOR =
 const RESOLUTION_IDS = ['fix-started', 'no-bandwidth', 'tolerable-risk', 'inaccurate', 'not-used', 'fixed', 'auto-dismissed'] as const
 
 export const DEPENDABOT_RESOLUTION_LABEL_SELECTOR =
+  ':is(' +
+  '[data-component="SelectPanel"] [role="option"][data-component="ActionList.Item"] [data-component="ActionList.Item.Label"],' +
   'li[role="option"][data-component="ActionList.Item"]:is(' +
   RESOLUTION_IDS.map(id => `[data-id="${id}"][query$="resolution:${id}"]`).join(', ') +
-  ') [data-component="ActionList.Item.Label"]'
+  ') [data-component="ActionList.Item.Label"]' +
+  ')'
 
 /** 软件包菜单中的同名 fixed 不能命中全局 Fixed 状态词条。 */
 export const DEPENDABOT_FIXED_PACKAGE_LABEL_SELECTOR =

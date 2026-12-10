@@ -45,7 +45,7 @@ export default {
     'Deploy keys use an SSH key to grant readonly or write access to a single repository. If you have a more complex project or want more fine-grain control over permissions, consider using a GitHub App instead. For more information, see':
       '部署金鑰使用 SSH 金鑰授予單一儲存庫的唯讀或寫入權限。如果專案較複雜或需要更細緻的權限控制，請考慮改用 GitHub 應用程式。詳細資訊請參閱',
     '. Please note that deploy keys are not protected by a passphrase and can be a security risk if your server is compromised. For more information on deploy keys, see':
-      '。請注意，部署金鑰不受複雜密碼保護，伺服器遭入侵時可能帶來安全性風險。有關部署金鑰的詳細資訊，請參閱',
+      '。請注意，部署金鑰不受通關密語保護，伺服器遭入侵時可能帶來安全性風險。有關部署金鑰的詳細資訊，請參閱',
     'the GitHub Apps documentation': 'GitHub 應用程式文件',
     'managing deploy keys': '管理部署金鑰',
     'Deploy keys are not allowed to be created and used within this organization. Cloning public repositories will be unaffected by this policy.':

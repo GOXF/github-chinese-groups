@@ -289,6 +289,13 @@ export default {
     'refresh the page': '刷新页面'
   },
   contextual: [
+    [
+      '.merge-status-item .col-10.css-truncate',
+      {
+        '— Proof of presence': '— 在场证明',
+        '— All CLA requirements met.': '— 已满足所有 CLA 要求。'
+      }
+    ],
     // 仅翻译通用状态说明与用户明确指定的 Cursor 检查名称，保留分隔符。
     [
       '[class*="titleDescription__"]',

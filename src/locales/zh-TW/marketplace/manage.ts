@@ -52,9 +52,9 @@ export default {
     'Your listing is no longer awaiting review from GitHub staff. You may make additional changes and resubmit when ready.':
       '上架資訊已不再等待 GitHub 工作人員審查。你可以進行更多變更並在準備就緒時重新提交。',
     // 安全与合规：保存提示、透明度披露的占位文字（多行；按规范化后的整段匹配，译文保留换行）
-    'Security and compliance information saved': '安全性與合規性資訊已儲存',
+    'Security and compliance information saved': '安全性與法規遵循資訊已儲存',
     "Provide available details about your extension's safety and security measures. Include any applicable information about: - Security Measures: authentication methods, access controls, incident response plans - Data Handling: data encryption, data collection and usage, privacy protections, data retention policies, cross-border transfers (if applicable) - Compliance: list any compliance certifications, links to reports, and expiration dates (e.g. SOC II/III, ISO 27001, HIPAA, GDPR, FedRAMP) - High-Risk Systems: If you declared your extension as high-risk under EU AI Act, also include system accuracy metrics, human oversight procedures, risk monitoring methods and known limitations Please link to supporting documentation where available and use H2 headers (##) for better readability.":
-      '提供擴充功能的安全防護措施的現有詳細資料。請包括以下適用資訊：\n\n- 安全性措施：驗證方式、存取控制、事件應變計畫\n- 資料處理：資料加密、資料收集和使用、隱私保護、資料保留政策、跨境傳輸（如適用）\n- 合規性：列出合規認證、報告連結和到期日期（例如 SOC II/III、ISO 27001、HIPAA、GDPR、FedRAMP）\n- 高風險系統：如果已根據歐盟《人工智慧法》將擴充功能聲明為高風險，還需包括系統準確性指標、人工監督程序、風險監控方法和已知限制\n\n請盡可能連結到支援文件並使用 H2 標題 (##) 以提升可讀性。',
+      '提供擴充功能的安全防護措施的現有詳細資料。請包括以下適用資訊：\n\n- 安全性措施：驗證方式、存取控制、事件應變計畫\n- 資料處理：資料加密、資料收集和使用、隱私保護、資料保留政策、跨境傳輸（如適用）\n- 法規遵循：列出法規遵循認證、報告連結和到期日期（例如 SOC II/III、ISO 27001、HIPAA、GDPR、FedRAMP）\n- 高風險系統：如果已根據歐盟《人工智慧法》將擴充功能聲明為高風險，還需包括系統準確性指標、人工監督程序、風險監控方法和已知限制\n\n請盡可能連結到支援文件並使用 H2 標題 (##) 以提升可讀性。',
     // 新增上架资讯草稿
     'Create a draft GitHub Marketplace listing from one of your tools': '使用你的工具建立 GitHub 市集上架資訊草稿',
     'Create a new GitHub Marketplace draft listing': '建立新的 GitHub 市集上架資訊草稿',
@@ -78,7 +78,7 @@ export default {
     'Preview listing': '預覽上架資訊',
     'Contact info': '聯絡資訊',
     'Listing description': '上架資訊說明',
-    'Security and compliance': '安全性與合規性',
+    'Security and compliance': '安全性與法規遵循',
     'Publish your app to Marketplace': '將應用程式發佈到市集',
     'To publish your app to GitHub Marketplace, complete the following items. Once completed, you can submit your listing to us for review. More information can be found in':
       '若要將應用程式發佈到 GitHub 市集，請完成下列項目。完成後即可提交上架資訊供我們審查。詳細資訊請參閱',
@@ -87,7 +87,7 @@ export default {
     'Add your contact info': '新增聯絡資訊',
     'Fill out your listing description': '填寫上架資訊說明',
     'Create plans': '建立方案',
-    'Add security and compliance information': '新增安全性與合規性資訊',
+    'Add security and compliance information': '新增安全性與法規遵循資訊',
     'Set up webhook': '設定 Web 鉤子',
     // 「Sign <details>GitHub Marketplace Developer Agreement</details>」
     'GitHub Marketplace Developer Agreement': 'GitHub 市集開發人員協議',
@@ -107,7 +107,7 @@ export default {
     'Submit for review!': '提交審查！',
     'Next Page: Fill out your listing description.': '下一頁：填寫上架資訊說明。',
     'Next Page: Add plans and pricing.': '下一頁：新增方案和定價。',
-    'Next Page: Security and compliance': '下一頁：安全性與合規性',
+    'Next Page: Security and compliance': '下一頁：安全性與法規遵循',
     'Next Page: Add a webhook.': '下一頁：新增 Web 鉤子。',
     'Next Page: Submit for review!': '下一頁：提交審查！',
 
@@ -224,10 +224,10 @@ export default {
     'Some of this information will be displayed on your marketplace listing once it’s published. See':
       '部分資訊會在上架資訊發佈後顯示在上架資訊頁面上。請參閱',
     'development documentation for more details.': '開發說明文件以瞭解詳細資訊。',
-    'EU Digital Services Act Compliance': '歐盟數位服務法合規性',
+    'EU Digital Services Act Compliance': '歐盟數位服務法法規遵循',
     "Under the EU Digital Services Act, GitHub must collect and display information for paid app publishers classified as traders. If you don’t process payments on GitHub Marketplace, this doesn't apply. For traders, business ID, address, domain, and country will be publicly displayed on your listing. Learn more about":
       '根據歐盟《數位服務法》，GitHub 必須收集並顯示被歸類為經營者的付費應用程式發行者資訊。如果你不在 GitHub 市集處理付款，則不適用。經營者的企業 ID、地址、網域和國家/地區會公開顯示在上架資訊中。瞭解',
-    'DSA compliance': '數位服務法合規性',
+    'DSA compliance': '數位服務法法規遵循',
     'Trader Self-Certification *': '經營者自我認證 *',
     // 「Declare your status … European Commission (EC) <a>notice</a> on what constitutes a trader. …」整句见 inline
     'Declare your status under EU Digital Services Act. European Commission (EC)': '聲明你在歐盟《數位服務法》下的身分。歐盟執委會 (EC)',
@@ -243,11 +243,11 @@ export default {
     'Other unique identifier (specify)': '其他唯一識別碼（請註明）',
     'Business ID Type': '企業 ID 類型',
     'Unique ID Type': '唯一 ID 類型',
-    'Attestation of EU Law Compliance *': '歐盟法律合規聲明 *',
+    'Attestation of EU Law Compliance *': '歐盟法規遵循聲明 *',
     'I agree to comply with applicable EU regulations in operating my app': '我同意在營運應用程式時遵守適用的歐盟法規',
     // 「… consult Article 30 and 31 of the EU <a>Digital Services Act</a>.」整句见 inline
     'This certification applies to products and services offered through your GitHub Marketplace listing. For guidance on DSA compliance, consult Article 30 and 31 of the EU':
-      '此認證適用於透過你的 GitHub 市集上架資訊提供的產品和服務。如需《數位服務法》合規性指引，請參閱第 30 條和第 31 條所在的歐盟',
+      '此認證適用於透過你的 GitHub 市集上架資訊提供的產品和服務。如需《數位服務法》法規遵循指引，請參閱第 30 條和第 31 條所在的歐盟',
     'Digital Services Act': '數位服務法',
     'Privacy Policy URL *': '隱私權政策 URL *',
     'Describe your app’s data practices.': '說明應用程式的資料處理做法。',
@@ -268,11 +268,11 @@ export default {
     'Transparency disclosures': '透明度揭露',
     // 「Provide an overview … see the <a>GitHub Marketplace Developer Agreement</a> and Articles 6 and 8-17 of the <a>EU AI Act (PDF)</a>. Please specify …」
     'Provide an overview of your app’s security and safety mechanisms. Extensions classified as high-risk or those requiring elevated permissions must provide more detailed information on risk management, data governance, and compliance in order to be approved for publishing. For more info, see the':
-      '概述應用程式的安全性與防護機制。被歸類為高風險或需要提高權限的擴充功能必須提供風險管理、資料治理和合規性的更詳細資訊，才能獲准發佈。詳細資訊請參閱',
+      '概述應用程式的安全性與防護機制。被歸類為高風險或需要提高權限的擴充功能必須提供風險管理、資料治理和法規遵循的更詳細資訊，才能獲准發佈。詳細資訊請參閱',
     'and Articles 6 and 8-17 of the': '以及',
     'EU AI Act (PDF)': '歐盟《人工智慧法》(PDF)',
     '. Please specify all types of compliance offered and links to reports for verification.':
-      '第 6 條和第 8-17 條。請註明提供的所有合規類型，以及用於驗證的報告連結。',
+      '第 6 條和第 8-17 條。請註明提供的所有法規遵循類型，以及用於驗證的報告連結。',
     // 「All listing information must comply with the <a>GitHub Marketplace Developer Agreement</a>.」
     'All listing information must comply with the': '所有上架資訊都必須遵守',
 
@@ -376,7 +376,7 @@ export default {
     ],
     [
       'This certification applies to products and services offered through your GitHub Marketplace listing. For guidance on DSA compliance, consult Article 30 and 31 of the EU {}.',
-      '此認證適用於透過你的 GitHub 市集上架資訊提供的產品和服務。如需《數位服務法》合規性指引，請參閱歐盟{}第 30 條和第 31 條。'
+      '此認證適用於透過你的 GitHub 市集上架資訊提供的產品和服務。如需《數位服務法》法規遵循指引，請參閱歐盟{}第 30 條和第 31 條。'
     ]
   ],
   ignore: [

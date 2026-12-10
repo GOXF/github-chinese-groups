@@ -24,6 +24,15 @@ interface RegExpCase {
 /** 按词典中的正则顺序排列，每条正则至少一个正例、一个反例 */
 const REGEXP_CASES: readonly RegExpCase[] = [
   {
+    hits: [
+      [
+        "You've run out of your included usage with the free plan. Limit resets on Jan 1.",
+        '免费计划包含的使用量已用完。限额将于 1月1日重置。'
+      ]
+    ],
+    misses: ["You've run out of your included usage with the free plan. Limit resets on soon."]
+  },
+  {
     hits: [['Read story: American Airlines', '阅读案例：American Airlines']],
     misses: ['Read story:', 'Read stories: American Airlines']
   },

@@ -269,7 +269,7 @@ const base = {
     'The basics for organizations and developers': '適用於組織和開發人員的基本功能',
     'The basics for individuals and organizations': '適用於個人和組織的基本功能',
     'Advanced collaboration for individuals and organizations': '適用於個人和組織的進階協作',
-    'Security, compliance, and flexible deployment': '安全性、合規性和彈性部署',
+    'Security, compliance, and flexible deployment': '安全性、法規遵循和彈性部署',
     'Create a free organization': '建立免費組織',
     'Continue with Team': '選擇團隊版',
 
@@ -458,7 +458,7 @@ const base = {
     'and organizations': '和組織的基本功能',
     'Advanced collaboration for': '進階協作',
     'individuals and organizations': '適用於個人和組織',
-    'Security, compliance,': '安全性、合規性',
+    'Security, compliance,': '安全性、法規遵循',
     'and flexible deployment': '和彈性部署',
     // 组织计划页企业版卡片的隐藏副标题
     'Security & flexible deployment': '安全性和彈性部署',
@@ -535,7 +535,7 @@ const base = {
       '使用身分識別提供者管理 GitHub 使用者和應用程式的身分。',
     'Advanced auditing': '進階稽核',
     'Quickly review the actions performed by members of your organization. Keep copies of audit log data to ensure secure IP and maintain compliance for your organization.':
-      '快速查看組織成員執行的動作。保留稽核記錄資料副本，以保護智慧財產並維持組織合規。',
+      '快速查看組織成員執行的動作。保留稽核記錄資料副本，以保護智慧財產並維持組織法規遵循。',
     'Share features and workflows between your GitHub Enterprise Server instance and GitHub Enterprise Cloud.':
       '在 GitHub 企業伺服器執行個體和 GitHub 企業雲端之間共用功能和工作流程。',
     'Premium support': '進階支援',

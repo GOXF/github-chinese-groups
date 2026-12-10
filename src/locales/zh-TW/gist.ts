@@ -101,8 +101,8 @@ export default {
     'Copy sharable link for this gist.': '複製此程式碼片段的分享連結。',
     'Clone via HTTPS': '透過 HTTPS 複製儲存庫',
     'Clone via SSH': '透過 SSH 複製儲存庫',
-    // passphrase 取微软繁中的「複雜密碼」
-    'Clone with an SSH key and passphrase from your GitHub settings.': '使用 GitHub 設定中的 SSH 金鑰和複雜密碼複製儲存庫。',
+    // passphrase 译「通關密語」
+    'Clone with an SSH key and passphrase from your GitHub settings.': '使用 GitHub 設定中的 SSH 金鑰和通關密語複製儲存庫。',
 
     // 加星号的使用者与分叉
     'Be the first to star this gist.': '成為第一個為此程式碼片段加星號的人。',
@@ -111,7 +111,7 @@ export default {
     'Learn more about forking Gists': '瞭解分叉程式碼片段',
 
     // 搜索
-    'For an advanced search, use some of our prefixes.': '如需進階搜尋，可使用我們提供的前置詞。',
+    'For an advanced search, use some of our prefixes.': '如需進階搜尋，可使用我們提供的前綴。',
     'Gist search cheat sheet': '程式碼片段搜尋速查表'
   },
   scoped: {
@@ -163,7 +163,7 @@ export default {
     // 文件区
     'Search this file…': '搜尋此檔案…',
     'Display the source blob': '顯示檔案原始碼',
-    'Display the rendered blob': '顯示轉譯後的檔案',
+    'Display the rendered blob': '顯示呈現後的檔案',
     'Reload?': '重新載入？',
     'Sorry, we cannot display this file.': '抱歉，無法顯示此檔案。',
     'Sorry, this file is invalid so it cannot be displayed.': '抱歉，此檔案無效，因此無法顯示。',

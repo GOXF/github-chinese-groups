@@ -138,7 +138,7 @@ export default {
     // 与 new.ts 计划卡片同句的部分译法一致）
     'Code management': '程式碼管理',
     'Code workflow': '程式碼工作流程',
-    'Platform security and compliance': '平台安全性和合規性',
+    'Platform security and compliance': '平台安全性和法規遵循',
     'Marketplace and integrations': '市集和整合',
     'Support and deployment': '支援和部署',
     'Host open source projects in public GitHub repositories, accessible via web or command line. Public repositories are accessible to anyone at GitHub.com.':
@@ -195,7 +195,7 @@ export default {
     'Assign more than one person to an issue.': '為一個議題指派多人。',
     // 计划对比页：功能卡片的无障碍名称、Copilot 计划入口、代码空间说明（不带价格的写法）
     'Organization features': '組織功能',
-    'Enterprise compliance features': '企業合規功能',
+    'Enterprise compliance features': '企業法規遵循功能',
     'Enterprise support': '企業支援',
     'Looking for GitHub Copilot Pro?': '在找 GitHub Copilot 專業版嗎？',
     'View Copilot plans': '查看 Copilot 方案',
@@ -204,7 +204,7 @@ export default {
     'GitHub organizations give you team-based access control and discussions.': 'GitHub 組織提供以團隊為單位的存取控制和討論。',
     'Learn more about organizations': '瞭解組織',
     'Enforce consistent code standards, security, and compliance across branches and tags.':
-      '在各分支和標記中強制執行一致的程式碼標準、安全性和合規性。',
+      '在各分支和標記中強制執行一致的程式碼標準、安全性和法規遵循。',
     'Export a software bill of materials (SBOM) for your repository.': '為儲存庫匯出軟體物料清單 (SBOM)。',
     'Ensure unfalsifiable provenance and integrity for your software.': '確保軟體具有無法偽造的來源證明和完整性。',
     "Define users' level of access to your code, data and settings.": '定義使用者對你的程式碼、資料和設定的存取層級。',

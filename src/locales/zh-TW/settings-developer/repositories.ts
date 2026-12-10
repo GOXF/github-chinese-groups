@@ -127,10 +127,10 @@ export default {
     // GitHub 模型
     'Models paid usage': '模型付費使用',
     'If enabled, usage beyond the free tier will be billed per token based on model pricing from your Models budget.':
-      '啟用後，超出免費額度的使用量將依模型定價按權杖計費，並從你的模型預算中扣除。',
+      '啟用後，超出免費額度的使用量將依模型定價按額度計費，並從你的模型預算中扣除。',
     'Models pricing': '模型定價',
     'To enable Models paid usage, a payment method is needed.': '啟用模型付費使用需要付款方式。',
-    '. Enable paid usage to avoid interruption and add tokens.': '。啟用付費使用可避免中斷並增加權杖額度。'
+    '. Enable paid usage to avoid interruption and add tokens.': '。啟用付費使用可避免中斷並增加額度。'
   },
   scoped: {
     // 标签页标题（原文如此）

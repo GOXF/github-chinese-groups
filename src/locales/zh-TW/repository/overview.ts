@@ -43,11 +43,11 @@ const REF_TYPES: Readonly<Record<string, string>> = {
   tags: '標記'
 }
 
-/** 检查状态徽章的状态值（术语表：Pending → 擱置中） */
+/** 检查状态徽章的状态值（术语表：Pending → 待處理） */
 const CHECK_STATES: Readonly<Record<string, string>> = {
   failure: '失敗',
   success: '成功',
-  pending: '擱置中',
+  pending: '待處理',
   error: '錯誤'
 }
 
@@ -277,7 +277,7 @@ export default {
     // 检查状态徽章（图标按钮的名称是状态值）
     failure: '失敗',
     success: '成功',
-    pending: '擱置中',
+    pending: '待處理',
     error: '錯誤',
 
     // 文件列表

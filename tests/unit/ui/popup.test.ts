@@ -457,7 +457,7 @@ describe.skipIf(!App)('弹出页组件', () => {
       expect(bilingual.attributes('aria-checked')).toBe('true')
     })
 
-    it('包含汉化、中英对照、时间本地化、翻译标题、加速下载、净化搜索、搜索下拉面板优化、自动加载、图片预览、下载次数、下载文件夹、新标签页打开、中文版自述、更新时间着色', async () => {
+    it('包含汉化、中英对照、时间本地化、翻译标题、加速下载、净化搜索、优化搜索下拉、自动加载、图片预览、下载次数、下载文件夹、新标签页打开、中文版自述、更新时间着色', async () => {
       mockContent(contentWith())
       const wrapper = await render()
       expect(
@@ -471,7 +471,7 @@ describe.skipIf(!App)('弹出页组件', () => {
         '翻译标题',
         '加速下载',
         '净化搜索',
-        '搜索下拉面板优化',
+        '优化搜索下拉',
         '自动加载',
         '图片预览',
         '下载次数',
@@ -552,7 +552,7 @@ describe.skipIf(!App)('弹出页组件', () => {
       ['时间本地化', 'translateTime'],
       ['翻译标题', 'translateTitle'],
       ['净化搜索', 'purifySearch'],
-      ['搜索下拉面板优化', 'searchDropdownOptimization'],
+      ['优化搜索下拉', 'searchDropdownOptimization'],
       ['下载文件夹', 'folderDownload']
     ] as const)('%s 默认开启，开关即时保存', async (label, key) => {
       mockContent(contentWith())

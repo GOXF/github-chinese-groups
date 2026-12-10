@@ -114,7 +114,7 @@ function summaryHead(head: string): string {
 function removedParts(removed: string): string {
   return removed
     .split(' and ')
-    .map(part => part.replace(/^([\d.,]+[kKmM]?) tokens?$/, '$1 个令牌').replace(/^([\d.,]+[kKmM]?) messages?$/, '$1 条消息'))
+    .map(part => part.replace(/^([\d.,]+[kKmM]?) tokens?$/, '$1 额度').replace(/^([\d.,]+[kKmM]?) messages?$/, '$1 条消息'))
     .join('和 ')
 }
 
@@ -165,6 +165,8 @@ export default {
     'Session error': '会话出错',
     'Session timed out': '会话超时',
     'Session aborted': '会话已中止',
+    'The session was cancelled by the user.': '用户已取消此会话。',
+    'session was cancelled by the user.': '会话已被用户取消。',
     'The session was cancelled.': '会话已取消。',
     "The session was cancelled because you don't have enough AI credits to continue. Top up your quota or wait for it to reset to start a new session.":
       '由于 AI 额度不足，会话已取消。请充值配额或等待配额重置后再开始新会话。',

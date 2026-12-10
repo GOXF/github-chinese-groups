@@ -56,7 +56,7 @@ describe.each([
       ['patch', '补丁', '修補程式'],
       ['no-assignee', '无受理人', '無負責人'],
       ['has-assignee', '有受理人', '有負責人'],
-      ['delete', '删除筛选器 1：Relationship, IsOneOf,', '刪除篩選器 1：Relationship, IsOneOf,']
+      ['delete', '删除筛选器 1：关系，属于其中之一，', '刪除篩選器 1：關係，是下列其中之一，']
     ] as const
     for (const [id, cn, tw] of expected) {
       expect(document.getElementById(id)?.textContent, id).toBe(locale.index === 1 ? cn : tw)

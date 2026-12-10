@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { relativeTime } from '../helpers'
+import { DATE_SOURCE, relativeTime, translateTime } from '../helpers'
 
 /**
  * 快捷键提示的无障碍文本（Primer KeybindingHint）：按键名小写、以空格连接，多个和弦以 “ then ” 连接，
@@ -99,6 +99,8 @@ function hintParens(hint: string): string | undefined {
 /** 用户状态、功能预览、外观（对比度）、键盘快捷方式对话框、sudo 确认；Never / Today 等通用时间词归 common-ui */
 export default {
   static: {
+    // Copilot 停靠聊天面板可在任意页面打开。
+    'Upgrade plan': '升級方案',
     // 用户状态对话框。必填提示由链接拆成：Either an + Emoji + or a + Status + is required.
     'Clear status': '清除狀態',
     'Either an': '必須設定',
@@ -229,8 +231,8 @@ export default {
     'Move selection up': '向上移動選取項目',
     'Toggle selection': '切換選取狀態',
     'Open selection': '開啟選取項目',
-    "Expand and move focus into focused link's hovercard": '展開焦點所在連結的暫留卡片並將焦點移入',
-    'Show hovercard': '顯示暫留卡片',
+    "Expand and move focus into focused link's hovercard": '展開焦點所在連結的懸浮資訊卡並將焦點移入',
+    'Show hovercard': '顯示懸浮資訊卡',
     'Open repository switcher': '開啟儲存庫切換器',
     // 快捷键：存储库
     'Open in codespace': '在程式碼空間中開啟',
@@ -421,6 +423,13 @@ export default {
     ]
   ],
   regexp: [
+    // 全站 Copilot 停靠面板：重置日期随帐户与月份变化。
+    [
+      new RegExp(
+        `^You['’]ve run out of your included usage with the free plan\\. Limit resets on (${DATE_SOURCE}|\\d{1,2}月\\d{1,2}日)\\.$`
+      ),
+      (_, date: string) => `免費方案包含的使用量已用完。限額將於 ${translateTime(date)}重設。`
+    ],
     // 快捷键提示：头部按钮与工具提示（g then d、(g then d)、(control shift l)）
     [/^\(([A-Za-z0-9 ]+)\)$/, (_, hint) => hintParens(hint)],
     [/^([A-Za-z0-9 ]+)$/, (_, hint) => hintLabel(hint)],

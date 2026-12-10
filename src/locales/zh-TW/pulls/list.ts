@@ -90,11 +90,11 @@ const DASHBOARD_LABEL: Readonly<Record<string, string>> = {
   'issues and pull requests': '議題和拉取請求'
 }
 
-/** 列表项检查状态图标：Status checks: success（与存储库首页同译；Pending 按术语表作「擱置中」） */
+/** 列表项检查状态图标：Status checks: success（与存储库首页同译；Pending 按术语表作「待處理」） */
 const STATUS_CHECK_STATE: Readonly<Record<string, string>> = {
   success: '成功',
   failure: '失敗',
-  pending: '擱置中',
+  pending: '待處理',
   error: '錯誤',
   expected: '等待回報'
 }

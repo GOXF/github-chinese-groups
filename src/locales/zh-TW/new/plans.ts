@@ -133,7 +133,7 @@ export default {
     'Required 2FA': '強制使用 2FA',
     'Audit log API': '稽核記錄 API',
     'Keep copies of audit log data to ensure secure IP and maintain compliance for your organization.':
-      '保留稽核記錄資料副本，以保護智慧財產並維持組織合規。',
+      '保留稽核記錄資料副本，以保護智慧財產並維持組織法規遵循。',
     'SAML single sign-on (SSO)': 'SAML 單一登入 (SSO)',
     'Access GitHub Enterprise Server using your existing accounts and centrally manage repository access.':
       '使用現有帳號存取 GitHub 企業伺服器，並集中管理儲存庫存取權。',

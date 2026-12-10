@@ -5,7 +5,7 @@ import type { PageDictionary } from '../../../core/types'
  * 说明正文被 <code> 等元素拆成多个文本节点，按片段收录，<code> 中的语法示例不翻译；
  * 片段译文按原文顺序与示例拼接后成句；只括住示例的括号用半角，与两侧中文各空一格。短片段与选单名只在 Wiki 生效（scoped）。
  * 上传出错的附件类型片段（with a GIF, … or WEBP.）由 common-ui 的全局正则翻译。
- * 用词：blockquote → 區塊引用（与 common-ui 编辑器一致），code block → 程式碼區塊，parse → 剖析，render → 轉譯，
+ * 用词：blockquote → 區塊引用（与 common-ui 编辑器一致），code block → 程式碼區塊，parse → 剖析，render → 呈現，
  * HTML 的 tag → 標籤，escape → 逸出（与 search/tips 一致，取微软繁中），tab → 定位字元，表格的 row / column / cell → 列 / 欄 / 儲存格。
  */
 export default {
@@ -287,7 +287,7 @@ export default {
     // 「只是改用 … 和 …」已含 are used 的意思，只留句号
     'are used.': '。',
     'character. For example,': '字元分隔各儲存格的內容。例如，',
-    'tag will be used to render it.': '標籤來轉譯。',
+    'tag will be used to render it.': '標籤來呈現。',
     'Forward slashes (': '正斜線 (',
     'tag. Asterisks (': '標籤包住。星號 (',
     'tag.': '標籤。',
@@ -318,7 +318,7 @@ export default {
     '(two question marks).': '（兩個問號）包住文字。',
     '(minuses) or': '（減號）或',
     '(pluses). For example': '（加號）包住文字。例如',
-    'will be rendered as': '會轉譯為',
+    'will be rendered as': '會呈現為',
     '(at symbol). For example,': '（@ 符號）包住文字。例如，',
     'will appear as': '會顯示為',
     'will be displayed as': '會顯示為',
@@ -333,7 +333,7 @@ export default {
     // 原文结尾无标点，译文不加
     [
       'To display edit marks such as deleted text (strikethrough) or inserted text (underlined text), wrap your text in {} (minuses) or {} (pluses). For example {} will be rendered as {} and {} will be rendered as {}',
-      '若要顯示刪除文字（刪除線）或插入文字（底線文字）等編輯標記，請用 {}（減號）或 {}（加號）包住文字。例如 {} 會轉譯為 {} 而 {} 會轉譯為 {}'
+      '若要顯示刪除文字（刪除線）或插入文字（底線文字）等編輯標記，請用 {}（減號）或 {}（加號）包住文字。例如 {} 會呈現為 {} 而 {} 會呈現為 {}'
     ],
     // Pod 说明：Formatting text as <strong>bold</strong>, <em>italic</em> or <code>code</code> works in the …
     // For example, <code>B…</code> becomes <strong>…</strong>,  <code>I…</code> becomes <em>…</em> and …

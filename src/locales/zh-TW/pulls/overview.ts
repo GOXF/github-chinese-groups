@@ -288,6 +288,13 @@ export default {
     'refresh the page': '重新整理頁面'
   },
   contextual: [
+    [
+      '.merge-status-item .col-10.css-truncate',
+      {
+        '— Proof of presence': '— 在場證明',
+        '— All CLA requirements met.': '— 已滿足所有 CLA 要求。'
+      }
+    ],
     // 僅翻譯通用狀態說明與使用者明確指定的 Cursor 檢查名稱，保留分隔符。
     [
       '[class*="titleDescription__"]',

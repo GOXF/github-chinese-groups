@@ -27,7 +27,9 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   // Dependabot 高级筛选器操作提示
   {
     hits: [
-      ['Delete filter 1: Relationship, IsOneOf,', '删除筛选器 1：Relationship, IsOneOf,'],
+      ['Delete filter 1: Relationship, IsOneOf,', '删除筛选器 1：关系，属于其中之一，'],
+      ['Text, Qualifier 2', '文本，限定符 2'],
+      ['is not one of, Operator 2', '不是以下之一，运算符 2'],
       ['Enter a text', '输入文本'],
       ['Enter a number', '输入数字']
     ],

@@ -222,6 +222,15 @@ export default {
       '建立與分支同名的標記可能會在選擇參考時造成混淆。發布此發行版本時仍會建立此標記。',
     'Tag name unavailable': '標記名稱無法使用',
     'Tags previously bound to immutable releases can never be reused.': '曾與不可變發行版本綁定的標記永遠無法重複使用。',
+    'You will not be able to edit the tag or assets after publishing because immutable releases are enabled.':
+      '由於已啟用不可變發行版本，發布後將無法編輯標記或資產。',
+    'Learn more about immutable releases': '瞭解不可變發行版本',
+    'You cannot edit the tag or assets on a published immutable release.': '無法編輯已發布的不可變發行版本的標記或資產。',
+    'Confirm to publish': '確認發布',
+    'You will not be able to make changes to the tag or release assets once you publish. Verify that the release is accurate and complete.':
+      '發布後將無法變更標記或發行版本資產。請確認發行版本正確且完整。',
+    'Save your work as a draft if you’re not ready to publish.': '如果尚未準備好發布，請將目前內容儲存為草稿。',
+    "Save your work as a draft if you're not ready to publish.": '如果尚未準備好發布，請將目前內容儲存為草稿。',
 
     // 发布表单：目标
     'Target:': '目標：',

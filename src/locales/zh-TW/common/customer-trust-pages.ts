@@ -97,7 +97,7 @@ export default {
     'Learn about our products': '瞭解我們的產品',
     'GitHub Copilot FAQ': 'GitHub Copilot 常見問題',
     'We enable developers and organizations to maximize their potential by prioritizing security, privacy, compliance, and transparency as we develop and iterate on GitHub Copilot.':
-      '我們在開發和持續改進 GitHub Copilot 時優先考慮安全、隱私、合規性與透明度，讓開發者和組織充分發揮潛力。',
+      '我們在開發和持續改進 GitHub Copilot 時優先考慮安全、隱私、法規遵循與透明度，讓開發者和組織充分發揮潛力。',
     'See the GitHub Copilot Trust Center': '檢視 GitHub Copilot 信任中心',
     'GitHub Enterprise Cloud FAQ': 'GitHub 企業雲端常見問題',
     'A scalable and secure cloud-based unified software development platform that meets the demands of the world’s leading organizations.':

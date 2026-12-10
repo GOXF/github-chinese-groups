@@ -32,13 +32,14 @@ export function toggleNewTabScope(scopes: readonly NewTabScope[], scope: NewTabS
 }
 
 /**
- * 链接是否指向站内：GitHub 自己的站点（见 isGitHubSite）；企业版站点的页面上另有本站及其子域名
+ * 链接是否指向站内：GitHub 自己的站点（见 isGitHubSite），文档站 docs.github.com 按站外处理；企业版站点的页面上另有本站及其子域名
  * （代码片段、原始文件、媒体等子域名，代码片段子域名上以主站为准）
  */
 export function isSiteLink(hostname: string, pageHostname: string): boolean {
-  if (isGitHubSite(hostname)) return true
-  if (isGitHubSite(pageHostname)) return false
   const host = hostname.toLowerCase()
+  if (host === 'docs.github.com') return false
+  if (isGitHubSite(host)) return true
+  if (isGitHubSite(pageHostname)) return false
   const site = pageHostname.toLowerCase().replace(/^gist\./, '')
   return host === site || host.endsWith(`.${site}`)
 }

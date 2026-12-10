@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { relativeTime } from '../helpers'
+import { DATE_SOURCE, relativeTime, translateTime } from '../helpers'
 
 /**
  * 快捷键提示的无障碍文本（Primer KeybindingHint）：按键名小写、以空格连接，多个和弦以 “ then ” 连接，
@@ -99,6 +99,8 @@ function hintParens(hint: string): string | undefined {
 /** 用户状态、功能预览、外观（对比度）、键盘快捷方式对话框、sudo 确认；Never / Today 等通用时间词归 common-ui */
 export default {
   static: {
+    // Copilot 停靠聊天面板可在任意页面打开。
+    'Upgrade plan': '升级计划',
     // 用户状态对话框。必填提示由链接拆成：Either an + Emoji + or a + Status + is required.
     'Clear status': '清除状态',
     'Either an': '必须设置',
@@ -421,6 +423,13 @@ export default {
     ]
   ],
   regexp: [
+    // 全站 Copilot 停靠面板：重置日期随帐户与月份变化。
+    [
+      new RegExp(
+        `^You['’]ve run out of your included usage with the free plan\\. Limit resets on (${DATE_SOURCE}|\\d{1,2}月\\d{1,2}日)\\.$`
+      ),
+      (_, date: string) => `免费计划包含的使用量已用完。限额将于 ${translateTime(date)}重置。`
+    ],
     // 快捷键提示：头部按钮与工具提示（g then d、(g then d)、(control shift l)）
     [/^\(([A-Za-z0-9 ]+)\)$/, (_, hint) => hintParens(hint)],
     [/^([A-Za-z0-9 ]+)$/, (_, hint) => hintLabel(hint)],

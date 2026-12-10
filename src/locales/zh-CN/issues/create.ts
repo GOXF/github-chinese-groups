@@ -39,6 +39,8 @@ export default {
     'Maintainers only': '仅维护者',
     'Report a security vulnerability': '报告安全漏洞',
     'Please review our security policy for more details': '请查看安全策略以了解详细信息',
+    'Privately report a vulnerability to the maintainers. Review the security policy in the reporting form.':
+      '向维护者私下报告漏洞。请在报告表单中查看安全策略。',
     'Edit templates': '编辑模板',
     'View templates': '查看模板',
     'Issues are disabled for the selected repository. Please select a different repository.': '所选存储库已禁用议题。请选择其他存储库。',

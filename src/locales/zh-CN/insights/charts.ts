@@ -147,6 +147,10 @@ export default {
 
     // 自定义设置对话框
     'Chart settings': '图表设置',
+    'Color mode': '颜色模式',
+    'This preference is saved for charts with a single-color theme.': '此偏好设置会保存并用于采用单色主题的图表。',
+    Themed: '主题色',
+    Multicolor: '多色',
     'Column & bar chart settings': '柱状图与条形图设置',
     'Line chart settings': '折线图设置',
     'Adds gradients and outlines to increase contrast in charts.': '为图表添加渐变和轮廓以提高对比度。',

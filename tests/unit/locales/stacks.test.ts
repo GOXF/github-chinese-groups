@@ -39,6 +39,16 @@ const LOCALES: readonly Locale[] = [
 
 /** 新增的全局词条 */
 const STATIC_CASES: readonly (readonly [string, Pair])[] = [
+  ['Blocked by closed PR', ['被已关闭的拉取请求阻止', '受已關閉的拉取請求封鎖']],
+  ["This stack can't be fully merged", ['此堆栈无法全部合并', '此堆疊無法全部合併']],
+  ['This stack can’t be fully merged', ['此堆栈无法全部合并', '此堆疊無法全部合併']],
+  [
+    'was closed without merging. Reopen it or unstack to unblock any upstack pull requests.',
+    [
+      '已关闭且未合并。请重新打开或取消堆叠，以解除对堆栈中后续拉取请求的阻止。',
+      '已關閉且未合併。請重新開啟或取消堆疊，以解除對堆疊中後續拉取請求的封鎖。'
+    ]
+  ],
   ['More Actions', ['更多操作', '更多動作']],
   ['Open Pull requests navigation', ['打开拉取请求导航', '開啟拉取請求導覽']],
   [
@@ -136,7 +146,9 @@ describe.each(LOCALES)('$name 堆栈词条', ({ index, dict, own, full }) => {
   })
 
   it('行内句', () => {
-    expect((dict.inline ?? []).map(([source]) => source)).toEqual(INLINE_CASES.map(([source]) => source))
+    expect((dict.inline ?? []).map(([source]) => source).filter(source => typeof source === 'string')).toEqual(
+      INLINE_CASES.map(([source]) => source)
+    )
     for (const [source, pair] of INLINE_CASES) {
       expect(own.translateInline(patternKey(source), SCOPE)).toBe(pair[index])
       expect(full.translateInline(patternKey(source), SCOPE)).toBe(pair[index])

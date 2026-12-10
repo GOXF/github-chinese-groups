@@ -84,7 +84,7 @@ export default {
     'Most powerful at complex tasks': '最擅長處理複雜任務',
     'Org default': '組織預設',
     'Max context': '最大上下文',
-    'Cost / 1M tokens': '費用 / 100 萬個權杖',
+    'Cost / 1M tokens': '費用 / 100 萬額度',
     'Cached input:': '快取輸入：',
     'Retry with…': '改用模型重試…',
     'Retry with model': '改用模型重試',
@@ -147,14 +147,14 @@ export default {
     'Extended reasoning for harder tasks': '適合較難任務的延伸推理',
     'Maximum reasoning for the hardest tasks': '適合最難任務的最大推理',
 
-    // 权杖使用量（GLOSSARY.zh-TW usage 行：Token usage → 權杖使用量）
+    // 额度使用量（GLOSSARY.zh-TW usage 行：Token usage → 額度使用量）
     'View message info': '查看訊息資訊',
     'Message info': '訊息資訊',
-    'View message token usage': '查看訊息權杖使用量',
-    'Message token usage': '訊息權杖使用量',
-    'View token usage': '查看權杖使用量',
-    'Token usage': '權杖使用量',
-    'Session token usage': '工作階段權杖使用量',
+    'View message token usage': '查看訊息額度使用量',
+    'Message token usage': '訊息額度使用量',
+    'View token usage': '查看額度使用量',
+    'Token usage': '額度使用量',
+    'Session token usage': '工作階段額度使用量',
     'AI Credits cost unavailable': '無法取得 AI 點數費用',
 
     // 使用情况面板
@@ -326,8 +326,8 @@ export default {
     [/^([\d,]+(?:\.\d+)?) AI credits?$/, '$1 AI 點數'],
     [/^([\d,.]+) AI credits used$/, '已使用 $1 AI 點數'],
     [/^([\d,.]+) \/ ([\d,.]+) AI credits$/, '$1 / $2 AI 點數'],
-    // 工作階段權杖使用量：輸入：<1,234 tokens>
-    [/^([\d,]+) tokens?$/, '$1 個權杖'],
+    // 工作階段額度使用量：輸入：<1,234 tokens>
+    [/^([\d,]+) tokens?$/, '$1 額度'],
     [/^(\d+) premium requests?$/, '$1 個進階請求'],
     // 代理会话页标题栏的用量：分隔符、数字与单位是同一 span 里的相邻文本节点
     [/^· (\d+) premium requests?$/, '· $1 個進階請求'],

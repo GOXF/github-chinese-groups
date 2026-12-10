@@ -114,7 +114,7 @@ function summaryHead(head: string): string {
 function removedParts(removed: string): string {
   return removed
     .split(' and ')
-    .map(part => part.replace(/^([\d.,]+[kKmM]?) tokens?$/, '$1 個權杖').replace(/^([\d.,]+[kKmM]?) messages?$/, '$1 則訊息'))
+    .map(part => part.replace(/^([\d.,]+[kKmM]?) tokens?$/, '$1 額度').replace(/^([\d.,]+[kKmM]?) messages?$/, '$1 則訊息'))
     .join('和 ')
 }
 
@@ -165,6 +165,8 @@ export default {
     'Session error': '工作階段錯誤',
     'Session timed out': '工作階段已逾時',
     'Session aborted': '工作階段已中止',
+    'The session was cancelled by the user.': '使用者已取消此工作階段。',
+    'session was cancelled by the user.': '工作階段已被使用者取消。',
     'The session was cancelled.': '工作階段已取消。',
     "The session was cancelled because you don't have enough AI credits to continue. Top up your quota or wait for it to reset to start a new session.":
       '由於 AI 點數不足以繼續，工作階段已取消。補充配額或等待配額重設後，再開始新的工作階段。',
@@ -402,7 +404,7 @@ export default {
     'Get console messages from Playwright web browser': '取得 Playwright 瀏覽器的主控台訊息',
     'Drag mouse between elements in Playwright web browser': '在 Playwright 瀏覽器中於元素之間拖曳滑鼠',
     'Upload file in Playwright web browser': '在 Playwright 瀏覽器中上傳檔案',
-    'Hover mouse over element in Playwright web browser': '在 Playwright 瀏覽器中將滑鼠暫留在元素上',
+    'Hover mouse over element in Playwright web browser': '在 Playwright 瀏覽器中將滑鼠懸停在元素上',
     'Get network requests from Playwright web browser': '取得 Playwright 瀏覽器的網路請求',
 
     // 内置工具：GitHub MCP

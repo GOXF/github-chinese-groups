@@ -270,6 +270,7 @@ export default {
     'All features': '所有功能',
     'consume AI credits.': '都会消耗 AI 额度。',
     'CodeQL is reporting errors. Check the': 'CodeQL 报告了错误。查看',
+    'Trivy and zizmor are reporting errors. Check the': 'Trivy 和 zizmor 报告了错误。查看',
     'status page': '状态页',
     'for help.': '以获取帮助。',
     // 代码扫描设置里单独出现的功能名（见 nav.ts 文件头）

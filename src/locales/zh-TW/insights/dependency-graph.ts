@@ -27,6 +27,7 @@ export default {
     // 依赖项列表（Direct / Transitive 作「直接」「間接」，同台湾通行的「直接相依」「間接相依」）
     'Search all dependencies': '搜尋所有相依項目',
     'Filter ecosystems': '篩選生態系',
+    Ecosystems: '生態系',
     'Filter by ecosystem': '依生態系篩選',
     'Filter by ecosystem options': '依生態系篩選選項',
     'No ecosystems found.': '找不到生態系。',
@@ -92,6 +93,9 @@ export default {
     'Filter by Package': '依套件篩選',
     'Package:': '套件：',
     'Repositories that depend on': '相依於以下套件的儲存庫',
+    'Repositories owned by': '儲存庫的擁有者為',
+    'that depend on': '且相依於以下套件',
+    Relationships: '相依關係',
     'Packages that depend on': '相依於以下套件的套件',
     'These counts are approximate and may not exactly match the dependents shown below.':
       '這些計數為近似值，可能與下方顯示的被相依項目不完全相符。',
@@ -124,7 +128,17 @@ export default {
     'can also help keep dependencies updated.': '也能協助讓相依項目保持最新。',
     'Monitored dependency files': '受監控的相依性檔案',
     'Check for updates': '檢查更新',
-    'Recent jobs': '最近的作業'
+    'Recent jobs': '最近的作業',
+    'Update check processed': '更新檢查已處理',
+    'No PRs affected': '沒有受影響的拉取請求',
+    'Started checking for updated dependencies.': '已開始檢查相依項目更新。',
+    'Running version update job now': '正在執行版本更新作業',
+    'Dependabot update logs': 'Dependabot 更新記錄',
+    'Dependabot update logs provide information on what we attempted to update and why. Logs will also show details of any errors or warnings that may have occurred.':
+      'Dependabot 更新記錄提供我們嘗試更新的內容及原因等資訊。記錄也會詳細說明可能發生的錯誤或警告。',
+    'Logs are retained according to your retention policy': '記錄會依你的保留原則保留',
+    'Dependabot cannot open any more pull requests': 'Dependabot 無法再建立更多拉取請求',
+    'Errored with the message "Dependabot cannot open any more pull requests"': '發生錯誤並顯示訊息「Dependabot 無法再建立更多拉取請求」'
   },
   scoped: {
     // 检查状态异步加载，提交哈希由独立链接承载；未知结构按片段兜底
@@ -140,11 +154,22 @@ export default {
     'Dependabot version updates': 'Dependabot 版本更新',
     'Dependabot security updates': 'Dependabot 安全性更新',
     'view logs': '查看記錄',
+    'View logs': '查看記錄',
+    Finished: '已完成',
+    'Running now': '正在執行',
+    'Version update': '版本更新',
+    Affected: '受影響',
+    'Logs are': '記錄會',
+    retained: '保留',
+    'according to your retention policy': '依你的保留原則',
     'Secret scanning': '機密掃描',
     // 生态系统筛选项（与 npm 并列）；产品名按用户规定译出，同 security 公告的生态系统选项
     'GitHub Actions': 'GitHub 動作'
   },
   inline: [
+    // 保留策略说明中的 retained 是独立链接，译文将链接放在句末。
+    ['Logs are {} according to your retention policy', '記錄會依你的保留原則{}'],
+    ['Errored with the message "{}"', '發生錯誤並顯示訊息「{}」'],
     // 检测工具名由 strong 包装，日期与许可证同处尾部文本节点。
     [
       new RegExp(`^\\{\\} · \\{\\} · Detected by \\{\\} on (${DATE_SOURCE})(?: · (.+))?$`),

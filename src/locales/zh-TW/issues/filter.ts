@@ -146,7 +146,7 @@ const FILTER_VALUE: Readonly<Record<string, string>> = {
   'Review required': '需要審查',
   Approved: '已核准',
   'Changes requested': '已要求變更',
-  Pending: '擱置中',
+  Pending: '待處理',
   Success: '成功',
   Failure: '失敗',
   Queued: '已排入佇列',

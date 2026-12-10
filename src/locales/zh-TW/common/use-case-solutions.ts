@@ -272,7 +272,7 @@ export default {
       '易於設定和維護的 CI/CD，幫助開發者從一開始就構建更安全的程式碼，同時不犧牲速度。',
     'Continuous testing made simple': '讓持續測試變得簡單',
     'Track everything from code quality to your security profile with end-to-end testing built to keep you secure and in compliance at every stage.':
-      '透過端到端測試跟蹤從程式碼品質到安全狀況的一切，確保每個階段都安全且合規。',
+      '透過端到端測試跟蹤從程式碼品質到安全狀況的一切，確保每個階段都安全且遵循法規。',
     'Deploy software with confidence': '安心部署軟體',
     'Seamless CI/CD deployment automation makes it simple to deliver secure software with all cloud providers so you can scale confidently.':
       '無縫的 CI/CD 部署自動化讓你能夠輕鬆地在各個雲服務提供商的平臺交付安全軟體，並滿懷信心地擴充套件業務。',
