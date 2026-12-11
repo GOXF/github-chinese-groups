@@ -76,6 +76,16 @@ export interface AccelerateSettings {
   readonly removedSources: readonly string[]
   /** 替换原链接：下载链接、克隆地址改用这个分类加速；空串为不替换，只在旁边加选项 */
   readonly replaceCategory: string
+  /** 发行版附件加速选项的位置 */
+  readonly releaseAcceleratePosition: ReleaseAcceleratePosition
+}
+
+export type ReleaseAcceleratePosition = 'after-date' | 'below-name' | 'after-name' | 'above-name'
+
+const RELEASE_ACCELERATE_POSITIONS: readonly ReleaseAcceleratePosition[] = ['after-date', 'below-name', 'after-name', 'above-name']
+
+export function isReleaseAcceleratePosition(value: unknown): value is ReleaseAcceleratePosition {
+  return RELEASE_ACCELERATE_POSITIONS.includes(value as ReleaseAcceleratePosition)
 }
 
 /** 生效的分类 */
@@ -296,8 +306,9 @@ export function sanitizeAccelerateSettings(stored: Readonly<Record<string, unkno
     source => !builtinKeys.has(templateKey(source.template))
   )
   const replace = typeof stored.replaceCategory === 'string' && categoryIds.has(stored.replaceCategory) ? stored.replaceCategory : ''
+  const releaseAcceleratePosition = isReleaseAcceleratePosition(stored.releaseAcceleratePosition) ? stored.releaseAcceleratePosition : 'below-name'
   const categoryOrder = uniqueStrings(stored.categoryOrder, id => categoryIds.has(id))
-  return { categories, categoryOrder, removedCategories, customSources, removedSources, replaceCategory: replace }
+  return { categories, categoryOrder, removedCategories, customSources, removedSources, replaceCategory: replace, releaseAcceleratePosition }
 }
 
 // ---------- 编辑 ----------

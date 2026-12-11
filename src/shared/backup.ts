@@ -42,7 +42,8 @@ const ACCELERATE_SOURCE_KEYS = [
   'removedCategories',
   'customSources',
   'removedSources',
-  'replaceCategory'
+  'replaceCategory',
+  'releaseAcceleratePosition'
 ] as const satisfies readonly (keyof Settings)[]
 
 /** 加速设置（在加速源处导入、导出）：开关（加速下载、图片加速、故障转移）与加速源的各项；开关只导入文件中有的 */

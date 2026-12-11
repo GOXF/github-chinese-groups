@@ -225,6 +225,7 @@ describe.skipIf(!App)('设置页组件', () => {
       expect(wrapper.findAll('[role="combobox"]').map(item => item.attributes('data-test'))).toEqual([
         'dictionary-language',
         'replace-category',
+        'release-accelerate-position',
         'time-format',
         'bilingual-style',
         'update-interval'

@@ -645,6 +645,7 @@ describe('停用、换词典、切换语言、排除页面', () => {
       accelerate: false,
       accelerateImages: false,
       failover: false,
+      releaseAcceleratePosition: 'below-name',
       purifySearch: true,
       searchDropdownOptimization: true,
       purifyBuiltin: true,

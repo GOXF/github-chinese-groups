@@ -113,17 +113,17 @@ afterEach(() => {
 })
 
 describe('createReleaseDownloads', () => {
-  it('同一发行版的附件只请求一次；次数放在行左侧的末尾（附件名一侧靠右）；0 次照常显示', async () => {
+  it('同一发行版的附件只请求一次；次数放在 GitHub 原生元数据列的大小之前；0 次照常显示', async () => {
     const list = addAssets([assetRow(`${RELEASES}/v3.5.0/vue.global.js`), assetRow('/vuejs/core/releases/download/v3.5.0/vue.esm.js')])
     start()
     expect(requestMock).toHaveBeenCalledExactlyOnceWith(release('v3.5.0'))
     await settle()
     const [first, second] = [...list.querySelectorAll('.Box-row')]
     const element = countOf(first!)!
-    expect(element.parentElement?.matches('.Box-row > .flex-justify-start')).toBe(true)
-    expect(element.previousElementSibling?.querySelector('a')).not.toBeNull()
-    expect(element.nextElementSibling).toBeNull()
-    expect(element.className).toBe('color-fg-muted')
+    expect(element.parentElement?.matches('.Box-row > .flex-justify-end')).toBe(true)
+    expect(element.nextElementSibling).toBe(first!.querySelector('[data-test="size"]'))
+    expect(element.previousElementSibling?.textContent).toContain('sha256')
+    expect(element.className).toContain('color-fg-muted')
     expect(element.getAttribute('translate')).toBe('no')
     expect(element.getAttribute('title')).toBe('下载 12,345 次')
     expect(element.querySelector('svg.octicon-download')?.getAttribute('aria-hidden')).toBe('true')
@@ -215,7 +215,7 @@ describe('createReleaseDownloads', () => {
     expect(counts()).toHaveLength(0)
   })
 
-  it('加速选项另起的一行（插在附件名之后）：次数紧跟附件名，先后加入都一样', async () => {
+  it('加速选项另起一行不影响下载次数：次数仍在右侧元数据列的大小之前', async () => {
     const list = addAssets([assetRow(`${RELEASES}/v3.5.0/vue.global.js`), assetRow(`${RELEASES}/v3.5.0/vue.esm.js`)])
     const [first, second] = [...list.querySelectorAll('.Box-row')]
     const nameOf = (row: Element): Element => row.querySelector('.flex-justify-start > .flex-items-start')!
@@ -224,13 +224,15 @@ describe('createReleaseDownloads', () => {
     nameOf(first!).after(optionsRow())
     start()
     await settle()
-    expect(countOf(first!)?.previousElementSibling).toBe(nameOf(first!))
-    expect(countOf(first!)?.nextElementSibling?.className).toBe('gcn-test-options')
+    expect(countOf(first!)?.parentElement?.matches('.flex-justify-end')).toBe(true)
+    expect(countOf(first!)?.nextElementSibling).toBe(first!.querySelector('[data-test="size"]'))
+    expect(first!.querySelector('.flex-justify-start .gcn-test-options')).not.toBeNull()
     // 加速选项后加：插在附件名与次数之间，挪回去
     nameOf(second!).after(optionsRow())
     await settle()
-    expect(countOf(second!)?.previousElementSibling).toBe(nameOf(second!))
-    expect(countOf(second!)?.nextElementSibling?.className).toBe('gcn-test-options')
+    expect(countOf(second!)?.parentElement?.matches('.flex-justify-end')).toBe(true)
+    expect(countOf(second!)?.nextElementSibling).toBe(second!.querySelector('[data-test="size"]'))
+    expect(second!.querySelector('.flex-justify-start .gcn-test-options')).not.toBeNull()
     expect(requestMock).toHaveBeenCalledOnce()
   })
 

@@ -51,6 +51,7 @@ function settingsWith(overrides: Partial<AccelerateSettings> = {}): AccelerateSe
     customSources: [],
     removedSources: [],
     replaceCategory: '',
+    releaseAcceleratePosition: 'below-name',
     ...overrides
   }
 }
@@ -261,6 +262,14 @@ describe('sanitizeAccelerateSettings', () => {
     expect(sanitizeAccelerateSettings({ replaceCategory: 'ghfast', removedCategories: ['ghfast'] }).replaceCategory).toBe('')
     expect(sanitizeAccelerateSettings({ replaceCategory: 'gone' }).replaceCategory).toBe('')
     expect(sanitizeAccelerateSettings({ replaceCategory: 1 }).replaceCategory).toBe('')
+  })
+
+  it('发行版附件加速选项位置：仅接受四种位置，缺省或非法值显示在资产名称下方', () => {
+    expect(sanitizeAccelerateSettings({}).releaseAcceleratePosition).toBe('below-name')
+    for (const position of ['after-date', 'below-name', 'after-name', 'above-name'] as const) {
+      expect(sanitizeAccelerateSettings({ releaseAcceleratePosition: position }).releaseAcceleratePosition).toBe(position)
+    }
+    expect(sanitizeAccelerateSettings({ releaseAcceleratePosition: 'somewhere' }).releaseAcceleratePosition).toBe('below-name')
   })
 })
 

@@ -149,6 +149,11 @@ function releaseRow(href = RELEASE): HTMLAnchorElement {
   return $<HTMLAnchorElement>('.asset a')
 }
 
+function positionedReleaseRow(href = RELEASE): HTMLAnchorElement {
+  document.body.innerHTML = `<ul><li class="Box-row"><div class="flex-justify-start"><span class="asset"><svg></svg><a href="${href}"><span>vue.global.js</span></a></span></div><div class="flex-justify-end"><span data-size>1 MB</span><span data-date><relative-time datetime="2026-12-11">Dec 11</relative-time></span></div></li></ul>`
+  return $<HTMLAnchorElement>('.asset a')
+}
+
 /** 附件名下方的一行 */
 function assetRow(): HTMLElement | null {
   return document.querySelector<HTMLElement>('.asset')?.nextElementSibling as HTMLElement | null
@@ -248,6 +253,39 @@ describe('createAccelerateOptions', () => {
     expect((option(group, 'gh-proxy') as HTMLAnchorElement).href).toBe(`https://hk.gh-proxy.org/${RELEASE}`)
     expect(anchor.href).toBe(RELEASE)
     expect(anchor.nextElementSibling).toBeNull()
+  })
+
+  it.each([
+    ['after-date', '日期后', (anchor: HTMLAnchorElement) => anchor.closest('.Box-row')!.querySelector('[data-date]')!.nextElementSibling],
+    ['below-name', '名称下方', (anchor: HTMLAnchorElement) => anchor.closest('.asset')!.nextElementSibling!.firstElementChild],
+    ['after-name', '名称后面', (anchor: HTMLAnchorElement) => anchor.nextElementSibling],
+    ['above-name', '名称上面', (anchor: HTMLAnchorElement) => anchor.closest('.asset')!.previousElementSibling!.firstElementChild]
+  ] as const)('发行版加速选项位置：%s', async (position, _name, expectedPosition) => {
+    const anchor = positionedReleaseRow()
+    settings = { ...settings, releaseAcceleratePosition: position }
+    start()
+    await flush()
+    expect(groups()).toHaveLength(1)
+    const group = groups()[0]!
+    expect(group).toBe(expectedPosition(anchor))
+    if (position === 'below-name' || position === 'above-name') {
+      expect(group.parentElement?.getAttribute(ROW_ATTRIBUTE)).toBe('asset')
+      expect(group.parentElement?.getAttribute('data-placement')).toBe(position === 'above-name' ? 'before' : 'after')
+    } else {
+      expect(group.parentElement?.matches('.flex-justify-end, .asset')).toBe(true)
+    }
+  })
+
+  it('发行版加速选项位置改变后移动现有按钮组，且不会留下旧行', async () => {
+    positionedReleaseRow()
+    start()
+    settings = { ...settings, releaseAcceleratePosition: 'above-name' }
+    options!.refresh()
+    await flush()
+    expect(groups()).toHaveLength(1)
+    expect(groups()[0]!.getAttribute('data-gcn-accel')).not.toBeNull()
+    expect(groups()[0]!.parentElement?.getAttribute('data-placement')).toBe('before')
+    expect(document.querySelectorAll(`[${ROW_ATTRIBUTE}]`)).toHaveLength(1)
   })
 
   it('样式：另起一行的按钮为小号、透明底的 btn，用 GitHub 的设计变量；附件行里另起的一行独占一行；Code 下拉框加了同款元素时限高', () => {
