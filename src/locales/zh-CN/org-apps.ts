@@ -1,6 +1,7 @@
 import { tableEntries } from '../../core/table'
 import type { PageDictionary } from '../../core/types'
 import apps from './settings-developer/apps'
+import applications from './settings-developer/applications'
 
 /** 应用设置页 Web 钩子请求记录的原文：组织 Web 钩子页与应用设置页同属 org-settings，译法不同，由 org-apps 区分 */
 export const APP_DELIVERY_KEYS: ReadonlySet<string> = new Set([
@@ -18,5 +19,23 @@ export const APP_DELIVERY_KEYS: ReadonlySet<string> = new Set([
  * 叠加在 org-settings 之上，Web 钩子请求记录沿用个人应用设置页（settings-developer/apps）的译法
  */
 export default {
-  scoped: Object.fromEntries(tableEntries(apps.scoped).filter(([key]) => APP_DELIVERY_KEYS.has(key)))
+  static: {
+    'Registered GitHub Apps': '已注册的 GitHub 应用',
+    'Manage apps registered by this organization here. Apps installed on this organization, including its own apps, are managed separately under Installed GitHub Apps.':
+      '在此管理由此组织注册的应用。安装到此组织的应用（包括组织自己的应用）请在“已安装的 GitHub 应用”中单独管理。',
+    'Manage the access of apps installed on this organization here. Apps registered by this organization are managed separately under Registered GitHub Apps.':
+      '在此管理安装到此组织的应用的访问权限。由此组织注册的应用请在“已注册的 GitHub 应用”中单独管理。',
+    'The organization restricts the applications that may access its data. This application currently has limited, read-only access to this organization’s public data.':
+      '此组织限制了可访问其数据的应用。此应用目前仅能以只读方式访问该组织的公开数据。'
+  },
+  scoped: {
+    ...Object.fromEntries(tableEntries(apps.scoped).filter(([key]) => APP_DELIVERY_KEYS.has(key))),
+    ...Object.fromEntries(tableEntries(applications.scoped)),
+    by: '由'
+  },
+  regexp: [
+    ...(applications.regexp ?? []),
+    [/^([\w.-]+) - OAuth applications$/, '$1 - OAuth 应用'],
+    [/^Install (.+)$/, '安装 $1']
+  ],
 } satisfies PageDictionary

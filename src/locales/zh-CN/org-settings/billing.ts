@@ -250,6 +250,14 @@ export default {
       '你的请求未重复提交。请返回结账页面检查账单信息。'
   },
   scoped: {
+    'Add your business information to show on every invoice': '添加企业信息以显示在每张发票上',
+    'Verify your billing contacts': '验证计费联系人',
+    'One or more billing contacts are unverified. Verify each contact to confirm you have access to its email address. Billing notifications are still sent to unverified contacts.':
+      '一个或多个计费联系人尚未验证。请验证每个联系人，确认你可以访问其电子邮件地址。计费通知仍会发送给未验证的联系人。',
+    'Resend verification': '重新发送验证邮件',
+    'Primary contacts can’t be removed. Set another email contact as primary instead.':
+      '无法移除主要联系人。请先将其他电子邮件联系人设为主要联系人。',
+    'Needs verification to receive billing notifications': '需要验证才能接收计费通知',
     // 升级的结账页：席位步进器（按钮提示与输入框的读屏名称）、编辑按钮的读屏文字、合计、按钮
     'contact our sales team': '联系我们的销售团队',
     'Remove seat': '移除席位',
@@ -465,6 +473,8 @@ export default {
       '由于系统错误，许可证使用情况和付款摘要暂不可用。请重新加载页面；如果问题仍然存在，请'
   },
   regexp: [
+    [/^([^\s@]+@[^\s@]+) is already verified\.$/, '$1 已通过验证。'],
+    [/^Show options for ([^\s@]+@[^\s@]+)$/, '显示 $1 的选项'],
     // 概览：已用金额 / 包含金额；预算：分页、使用率与操作菜单（读屏）
     [new RegExp(`^${MONEY} used / ${MONEY} included$`), '已用 $1 / 包含 $2'],
     [/^Showing (\d+) to (\d+) of (\d+) budgets?$/, '显示 $3 个预算中的第 $1 至 $2 个'],
@@ -700,6 +710,8 @@ export default {
     ]
   ],
   inline: [
+    ['Show options for {}', '显示 {} 的选项'],
+    ['{} is already verified.', '{} 已通过验证。'],
     // 组织升级为企业：「…automatically<br>when your enterprise account is ready.」
     ['You will continue to payment automatically{}when your enterprise account is ready.', '企业帐户就绪后{}将自动继续付款。'],
     // 升级结果列表里的组织名在 <strong> 中时

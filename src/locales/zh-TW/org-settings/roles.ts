@@ -363,6 +363,13 @@ export default {
     'Mixed roles': '混合角色'
   },
   scoped: {
+    'Group teams': '分組團隊',
+    'All read permissions': '所有讀取權限',
+    'All write permissions': '所有寫入權限',
+    'All triage permissions': '所有分類權限',
+    'All moderate permissions': '所有審核權限',
+    'All maintain permissions': '所有維護權限',
+    'All admin permissions': '所有管理權限',
     // 角色分配列表：筛选按钮、行内说明
     'Role:': '角色：',
     'Assigned via:': '指派途徑：',
@@ -374,6 +381,7 @@ export default {
     'Merge Queue': '合併佇列',
     ...REPOSITORY_PERMISSIONS,
     ...ORGANIZATION_PERMISSIONS,
+    ...ROLE_DETAIL_PERMISSIONS,
     Members: '成員',
     Read: '讀取',
     Triage: '分類',

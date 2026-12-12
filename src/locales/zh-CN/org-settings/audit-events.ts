@@ -32,6 +32,15 @@ export default {
       '将代码空间访问和安全设置更新为禁止访问所有存储库'
   },
   scoped: {
+    'Filter events by country with': '按国家/地区筛选事件使用',
+    'filter by author': '按作者筛选',
+    'filter by token ID': '按令牌 ID 筛选',
+    'flter by access token': '按访问令牌筛选',
+    'filter by access token': '按访问令牌筛选',
+    'Enforcement removed from': '已从以下位置移除强制实施',
+    'updated to default configuration for all new repositories in': '已更新为以下组织所有新存储库的默认配置',
+    'updated to default configuration for new public repositories in': '已更新为以下组织新建公共存储库的默认配置',
+    'updated to default configuration for new private and internal repositories in': '已更新为以下组织新建专用和内部存储库的默认配置',
     // 事件槽位里的取值（read / write / private 由同页面类型的其他词条译出）
     'first-time contributors': '首次贡献者',
     'first-time contributors new to GitHub': 'GitHub 新用户中的首次贡献者',
@@ -49,6 +58,83 @@ export default {
     [
       '.entry-details-table th',
       {
+        actor_ip: '参与者 IP',
+        enforcement: '强制实施',
+        security_configuration_name: '安全配置名称',
+        default_for_new_private_repos: '新专用存储库的默认配置',
+        default_for_new_public_repos: '新公共存储库的默认配置',
+        security_configuration_code_scanning: '安全配置代码扫描',
+        security_configuration_code_scanning_delegated_alert_dismissal: '安全配置代码扫描委派消除警报',
+        security_configuration_code_security_sku_enabled: '安全配置代码安全产品已启用',
+        security_configuration_created_at: '安全配置创建时间',
+        security_configuration_dependabot_alerts: '安全配置 Dependabot 警报',
+        security_configuration_dependabot_delegated_alert_dismissal: '安全配置 Dependabot 委派消除警报',
+        security_configuration_dependabot_security_updates: '安全配置 Dependabot 安全更新',
+        security_configuration_dependency_graph: '安全配置依赖项关系图',
+        security_configuration_dependency_graph_autosubmit_action: '安全配置依赖项关系图自动提交操作',
+        security_configuration_description: '安全配置说明',
+        security_configuration_enable_ghas: '安全配置启用 GitHub 高级安全',
+        security_configuration_id: '安全配置 ID',
+        security_configuration_private_vulnerability_reporting: '安全配置专用漏洞报告',
+        security_configuration_secret_protection_sku_enabled: '安全配置机密保护产品已启用',
+        security_configuration_secret_scanning: '安全配置机密扫描',
+        security_configuration_secret_scanning_delegated_alert_dismissal: '安全配置机密扫描委派消除警报',
+        security_configuration_secret_scanning_delegated_bypass: '安全配置机密扫描委派绕过',
+        security_configuration_secret_scanning_extended_metadata: '安全配置机密扫描扩展元数据',
+        security_configuration_secret_scanning_generic_secrets: '安全配置通用机密扫描',
+        security_configuration_secret_scanning_generic_secrets_push_protection: '安全配置通用机密推送保护',
+        security_configuration_secret_scanning_non_provider_patterns: '安全配置非提供商模式机密扫描',
+        security_configuration_secret_scanning_push_protection: '安全配置机密扫描推送保护',
+        security_configuration_secret_scanning_validity_checks: '安全配置机密有效性检查',
+        security_configuration_updated_at: '安全配置更新时间',
+        actor_is_bot: '参与者是机器人',
+        old_token_expiration: '原令牌有效期',
+        programmatic_access_type: '编程访问类型',
+        exempt_administrators: '豁免管理员',
+        token_expiration: '令牌有效期',
+        owner_type: '所有者类型',
+        domain_name: '域名',
+        property_name: '属性名称',
+        property_type: '属性类型',
+        network_configuration_id: '网络配置 ID',
+        runner_group_allow_public: '运行器组允许公共存储库',
+        runner_group_id: '运行器组 ID',
+        runner_group_name: '运行器组名称',
+        runner_group_restricted_to_workflows: '运行器组仅限指定工作流',
+        runner_group_selected_workflow_refs: '运行器组选定的工作流引用',
+        new_settings: '新设置',
+        old_settings: '原设置',
+        color: '颜色',
+        description: '描述',
+        issue_type_name: '议题类型名称',
+        old_color: '原颜色',
+        old_description: '原描述',
+        old_enabled: '原启用状态',
+        old_issue_type_name: '原议题类型名称',
+        enablement: '启用状态',
+        business: '企业',
+        default_value: '默认值',
+        definition_id: '定义 ID',
+        old_default_value: '原默认值',
+        old_required: '原必填状态',
+        old_values_editable_by: '原属性值编辑权限',
+        required: '必填',
+        values_editable_by: '属性值编辑权限',
+        allowed_values: '允许的值',
+        value_type: '值类型',
+        new_policy: '新策略',
+        old_policy: '原策略',
+        old_login: '原登录名',
+        old_permission: '原权限',
+        permission: '权限',
+        visibility: '可见性',
+        blocked_user: '被阻止的用户',
+        oauth_application: 'OAuth 应用',
+        oauth_application_id: 'OAuth 应用 ID',
+        alert_recipient_user_ids: '警报收件人用户 ID',
+        exclude_cost_center_usage: '排除成本中心用量',
+        default_workflow_permissions_value: '默认工作流权限',
+        workflow_permission_can_approve_pr_value: '工作流可批准拉取请求',
         '@timestamp': '时间戳',
         _document_id: '文档 ID',
         action: '操作',
@@ -96,6 +182,14 @@ export default {
     [
       '.entry-details-table td',
       {
+        none: '无',
+        not_set: '未设置',
+        disabled: '已禁用',
+        enabled: '已启用',
+        'personal access tokens (classic)': '个人访问令牌（经典）',
+        User: '用户',
+        repository: '存储库',
+        business: '企业',
         access: '访问',
         authentication: '身份验证',
         create: '创建',
@@ -103,6 +197,7 @@ export default {
         remove: '移除',
         restore: '恢复',
         transfer: '转移',
+        admin: '管理员',
         true: '是',
         false: '否',
         nil: '无',
@@ -119,6 +214,22 @@ export default {
   ],
   mergeText: ['.audit-log-details-cont > .actor-and-action + div'],
   regexp: [
+    [/^Updated (.+?) in (.+?) organization$/, '更新了 $1，所属组织为 $2'],
+    [/^Created (.+?) in (.+?) organization$/, '创建了 $1，所属组织为 $2'],
+    [
+      /^(.+?) updated to default configuration for new public repositories in (.+?) organization$/,
+      '$1 已更新为新建公共存储库的默认配置，适用于 $2 组织'
+    ],
+    [
+      /^(.+?) updated to default configuration for new private and internal repositories in (.+?) organization$/,
+      '$1 已更新为新建专用和内部存储库的默认配置，适用于 $2 组织'
+    ],
+    [
+      /^(.+?) updated to default configuration for all new repositories in (.+?) organization$/,
+      '$1 已更新为所有新存储库的默认配置，适用于 $2 组织'
+    ],
+    [/^Updated custom property ([\w.-]+)$/, '已更新自定义属性 $1'],
+    [/^Added custom property ([\w.-]+) to OIDC token claims$/, '已将自定义属性 $1 添加到 OIDC 令牌声明'],
     // 无链接的事件整句；预算与超额策略通过 mergeText 合并 strong / span 后匹配。
     [
       /^(Created|Started|Stopped|Deleted) codespace for ([\w.-]+\/[\w.-]+)$/,
@@ -143,6 +254,54 @@ export default {
     ]
   ],
   inline: [
+    ['Updated immutable releases settings policy from {} to {} for {}', '已将不可变发行版设置策略从 {} 更新为 {} 所属组织为 {}'],
+
+    // 组织审核日志事件：组织名和配置名由链接或 span 单独承载，整句翻译以正确处理介词 in。
+    ['Updated {} in {} organization', '更新了 {} 所属组织为 {}'],
+    ['Created {} in {} organization', '创建了 {} 所属组织为 {}'],
+    ['{} updated to default configuration for new public repositories in {} organization', '{} 已更新为新建公共存储库的默认配置 适用于 {} 组织'],
+    ['{} updated to default configuration for new private and internal repositories in {} organization', '{} 已更新为新建专用和内部存储库的默认配置 适用于 {} 组织'],
+    ['{} updated to default configuration for all new repositories in {} organization', '{} 已更新为所有新存储库的默认配置 适用于 {} 组织'],
+    ['{} was removed as the default for new repositories in {} organization', '{} 已不再是 {} 组织中新建存储库的默认配置'],
+    ['Updated default branch setting for new repositories in the {} organization to {}', '将 {} 组织中新建存储库的默认分支设置更新为 {}'],
+    ['Prevented the creation of public, private, and internal repositories by members of the {} organization', '禁止 {} 组织的成员创建公共、专用和内部存储库'],
+    ['Prevented the creation of only public repositories by members of the {} organization', '禁止 {} 组织的成员仅创建公共存储库'],
+    ['Allowed the creation of only public repositories by members of the {} organization', '允许 {} 组织的成员仅创建公共存储库'],
+    ['Enabled forking of private repositories in the {} organization.', '已为 {} 组织启用专用存储库复刻。'],
+    ['Disabled forking of private repositories in the {} organization.', '已为 {} 组织禁用专用存储库复刻。'],
+    ['Disabled collaborators only interaction limit for the {} organization', '已为 {} 组织禁用仅限协作者的互动限制'],
+    ['Enabled collaborators only interaction limit for the {} organization', '已为 {} 组织启用仅限协作者的互动限制'],
+    ['Disabled contributors only interaction limit for the {} organization', '已为 {} 组织禁用仅限贡献者的互动限制'],
+    ['Enabled contributors only interaction limit for the {} organization', '已为 {} 组织启用仅限贡献者的互动限制'],
+    ['Disabled existing users interaction limit for the {} organization', '已为 {} 组织禁用仅限现有用户的互动限制'],
+    ['Enabled existing users interaction limit for the {} organization', '已为 {} 组织启用仅限现有用户的互动限制'],
+    ['Allowed the creation of only public and private repositories by members of the {} organization', '允许 {} 组织的成员仅创建公共和专用存储库'],
+    ['Changed the base repository permission setting from {} to {} for the {} organization.', '已将 {} 组织的基本存储库权限设置从 {} 更改为 {}。'],
+    ['Removed themselves as a moderator for the {} organization', '已将自己从 {} 组织的版主中移除'],
+    ['Added themselves as a moderator for the {} organization', '已将自己添加为 {} 组织的版主'],
+    ['Unblocked {} from the {} organization', '将 {} 从 {} 组织中取消阻止'],
+    ['Transferred the {} application into the {} organization from their account', '已将应用 {} 从其帐户转移至 {} 组织'],
+
+    [
+      /^Updated runner group (\d+) for \{\}\. Name is "([^"]*)"\. Visibility is "(all|selected|private)"\. Allow public is "(true|false)"\. Restricted to workflows is "(true|false)"\. Network configuration id is "([^"]*)"\.$/,
+      (_, id: string, name: string, visibility: string, allow: string, restricted: string, network: string) =>
+        '已更新运行器组 ' +
+        id +
+        '，所属组织为 {}。名称为“' +
+        (name === 'Default' ? '默认' : name) +
+        '”。可见性为“' +
+        (visibility === 'all' ? '全部' : visibility === 'selected' ? '选定' : '专用') +
+        '”。允许公共存储库：“' +
+        (allow === 'true' ? '是' : '否') +
+        '”。仅限指定工作流：“' +
+        (restricted === 'true' ? '是' : '否') +
+        '”。网络配置 ID 为“' +
+        network +
+        '”。'
+    ],
+
+    ['Updated the {} issue type in the {} organization.', '更新了议题类型 {}，所属组织为 {}。'],
+    ['Deleted the label {}', '删除了标签 {}'],
     // 代码空间与页面站点：末尾链接后不一定有文本节点，译文全部放在链接前。
     ['Created codespace for {}', '创建了以下存储库的代码空间 {}'],
     ['Started codespace for {}', '启动了以下存储库的代码空间 {}'],

@@ -119,7 +119,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   {
     hits: [
       ['Status: Done', '状态：已完成'],
-      ['Status: Blocked', '状态：Blocked'],
+      ['Status: Blocked', '状态：受阻'],
       ['Estimate: 0', '估算：0'],
       ['Created: Oct 26, 2026', '创建时间：2026年10月26日'],
       ['Labels: bug', '标签：bug']
@@ -1332,6 +1332,9 @@ describe('projects 页面词条', () => {
     ['Table', '表格'],
     ['Todo', '待办'],
     ['In Progress', '正在进行'],
+    ['In Review', '审查中'],
+    ['Blocked', '受阻'],
+    ['Notes', '备注'],
     ['Done', '已完成'],
     ['Recently viewed', '最近查看'],
     ['Item closed', '项已关闭'],
@@ -1485,6 +1488,9 @@ describe('projects 项目列表（繁体）', () => {
   it('Edit value、Closed as not planned issue 由 common-ui 的全局词条翻译', () => {
     expect(tw.translate('Edit value', SCOPE)).toBe('編輯值')
     expect(tw.translate('Closed as not planned issue', SCOPE)).toBe('已關閉並標示為不予處理的議題')
+    expect(tw.translate('In Review', SCOPE)).toBe('審查中')
+    expect(tw.translate('Blocked', SCOPE)).toBe('受阻')
+    expect(tw.translate('Notes', SCOPE)).toBe('備註')
   })
 })
 

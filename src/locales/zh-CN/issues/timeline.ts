@@ -42,6 +42,11 @@ function mentionSummary(references: string): string {
 export default {
   static: {
     // 聚焦议题时间线预览与活动面板
+    'A more focused timeline': '更聚焦的时间线',
+    'We’ve streamlined the timeline to focus on conversation and key updates. View and filter the full issue history in the Activity panel.':
+      '我们精简了时间线，让你专注于对话和重要更新。可在“活动”面板中查看和筛选完整的议题历史记录。',
+    'Jump to comment': '跳转到评论',
+    'View in activity': '在活动中查看',
     'Try the new timeline': '试用新的时间线',
     'Turn off Issue timeline preview': '关闭议题时间线预览',
     'Turn off Timeline preview': '关闭时间线预览',

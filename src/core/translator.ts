@@ -698,7 +698,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
   /** 放行的跳过标签：自身未命中忽略规则时不算跳过区域，继续向上找 */
   function isReleasedSkipTag(element: Element): boolean {
     const fixedUi =
-      isScanningUiCodeLabel(element) || isDependabotWorkflowName(element) || isHostedRunnerHeading(element) || isNativeMarkdownUi(element)
+      isFixedUiCodeLabel(element) || isDependabotWorkflowName(element) || isHostedRunnerHeading(element) || isNativeMarkdownUi(element)
     return ((SKIP_TAGS.has(element.localName) && isReleasedTag(element)) || fixedUi) && (!elementMatches(ignore, element) || fixedUi)
   }
 
@@ -905,10 +905,27 @@ export function createTranslator(options: TranslatorOptions): Translator {
   }
 
   /**
-   * Code Scanning 警报详情用 code/branch-name 包装固定界面标签（例如 on branch、false_positive）。
+   * Code Scanning 警报详情和操作策略提示用 code/branch-name 包装固定界面标签。
    * 只放行详情页中可确认的固定形态；正文、代码行和动态分支名仍按忽略规则处理。
    */
-  function isScanningUiCodeLabel(element: Element): boolean {
+  function isFixedUiCodeLabel(element: Element): boolean {
+    if (
+      pages.includes('issues') &&
+      element.localName === 'code' &&
+      safeMatches(element, '#issues-index-tip code') &&
+      element.children.length === 0 &&
+      normalizeText(sourceTextOf(element)) === 'bug'
+    )
+      return true
+    if (
+      pages.includes('org-settings') &&
+      /^\/(?:organizations|orgs)\/[^/]+\/settings\/actions\/rules\/?$/.test(host.location.pathname) &&
+      safeMatches(element, '[data-component="Flash"] > code') &&
+      element.children.length === 0 &&
+      normalizeText(sourceTextOf(element)) === 'pull_request_target' &&
+      !element.parentElement?.closest('.markdown-body, .comment-body, ' + HARD_SKIP_SELECTOR)
+    )
+      return true
     if (!pages.includes('security') || !/^\/[^/]+\/[^/]+\/security\/code-scanning\/\d+\/?$/.test(host.location.pathname)) return false
     const timelineLabel = element.classList.contains('branch-name') && element.closest('.code-scanning-timeline') !== null
     if (element.localName !== 'code' && !timelineLabel) return false
@@ -3051,7 +3068,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
     if (nativeMarkdownUi) nativeMarkdownBlocks.add(element)
     if (
       ignored &&
-      !isScanningUiCodeLabel(element) &&
+      !isFixedUiCodeLabel(element) &&
       !isDependabotWorkflowName(element) &&
       !isHostedRunnerHeading(element) &&
       !nativeMarkdownUi
@@ -3084,7 +3101,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
       else if (tracksInputValue(element)) syncInputValue(element)
     }
     if (mirrored && mirrorPending && isMirrorElement(element)) mirrorPending.push(element)
-    if (SKIP_TAGS.has(localName) && !isReleasedTag(element) && !isScanningUiCodeLabel(element)) {
+    if (SKIP_TAGS.has(localName) && !isReleasedTag(element) && !isFixedUiCodeLabel(element)) {
       translatePackageCopyControls(element)
       return FILTER_REJECT
     }
@@ -3263,6 +3280,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
     walk(root, mode)
     for (const figure of [...copilotCodeBlocks.keys()]) translateCopilotCodeBlock(figure)
     refreshAuditDetails([root])
+    refreshProjectViews([root])
     refreshAutoCheckValidity()
     refreshDiscussionAdminIdentities([root])
     refreshActionsAnnotationLabels([])
@@ -3423,6 +3441,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
     for (const element of reshaped) translateCopilotCodeBlocks(element)
     for (const figure of [...copilotCodeBlocks.keys()]) translateCopilotCodeBlock(figure)
     refreshAuditDetails([...roots, ...changed.keys(), ...reshaped, ...rewritten])
+    refreshProjectViews([...roots, ...changed.keys(), ...reshaped, ...rewritten])
     refreshAutoCheckValidity()
     refreshDependabotCheckSummaries([...roots, ...changed.keys(), ...reshaped, ...rewritten])
     refreshDiscussionAdminIdentities([...roots, ...changed.keys(), ...reshaped, ...rewritten])
@@ -4006,19 +4025,101 @@ export function createTranslator(options: TranslatorOptions): Translator {
     if (root !== null) translateLabelRoot(root)
   }
 
+  // ---------- 项目默认视图 ----------
+
+  // 默认视图名位于用户内容忽略区域，只翻译原生导航标签中的三个预置名称。
+  const projectViewSelector = '#memex-root a[data-view-navigation-tab][role="tab"]'
+  const projectViewNodes = new Map<Element, Text>()
+  function refreshProjectViews(elements: Iterable<Element>): void {
+    if (!pages.includes('projects') && projectViewNodes.size === 0) return
+    const tabs = new Set(projectViewNodes.keys())
+    for (const element of elements) {
+      const tab = element.closest(projectViewSelector)
+      if (tab) tabs.add(tab)
+      for (const child of element.querySelectorAll(projectViewSelector)) tabs.add(child)
+    }
+    for (const tab of tabs) {
+      const previous = projectViewNodes.get(tab)
+      const label = tab.querySelector('[class*="viewNameText__"]')
+      const node = label && labelTextOf(label)
+      const source = node && sourceOf(node)
+      const allowed =
+        pages.includes('projects') &&
+        tab.isConnected &&
+        isOuterIgnoredRoot(tab) &&
+        node &&
+        source !== CONTESTED &&
+        source !== null &&
+        ['Table', 'Board', 'Roadmap'].includes(normalizeText(source))
+      const translated = allowed ? translate(source) : undefined
+      if (previous && (previous !== node || translated === undefined)) records.restoreText(previous)
+      if (node && allowed && translated !== undefined) {
+        writeTranslation(node, source, translated)
+        projectViewNodes.set(tab, node)
+        const current = tab.getAttribute('title')
+        const title = records.attributeSource(tab, 'title', current)
+        if (current !== null && typeof title === 'string' && normalizeText(title) === normalizeText(source)) {
+          records.writeAttribute(tab, 'title', current, title, translated)
+        }
+      } else {
+        records.restoreAttributes(tab, ['title'])
+        projectViewNodes.delete(tab)
+      }
+    }
+  }
+
   // ---------- 安全日志详情 ----------
 
   const auditDetailsTables = new Map<Element, Set<Text>>()
   const auditDetailsSelector = 'table.entry-details-table'
   /** 同一个原文只在含义明确的字段中作为枚举翻译，权限串、名称和各类 ID 不参与。 */
   const auditDetailsEnums: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+    ...[
+      'actor_is_bot',
+      'exempt_administrators',
+      'runner_group_allow_public',
+      'runner_group_restricted_to_workflows',
+      'old_enabled',
+      'required',
+      'old_required',
+      'exclude_cost_center_usage',
+      'workflow_permission_can_approve_pr_value'
+    ].map(key => [key, new Set(['true', 'false'])] as const),
+    ['programmatic_access_type', new Set(['personal access tokens (classic)'])],
+    ['owner_type', new Set(['User'])],
+    ['property_type', new Set(['repository'])],
+    ['runner_group_name', new Set(['Default'])],
+    ['enablement', new Set(['business'])],
     ['public_repo', new Set(['true', 'false'])],
     ['alert_enabled', new Set(['true', 'false'])],
     ['operation_type', new Set(['access', 'authentication', 'create', 'modify', 'remove', 'restore', 'transfer'])],
     ['status', new Set(['success'])],
     ['target_type', new Set(['Repo', 'CustomerResource'])],
     ['budget_limit_type', new Set(['PreventFurtherUsage'])],
-    ['pricing_target_type', new Set(['ProductPricing', 'BundlePricing'])]
+    ['pricing_target_type', new Set(['ProductPricing', 'BundlePricing'])],
+    ['enforcement', new Set(['none'])],
+    ['default_for_new_private_repos', new Set(['true', 'false'])],
+    ['default_for_new_public_repos', new Set(['true', 'false'])],
+    ['security_configuration_code_scanning', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_code_scanning_delegated_alert_dismissal', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_code_security_sku_enabled', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_dependabot_alerts', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_dependabot_delegated_alert_dismissal', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_dependabot_security_updates', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_dependency_graph', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_dependency_graph_autosubmit_action', new Set(['none', 'enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_enable_ghas', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_private_vulnerability_reporting', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_protection_sku_enabled', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_scanning', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_scanning_delegated_alert_dismissal', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_scanning_delegated_bypass', new Set(['none', 'enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_scanning_extended_metadata', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_scanning_generic_secrets', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_scanning_generic_secrets_push_protection', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_scanning_non_provider_patterns', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_scanning_push_protection', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_scanning_validity_checks', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])]
   ])
 
   function isAuditLogPage(): boolean {
@@ -4073,13 +4174,17 @@ export function createTranslator(options: TranslatorOptions): Translator {
         // GitHub 用 <em>nil</em> 渲染空值；普通用户名或名称中的 nil 保留原文。
         const nilPlaceholder = node.parentElement?.localName === 'em' && node.parentElement.parentElement === value
         const enumeration = auditDetailsEnums.get(key)
-        if (!nilPlaceholder && enumeration === undefined && key !== 'machine_type') continue
         const source = sourceOf(node)
         if (source === CONTESTED) continue
         const normalized = normalizeText(source)
+        const securityConfigurationTimestamp =
+          /^security_configuration_(?:created_at|updated_at)$/.test(key) && /^Created on [A-Z][a-z]+ \d{1,2}, \d{4}$/.test(normalized)
+        if (!nilPlaceholder && enumeration === undefined && key !== 'machine_type' && !securityConfigurationTimestamp) continue
         let translated: string | undefined
         if ((nilPlaceholder && normalized === 'nil') || enumeration?.has(normalized)) {
           translated = auditDetailsTranslation(source, value)
+        } else if (securityConfigurationTimestamp) {
+          translated = matcher.translate(normalized, pages)
         } else if (key === 'machine_type') {
           const spec = /^(\s*)(\d+) cores?, (\d+(?:\.\d+)?) GB RAM, (\d+(?:\.\d+)?) GB storage(\s*)$/.exec(source)
           const template = spec && auditDetailsTranslation('{} cores, {} GB RAM, {} GB storage', value)
@@ -4480,6 +4585,10 @@ export function createTranslator(options: TranslatorOptions): Translator {
       for (const node of discussionAdminNodes) records.restoreText(node)
       for (const tooltip of subIssueActionTooltips) restoreSubtree(tooltip)
       for (const nodes of auditDetailsTables.values()) for (const node of nodes) records.restoreText(node)
+      for (const [tab, node] of projectViewNodes) {
+        records.restoreText(node)
+        records.restoreAttributes(tab, ['title'])
+      }
       for (const placeholder of editorPlaceholders) restoreSubtree(placeholder)
       for (const link of dependabotCheckLinks) restoreSubtree(link)
       for (const control of packageCopyControls) {
@@ -4516,6 +4625,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
       discussionAdminNodes.clear()
       subIssueActionTooltips.clear()
       auditDetailsTables.clear()
+      projectViewNodes.clear()
       pullCheckTitleNodes.clear()
       pullCheckSummaryFragments.clear()
       dependabotCheckLinks.clear()

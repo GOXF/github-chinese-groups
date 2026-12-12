@@ -1,3 +1,4 @@
+import { REPORTED_REGEXP_CASES } from './org-settings-reported-20261210-cases'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createMatcher, normalizeText } from '../../../src/core/matcher'
 import { createTranslator, type Translator } from '../../../src/core/translator'
@@ -270,8 +271,15 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['Unable to close content from octocat. Please try again.']
   },
   {
-    hits: [['Content created by @octocat is being closed.', '正在关闭 @octocat 创建的内容。']],
-    misses: ['Content created by octocat is being closed.']
+    hits: [['octocat has been blocked from the octo-org organization.', '已在 octo-org 组织中阻止 octocat。']],
+    misses: ['octocat has been blocked from the organization.']
+  },
+  {
+    hits: [
+      ['Content created by @octocat is being closed.', '正在关闭 @octocat 创建的内容。'],
+      ['Content created by octocat is being closed.', '正在关闭 octocat 创建的内容。']
+    ],
+    misses: ['Content created by octocat is being closed']
   },
   // 交互限制剩余时间：原文无逗号，译文不加（与个人设置同句一致）
   {
@@ -1429,6 +1437,10 @@ const REGEXP_CASES: readonly RegExpCase[] = [
 
   // 开发人员设置：沿用个人开发人员设置的 GitHub 应用与权限正则
   {
+    hits: [['Successfully transferred application to octocat.', '已成功将应用转让给 octocat。']],
+    misses: ['Successfully transferred application to']
+  },
+  {
     hits: [
       ['Token expiration is being enabled for test.', '正在为 test 启用令牌过期。'],
       ['Token expiration is being disabled for My App.', '正在为 My App 禁用令牌过期。']
@@ -1887,7 +1899,44 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   // 沿用的规则集手动添加与数字项删除提示
   { hits: [['Add manually: 000', '手动添加：000']], misses: ['Added manually: 000'] },
-  { hits: [['Delete 1,000', '删除 1,000']], misses: ['Deletes 1,000'] }
+  { hits: [['Delete 1,000', '删除 1,000']], misses: ['Deletes 1,000'] },
+  { hits: [['Applied config-a to 3 repositories', '已将 config-a 应用于 3 个存储库']], misses: ['Applied config-a'] },
+  { hits: [['Applied successfully to 3 repositories.', '已成功应用于 3 个存储库。']], misses: ['Applied successfully'] },
+  {
+    hits: [
+      [
+        'These settings will apply to existing and all new repositories going forward.',
+        '这些设置将应用于existing以及之后新增的所有存储库。'
+      ]
+    ],
+    misses: ['These settings will apply']
+  },
+  {
+    hits: [
+      ['Applying 19622574512-org-config-2 to about 0 repositories', '正在将 19622574512-org-config-2 应用于约 0 个存储库'],
+      ['Edit 19622574512-org-config-1', '编辑 19622574512-org-config-1'],
+      ['Enforcement details for 19622574512-org-config-2', '19622574512-org-config-2 的强制实施详情']
+    ],
+    misses: ['Applying config-a to about 0 repositories', 'Edit Storage', 'Enforcement details for configuration']
+  },
+  {
+    hits: [
+      [
+        '19622574512-org-config-2 updated to default configuration for new public repositories in 19622574512 organization',
+        '19622574512-org-config-2 已更新为新建公共存储库的默认配置，适用于 19622574512 组织'
+      ],
+      [
+        '19622574512-org-config-1 updated to default configuration for new private and internal repositories in 19622574512 organization',
+        '19622574512-org-config-1 已更新为新建专用和内部存储库的默认配置，适用于 19622574512 组织'
+      ],
+      [
+        '19622574512-org-config-1 updated to default configuration for all new repositories in 19622574512 organization',
+        '19622574512-org-config-1 已更新为所有新存储库的默认配置，适用于 19622574512 组织'
+      ]
+    ],
+    misses: ['org-config updated to default configuration for repositories']
+  },
+  { hits: [['Created on December 10, 2026', '创建于 2026年12月10日']], misses: ['Created on'] }
 ]
 
 /** 合并进来的存储库设置规则集词典，顺序与 org-settings.ts 的合并顺序一致 */
@@ -1990,7 +2039,7 @@ const MERGED_CASES: readonly MergedCase[] = [
   { inputs: ['Step 1 of 2'], misses: ['Step one of two'] }
 ]
 
-const HITS = REGEXP_CASES.flatMap(item => item.hits)
+const HITS = [...REGEXP_CASES.flatMap(item => item.hits), ...REPORTED_REGEXP_CASES]
 const MERGED_INPUTS = MERGED_CASES.flatMap(item => item.inputs)
 const MISSES = [...REGEXP_CASES, ...MERGED_CASES].flatMap(item => item.misses)
 
@@ -2706,6 +2755,38 @@ describe('org-policies 存储库策略页', () => {
   it('筛选框词条不在其他组织设置页生效', () => {
     expect(policyMatcher.translate('0 repositories matching', ['common', 'org-settings'])).toBeUndefined()
     expect(policyMatcher.translate('Exclude visibility', ['common', 'org-settings'])).toBeUndefined()
+  })
+
+  it('安全配置高级筛选值、排序值与删除提示翻译字段名', () => {
+    const cases = [
+      ['Configuration', '配置', '設定'],
+      ['Configuration status', '配置状态', '設定狀態'],
+      ['Failure reason', '失败原因', '失敗原因'],
+      ['Attached', '已附加', '已附加'],
+      ['Removed by enterprise', '已由企业移除', '已由企業移除'],
+      ['Enterprise enforced', '由企业强制实施', '由企業強制執行'],
+      ['Actions policy limiting', 'Actions 策略限制', 'Actions 原則限制'],
+      ['Advanced Security disabled', '高级安全已禁用', '已停用進階安全性'],
+      ['Billing enablement lock', '账单启用锁定', '帳單啟用鎖定'],
+      ['Code Security disabled', '代码安全已禁用', '已停用程式碼安全性'],
+      ['Dependabot delegateddismissal', 'Dependabot 委派消除', 'Dependabot 委派解除'],
+      ['Enterprise policy', '企业策略', '企業原則'],
+      ['License data unavailable', '许可证数据不可用', '授權條款資料無法使用'],
+      ['Not enough licenses', '许可证不足', '授權條款不足'],
+      ['Transition choice', '转换选项', '轉換選項'],
+      ['Creative Commons', '知识共享', '創用 CC'],
+      ['GNU General Public License', 'GNU 通用公共许可证', 'GNU 通用公眾授權條款'],
+      ['GNU Lesser General PublicLicense', 'GNU 宽通用公共许可证', 'GNU 寬通用公眾授權條款'],
+      ['Recently pushed (descending)', '最近推送（降序）', '最近推送（遞減）'],
+      ['Delete filter 1: Failure reason', '删除筛选器 1：失败原因', '刪除篩選器 1：失敗原因'],
+      ['Empty value for', '以下筛选器的值为空', '下列篩選器的值為空'],
+      ['Filter contains 2 issues:', '筛选器有 2 处错误：', '篩選器有 2 處錯誤：']
+    ] as const
+
+    for (const [source, cn, tw] of cases) {
+      expect(policyMatcher.translate(source, POLICY_PAGES), source).toBe(cn)
+      expect(twMatcher.translate(source, POLICY_PAGES), source).toBe(tw)
+    }
   })
 
   it('匹配计数的数量、名词、matching 是相邻文本节点，整体翻译', () => {

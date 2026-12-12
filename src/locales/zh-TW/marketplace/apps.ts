@@ -21,6 +21,9 @@ export default {
       '適用於資源擁有者擁有的所有目前和未來儲存庫。同時包含公開儲存庫（唯讀）。',
     'If your browser does not redirect you automatically, please visit this setup page to continue.':
       '如果瀏覽器沒有自動跳轉，請前往此設定頁面繼續。',
+    'If your browser does not redirect you automatically, please visit': '如果瀏覽器沒有自動跳轉，請前往',
+    'this setup page': '此設定頁面',
+    'to continue.': '以繼續。',
     'Marketplace Terms of Service.': '市集服務條款。',
     // Render 上架项的计划说明（第三方内容，按用户要求收录）
     'Sign up to auto-deploy web apps for free': '註冊即可免費自動部署 Web 應用程式',
@@ -199,6 +202,7 @@ export default {
     ],
     // 订单完成后的跳转说明：「… please visit this <a>setup page</a> to continue.」
     ['If your browser does not redirect you automatically, please visit this {} to continue.', '如果瀏覽器沒有自動跳轉，請前往此{}繼續。'],
+    ['If your browser does not redirect you automatically, please visit {} to continue.', '如果瀏覽器沒有自動跳轉，請前往{}繼續。'],
     // 订单页同意条款：「By clicking "…", you are agreeing to Render’s <a>服务条款</a> and the <a>隐私政策</a>. You previously agreed to the <details>市场服务条款。</details>」
     [
       /^By clicking ["“](Complete order and begin installation|Issue plan changes and begin installation|Complete order)["”], you are agreeing to (.+?)[’']s \{\} and(?: the)? \{\}\. You previously agreed to the \{\}$/,

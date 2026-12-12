@@ -223,6 +223,21 @@ export default {
     'dependencies and build outputs to improve workflow execution time.': '依赖项和构建输出，以缩短工作流执行时间。'
   },
   scoped: {
+    'GitHub restricts': 'GitHub 默认限制',
+    'on public repositories by default. To allow the event trigger, configure an Actions policy.':
+      '在公共存储库中触发。要允许此事件触发，请配置操作策略。',
+    'Runners can be used by specifically selected repositories.': '运行器可供指定的存储库使用。',
+    'Runners can be used by public and private repositories.': '运行器可供公共和专用存储库使用。',
+    'No runners found': '未找到运行器',
+    'No runners were found that matched the query.': '未找到与查询匹配的运行器。',
+    'Runner group updated.': '运行器组已更新。',
+    'No repositories with caches matched your query': '没有包含缓存的存储库与查询匹配',
+    'Select custom properties for inclusion': '选择要包含的自定义属性',
+    'Manage the included custom properties.': '管理包含的自定义属性。',
+    'Select custom properties': '选择自定义属性',
+    'Save custom property claims': '保存自定义属性声明',
+    'Custom property claims configuration saved successfully.': '自定义属性声明配置已成功保存。',
+    'Loading custom properties...': '正在加载自定义属性...',
     // 操作策略：包含 / 排除模式的路径前缀「path: 」
     path: '路径',
     Saving: '保存中',
@@ -310,7 +325,10 @@ export default {
     "` to your workflow's YAML to send jobs to this runner.": '` 添加到工作流 YAML 即可将作业发送到此运行器。',
     '` to your workflow’s YAML to send jobs to this runner.': '` 添加到工作流 YAML 即可将作业发送到此运行器。'
   },
+  contextual: [['[data-component="Flash"] > code', { pull_request_target: '拉取请求目标' }]],
   regexp: [
+    [/^(\d+) custom propert(?:y|ies) selected$/, '已选择 $1 个自定义属性'],
+    [/^No repositories with caches matched your query (.+)$/, '没有包含缓存的存储库与查询 $1 匹配'],
     // 操作策略列表计数、包含 / 排除模式与事件的删除按钮提示（事件名是标识符，照原文）
     [/^(\d+) actions? polic(?:y|ies)$/, '$1 个操作策略'],
     [/^Delete include of (.+)$/, '删除包含项 $1'],
@@ -357,6 +375,10 @@ export default {
   ],
   // 策略说明：Applies to <strong>public</strong> repositories only，only 在片段里译不出来，整句收录
   inline: [
+    [
+      'GitHub restricts {} on public repositories by default. To allow the event trigger, configure an Actions policy.',
+      'GitHub 默认限制在公共存储库中触发 {}。要允许此事件触发，请配置操作策略。'
+    ],
     // 操作策略列表空状态：「<Policies> define whether actions can run in specific contexts.」
     ['{} define whether actions can run in specific contexts.', '{}定义操作能否在特定上下文中运行。'],
     ['Your enterprise has set a maximum limit of {#} versions per image.', '企业设置的上限为每个映像 {#} 个版本。'],

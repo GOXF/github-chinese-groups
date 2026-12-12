@@ -321,6 +321,19 @@ export default {
     'OAuth app settings': 'OAuth 應用程式設定',
     'OAuth application settings': 'OAuth 應用程式設定',
     'Application settings': '應用程式設定',
+    'Application created successfully': '應用程式已成功建立',
+    'Callback URL must be a valid URL': '回呼 URL 必須是有效的網址',
+    'Application transfer was canceled.': '應用程式轉移已取消。',
+    'Oops! That application transfer request doesn’t exist or was canceled by the application owner.':
+      '糟糕！該應用程式轉移請求不存在，或已由應用程式擁有者取消。',
+    "Oops! That application transfer request doesn't exist or was canceled by the application owner.":
+      '糟糕！該應用程式轉移請求不存在，或已由應用程式擁有者取消。',
+    'Transfer request': '轉移請求',
+    'No description for': '沒有關於',
+    'Developed and owned by': '開發及擁有者',
+    Website: '網站',
+    'Complete transfer': '完成轉移',
+    users: '位使用者',
     // 「<a>用户</a> owns this application.」
     'owns this application.': '擁有此應用程式。',
     // 「You can edit how <strong>应用</strong> is presented on <a>GitHub Marketplace</a>, including …」
@@ -423,6 +436,7 @@ export default {
     'Installed on': '安裝於'
   },
   regexp: [
+    [/^Successfully transferred application to ([\w.-]+)\.$/, '已成功將應用程式轉移給 $1。'],
     // 切换令牌过期：Token expiration is being enabled for <应用>.
     [
       /^Token expiration is being (enabled|disabled) for (.+)\.$/,
@@ -467,6 +481,8 @@ export default {
   // 删除 GitHub 应用对话框：整句调整语序，未命中时按 static 的片段译文
   inline: [
     ['This will also uninstall the GitHub App from {}.', '這也會從 {}解除安裝此 GitHub 應用程式。'],
+    ['No description for {}', '沒有關於 {} 的描述'],
+    ['Developed and owned by {}', '由 {} 開發及擁有'],
     // OAuth 应用的使用者数：「<span>0</span> users」
     ['{#} users', '{#} 位使用者'],
     ['{#} user', '{#} 位使用者']

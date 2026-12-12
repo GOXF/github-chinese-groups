@@ -504,6 +504,8 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   { hits: [['Step 2', '步骤 2']], misses: ['Step two'] },
   // 工具状态页的配置与诊断计数
   { hits: [['Warnings detected in 1 configuration.', '1 个配置中检测到警告。']], misses: ['Warnings detected in one configuration.'] },
+  { hits: [['Errors detected in 1 configuration.', '检测到 1 个配置存在错误。']], misses: ['Errors detected in one configuration.'] },
+  { hits: [['At 03:23, only on Monday', '仅在周一 03:23']], misses: ['At 03:23, only on Funday'] },
   {
     hits: [
       ['1 warning', '1 条警告'],
@@ -511,6 +513,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     ],
     misses: ['many warnings']
   },
+  { hits: [['1 error', '1 个错误']], misses: ['one error'] },
   { hits: [['1 warning and 3 suggestions', '1 条警告和 3 条建议']], misses: ['one warning and 3 suggestions'] },
   { hits: [['2 more', '另外 2 项']], misses: ['many more'] },
   {

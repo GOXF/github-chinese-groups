@@ -40,6 +40,7 @@ export default {
     'Dependabot alerts now pause on inactive repositories': 'Dependabot 警示現在會在不活躍的儲存庫中暫停',
     'Manage custom pattern dry runs via REST API': '透過 REST API 管理自訂模式的試執行',
     'Secret scanning for GitHub Actions workflow logs is generally available': 'GitHub Actions 工作流程記錄的機密掃描現已正式推出',
+    'Work with Word, Excel and PowerPoint files in the GitHub Copilot app': '在 GitHub Copilot 應用程式中處理 Word、Excel 和 PowerPoint 檔案',
     'CodeQL 2.27.5/6 improves precision and updates bundled JDK': 'CodeQL 2.27.5/6 提高精確度並更新隨附的 JDK',
     'GitHub Copilot server-to-server authentication is now generally available': 'GitHub Copilot 伺服器對伺服器驗證現已正式推出',
     'Pull request Overview updates for comments and reviews': '拉取請求概觀頁的留言與審查更新',
@@ -58,6 +59,12 @@ export default {
     'Billing contact email verification is now available': '帳單聯絡電子郵件驗證現已推出',
     'New GitHub Apps and OAuth apps require expiring user tokens': '新的 GitHub 應用程式和 OAuth 應用程式必須使用會到期的使用者權杖',
     'Severity filters for GitHub Copilot code review': 'GitHub Copilot 程式碼審查的嚴重性篩選器',
+    'Image generation in GitHub Copilot is generally available': 'GitHub Copilot 的圖片生成功能現已正式推出',
+    'Issue statuses and repository boards preview improvements': '議題狀態與儲存庫看板預覽改進',
+    'Programmatic tool calling in GitHub Copilot': 'GitHub Copilot 中的程式化工具呼叫',
+    'Issue artifacts are now generally available': '議題成品現已全面開放',
+    'GitHub Desktop 4.0: Copilot-assisted and per-account commits': 'GitHub Desktop 4.0：Copilot 輔助提交與依帳戶區分的提交',
+    'View and remove organization access to your npm packages': '檢視並移除組織對你 npm 套件的存取權',
     // 仪表板上下文切换
     'Switch dashboard context': '切換儀表板帳號',
     // 新版首页侧栏：上下文区域的读屏名称（切换菜单、常用存储库图标的读屏名称见 scoped）

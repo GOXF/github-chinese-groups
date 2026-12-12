@@ -96,6 +96,19 @@ export default {
   static: {
     // 任务列表、筛选器与升级提示
     'No active sessions': '没有活动会话',
+    'There are no open sessions': '没有打开的会话',
+    'There are no closed sessions': '没有已关闭的会话',
+    'No authors found': '没有找到作者',
+    'Let agents work independently in the background to complete tasks, and then monitor their progress.':
+      '让智能体在后台独立完成任务，然后监控其进度。',
+    'to access more models.': '以使用更多模型。',
+    'to use Actions': '以使用操作',
+    Compute: '计算资源',
+    'Included compute is shared by eligible GitHub-hosted runners and Sandbox, and resets monthly.':
+      '包含的计算资源由符合条件的 GitHub 托管运行器和沙盒共享，并按月重置。',
+    'Make a project easier to understand and use': '让项目更容易理解和使用',
+    'Play pong': '玩乒乓球',
+    'Play a classic Pong game in your browser': '在浏览器中玩经典乒乓球游戏',
     'Search authors...': '搜索作者...',
     'Exclude author': '排除作者',
     'Do more with Copilot': '用 Copilot 完成更多工作',
@@ -861,7 +874,8 @@ export default {
       /^(.+) could not be attached\. Text and PDF files must be (.+) or smaller, and you can attach up to (\d+) text, PDF, or image files at a time\.$/,
       '无法附加 $1。文本和 PDF 文件不能超过 $2，且一次最多可附加 $3 个文本、PDF 或图片文件。'
     ]),
-    [/^(\d[\d,]*) runs?$/, '$1 次运行']
+    [/^(\d[\d,]*) runs?$/, '$1 次运行'],
+    [/^(\$[\d,.]+) used \/ (\$[\d,.]+) included$/, '已用 $1 / 包含 $2']
   ],
   // 存档确认对话框（agent-sessions 的 ArchiveConfirmationDialog，正文是 Primer Dialog.Body 的直接子节点）：
   // 仅存档为“文字、{' '} 空格、<strong>Completed</strong>、文字”，有打开的拉取请求时空格在第一段文字末尾。

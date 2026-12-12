@@ -374,6 +374,55 @@ export default {
     'Cloud Security Alliance CAIQ self-assessment (CSA CAIQ - Level 1)': '雲端安全聯盟 CAIQ 自我評估 (CSA CAIQ - Level 1)'
   },
   scoped: {
+    Applied: '已套用',
+    'Applied successfully to': '已成功套用至',
+    Remaining: '剩餘',
+    'Apply configurations': '套用設定',
+    'Edit GitHub recommended': '編輯 GitHub 建議設定',
+    'Review configuration': '檢閱設定',
+    'Save and enable': '儲存並啟用',
+    'These settings will apply to': '這些設定將套用至',
+    existing: '現有的',
+    'and all new repositories going forward.': '以及之後新增的所有儲存庫。',
+    'and all new private and internal repositories going forward.': '以及之後新增的所有私人和內部儲存庫。',
+    'existing repositories': '個現有儲存庫',
+    'Additional estimated licenses': '額外預估授權數量',
+    'additional GitHub Advanced Security': '額外的 GitHub 進階安全性',
+    required: '必需',
+    'Use a different query.': '請嘗試其他查詢。',
+    'Edit selected repositories': '編輯所選儲存庫',
+    'Enforced for repository owners': '對儲存庫擁有者強制執行',
+    'This blocks repository owners from changing features that are explicitly enabled or disabled.':
+      '這會阻止儲存庫擁有者變更明確啟用或停用的功能。',
+    'Based on active committers to private repositories within the last 90 days.': '根據過去 90 天內對私人儲存庫有提交活動的提交者數量估算。',
+    licenses: '個授權條款',
+    available: '可用',
+    'GitHub Advanced Security is not purchased in your enterprise.': '你的企業尚未購買 GitHub Advanced Security。',
+    'Private repositories will only have free features enabled.': '私人儲存庫只會啟用免費功能。',
+    'After this change, Code Quality will be enabled on': '此變更後，程式碼品質將在下列儲存庫中啟用',
+    'and disabled on': '並在下列儲存庫中停用',
+    'Domain has already been claimed': '此網域已被認領',
+    requested: '已要求',
+    'Counting repositories…': '正在計算儲存庫…',
+    'Counting repositories...': '正在計算儲存庫...',
+    'Default for new private and internal repositories.': '新私人和內部儲存庫的預設設定。',
+    'Default for new public repositories.': '新公開儲存庫的預設設定。',
+    'This setting requires two-factor authentication on': '此設定要求在以下帳戶上啟用雙因素驗證',
+    'your account': '你的帳戶',
+    'does not have two-factor authentication configured. Members without two-factor authentication will be required to set it up to regain access to the organization. See which':
+      '尚未設定雙因素驗證。未啟用雙因素驗證的成員必須先完成設定，才能重新存取組織。檢視哪些',
+    'do not have two-factor authentication set up.': '尚未設定雙因素驗證。',
+    'Two-factor authentication must be enabled on your personal account to modify it for the organization.':
+      '必須先在個人帳戶上啟用雙因素驗證，才能修改組織的此設定。',
+    'This organization does not have': '此組織沒有',
+    '. Private repositories will only have free features enabled.': '。私人儲存庫只會啟用免費功能。',
+    'No repositories will be enabled yet. When you enable repositories, Code Quality will incur additional costs based on:':
+      '目前尚未啟用任何儲存庫。啟用儲存庫時，程式碼品質將根據以下各項產生額外費用：',
+    'AI credits usage*': 'AI 額度用量*',
+    'Action minutes consumed*': '消耗的動作分鐘數*',
+    '*Code Quality scans your pull requests and default branch, using a mix of deterministic and AI scans.':
+      '*程式碼品質結合確定性掃描與 AI 掃描，檢查提取要求和預設分支。',
+    'Adding domain...': '正在新增網域...',
     // 新建 / 编辑安全配置（/organizations/<组织>/settings/security_products/configurations/new）
     'Name*': '名稱*',
     'Receive alerts for detected secrets, keys, or other tokens.': '偵測到機密、金鑰或其他權杖時接收警示。',
@@ -414,6 +463,32 @@ export default {
       '允許社群私下回報公開儲存庫中潛在的安全性弱點。',
     'Block repository owners from changing features that are enabled or disabled by this configuration. Repository owners will still be able to change features that are not set.':
       '禁止儲存庫擁有者變更此設定已啟用或停用的功能。儲存庫擁有者仍可變更未設定的功能。',
+    'Override existing repository settings and enablethis feature.': '覆寫現有儲存庫設定並啟用此功能。',
+    'Override existing repository settings and enable this feature.': '覆寫現有儲存庫設定並啟用此功能。',
+    'Override existing repository settings and disablethis feature.': '覆寫現有儲存庫設定並停用此功能。',
+    'Override existing repository settings and disable this feature.': '覆寫現有儲存庫設定並停用此功能。',
+    'Do not override existing repository settings forthis feature.': '不要覆寫此功能的現有儲存庫設定。',
+    'Do not override existing repository settings for this feature.': '不要覆寫此功能的現有儲存庫設定。',
+    'Override existing repository settings and enabledefault setup.': '覆寫現有儲存庫設定並啟用預設設定。',
+    'Override existing repository settings and enable default setup.': '覆寫現有儲存庫設定並啟用預設設定。',
+    'Enabled with advanced setup allowed': '已啟用並允許使用進階設定',
+    'Override existing repository settings and enabledefault setup, unless advanced setup is alreadyenabled. Allow the repository to switch fromdefault to advanced setup.':
+      '覆寫現有儲存庫設定並啟用預設設定，除非已啟用進階設定。允許儲存庫從預設設定切換為進階設定。',
+    'Override existing repository settings and enable default setup, unless advanced setup is already enabled. Allow the repository to switch from default to advanced setup.':
+      '覆寫現有儲存庫設定並啟用預設設定，除非已啟用進階設定。允許儲存庫從預設設定切換為進階設定。',
+    'Override existing repository settings and disabledefault setup. This will not affect advanced setup.':
+      '覆寫現有儲存庫設定並停用預設設定。這不會影響進階設定。',
+    'Override existing repository settings and disable default setup. This will not affect advanced setup.':
+      '覆寫現有儲存庫設定並停用預設設定。這不會影響進階設定。',
+    'Anyone with write access': '任何擁有寫入權限的人',
+    'Default setup will use standard GitHub runners torun scans.': '預設設定會使用標準 GitHub 執行器執行掃描。',
+    'Default setup will use standard GitHub runners to run scans.': '預設設定會使用標準 GitHub 執行器執行掃描。',
+    Labeled: '已加上標籤',
+    'Default setup will use the labeled GitHub or self-hosted runners defined below.':
+      '預設設定會使用下方指定的已加上標籤的 GitHub 執行器或自架執行器。',
+    "Override and enable this feature on runnerslabeled 'dependency-submission'.": '在帶有「dependency-submission」標籤的執行器上覆寫並啟用此功能。',
+    "Override and enable this feature on runners labeled 'dependency-submission'.": '在帶有「dependency-submission」標籤的執行器上覆寫並啟用此功能。',
+    'Create configuration': '建立設定',
     'Enforce for repository owners': '對儲存庫擁有者強制執行',
     'This configuration enables GitHub Advanced Security features. Applying it to private repositories will only enable free security features.':
       '此設定會啟用 GitHub 進階安全性功能。套用至私人儲存庫時只會啟用免費安全性功能。',
@@ -603,7 +678,21 @@ export default {
     // 已验证和批准的域
     'Approve domain': '核准網域'
   },
+  contextual: [
+    ['a[href*="/people?query=two-factor"]', { members: '成員' }],
+    ['a[aria-label*="of repositories protected"] + span[data-size="small"]', { 'of repositories protected': '個儲存庫受到保護' }],
+    ['[data-testid^="configuration-"][data-testid$="-description"] .text-bold', { 'Default for all new repositories.': '所有新儲存庫的預設設定。' }],
+    ['[data-testid^="configuration-"][data-testid$="-description"]', { 'Suggested settings for Dependabot, secret scanning, and code scanning.': 'Dependabot、機密掃描和程式碼掃描的建議設定。' }],
+    ['[data-testid="bulk-attachment-card"] .Time__f-OSaf', { finished: '已完成' }]
+  ],
   regexp: [
+    [/^Applied (.+) to ([\d,]+) repositor(?:y|ies)$/, (_, target: string, count: string) => `已將 ${target} 套用至 ${count} 個儲存庫`],
+    [/^Applied successfully to ([\d,]+) repositor(?:y|ies)\.$/, '已成功套用至 $1 個儲存庫。'],
+    [/^Applying ([\w.-]*org-config-[\w.-]+) to about ([\d,]+) repositor(?:y|ies)$/, (_, configuration: string, count: string) => `正在將 ${configuration} 套用至約 ${count} 個儲存庫`],
+    [/^Edit ([\w.-]*org-config-[\w.-]+)$/, (_, configuration: string) => `編輯 ${configuration}`],
+    [/^Enforcement details for ([\w.-]*org-config-[\w.-]+)$/, (_, configuration: string) => `${configuration} 的強制執行詳細資料`],
+    [/^These settings will apply to (?!\d+ existing repositories)(.+) and all new repositories going forward\.$/, '這些設定將套用至$1以及之後新增的所有儲存庫。'],
+    [/^Created on ([A-Z][a-z]+) (\d{1,2}), (\d{4})$/, (_, month: string, day: string, year: string) => `建立於 ${year} 年 ${new Date(`${month} 1, 2000`).getMonth() + 1} 月 ${day} 日`],
     // 双因素身份验证要求的确认对话框（含组织名）
     [
       /^Are you sure you want to require two-factor authentication and only allow secure methods for all users in the ([\w.-]+) organization\?$/,
@@ -632,6 +721,13 @@ export default {
     [/^Are you sure you want to delete the domain ([\w-]+(?:\.[\w-]+)+)\?$/, '確定要刪除網域 $1 嗎？'],
     [/^Delete ([\w-]+(?:\.[\w-]+)+)$/, '刪除 $1'],
     [/^Security settings updated for ([\w.-]+)[’']s repositories\.$/, '已更新 $1 的儲存庫安全性設定。'],
+    [/^Edit (\d+)$/, '編輯 $1'],
+    [/^Enforcement details for (\d+)$/, '$1 的強制執行詳細資料'],
+    [/^These settings will apply to\s*(\d+) existing repositories and all new repositories going forward\.$/, '這些設定將套用至$1 個現有儲存庫以及之後新增的所有儲存庫。'],
+    [/^These settings will apply to\s*(\d+) existing repositories and all new private and internal repositories going forward\.$/, '這些設定將套用至$1 個現有儲存庫以及之後新增的所有私人和內部儲存庫。'],
+    [/^•\s*([\d,]+) available$/, '• $1 個可用'],
+    [/^([\d,]+) existing repositories$/, '$1 個現有儲存庫'],
+    [/^This will replace (.+) as the default configuration for newly created public repositories\.$/, '這將取代 $1，作為新建公開儲存庫的預設設定。'],
     // 双因素身份验证要求的确认对话框与说明（组织名在句中）
     [
       /^Are you sure you want to require two-factor authentication for all users in ([\w.-]+)\?$/,
@@ -729,6 +825,23 @@ export default {
     BYPASS_ACTOR_ACTIONS_RULE
   ],
   inline: [
+    ['Applied {} to {} repositories', '已將 {} 套用至 {} 個儲存庫'],
+    ['Applied successfully to {} repositories.', '已成功套用至 {} 個儲存庫。'],
+    ['These settings will apply to{} existing repositories and all new repositories going forward.', '這些設定將套用至{} 個現有儲存庫以及之後新增的所有儲存庫。'],
+    ['These settings will apply to {} existing repositories and all new repositories going forward.', '這些設定將套用至 {} 個現有儲存庫以及之後新增的所有儲存庫。'],
+    ['These settings will apply to{} existing repositories and all new private and internal repositories going forward.', '這些設定將套用至{} 個現有儲存庫以及之後新增的所有私人和內部儲存庫。'],
+    ['These settings will apply to {} existing repositories and all new private and internal repositories going forward.', '這些設定將套用至 {} 個現有儲存庫以及之後新增的所有私人和內部儲存庫。'],
+    ['These settings will apply to {} and all new repositories going forward.', '這些設定將套用至{}以及之後新增的所有儲存庫。'],
+    [
+      '{} does not have two-factor authentication configured. Members without two-factor authentication will be required to set it up to regain access to the organization. See which {} do not have two-factor authentication set up.',
+      '{} 尚未設定雙因素驗證。未啟用雙因素驗證的成員必須先完成設定才能重新存取組織。檢視哪些{}尚未設定雙因素驗證。'
+    ],
+    [
+      'This organization does not have GitHub Advanced Security, please {}. Private repositories will only have free features enabled.',
+      '此組織沒有 GitHub 進階安全性，請{}。私人儲存庫只會啟用免費功能。'
+    ],
+    ['This setting requires two-factor authentication on {}.', '此設定要求在{}上啟用雙因素驗證。'],
+    ['{} This setting requires two-factor authentication on {}.', '{} 此設定要求在{}上啟用雙因素驗證。'],
     // 批准域确认：「… with an email address ending in <strong>@example.com</strong>.」
     [
       'Are you sure you want to approve this domain? This will allow notifications from GitHub to be sent to users with an email address ending in {}.',
