@@ -21,6 +21,8 @@ export default {
     // 已安装的 GitHub App
     'Permission updates requested.': '已请求更新权限。',
     'No installed GitHub Apps': '暂无已安装的 GitHub 应用',
+    'No permissions': '无权限',
+    'This App does not require access to your repositories.': '此应用不需要访问你的存储库。',
     'You have no GitHub Apps installed on this account.': '此帐户未安装任何 GitHub 应用。',
     'Visit Marketplace': '访问市场',
     'My GitHub Apps': '我的 GitHub 应用',

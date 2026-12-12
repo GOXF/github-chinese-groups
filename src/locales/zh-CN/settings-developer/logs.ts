@@ -95,6 +95,18 @@ const TWO_FACTOR_METHOD: Readonly<Record<string, string>> = {
   'recovery code': '恢复代码'
 }
 
+/** 提醒时间选择器的 12 小时制选项；只挂在具体时间控件上，避免误改其他时钟或时区名称。 */
+const REMINDER_TIME_LABELS: Readonly<Record<string, string>> = Object.fromEntries(
+  (['AM', 'PM'] as const).flatMap(period =>
+    Array.from({ length: 12 }, (_, index) => index + 1).flatMap(hour =>
+      [0, 30].map(minute => {
+        const half = period === 'AM' ? '上午' : '下午'
+        return [`${hour}:${String(minute).padStart(2, '0')} ${period}`, `${half} ${hour}:${String(minute).padStart(2, '0')}`]
+      })
+    )
+  )
+)
+
 /** 审核日志搜索建议「action: filter by action」中的筛选对象 */
 const FILTER_TARGET: Readonly<Record<string, string>> = {
   action: '操作',
@@ -219,10 +231,30 @@ export default {
     'Authorize Slack workspace': '授权 Slack 工作区',
     'Review requests assigned to you': '分配给你的审查请求',
     'Receive reminders for reviews waiting on you.': '接收等待你处理的审查提醒。',
+    'Receive reminders for pull request reviews waiting on you.': '接收等待你处理的拉取请求审查提醒。',
     'Review requests assigned to your team': '分配给你团队的审查请求',
     'Receive reminders for reviews waiting on your team.': '接收等待你的团队处理的审查提醒。',
+    'Receive reminders for pull request reviews waiting on your team.': '接收等待你团队处理的拉取请求审查提醒。',
     'Enable real-time alerts': '启用实时提醒',
     'Receive immediate Slack messages when certain events happen': '发生特定事件时立即接收 Slack 消息',
+    'Enable real-time alerts for pull requests': '为拉取请求启用实时提醒',
+    'Receive immediate Slack messages when certain events happen within pull requests.': '拉取请求中发生特定事件时立即接收 Slack 消息。',
+    'Leave blank for all teams, or enter comma-separated team slugs (maximum 5 teams)':
+      '留空以选择所有团队，或输入以逗号分隔的团队标识（最多 5 个团队）',
+    'e.g., frontend-team,backend-team': '例如：frontend-team,backend-team',
+    'Your pull request review is requested': '有人请求你审查拉取请求',
+    'Your pull request is approved or has changes requested': '你的拉取请求已获批准或收到修改请求',
+    'You are assigned to a pull request': '你已被分配到一个拉取请求',
+    "Your team's pull request review is requested": '有人请求你的团队审查拉取请求',
+    'Someone comments on your pull request': '有人在你的拉取请求中发表评论',
+    "Someone comments in a thread you're in on a pull request": '有人在你参与的拉取请求讨论串中发表评论',
+    'Someone comments in a thread you’re in on a pull request': '有人在你参与的拉取请求讨论串中发表评论',
+    'You are mentioned in a comment on a pull request': '有人在拉取请求评论中提及你',
+    'Your pull request is merged': '你的拉取请求已合并',
+    'Your pull request has failed checks': '你的拉取请求有检查失败',
+    'Check names': '检查名称',
+    'Separate with commas': '用逗号分隔',
+    'e.g., checkOne,checkTwo': '例如：checkOne,checkTwo',
     // 「… because the current plan for <strong>组织</strong> does not support reminders for private repositories.」
     // because 从句用“因…而…”，原文无逗号，译文不加
     'You will only receive notifications from public repositories in this organization because the current plan for': '你因组织',
@@ -283,6 +315,10 @@ export default {
     Sunday: '星期日',
     Times: '时间'
   },
+  contextual: [
+    ['.js-delivery-time-summary-text', REMINDER_TIME_LABELS],
+    ['label.SelectMenu-item:has(input.js-delivery-time-input)', REMINDER_TIME_LABELS]
+  ],
   regexp: [
     [/^Found (\d+) events?$/, '找到 $1 个事件'],
     [/^View ([\w-]+)['’]s profile$/, '查看 $1 的个人资料'],

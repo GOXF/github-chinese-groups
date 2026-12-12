@@ -350,6 +350,29 @@ export default {
     'Issues sidebar navigation': '议题侧栏导航',
     // /issues 仪表板的筛选区域（landmark）
     'Filter issues': '筛选议题',
+    // 存储库议题页底部轮换显示的 ProTip。代码中的筛选词和值保持原文。
+    'Exclude everything labeled': '排除带有以下标签的所有内容',
+    'everything labeled': '所有带有以下标签的内容',
+    'Follow long discussions with': '关注长讨论可使用',
+    'Updated in the last three days:': '最近三天内更新的：',
+    'Find all open issues with': '查找所有满足以下条件的打开议题',
+    'Find all open issues with in progress development work with': '查找所有有进行中开发工作的打开议题可使用',
+    'Mix and match filters to narrow down what you’re looking for.': '组合使用筛选器以缩小查找范围。',
+    "Mix and match filters to narrow down what you're looking for.": '组合使用筛选器以缩小查找范围。',
+    'development work with': '开发工作可使用',
+    'to see everything that’s not assigned.': '查看所有未分配的内容。',
+    "to see everything that's not assigned.": '查看所有未分配的内容。',
+    'will show everything without a label.': '将显示所有没有标签的内容。',
+    'will show everything without a milestone.': '将显示所有没有里程碑的内容。',
+    'What’s not been updated in a month:': '一个月内未更新的内容：',
+    "What's not been updated in a month:": '一个月内未更新的内容：',
+    'Ears burning? Get': '想知道谁在讨论你？查看',
+    'Ears burning? Get @': '想知道谁在讨论你？查看 @',
+    'mentions with': '的提及可使用',
+    'Exclude your own issues with': '排除你自己的议题可使用',
+    'Find everything you created by searching': '查找你创建的所有内容可搜索',
+    'on any issue or pull request to go back to the issue listing page.': '在任一议题或拉取请求中使用，即可返回议题列表页。',
+    'Notify someone on an issue with a mention, like: @': '在议题中提及某人以通知对方，例如：@',
     'List view': '列表视图',
     Pages: '页面',
     Views: '视图',
@@ -459,6 +482,10 @@ export default {
     'To pick up a draggable item, press the space bar. While dragging, use the arrow keys to move the item. Press space again to drop the item in its new position, or press escape to cancel.':
       '按空格键拿起可拖动的条目。拖动时用方向键移动条目。再按空格键将条目放到新位置，或按 Esc 取消。'
   },
+  contextual: [
+    ['#issues-index-tip', { with: '并满足', Adding: '添加', 'your own issues with': '你自己的议题可使用' }],
+    ['#issues-index-tip code', { bug: '缺陷', 'in progress': '进行中' }]
+  ],
   regexp: [
     // 全选读屏：3 issues of 25 selected（与通用词典的“25 个列表项中已选择 3 个”同一写法；
     // 1,234 results、3 selected、3 of 25 selected 由通用词典处理）

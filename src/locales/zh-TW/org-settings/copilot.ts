@@ -239,6 +239,17 @@ export default {
     'Enable GitHub Copilot': '啟用 GitHub Copilot'
   },
   scoped: {
+    'Checks dependencies added in pull request diffs for known security vulnerabilities and advisories during code reviews.':
+      '在程式碼審查期間，檢查拉取請求差異中新增的相依項目是否存在已知安全性漏洞和公告。',
+    'Checks added dependencies for licenses outside a default set of commonly allowed open source licenses.':
+      '檢查新增相依項目的授權條款是否超出預設允許的常用開放原始碼授權條款範圍。',
+    'Learn more about Dependabot alerts': '瞭解 Dependabot 警示',
+    'Learn more about open source license compliance': '瞭解開放原始碼授權條款遵循',
+    'No Copilot code review access': '沒有 Copilot 程式碼審查存取權',
+    "Copilot isn't enabled for this organization, but these settings still apply to members who have access to Copilot code review.":
+      '此組織尚未啟用 Copilot，但這些設定仍適用於有權使用 Copilot 程式碼審查的成員。',
+    'Scans add to the': '掃描會增加',
+    'AI credits a review uses': '每次審查使用的 AI 額度',
     // 代码审查力度选项、机密保护 AI 扫描说明的片段（整句见 inline）
     Adaptive: '自適應',
     'Scans use': '掃描會消耗',
@@ -430,6 +441,15 @@ export default {
     ]
   ],
   inline: [
+    [
+      'Checks added dependencies for licenses outside a default set of commonly allowed open source licenses. {}. Scans add to the {}.',
+      '檢查新增相依項目的授權條款是否超出預設允許的常用開放原始碼授權條款範圍。{}。掃描會增加{}。'
+    ],
+    [
+      'Checks dependencies added in pull request diffs for known security vulnerabilities and advisories during code reviews. {}. Scans add to the {}.',
+      '在程式碼審查期間，檢查拉取請求差異中新增的相依項目是否存在已知安全性漏洞和公告。{}。掃描會增加{}。'
+    ],
+    ['Scans add to the {}.', '掃描會增加{}。'],
     // 机密保护 AI 扫描：「…pull requests. Scans use <a>Secret Protection AI credits</a>.」
     [
       'Uses machine learning and known patterns to detect secrets when Copilot reviews pull requests. Scans use {}.',

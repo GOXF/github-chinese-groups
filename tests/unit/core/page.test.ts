@@ -20,7 +20,8 @@ describe('detectPages', () => {
     ['https://github.com/apps/codecov/installations/new', ['common', 'marketplace', 'marketplace-install']],
     ['https://github.com/apps/codecov/installations/select_target', ['common', 'marketplace', 'marketplace-install']],
     ['https://github.com/apps/codecov/installations/new?target_id=123', ['common', 'marketplace', 'marketplace-install']],
-    ['https://github.com/apps/codecov/installations/new/permissions', ['common', 'marketplace']],
+    ['https://github.com/apps/codecov/installations/new/permissions', ['common', 'marketplace', 'marketplace-install']],
+    ['https://github.com/apps/codecov/installations', ['common', 'marketplace', 'marketplace-install']],
     ['https://github.com/marketplace/new', ['common', 'marketplace']],
     ['https://github.com/apps/installations/new', ['common', 'marketplace']],
     ['https://github.com/apps/codecov/installations/12345', ['common', 'marketplace']],
@@ -166,10 +167,12 @@ describe('detectPages', () => {
     ['https://github.com/enterprises/acme/settings/security_analysis', ['common', 'org-settings']],
     ['https://github.com/enterprises/acme/settings/billing/upgrade_from_organization?seats=1', ['common', 'org-settings']],
     ['https://github.com/enterprises/acme/constructor', ['common']],
-    ['https://github.com/organizations/vuejs/settings/security_products', ['common', 'org-settings']],
+    ['https://github.com/organizations/vuejs/settings/security_products', ['common', 'org-settings', 'org-policies']],
     // 组织拥有的应用设置页叠加 org-apps，组织 Web 钩子页不叠加
     ['https://github.com/organizations/vuejs/settings/apps/my-app/advanced', ['common', 'org-settings', 'org-apps']],
     ['https://github.com/organizations/vuejs/settings/applications/123/advanced', ['common', 'org-settings', 'org-apps']],
+    ['https://github.com/organizations/vuejs/settings/installations', ['common', 'org-settings', 'org-apps']],
+    ['https://github.com/organizations/vuejs/settings/installations/123', ['common', 'org-settings', 'org-apps']],
     ['https://github.com/organizations/vuejs/settings/hooks/1', ['common', 'org-settings']],
     // 存储库策略页叠加 org-policies（目标存储库筛选框）
     ['https://github.com/organizations/vuejs/settings/policies', ['common', 'org-settings', 'org-policies']],

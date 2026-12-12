@@ -370,6 +370,13 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
+      ['Approaching total cache storage limit (49.71 GB of 50 GB used)', '即将达到缓存存储总上限（已使用 49.71 GB 共 50 GB）'],
+      ['Approaching total cache storage limit (1,024.5 MB of 2,048 MB used)', '即将达到缓存存储总上限（已使用 1,024.5 MB 共 2,048 MB）']
+    ],
+    misses: ['Approaching total cache storage limit (49.71 of 50 GB used)']
+  },
+  {
+    hits: [
       ['12 caches', '12 个缓存'],
       ['1 cache', '1 个缓存'],
       ['1,024 caches', '1,024 个缓存']
@@ -999,6 +1006,8 @@ describe('actions 页面词条', () => {
     ['Runners are the machines that execute GitHub Actions workflows.', '运行器是执行 GitHub 操作工作流的机器。'],
     ['Subject', '主体'],
     ['Issuer', '颁发者'],
+    ['Has predicate type', '有谓词类型'],
+    ['Has state', '有状态'],
     [', descending', '，降序'],
     ['action', '操作创建证明'],
     ['is one of', '是以下之一'],
@@ -1035,6 +1044,14 @@ describe('actions 页面词条', () => {
     ])
   })
 
+  it('证明类型值只在筛选下拉区域翻译', () => {
+    const selector = '[data-component="SelectPanel"], [data-telemetry-action="shared.filter.select_suggestion"]'
+    expect(matcher.contextual('provenance', [...SCOPE])).toContainEqual([selector, '来源证明'])
+    expect(matcher.contextual('sbom', [...SCOPE])).toContainEqual([selector, '软件物料清单'])
+    expect(matcher.translate('provenance', [...SCOPE])).toBeUndefined()
+    expect(matcher.translate('sbom', [...SCOPE])).toBeUndefined()
+  })
+
   it('不在其他页面生效', () => {
     expect(matcher.translate('Summary', ['common', 'repository'])).toBeUndefined()
     expect(matcher.translate('pushed', ['common', 'repository', 'commits'])).toBeUndefined()
@@ -1066,6 +1083,12 @@ describe('actions 繁体词条（zh-TW）', () => {
     expect(twMatcher.translate(input, [...SCOPE])).toBe(expected)
   })
 
+  it('动态缓存上限提示保留用量和上限数值', () => {
+    expect(twMatcher.translate('Approaching total cache storage limit (49.71 GB of 50 GB used)', [...SCOPE])).toBe(
+      '即將達到快取儲存空間總上限（已使用 49.71 GB 共 50 GB）'
+    )
+  })
+
   it('入门引导：Up next 后接任务名', () => {
     expect(twMatcher.translate('Up next: Invite your first member', [...SCOPE])).toBe('下一步：邀請第一位成員')
   })
@@ -1074,7 +1097,9 @@ describe('actions 繁体词条（zh-TW）', () => {
     ['Not found', '找不到'],
     ['Branch:', '分支：'],
     ['<1s', '<1 秒'],
-    ['in progress', '進行中']
+    ['in progress', '進行中'],
+    ['Has state', '有狀態'],
+    ['Has predicate type', '有述詞類型']
   ])('页面：%s → %s', (input, expected) => {
     expect(twDict.scoped?.[input]).toBe(expected)
     expect(twMatcher.translate(input, [...SCOPE])).toBe(expected)

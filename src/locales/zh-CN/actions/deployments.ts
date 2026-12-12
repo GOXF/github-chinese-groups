@@ -101,6 +101,7 @@ export default {
     'after and including': '晚于或等于',
     between: '介于',
     Has: '有',
+    'Has state': '有状态',
     Exclude: '排除',
     Created: '创建时间'
   },

@@ -10,6 +10,7 @@ import {
   categoryName,
   countRemovedBuiltins,
   isBuiltinSource,
+  isReleaseAcceleratePosition,
   listCategories,
   listSources,
   moveCategory,
@@ -60,6 +61,7 @@ export interface UseAccelerateSources {
   setSwitch(key: AccelerateSwitch, value: boolean): Promise<void>
   /** 替换原链接用的分类；空串为不替换 */
   setReplace(id: string): Promise<void>
+  setReleasePosition(position: string): Promise<void>
   /** 新建分类，返回新分类的标识；失败时为 undefined */
   addCategory(name: string): Promise<string | undefined>
   renameCategory(id: string, name: string): Promise<boolean>
@@ -147,6 +149,10 @@ export function useAccelerateSources(): UseAccelerateSources {
     await save({ replaceCategory: id })
   }
 
+  async function setReleasePosition(position: string): Promise<void> {
+    if (isReleaseAcceleratePosition(position)) await save({ releaseAcceleratePosition: position })
+  }
+
   async function onAddCategory(name: string): Promise<string | undefined> {
     const time = Date.now()
     return (await edit(current => addCategory(current, name, time, label)))?.id
@@ -214,6 +220,7 @@ export function useAccelerateSources(): UseAccelerateSources {
     testing,
     setSwitch,
     setReplace,
+    setReleasePosition,
     addCategory: onAddCategory,
     renameCategory: onRenameCategory,
     setAutoHide,

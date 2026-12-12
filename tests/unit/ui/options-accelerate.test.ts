@@ -242,6 +242,9 @@ describe.skipIf(!App)('设置页：加速', () => {
     expect(scope.get('label[for="replace-category"]').text()).toBe('替换原链接')
     expect(optionsOf(wrapper, 'replace-category').map(item => item.text())).toEqual(['不替换', ...CATEGORY_NAMES])
     expect(selectedLabel(wrapper, 'replace-category')).toBe('不替换')
+    expect(scope.get('label[for="release-accelerate-position"]').text()).toBe('发行版加速选项位置')
+    expect(optionsOf(wrapper, 'release-accelerate-position').map(item => item.text())).toEqual(['日期后面', '资产名称下面', '资产名称后面', '资产名称上面'])
+    expect(selectedLabel(wrapper, 'release-accelerate-position')).toBe('资产名称下面')
     expect(categoryNames(wrapper)).toEqual(CATEGORY_NAMES)
     expect(counts(wrapper)).toEqual(['4', '1', '1', '3', '0'])
     expect(activeCategory(wrapper)).toBe('gh-proxy')
@@ -291,6 +294,13 @@ describe.skipIf(!App)('设置页：加速', () => {
     expect((await getSettings()).replaceCategory).toBe('')
   })
 
+  it('发行版加速选项位置：选项即时保存并保留当前选择', async () => {
+    const wrapper = await render()
+    await choose(wrapper, 'release-accelerate-position', '日期后面')
+    expect((await getSettings()).releaseAcceleratePosition).toBe('after-date')
+    expect(selectedLabel(wrapper, 'release-accelerate-position')).toBe('日期后面')
+  })
+
   it('开关列表的分隔线只在列表项之间，不加到其中下拉框的选项上', async () => {
     // 测试环境不加载主题令牌：分隔线颜色未定义时整条声明无效
     document.documentElement.style.setProperty('--gcn-border-muted', 'rgb(1, 2, 3)')
@@ -299,9 +309,9 @@ describe.skipIf(!App)('设置页：加速', () => {
     })
     const wrapper = await render()
     const items = section(wrapper).findAll('.switches > li')
-    expect(items).toHaveLength(4)
+    expect(items).toHaveLength(5)
     expect(getComputedStyle(items[0]!.element).borderTopStyle).not.toBe('solid')
-    expect(items.slice(1).map(item => getComputedStyle(item.element).borderTopStyle)).toEqual(['solid', 'solid', 'solid'])
+    expect(items.slice(1).map(item => getComputedStyle(item.element).borderTopStyle)).toEqual(['solid', 'solid', 'solid', 'solid'])
     const options = optionsOf(wrapper, 'replace-category')
     expect(options.length).toBeGreaterThan(1)
     expect(options.map(option => getComputedStyle(option.element).borderTopStyle).filter(style => style === 'solid')).toEqual([])

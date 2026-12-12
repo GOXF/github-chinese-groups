@@ -311,6 +311,7 @@ const STATIC: Readonly<Record<string, string>> = {
 const SCOPED: Readonly<Record<string, string>> = {
   // 通用文本（仅项目页生效）
   'Save filter': '儲存篩選器',
+  Notes: '備註',
   'Filter by...': '篩選依據...',
   'Filter by pull request review state': '依拉取請求審查狀態篩選',
   // 筛选栏建议弹层的 aria-label（名词 filter → 篩選器）

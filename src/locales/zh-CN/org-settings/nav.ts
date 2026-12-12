@@ -113,6 +113,7 @@ export default {
     'Issue types': '议题类型',
     'Issue fields': '议题字段',
     'Issue Fields': '议题字段',
+    'Create custom property': '新建自定义属性',
     'Cloud agent': '云端智能体',
     'Content exclusion': '内容排除',
     'Internet access': '互联网访问',
@@ -130,6 +131,7 @@ export default {
     'Private registries': '专用注册表',
     'Private Registries': '专用注册表',
     'GitHub Apps': 'GitHub 应用',
+    Credentials: '凭据',
     'App managers': '应用管理员',
     'Personal access tokens': '个人访问令牌',
     'Pending requests': '待处理的请求',
@@ -148,5 +150,6 @@ export default {
     settings: '设置'
   },
   // 切换设置对象的按钮：「Switch <span>settings</span> context」，整句不在同一文本节点时按行内句译（同 static 的整句）
-  inline: [['Switch {} context', '切换{}对象']]
+  inline: [['Switch {} context', '切换{}对象']],
+  regexp: [[/^([\w.-]+) settings$/, '$1 设置']]
 } satisfies PageDictionary

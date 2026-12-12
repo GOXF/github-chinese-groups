@@ -219,6 +219,8 @@ const OWNER_SECTION: Readonly<Record<string, readonly PageKey[]>> = {
   packages: ['packages'],
   discussions: ['discussions'],
   settings: ['org-settings'],
+  sponsoring: ['sponsors'],
+  domain: ['org-settings'],
   dashboard: ['dashboard'],
   invitation: ['new'],
   succession: ['new'],
@@ -255,14 +257,14 @@ const REPO_SUBPAGE: Readonly<Record<string, readonly PageKey[]>> = {
 }
 
 /** 组织设置下的应用设置页（/organizations/<组织>/settings/apps/*、applications/*）：在 org-settings 上叠加 org-apps */
-const ORG_APP_SECTIONS: ReadonlySet<string> = new Set(['apps', 'applications'])
+const ORG_APP_SECTIONS: ReadonlySet<string> = new Set(['apps', 'applications', 'installations'])
 
 /**
  * 组织设置下带目标存储库筛选框的页：在 org-settings 上叠加 org-policies。
- * 存储库策略（settings/policies/*）、规则集与规则洞察（settings/rules/*）、代码质量（settings/code-quality）、
+ * 存储库策略（settings/policies/*）、规则集与规则洞察（settings/rules/*）、安全配置（settings/security_products）、代码质量（settings/code-quality）、
  * 操作策略（settings/actions/rules/*）
  */
-const ORG_POLICY_SECTIONS: ReadonlySet<string> = new Set(['policies', 'rules', 'code-quality'])
+const ORG_POLICY_SECTIONS: ReadonlySet<string> = new Set(['policies', 'rules', 'code-quality', 'security_products'])
 
 /** settings/ 之后的路径是否带目标存储库筛选框 */
 function hasRepositoryFilter(parts: readonly string[], at: number): boolean {
@@ -413,8 +415,9 @@ export function detectPages(url: UrlLike): PageKey[] {
     first === 'apps' &&
     second &&
     third === 'installations' &&
-    parts.length === 4 &&
-    (parts[3] === 'new' || parts[3] === 'select_target')
+    ((parts.length === 3) ||
+      (parts.length === 4 && (parts[3] === 'new' || parts[3] === 'select_target')) ||
+      (parts.length === 5 && parts[3] === 'new' && parts[4] === 'permissions'))
   ) {
     return ['common', 'marketplace', 'marketplace-install']
   }

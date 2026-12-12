@@ -30,6 +30,7 @@ export const FIELD_NAMES: Readonly<Record<string, string>> = {
   Size: '规模',
   'Start date': '开始日期',
   'Target date': '目标日期',
+  Notes: '备注',
   'End date': '结束日期'
 }
 

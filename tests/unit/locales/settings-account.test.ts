@@ -31,6 +31,11 @@ interface RegExpCase {
 
 /** 按词典中的正则顺序排列（与合并顺序一致），每条正则至少一个正例、一个反例 */
 const REGEXP_CASES: readonly RegExpCase[] = [
+  // 导航：定时提醒编辑页标题
+  {
+    hits: [['Scheduled reminders - 19622574512 - Edit', '预定提醒 - 19622574512 - 编辑']],
+    misses: ['Scheduled reminders - 19622574512 - View']
+  },
   // 公开个人资料
   {
     hits: [

@@ -1099,6 +1099,10 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['Several runs', 'Runs started by users']
   },
   {
+    hits: [['$0.77 used / $12.00 included', '已用 $0.77 / 包含 $12.00']],
+    misses: ['$0.77 used / included']
+  },
+  {
     hits: [
       ['3 tool calls', '3 个工具调用'],
       ['1 tool call', '1 个工具调用']

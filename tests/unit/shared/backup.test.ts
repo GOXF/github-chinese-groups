@@ -66,7 +66,8 @@ describe('设置备份', () => {
         removedCategories: DEFAULT_SETTINGS.removedCategories,
         customSources: DEFAULT_SETTINGS.customSources,
         removedSources: DEFAULT_SETTINGS.removedSources,
-        replaceCategory: 'ghfast'
+        replaceCategory: 'ghfast',
+        releaseAcceleratePosition: DEFAULT_SETTINGS.releaseAcceleratePosition
       })
       expect(parseBackup(file({ settings: { categoryOrder: ['ghfast', 'gh-proxy', 'missing'] } }))?.settings?.categoryOrder).toEqual([
         'ghfast',

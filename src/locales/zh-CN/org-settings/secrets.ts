@@ -52,6 +52,19 @@ export default {
     'Edit private registry': '编辑专用注册表'
   },
   scoped: {
+    'Failed to add secret. Please try again.': '添加机密失败。请重试。',
+    'Replaces base': '替换基础源',
+    'GOPROXY server': 'GOPROXY 服务器',
+    'NPM Registry': 'NPM 注册表',
+    'RubyGems Server': 'RubyGems 服务器',
+    'Cargo Registry': 'Cargo 注册表',
+    'Composer Repository': 'Composer 存储库',
+    'Docker Registry': 'Docker 注册表',
+    'Git Source': 'Git 源',
+    'Helm Registry': 'Helm 注册表',
+    'Pub Repository': 'Pub 存储库',
+    'Python Index': 'Python 索引',
+    'Terraform Registry': 'Terraform 注册表',
     // 页头说明（与存储库设置共用，片段间原文无逗号，译文不加）
     'Actions secrets and variables': '操作机密和变量',
     'Secrets and variables allow you to manage reusable configuration data. Secrets are': '机密和变量可用于管理可复用的配置数据。机密经过',
