@@ -4187,6 +4187,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
       'workflow_permission_can_approve_pr_value'
     ].map(key => [key, new Set(['true', 'false'])] as const),
     ['programmatic_access_type', new Set(['personal access tokens (classic)'])],
+    ['events', new Set(['installation_target, meta, security_advisory'])],
     ['owner_type', new Set(['User'])],
     ['actor_type', new Set(['user'])],
     ['ruleset_source_type', new Set(['Repository'])],

@@ -123,6 +123,15 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   {
     hits: [
       [
+        'Your account was created successfully. Please use the password reset link sent to person@example.test to continue.',
+        '帐户已成功创建。请使用发送到 person@example.test 的密码重置链接继续操作。'
+      ]
+    ],
+    misses: ['Your account was created successfully. Please use the password reset link sent to example to continue.']
+  },
+  {
+    hits: [
+      [
         'Username octocat is not available. octocat1, octocat-2, or octocat-dev are available.',
         '用户名 octocat 不可用。octocat1、octocat-2、octocat-dev 可用。'
       ]

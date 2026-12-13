@@ -238,8 +238,20 @@ const OWNER_SECTION: Readonly<Record<string, readonly PageKey[]>> = {
 const ENTERPRISE_SECTION: Readonly<Record<string, readonly PageKey[]>> = {
   // 企业安全概览：/enterprises/<企业>/security/coverage 等
   security: ['security'],
-  // 企业设置：组织升级为企业后的结账页（/enterprises/<企业>/settings/billing/upgrade_from_organization）等，同组织设置的词典
+  // 角色说明、权限列表和结账组件与组织设置共用
+  enterprise_roles: ['org-settings'],
+  org_roles: ['org-settings'],
   settings: ['org-settings']
+}
+
+/** 企业设置中复用相应产品组件的子页面。 */
+const ENTERPRISE_SETTINGS_SECTION: Readonly<Record<string, readonly PageKey[]>> = {
+  actions: ['actions'],
+  codespaces: ['codespaces'],
+  projects: ['projects'],
+  policies: ['org-policies'],
+  'custom-properties': ['org-policies'],
+  'org-custom-properties': ['org-policies']
 }
 
 /** 个人主页 ?tab= 的取值 → 追加的页面类型 */
@@ -340,10 +352,10 @@ export function pathSegments(pathname: string): string[] {
   return pathname.split('/').filter(Boolean).map(decodeSegment)
 }
 
-/** 地址所属账号（用户、组织）的登录名，小写；站点页面返回 undefined */
+/** 地址所属账号（用户、组织、企业）的登录名，小写；站点页面返回 undefined */
 export function accountLogin(pathname: string): string | undefined {
   const [first = '', second] = pathSegments(pathname)
-  if (first === 'users' || first === 'orgs') return second
+  if (first === 'users' || first === 'orgs' || first === 'enterprises') return second
   if (first === 'organizations') return second && !ORGANIZATIONS_PAGES.has(second) ? second : undefined
   return isSitePath(first) ? undefined : first
 }
@@ -402,7 +414,11 @@ export function detectPages(url: UrlLike): PageKey[] {
   if (first === 'orgs' || first === 'organizations' || first === 'users') {
     return withProjectPane(unique(['common', ...detectOwnerScope(first, parts)]), parts, url.search)
   }
-  if (first === 'enterprises') return unique(['common', ...(own(ENTERPRISE_SECTION, third) ?? [])])
+  if (first === 'enterprises') {
+    const sections = own(ENTERPRISE_SECTION, third) ?? []
+    const settings = third === 'settings' ? (own(ENTERPRISE_SETTINGS_SECTION, parts[3] ?? '') ?? []) : []
+    return ['common', ...sections, ...settings, 'enterprise']
+  }
   // 个人设置中与组织设置同一组件的页（计费、议题类型、议题字段）：叠加组织设置的词典（个人设置排在后面，同一原文以个人设置的译法为准）；
   // 计划页另叠加新建组织选择计划页的词典（排在前面）
   if (first === 'settings' && SHARED_SETTINGS_SECTIONS.has(second ?? '')) {

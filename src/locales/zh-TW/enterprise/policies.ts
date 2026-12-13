@@ -1,0 +1,200 @@
+import type { PageDictionary } from '../../../core/types'
+
+/** 企業級組織政策：動作、成員權限、程式碼空間、專案及網路設定。 */
+export default {
+  scoped: {
+    'Allow enterprise actions and reusable workflows': '允許使用企業內部的動作和可重複使用的工作流程',
+    '允许 enterprise 的操作和可复用工作流': '允許使用企業內部的動作和可重複使用的工作流程',
+    '允許 enterprise 的動作和可重複使用的工作流程': '允許使用企業內部的動作和可重複使用的工作流程',
+    'Allow enterprise, and select non-enterprise, actions and reusable workflows':
+      '允許使用企業內部及選定的企業外部動作和可重複使用的工作流程',
+    '允许 enterprise 的以及所选的非 enterprise 的操作和可复用工作流': '允許使用企業內部及選定的企業外部動作和可重複使用的工作流程',
+    '允許 enterprise 以及選定的非 enterprise 動作和可重複使用的工作流程': '允許使用企業內部及選定的企業外部動作和可重複使用的工作流程',
+    'Actions can be enabled for all organizations or only for specific organizations. If disabled, GitHub Actions cannot run.':
+      '可以為所有組織或指定組織啟用 GitHub 動作。若停用，GitHub 動作將無法執行。',
+    'Enable for all organizations': '為所有組織啟用',
+    'Enable for specific organizations': '為指定組織啟用',
+    'All organizations, including any created in the future, may use GitHub Actions.':
+      '所有組織（包括今後建立的組織）都可以使用 GitHub 動作。',
+    'All organizations, including any created inthe future, may use GitHub Actions.':
+      '所有組織（包括今後建立的組織）都可以使用 GitHub 動作。',
+    'All organizations, including any created in the future, may use GitHub Codespaces.':
+      '所有組織（包括今後建立的組織）都可以使用 GitHub 程式碼空間。',
+    'All organizations, including any created in the future, may use or create custom images.':
+      '所有組織（包括今後建立的組織）都可以使用或建立自訂映像檔。',
+    'Only specifically-selected organizations may use GitHub Actions.': '只有選定的組織可以使用 GitHub 動作。',
+    'Enable for specific organizationsOnly specifically-selected organizations mayuse GitHub Actions.':
+      '為指定組織啟用。只有選定的組織可以使用 GitHub 動作。',
+    'No organizations may use GitHub Actions.': '沒有組織可以使用 GitHub 動作。',
+    'Any action or reusable workflow defined in a repository within the enterprise can be used.':
+      '可以使用企業內儲存庫中定義的任何動作或可重複使用的工作流程。',
+    'Any action or reusable workflow that matches the specified criteria, plus those defined in a repository within the enterprise, can be used.':
+      '可以使用符合指定條件的動作或可重複使用的工作流程，以及企業內儲存庫中定義的動作或工作流程。',
+    'Choose which organizations are allowed to self manage self-hosted runners at the repository level.':
+      '選擇哪些組織可以自行管理儲存庫層級的自架執行器。',
+    'Disable for all organizations': '對所有組織停用',
+    'Repository-level runners will be disabled across all organizations in your Enterprise.':
+      '將在企業的所有組織中停用儲存庫級別的執行器。',
+    'Choose if organizations are allowed to use standard hosted runner labels. If disabled, hosted runners can only be accessed via a runner group.':
+      '選擇是否允許組織使用標準代管執行器標籤。若停用，只能透過執行器群組存取代管執行器。',
+    'Choose which organizations are allowed to create custom images to be assigned to runners.':
+      '選擇哪些組織可以建立自訂映像檔並指派給執行器。',
+    'Only specifically-selected organizations may use or create custom images.': '只有選定的組織可以使用或建立自訂映像檔。',
+    'Disabled for all organizations': '對所有組織停用',
+    'No organization may use or create custom images.': '沒有組織可以使用或建立自訂映像檔。',
+    'Custom images retention': '自訂映像檔保留期限',
+    'Limits how many versions to store for every image. When this limit is exceeded, the oldest unused image version is deleted.':
+      '限制每個映像檔保留的版本數。超出此限額時，將刪除最早且未使用的映像檔版本。',
+    'Sets how long unused image versions are retained. When this policy is enforced, image versions not used for more than the specified number of days are deleted.':
+      '設定未使用映像檔版本的保留期限。強制實施此政策後，超過指定天數未使用的映像檔版本將被刪除。',
+    'Defines the maximum age for an image version. After this period, the image version will be disabled and will not be usable by runners.':
+      '設定映像檔版本的最長存續時間。超過此期限後，該映像檔版本將被停用，執行器也無法使用。',
+    'Hosted compute cloud providers': '代管運算雲提供者',
+    'Choose whether jobs on GitHub-hosted runners in this enterprise run only on Azure, or may also run on other cloud providers GitHub uses for hosted compute. macOS runners are not affected.':
+      '選擇此企業中的 GitHub 代管的執行器作業是僅在 Azure 上執行，還是也可以在 GitHub 用於代管運算的其他雲提供者上執行。此設定不影響 macOS 執行器。',
+    'Azure only': '僅限 Azure',
+    'Hosted jobs run only on Azure': '代管作業僅在 Azure 上執行',
+    'Multi-cloud': '多雲',
+    'Hosted jobs may run on any cloud provider GitHub uses, including Azure': '代管作業可以在 GitHub 使用的任何雲提供者上執行，包括 Azure',
+    'Hosted jobs may run on any cloud providerGitHub uses, including Azure': '代管作業可以在 GitHub 使用的任何雲提供者上執行，包括 Azure',
+    'Choose the default organization settings for checks, workflow runs, statuses, artifacts, and logs. Organizations can set a shorter duration, but not a longer one.':
+      '為組織設定檢查、工作流程執行、狀態、成品和記錄的預設保留期限。組織只能縮短期限，不能延長。',
+    'The maximum number of days checks, workflow runs, statuses, artifacts, and logs can be retained.':
+      '檢查、工作流程執行、狀態、成品和記錄可保留的最長天數。',
+    'All users that are not a member or owner of the repository and not a member of the organization will require approval to run workflows.':
+      '非儲存庫成員或擁有者且非組織成員的所有使用者，都必須獲得核准才能執行工作流程。',
+    'These settings apply to private and internal repositories. Organization and repository administrators will only be able to change the settings that are enabled here.':
+      '這些設定適用於私人和內部儲存庫。組織和儲存庫管理員只能更改此處啟用的設定。',
+    'Choose the default permissions granted to the GITHUB_TOKEN when running workflows in this enterprise. You can specify more granular permissions in the workflow using YAML.':
+      '選擇此企業中的工作流程執行時授予 GITHUB_TOKEN 的預設權限。你可以在工作流程的 YAML 中指定更細化的權限。',
+    'Organization and repository administrators will only be able to change the default permissions to a more restrictive setting.':
+      '組織和儲存庫管理員只能將預設權限調整為限制更嚴格的設定。',
+    'Host your own runners and customize the environment used to run jobs in your GitHub Actions workflows. Runners added to this enterprise can be used to process jobs in multiple repositories in your organizations.':
+      '代管自己的執行器，並自訂 GitHub 動作工作流程作業的執行環境。新增到此企業的執行器可用於處理組織中多個儲存庫的作業。',
+    'Not available on Trial plans': '試用方案不提供此功能',
+    'Control access to your runners by specifying the organizations that are able to use your shared enterprise runners. New runners will be automatically assigned to the default group if no other group is specified.':
+      '指定哪些組織可以使用共享企業執行器，以控制執行器的存取權限。若未指定其他組，新執行器會自動分配到預設群組。',
+    'All organizations, excluding public repositories': '所有組織，不包括公開儲存庫',
+    'Issuer claim': '頒發者聲明',
+    'Customize the issuer (iss) claim in the OIDC token, used to identify the token provider.':
+      '自訂 OIDC 權杖中的頒發者 (iss) 聲明，用於識別權杖提供者。',
+    'Use enterprise-specific issuer URL': '使用企業專屬頒發者 URL',
+    "When enabled, the issuer URL will include your enterprise's slug.": '啟用後，頒發者 URL 將包含企業代稱。',
+    'Save issuer claim': '儲存頒發者聲明',
+    'Unaffiliated users': '未隸屬組織的使用者',
+    'Members can become': '成員從所有組織中移除後可以成為',
+    'unaffiliated users': '未隸屬組織的使用者',
+    "when they're removed from all organizations. Choose whether to keep them in the enterprise or remove them completely.":
+      '。你可以選擇將這些使用者保留在企業中，或將他們完全移除。',
+    'Remain in the enterprise': '保留在企業中',
+    'Users stay in the enterprise as unaffiliated users when removed from all organizations.':
+      '使用者從所有組織中移除後，仍會作為未隸屬組織的使用者留在企業中。',
+    'Remove from the enterprise': '從企業中移除',
+    'Users are removed from the enterprise when removed from all organizations.': '使用者從所有組織中移除後，也會從企業中移除。',
+    'Remove unaffiliated users from the enterprise': '從企業中移除未隸屬組織的使用者',
+    'Members losing organization membership will be removed from this enterprise. Any copilot licenses assigned to these members will also be removed.':
+      '失去組織成員身分的成員將從此企業中移除。分配給這些成員的 Copilot 授權也會一併移除。',
+    'Are you sure you want to continue?': '確定要繼續嗎？',
+    'Update policy': '更新政策',
+    'Base permissions to the organizations’ repositories apply to all members and excludes outside collaborators. Since organization members can have permissions from multiple sources, members and collaborators who have been granted a higher level of access than the base permissions will retain their higher permission privileges.':
+      '組織儲存庫的基本權限適用於所有成員，但不包括外部協作者。由於組織成員的權限可能來自多個來源，已獲准高於基本權限的成員和協作者仍會保留較高權限。',
+    'All organizations:': '所有組織：',
+    'Organizations choose base repository permissions for their members.': '由組織選擇成員的儲存庫基本權限。',
+    'Organization members will only be able to clone and pull public and internal repositories.':
+      '組織成員只能複製和拉取公開及內部儲存庫。',
+    'Organization members will be able to clone and pull all organization repositories.': '組織成員可以複製和拉取組織中的所有儲存庫。',
+    'Organization members will be able to clone, pull, and push all organization repositories.':
+      '組織成員可以複製、拉取和推送組織中的所有儲存庫。',
+    'Organization members will be able to clone, pull, push, and add new collaborators to all organization repositories.':
+      '組織成員可以複製、拉取、推送組織中的所有儲存庫，並新增協作者。',
+    'Organization members can clone and pull all organization repositories.': '組織成員可以複製和拉取組織中的所有儲存庫。',
+    'Organization members can clone, pull, and push all organization repositories.': '組織成員可以複製、拉取和推送組織中的所有儲存庫。',
+    'Organization members can clone, pull, push, and add new collaborators to all organization repositories.':
+      '組織成員可以複製、拉取、推送組織中的所有儲存庫，並新增協作者。',
+    'Organization members with admin permissions can change project visibilities.': '具有管理員權限的組織成員可以更改專案的可見性。',
+    'Organization members can fork private repositories.': '組織成員可以分叉私人儲存庫。',
+    'Organization members can invite outside collaborators.': '組織成員可以邀請外部協作者。',
+    'Organization members can only clone and pull public repositories.': '組織成員只能複製和拉取公開儲存庫。',
+    'Organization members can only fork public repositories.': '組織成員只能分叉公開儲存庫。',
+    'Organization owners can choose whether to allow members to create repositories.': '組織擁有者可以選擇是否允許成員建立儲存庫。',
+    'Organization owners are allowed to create their own network configurations in their organizations.':
+      '允許組織擁有者在自己的組織中建立網路設定。',
+    'Organization owners cannot create their own network configurations and are restricted to using configurations created by the enterprise.':
+      '組織擁有者無法自行建立網路設定，只能使用企業建立的設定。',
+    'Organizations always allow private and internal repositories to be forked.': '組織始終允許分叉私人和內部儲存庫。',
+    'Organizations can set their own deploy keys policy. New organizations will have the policy disabled by default.':
+      '組織可以自行設定部署金鑰政策。新組織預設停用此政策。',
+    'Organizations choose whether to allow organization projects.': '由組織選擇是否允許使用組織專案。',
+    'Organizations choose whether to allow private and internal repositories to be forked.': '由組織選擇是否允許分叉私人和內部儲存庫。',
+    'Organizations choose whether to allow project admin members to change project visibility.':
+      '由組織選擇是否允許具有管理員權限的成員更改專案可見性。',
+    'Organizations never allow private or internal repositories to be forked.': '組織始終禁止分叉私人和內部儲存庫。',
+    'Organizations always allow project admin members to change project visibility.': '組織始終允許具有管理員權限的成員更改專案可見性。',
+    'Organizations never allow project admin members to change project visibility.': '組織始終禁止具有管理員權限的成員更改專案可見性。',
+    'Private repository forking': '私人儲存庫分叉',
+    'Organization projects': '組織專案',
+    "View organizations' base permissions policy": '查看組織基本權限政策',
+    "View organizations' repository creation policy": '查看組織儲存庫建立政策',
+    "View organizations' repository forking policy": '查看組織儲存庫分叉政策',
+    "View organizations' outside collaborators policy": '查看組織外部協作者政策',
+    'If enabled, members will be able to create repositories. Outside collaborators can never create repositories.':
+      '啟用後，成員可以建立儲存庫。外部協作者始終無法建立儲存庫。',
+    'Members will not be able to create repositories.': '成員將無法建立儲存庫。',
+    'Members can create repositories': '成員可以建立儲存庫',
+    'Members will only be allowed to create the specified types of repositories.': '成員只能建立指定類型的儲存庫。',
+    'If enabled, forking is allowed on all private and internal repositories belonging to this enterprise. If disabled, forking is forbidden on all private and internal repositories belonging to this enterprise.':
+      '啟用後，允許分叉此企業擁有的所有私人和內部儲存庫。停用後，禁止分叉這些儲存庫。',
+    'outside collaborators': '外部協作者',
+    'Choose the default branch name for new repositories belonging to this enterprise. You might want to change the default name due to different workflows, or because your integrations still require “master” as the default branch name. You can always change the':
+      '選擇此企業中新建儲存庫的預設分支名稱。你可能需要根據不同工作流程，或因整合仍要求使用「master」作為預設分支名稱而更改此名稱。如有需要，',
+    'Enforce across this enterprise': '在整個企業中強制執行',
+    'default branch name': '預設分支名稱',
+    'on individual repositories.': '也可以隨時為個別儲存庫另行設定。',
+    'to repositories.': '加入儲存庫。',
+    'Choose whether to enforce this default branch name across all organizations within this enterprise':
+      '選擇是否在此企業的所有組織中強制使用此預設分支名稱',
+    'Deploy keys use an SSH key to grant readonly or write access to a single repository. If you have a more complex project or want more fine-grain control over permissions, consider using a':
+      '部署金鑰使用 SSH 金鑰授予對單一儲存庫的唯讀或寫入權限。如果專案較複雜，或需要更精細地控制權限，可以考慮使用',
+    'GitHub App': 'GitHub 應用程式',
+    'instead. Please note that': '。請注意，',
+    'deploy keys': '部署金鑰',
+    'are not protected by a passphrase and can be a security risk if your server is compromised.':
+      '沒有複雜密碼保護；如果伺服器遭到入侵，可能會帶來安全風險。',
+    'Creating and using deploy keys is not possible for any repository owned by the enterprise. Cloning public repositories will be unaffected by this policy.':
+      '企業擁有的任何儲存庫都無法建立或使用部署金鑰。此政策不會影響複製公開儲存庫。',
+    'Deploy keys are allowed to be created and used within the enterprise.': '允許在企業中建立和使用部署金鑰。',
+    'Manage organization access to GitHub Codespaces': '管理組織對 GitHub 程式碼空間的存取權限',
+    'Assign which organizations will have access to GitHub Codespaces inside your enterprise.':
+      '指定企業中哪些組織可以存取 GitHub 程式碼空間。',
+    'Only specifically-selected organizations and public repositories may use GitHub Codespaces.':
+      '只有選定的組織和公開儲存庫可以使用 GitHub 程式碼空間。',
+    'Only public repositories within this enterprise may use GitHub Codespaces.': '只有此企業中的公開儲存庫可以使用 GitHub 程式碼空間。',
+    'Manage creation of network configurations for organizations': '管理組織網路設定的建立',
+    'Projects policies': '專案政策',
+    'Projects on GitHub help you organize and prioritize your work. You can create projects for specific feature work, comprehensive roadmaps, or even release checklists. These policy settings apply to all projects and for all organizations in this enterprise unless noted otherwise.':
+      'GitHub 專案可協助你整理工作並排定優先順序。你可以為特定功能、全面路線圖或發布檢查清單建立專案。除非另有說明，這些政策設定適用於此企業中所有組織的所有專案。',
+    'If enabled, members are allowed to create projects for all organizations in this enterprise. Members can create projects to organize and track issues from any organization owned repository.':
+      '啟用後，成員可以為此企業中的所有組織建立專案，並整理和追蹤任一組織所擁有儲存庫中的議題。',
+    'View your organizations’ current configurations': '查看組織目前的設定',
+    "without the enterprise's policy.": '（不受企業政策約束）。',
+    "Your organizations' current settings are shown below. If you change this setting to": '下方顯示組織目前設定。如果將此設定更改為',
+    'the enterprise policy will override these values.': '企業政策將覆寫這些值。',
+    'Organizations with organization projects enabled.': '已啟用組織專案的組織。',
+    'Organizations with organization projects disabled.': '已停用組織專案的組織。',
+    'Organizations always have organization projects enabled.': '組織始終啟用組織專案。',
+    'Organizations never have organization projects enabled.': '組織始終停用組織專案。',
+    'Project visibility change permission': '專案可見性更改權限',
+    'If enabled, members with admin permissions on a project can make the project public or private in all organizations in this enterprise. If disabled, only organization owners can make the project public or private. All projects are created as private by default.':
+      '啟用後，擁有專案管理員權限的成員可以在此企業的所有組織中將專案設為公開或私人。停用後，只有組織擁有者可以更改專案的公開或私人狀態。所有專案預設設為私人。',
+    'Project visibility change': '專案可見性更改',
+    'Only organization owners can change project visibilities.': '只有組織擁有者可以更改專案可見性。',
+    'Bypass Requests': '繞過請求',
+    'Exclude managed-by': '排除管理者',
+    'Exclude value-type': '排除屬性類型',
+    'Exclude required': '排除必填要求',
+    'Has managed by': '具有管理者',
+    'Has property type': '具有屬性類型',
+    'Has required': '具有必填要求',
+    'Has organization': '具有組織'
+  }
+} satisfies PageDictionary

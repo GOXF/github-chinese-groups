@@ -561,6 +561,19 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['Springfield, Somewhere, Atlantis', 'Hong Kong, Hong Kong', 'Springfield, Georgia, Constructor']
   },
   {
+    hits: [
+      [
+        'Copilot cloud agent repository access updated to enable access to all repositories by example-user.',
+        'example-user 已启用 Copilot 云端智能体对所有存储库的访问权限。'
+      ],
+      [
+        'Copilot cloud agent repository access updated to disable access to all repositories by example-user.',
+        'example-user 已禁用 Copilot 云端智能体对所有存储库的访问权限。'
+      ]
+    ],
+    misses: ['Copilot cloud agent repository access updated to disable access to all repositories.']
+  },
+  {
     hits: [['Updated 123 in octo-org organization', '更新了 123，所属组织为 octo-org']],
     misses: ['Updated 123 in organization']
   },

@@ -555,6 +555,28 @@ export default {
       '你拍摄的图片似乎是屏幕画面。请为能证明你在读身份的实体文件现场拍摄一张清晰的照片。'
   },
   scoped: {
+    // 组织升级及企业试用验证
+    People: '人员',
+    'Upgrade to GitHub Team': '升级到 GitHub 团队版',
+    'New yearly total': '新的年度总额',
+    'Who is the owner of this organization?': '谁是此组织的所有者？',
+    'CI/CD with GitHub Actions allows us to build, test, and deploy right from GitHub. We’ve reduced build time from 80 to 10 minutes.':
+      '借助 GitHub 操作实现 CI/CD，我们可以直接在 GitHub 中构建、测试和部署。我们将构建时间从 80 分钟缩短到 10 分钟。',
+    'Engineering Architect at Pinterest': 'Pinterest 工程架构师',
+    'Continue to payment method': '继续选择付款方式',
+    "Entity name can't be blank.": '实体名称不能为空。',
+    "Country code can't be blank.": '国家/地区代码不能为空。',
+    'Add seat': '添加席位',
+    'Remove seat': '移除席位',
+    'Enterprise trial created! Please check your email for a verification email to activate your trial.':
+      '企业试用已创建！请查收验证邮件以激活试用。',
+    'Invalid or expired verification code. Please request a new one.': '验证码无效或已过期。请重新申请。',
+    'Verify your admin email': '验证管理员电子邮件',
+    "We've sent a 6-digit verification code to": '我们已将 6 位验证码发送至',
+    'Verification code': '验证码',
+    'Enter 6-digit code': '输入 6 位数验证码',
+    'Verify email': '验证电子邮件',
+    "Didn't receive the code?": '没有收到验证码？',
     'Very satisfied': '非常满意',
     Satisfied: '满意',
     'Neither satisfied nor dissatisfied': '一般',
@@ -632,6 +654,14 @@ export default {
     // 付款方式「Sign in to <PayPal 标志>」：Sign in to 由 auth 的全站 static 收录
   },
   regexp: [
+    [
+      /^On GitHub Team, each seat costs (\$\d[\d,]*(?:\.\d{1,2})?) per year\. Your organization is currently$/,
+      'GitHub 团队版每个席位每年收费 $1。你的组织'
+    ],
+    [/^The enterprise account will be available at (https:\/\/github\.com\/enterprises\/[\w-]*)$/, '企业帐户的访问地址为 $1'],
+    [/^using (\d[\d,]*) seats?$/, '当前使用 $1 个席位'],
+    [/^for ([\w-]+)\. Please enter the code below to activate your trial\.$/, '（企业 $1）。请在下方输入验证码以激活试用。'],
+    [/^Your code will expire in (\d+) hours?$/, '验证码将在 $1 小时后过期'],
     [/^Refund for ([A-Za-z0-9-]+)$/, '退款：$1'],
     // 其他计费详细信息
     [/^In addition to your personal account, you manage (\d+) organizations?\.$/, '除个人帐户外，你还管理 $1 个组织。'],

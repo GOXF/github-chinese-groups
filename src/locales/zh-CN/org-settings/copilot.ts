@@ -385,12 +385,29 @@ export default {
     // 云端智能体、内容排除
     'Coding agent policies': '编码智能体策略',
     'Third-party agents': '第三方智能体',
+    'Repository admins decide where to enable automations': '由存储库管理员决定在哪些位置启用自动化任务',
+    'Disabled across this organization': '已在整个组织中禁用',
+    'Shared automations run as the organization and are billed to it.': '共享自动化任务以组织身份运行，费用由组织承担。',
+    'Only personal automations, billed to their creator.': '仅限个人自动化任务，费用由创建者承担。',
+    'Only users with write access can trigger automations across all repositories.':
+      '只有具有写入权限的用户才能在所有存储库中触发自动化任务。',
+    'Repository administrators control whether automations can be triggered by users without write access.':
+      '由存储库管理员决定是否允许没有写入权限的用户触发自动化任务。',
+    'Every automation in every repository limits its writes to the triggering resource.':
+      '每个存储库中的自动化任务都会将写入范围限制在触发该任务的资源内。',
+    'Repository administrators control whether automations must limit their writes.': '由存储库管理员决定是否要求自动化任务限制写入范围。',
+    'Enabled in all repositories': '已在所有存储库中启用',
+    'Disabled in all repositories': '已在所有存储库中禁用',
+    'Custom allowlist for Copilot in the cloud': 'Copilot 云端自定义允许列表',
+    'Add items to the allowlist to enable Copilot in the cloud to access specific domains, IP addresses, or URLs.':
+      '将项目添加到允许列表，以允许 Copilot 云端访问指定域名、IP 地址或 URL。',
     Firewall: '防火墙',
     Allowlist: '允许列表',
     'Paths to exclude': '要排除的路径',
     'Repositories and paths to exclude': '要排除的存储库和路径'
   },
   regexp: [
+    [/^Invalid IP address '([^']+)'\. Must be a valid IPv4 address$/, 'IP 地址“$1”无效。必须是有效的 IPv4 地址'],
     // 自定义允许列表：删除规则按钮的无障碍名称（规则是域名、IP 或 URL）
     [/^Delete rule (\S+)$/, '删除规则 $1'],
     [/^(\d+) seats? assigned$/, '已分配 $1 个席位'],

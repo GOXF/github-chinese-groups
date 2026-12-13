@@ -385,12 +385,29 @@ export default {
     // 云代理、内容排除
     'Coding agent policies': '程式開發代理政策',
     'Third-party agents': '第三方代理',
+    'Repository admins decide where to enable automations': '由儲存庫管理員決定在哪些位置啟用自動化工作',
+    'Disabled across this organization': '已在整個組織中停用',
+    'Shared automations run as the organization and are billed to it.': '共享自動化工作以組織身分執行，費用由組織承擔。',
+    'Only personal automations, billed to their creator.': '僅限個人自動化工作，費用由建立者承擔。',
+    'Only users with write access can trigger automations across all repositories.':
+      '只有具有寫入權限的使用者才能在所有儲存庫中觸發自動化工作。',
+    'Repository administrators control whether automations can be triggered by users without write access.':
+      '由儲存庫管理員決定是否允許沒有寫入權限的使用者觸發自動化工作。',
+    'Every automation in every repository limits its writes to the triggering resource.':
+      '每個儲存庫中的自動化工作都會將寫入範圍限制在觸發該工作的資源內。',
+    'Repository administrators control whether automations must limit their writes.': '由儲存庫管理員決定是否要求自動化工作限制寫入範圍。',
+    'Enabled in all repositories': '已在所有儲存庫中啟用',
+    'Disabled in all repositories': '已在所有儲存庫中停用',
+    'Custom allowlist for Copilot in the cloud': '雲端版 Copilot 的自訂允許清單',
+    'Add items to the allowlist to enable Copilot in the cloud to access specific domains, IP addresses, or URLs.':
+      '將項目新增至允許清單，讓雲端版 Copilot 能存取指定的網域、IP 位址或網址。',
     Firewall: '防火牆',
     Allowlist: '允許清單',
     'Paths to exclude': '要排除的路徑',
     'Repositories and paths to exclude': '要排除的儲存庫和路徑'
   },
   regexp: [
+    [/^Invalid IP address '([^']+)'\. Must be a valid IPv4 address$/, 'IP 位址「$1」無效。必須是有效的 IPv4 位址'],
     // 自定义允许列表：删除规则按钮的无障碍名称（规则是域名、IP 或 URL）
     [/^Delete rule (\S+)$/, '刪除規則 $1'],
     [/^(\d+) seats? assigned$/, '已指派 $1 個席次'],

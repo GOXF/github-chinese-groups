@@ -464,6 +464,30 @@ const REGEXP_CASES: readonly RegExpCase[] = [
 
   // 许可、付款、其他计费详细信息、教育福利
   {
+    hits: [['On GitHub Team, each seat costs $48 per year. Your organization is currently', 'GitHub 团队版每个席位每年收费 $48。你的组织']],
+    misses: ['On GitHub Team, each seat costs $48 per month. Your organization is currently']
+  },
+  {
+    hits: [
+      [
+        'The enterprise account will be available at https://github.com/enterprises/example',
+        '企业帐户的访问地址为 https://github.com/enterprises/example'
+      ]
+    ],
+    misses: ['The enterprise account will be available at https://example.test/enterprises/']
+  },
+  { hits: [['using 1 seat', '当前使用 1 个席位']], misses: ['using 1 account'] },
+  {
+    hits: [
+      [
+        'for example-enterprise. Please enter the code below to activate your trial.',
+        '（企业 example-enterprise）。请在下方输入验证码以激活试用。'
+      ]
+    ],
+    misses: ['Please enter the code below to activate your trial.']
+  },
+  { hits: [['Your code will expire in 2 hours', '验证码将在 2 小时后过期']], misses: ['Your code will expire in 2 days'] },
+  {
     hits: [
       ['Refund for F9409051', '退款：F9409051'],
       ['Refund for AB-123456', '退款：AB-123456']

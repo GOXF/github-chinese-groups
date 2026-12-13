@@ -65,11 +65,21 @@ export default {
       }
     ],
     ['.audit-log-details-cont > .actor-and-action + div .context', { 'Agent Secrets': '智能体机密' }],
+    // 动作与组织名分属两个 context 元素，不能把链接中的同名用户当成动作。
+    ['.audit-log-details-cont > .actor-and-action + div > .context:first-child:not(:has(a))', { Prevented: '已禁止' }],
+    ['.audit-log-details-cont > .actor-and-action + div', { in: '在' }],
     // 仅由详情表白名单处理器读取；字段值不能进入通用词典遍历。
     [
       '.entry-details-table th',
       {
         actor_type: '参与者类型',
+        new_access: '新访问权限',
+        old_access: '旧访问权限',
+        config: '配置',
+        events: '事件',
+        hook_id: 'Web 钩子 ID',
+        permissions: '权限',
+        config_was: '原配置',
         business_id: '企业 ID',
         current_value: '当前值',
         previous_value: '原值',
@@ -266,6 +276,7 @@ export default {
         PreventFurtherUsage: '阻止继续使用',
         ProductPricing: '产品计费',
         BundlePricing: '组合计费',
+        'installation_target, meta, security_advisory': '安装目标、元数据、安全公告',
         // 由计算机规格的数字槽位填充，普通文本不按这些片段拆译。
         '{} cores, {} GB RAM, {} GB storage': '{} 核心、{} GB 内存、{} GB 存储空间'
       }
@@ -273,6 +284,10 @@ export default {
   ],
   mergeText: ['.audit-log-details-cont > .actor-and-action + div'],
   regexp: [
+    [
+      /^Copilot cloud agent repository access updated to (enable|disable) access to all repositories by ([\w-]+)\.$/,
+      (_, action: string, login: string) => `${login} 已${action === 'enable' ? '启用' : '禁用'} Copilot 云端智能体对所有存储库的访问权限。`
+    ],
     [/^Updated (.+?) in (.+?) organization$/, '更新了 $1，所属组织为 $2'],
     [/^Created (.+?) in (.+?) organization$/, '创建了 $1，所属组织为 $2'],
     [
@@ -357,6 +372,11 @@ export default {
     ['{} updated to default configuration for all new repositories in {} organization', '{} 已更新为所有新存储库的默认配置 适用于 {} 组织'],
     ['{} was removed as the default for new repositories in {} organization', '{} 已不再是 {} 组织中新建存储库的默认配置'],
     ['Updated default branch setting for new repositories in the {} organization to {}', '将 {} 组织中新建存储库的默认分支设置更新为 {}'],
+    [
+      '{} the creation of public, private, and internal repositories by members of the {} organization',
+      '{} {} 组织的成员创建公共、专用和内部存储库'
+    ],
+    ['{} the creation of only public repositories by members of the {} organization', '{} {} 组织的成员仅创建公共存储库'],
     [
       'Prevented the creation of public, private, and internal repositories by members of the {} organization',
       '禁止 {} 组织的成员创建公共、专用和内部存储库'

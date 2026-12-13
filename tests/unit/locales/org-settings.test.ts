@@ -1838,6 +1838,23 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['This will remove the issue field from all of your issues and projects.']
   },
   { hits: [['Please type "Target date" to confirm', '请输入“Target date”以确认']], misses: ['Please type the name to confirm'] },
+  {
+    hits: [
+      [
+        'Copilot cloud agent repository access updated to enable access to all repositories by example-user.',
+        'example-user 已启用 Copilot 云端智能体对所有存储库的访问权限。'
+      ],
+      [
+        'Copilot cloud agent repository access updated to disable access to all repositories by example-user.',
+        'example-user 已禁用 Copilot 云端智能体对所有存储库的访问权限。'
+      ]
+    ],
+    misses: ['Copilot cloud agent repository access updated to disable access to all repositories.']
+  },
+  {
+    hits: [["Invalid IP address '123'. Must be a valid IPv4 address", 'IP 地址“123”无效。必须是有效的 IPv4 地址']],
+    misses: ["Invalid IP address ''. Must be a valid IPv4 address"]
+  },
   // Copilot 代码审查允许列表：删除规则
   { hits: [['Delete rule example.com', '删除规则 example.com']], misses: ['Delete rule for example.com'] },
   // Web 钩子：URL 缺少协议

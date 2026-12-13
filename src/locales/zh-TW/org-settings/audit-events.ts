@@ -65,11 +65,22 @@ export default {
       }
     ],
     ['.audit-log-details-cont > .actor-and-action + div .context', { 'Agent Secrets': '代理機密' }],
+    // 僅在稽核記錄事件說明中翻譯片段，避免把一般介系詞套用到其他頁面。
+    // 动作与组织名分属两个 context 元素，不能把链接中的同名用户当成动作。
+    ['.audit-log-details-cont > .actor-and-action + div > .context:first-child:not(:has(a))', { Prevented: '已禁止' }],
+    ['.audit-log-details-cont > .actor-and-action + div', { in: '於' }],
     // 仅由详情表白名单处理器读取；字段值不能进入通用词典遍历。
     [
       '.entry-details-table th',
       {
         actor_type: '參與者類型',
+        new_access: '新存取權限',
+        old_access: '舊存取權限',
+        config: '設定',
+        events: '事件',
+        hook_id: 'Web 鉤子 ID',
+        permissions: '權限',
+        config_was: '原設定',
         business_id: '企業 ID',
         current_value: '目前值',
         previous_value: '先前值',
@@ -266,6 +277,7 @@ export default {
         PreventFurtherUsage: '阻止繼續使用',
         ProductPricing: '產品計費',
         BundlePricing: '組合計費',
+        'installation_target, meta, security_advisory': '安裝目標、中繼資料、安全性公告',
         // 由计算机规格的数字槽位填充，普通文本不按这些片段拆译。
         '{} cores, {} GB RAM, {} GB storage': '{} 核心、{} GB 記憶體、{} GB 儲存空間'
       }
@@ -273,6 +285,10 @@ export default {
   ],
   mergeText: ['.audit-log-details-cont > .actor-and-action + div'],
   regexp: [
+    [
+      /^Copilot cloud agent repository access updated to (enable|disable) access to all repositories by ([\w-]+)\.$/,
+      (_, action: string, login: string) => `${login} 已${action === 'enable' ? '啟用' : '停用'} Copilot 雲端代理對所有儲存庫的存取權。`
+    ],
     [/^Updated (.+?) in (.+?) organization$/, '更新了 $1，所屬組織為 $2'],
     [/^Created (.+?) in (.+?) organization$/, '建立了 $1，所屬組織為 $2'],
     [
@@ -357,6 +373,11 @@ export default {
     ['{} updated to default configuration for all new repositories in {} organization', '{} 已更新為所有新儲存庫的預設設定 適用於 {} 組織'],
     ['{} was removed as the default for new repositories in {} organization', '{} 不再是 {} 組織中新建儲存庫的預設設定'],
     ['Updated default branch setting for new repositories in the {} organization to {}', '將 {} 組織中新建儲存庫的預設分支設定更新為 {}'],
+    [
+      '{} the creation of public, private, and internal repositories by members of the {} organization',
+      '{} {} 組織的成員建立公開、私人和內部儲存庫'
+    ],
+    ['{} the creation of only public repositories by members of the {} organization', '{} {} 組織的成員僅建立公開儲存庫'],
     [
       'Prevented the creation of public, private, and internal repositories by members of the {} organization',
       '禁止 {} 組織的成員建立公開、私人和內部儲存庫'

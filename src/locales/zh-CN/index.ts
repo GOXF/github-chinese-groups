@@ -10,6 +10,7 @@ import copilot from './copilot'
 import dashboard from './dashboard'
 import discussions from './discussions'
 import education from './education'
+import enterprise from './enterprise'
 import explore from './explore'
 import features from './features'
 import gist from './gist'
@@ -87,6 +88,7 @@ export const zhCN: LocaleBundle = [
   ['marketplace-hook', marketplaceHook],
   ['sponsors', sponsors],
   ['education', education],
+  ['enterprise', enterprise],
   ['features', features],
   ['mcp', mcp],
   ['status', status],

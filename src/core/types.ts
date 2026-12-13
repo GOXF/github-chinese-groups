@@ -136,6 +136,8 @@ export const PAGE_KEYS = [
   'explore',
   'profile',
   'organization',
+  // 企业账户、成员、角色与策略设置页面。
+  'enterprise',
   'repository',
   'code',
   'commits',

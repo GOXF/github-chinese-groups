@@ -234,6 +234,21 @@ export default {
     'Member statuses': '成员状态'
   },
   scoped: {
+    // 组织仪表板的所有者提示
+    'You’re an owner of the': '你是以下组织的所有者',
+    'Here are some quick tips for an organization owner:': '以下是给组织所有者的一些快速提示：',
+    'Use the dropdown in the upper left corner of this page to switch between your personal context (':
+      '使用页面左上角的下拉菜单，在你的个人空间（',
+    ') and this organization.': '）与此组织之间切换。',
+    'Create teams and add users to control access to your organization’s repositories. There’s no limit, so create as many as you need!':
+      '创建团队并添加用户，以控制对组织存储库的访问。团队数量不限，可以按需创建！',
+    'Control your organization’s': '你可以管理组织的',
+    'billing information': '账单信息',
+    ', public profile, and other settings using the “Organization settings” section under your personal Settings, which you will find at the top right of your screen.':
+      '、公开资料等设置。请从屏幕右上角进入个人设置，找到“组织设置”。',
+    'Add repositories to this organization by using the “New repository” button to the right. Using the “fork” button on a repository, you’ll be given the option to fork the repository into this organization.':
+      '使用右侧的“新建存储库”按钮向组织添加存储库。使用存储库上的“复刻”按钮时，可以选择将存储库复刻到此组织。',
+    'This box will disappear when you add people or repositories to your organization.': '向组织添加人员或存储库后，此提示框将消失。',
     ', or use': '，或使用',
     On: '开',
     Off: '关',
@@ -277,6 +292,10 @@ export default {
     'Welcome to the': '欢迎加入',
     'organization!': '组织！'
   },
+  inline: [
+    ['You’re an owner of the {} organization!', '你是 {} 组织的所有者！'],
+    ["You're an owner of the {} organization!", '你是 {} 组织的所有者！']
+  ],
   regexp: [
     // 更新日志标题里的日期可变，模型名保持原文。
     [new RegExp(`^(.+) deprecated on (${DATE_SOURCE})$`), (_, model, date) => `${model} ${joinCjk('已于', translateTime(date))}弃用`],
