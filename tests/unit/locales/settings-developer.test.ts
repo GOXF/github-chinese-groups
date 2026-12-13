@@ -38,7 +38,7 @@ interface RegExpCase {
 /** 按合并后的正则顺序排列，每条正则至少一个正例、一个反例 */
 const REGEXP_CASES: readonly RegExpCase[] = [
   // SSH 与 GPG 密钥、凭据汇总
-  { hits: [['Added on Jan 5, 2024', '添加于 2024年1月5日']], misses: ['Added on someday'] },
+  { hits: [['Added on Jan 5, 2024', '于 2024年1月5日添加']], misses: ['Added on someday'] },
   {
     hits: [
       ['Last used within the last 3 weeks', '最近 3周内使用过'],
@@ -345,9 +345,9 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   { hits: [['45.5% used', '已使用 45.5%']], misses: ['45 used'] },
   {
     hits: [
-      ['Resets on Nov 1, 2026', '2026年11月1日重置'],
-      ['Resets Dec 1', '12月1日重置'],
-      ['Resets in 5 days', '5天后重置']
+      ['Resets on Nov 1, 2026', '于 2026年11月1日重置'],
+      ['Resets Dec 1', '于 12月1日重置'],
+      ['Resets in 5 days', '于 5天后重置']
     ],
     misses: ['Resets soon']
   },
@@ -741,8 +741,8 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   // 安装配置页
   {
     hits: [
-      ['Installed 2 years ago', '2年前安装'],
-      ['Installed on Jan 5, 2024', '2024年1月5日安装']
+      ['Installed 2 years ago', '于 2年前安装'],
+      ['Installed on Jan 5, 2024', '于 2024年1月5日安装']
     ],
     misses: ['Installed apps']
   },
@@ -890,7 +890,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   {
     hits: [
       ['Added just now by', '刚刚添加，添加者'],
-      ['Added 3 days ago by', '3天前添加，添加者']
+      ['Added 3 days ago by', '于 3天前添加，添加者']
     ],
     misses: ['Added by']
   },
@@ -913,8 +913,8 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
-      ['Added 3 days ago by octocat', '3天前由 octocat 添加'],
-      ['Added on Jan 5, 2024 by octocat', '2024年1月5日由 octocat 添加']
+      ['Added 3 days ago by octocat', 'octocat 于 3天前添加'],
+      ['Added on Jan 5, 2024 by octocat', 'octocat 于 2024年1月5日添加']
     ],
     misses: ['Added 3 days ago']
   },

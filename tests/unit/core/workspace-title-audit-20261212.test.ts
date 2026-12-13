@@ -148,14 +148,14 @@ describe.each([
     bundle: zhCN,
     index: 2 as const,
     automations: '自动化',
-    headings: ['分支生命周期', '自动化验证', '安全与质量', '提交元数据']
+    headings: ['分支生命周期', '自动化验证', '安全与质量', '提交元数据', '同行审查']
   },
   {
     language: '繁体',
     bundle: zhTW,
     index: 3 as const,
     automations: '自動化',
-    headings: ['分支生命週期', '自動化驗證', '安全性與品質', '提交中繼資料']
+    headings: ['分支生命週期', '自動化驗證', '安全性與品質', '提交中繼資料', '同儕審查']
   }
 ])('工作区页面标题审计（$language）', locale => {
   const matcher = createMatcher(locale.bundle)
@@ -252,10 +252,10 @@ describe.each([
       isPathExcluded: () => false,
       host: window
     })
-    const labels = ['Branch lifecycle', 'Automated verification', 'Security & Quality', 'Commit metadata']
+    const labels = ['Branch lifecycle', 'Automated verification', 'Security & Quality', 'Commit metadata', 'Peer review']
     const section = document.querySelector('#rules')!
     for (const label of labels) {
-      const heading = document.createElement('h3')
+      const heading = document.createElement(label === 'Peer review' ? 'h2' : 'h3')
       heading.textContent = label
       section.append(heading)
     }

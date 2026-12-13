@@ -228,6 +228,13 @@ export interface TimeTextOptions {
   readonly pattern: () => string
   /** 元素渲染所用的 lang（星期简称分简繁） */
   readonly lang: () => string
+  /** 两侧没有文本节点时，介词和动作随原生时间一起刷新，不修改页面的节点结构。 */
+  readonly affixes?: (element: Element) => TimeAffixes | undefined
+}
+
+export interface TimeAffixes {
+  readonly before: string
+  readonly after: string
 }
 
 /** 写入了自定义格式的元素：元素自己渲染的文字（改回默认、还原时写回）与写入的文字 */
@@ -305,9 +312,11 @@ export function createTimeText(doc: Document, owns: (element: Element) => boolea
     const record = customTexts.get(element)
     const raw = record?.written === current ? record.raw : current
     const custom = customText(element)
-    if (custom !== undefined) {
-      customTexts.set(element, { raw, written: custom })
-      if (current !== custom) writeText(nodes, custom)
+    const affixes = options.affixes?.(element)
+    if (custom !== undefined || affixes) {
+      const written = (affixes?.before ?? '') + (custom ?? rewrite(element, raw)) + (affixes?.after ?? '')
+      customTexts.set(element, { raw, written })
+      if (current !== written) writeText(nodes, written)
       return
     }
     customTexts.delete(element)

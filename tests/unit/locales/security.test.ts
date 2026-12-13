@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { shownWithTime as shown } from '../core/helpers'
 import { createMatcher, normalizeText } from '../../../src/core/matcher'
 import { createTranslator, type Translator } from '../../../src/core/translator'
 import { formatDate } from '../../../src/locales/zh-CN/helpers'
@@ -762,13 +763,6 @@ function render(html: string): Translator {
   return translator
 }
 
-/** 显示文字：时间元素的文字由元素自己在 shadowRoot 里渲染，这里记作「<时间>」 */
-function shown(id: string): string {
-  const clone = document.getElementById(id)?.cloneNode(true) as Element | undefined
-  for (const time of clone?.querySelectorAll('relative-time') ?? []) time.textContent = '<时间>'
-  return (clone?.textContent ?? '').replace(/\s+/g, ' ').trim()
-}
-
 describe('security Dependabot 新版空状态与筛选器', () => {
   let translator: Translator | undefined
 
@@ -904,7 +898,7 @@ describe('security 忽略选择器', () => {
       </div>
       <div class="mt-1 text-small color-fg-muted"><span id="label">severity</span></div>`)
     expect(document.getElementById('package')?.textContent?.trim()).toBe('severity')
-    expect(shown('row')).toBe('CVE-2026-0001 针对 severity (npm) 发布于 <时间>')
+    expect(shown('row')).toBe('CVE-2026-0001 针对 severity (npm) 于 <时间>发布')
     // 前面没有 CVE 编号的 span 照常翻译
     expect(document.getElementById('label')?.textContent).toBe('严重性')
   })
@@ -928,7 +922,7 @@ describe('security 公告条目整句', () => {
           <relative-time datetime="2026-08-31T01:48:00Z" class="no-wrap">Aug 31, 2026</relative-time>
 
       </div>`)
-    expect(shown('meta')).toBe('octocat 发布了 GHSA-abcd-1234-wxyz 于 <时间>')
+    expect(shown('meta')).toBe('octocat 将 GHSA-abcd-1234-wxyz 于 <时间>发布')
   })
 
   it('存储库安全公告列表：GHSA <span>published <时间> by <用户></span>', () => {
@@ -952,7 +946,7 @@ describe('security 公告条目整句', () => {
           Published by the <a target="_blank" rel="noopener noreferrer" href="https://nvd.nist.gov/vuln/detail/CVE-2026-0001" class="Link--inTextBlock Link--primary Link">National Vulnerability Database</a>
         <relative-time datetime="2026-10-20T15:17:16Z" class="no-wrap">Oct 20, 2026</relative-time>
       </div>`)
-    expect(shown('item')).toBe('由美国国家漏洞数据库发布于 <时间>')
+    expect(shown('item')).toBe('由美国国家漏洞数据库于 <时间>发布')
   })
 
   it('GitHub 公告数据库详情时间线：<头像> <用户> published to <存储库> <时间>', () => {
@@ -966,7 +960,7 @@ describe('security 公告条目整句', () => {
         </a>
       <relative-time datetime="2026-10-17T16:49:44Z" class="no-wrap">Oct 17, 2026</relative-time>
     </div>`)
-    expect(shown('item')).toBe('octocat 发布到 octo-org/hello-world 于 <时间>')
+    expect(shown('item')).toBe('octocat 向 octo-org/hello-world 于 <时间>发布')
   })
 
   it('GitHub 公告数据库详情时间线：Published to the GitHub Advisory Database <时间>', () => {
@@ -1016,7 +1010,7 @@ describe('security 被元素拆开的整句', () => {
     translator.start()
   }
 
-  it('开发区的拉取请求条目：opened 作“创建于”', () => {
+  it('开发区的拉取请求条目：时间放在“创建”之前', () => {
     // code-scanning-development-section PullRequestItem：#{number} opened <RelativeTime/> merges into{' '}<BranchName/>
     const open = build(
       'span',
@@ -1026,7 +1020,7 @@ describe('security 被元素拆开的整句', () => {
     // 同一页面类型的 Dependabot 警报条目仍按警报的说法
     const alert = build('span', ['#', '38', ' ', 'opened'], 'alert')
     start(open, alert)
-    expect(shown('open')).toBe('#12 创建于 <时间>合并到 main')
+    expect(shown('open')).toBe('#12 于 <时间>创建，合并到 main')
     expect(shown('alert')).toBe('#38 打开于')
   })
 
@@ -1047,12 +1041,12 @@ describe('security 被元素拆开的整句', () => {
     expect(shown('dialog')).toBe('如果没有反应，请确认 GitHub 桌面版已正确安装并设置，然后重试。')
   })
 
-  it('开发区的关闭条目：时间放在“关闭于”之后；没有时间时保留原译', () => {
+  it('开发区的关闭条目：时间放在“关闭”之前；没有时间时保留原译', () => {
     // code-scanning-development-section：#{number} was closed <RelativeTime/>
     const closed = build('span', ['#', '12', ' was closed ', time('2026-10-20T15:17:16Z', 'Oct 20, 2026')], 'closed')
     const bare = build('span', ['#', '12', ' was closed'], 'bare')
     start(closed, bare)
-    expect(shown('closed')).toBe('#12 关闭于 <时间>')
+    expect(shown('closed')).toBe('#12 于 <时间>关闭')
     expect(shown('bare')).toBe('#12 已关闭')
   })
 
@@ -1066,7 +1060,7 @@ describe('security 被元素拆开的整句', () => {
     start(pull, commit, plain, badge)
     expect(shown('pull')).toBe('于 <时间>通过拉取请求 #12 修复')
     expect(shown('commit')).toBe('于 <时间>通过提交 abc1234 修复')
-    expect(shown('plain')).toBe('修复于 <时间>')
+    expect(shown('plain')).toBe('于 <时间>修复')
     expect(shown('badge')).toBe('已修复')
   })
 

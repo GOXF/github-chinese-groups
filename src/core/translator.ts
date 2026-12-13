@@ -86,6 +86,7 @@ import { normalizeText, type Matcher } from './matcher'
 import { detectPages } from './page'
 import { createPositionMemo } from './position-memo'
 import { CONTESTED, createRecordStore, type Contested } from './records'
+import { createTimeOrder } from './time-order'
 import {
   attributeMatches,
   compileIgnoreIndex,
@@ -96,7 +97,7 @@ import {
   type IgnoreIndex
 } from './selectors'
 import { applyAttributeRules, compileAttributeRules, EMPTY_ATTRIBUTE_RULES, isButtonInput, type AttributeRuleSet } from './attribute-rules'
-import { createTimeText, TIME_UPDATED_EVENT } from './time-text'
+import { createTimeText, TIME_UPDATED_EVENT, type TimeAffixes } from './time-text'
 import { translateTitleText } from './title'
 import type { LabelPart, PageKey } from './types'
 import { createUntranslatedBuffer, isSensitivePath, type UntranslatedDelta } from './untranslated'
@@ -176,6 +177,9 @@ const TIME_ATTRIBUTES: readonly string[] = ['lang', 'prefix', 'hour-cycle']
 const TIME_FALLBACK_ATTRIBUTES: readonly string[] = ['datetime', 'time-zone', 'format']
 const TIME_FALLBACK_DATE_RE =
   /^(?:on )?(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?) ([1-9]|[12]\d|3[01]), (\d{4})$/
+/** 组件升级前也可能由服务端输出相对时间或带时刻的日期。 */
+const TIME_FALLBACK_RELATIVE_RE = /^(?:(?:about |almost |over )?(?:\d+|an?|one) (?:second|minute|hour|day|week|month|year)s? ago|just now|now|yesterday|today|tomorrow)$/
+const TIME_FALLBACK_CLOCK_RE = /,? \d{1,2}:[0-5]\d(?: [AP]M)?$/
 const TIME_FALLBACK_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 /** GitHub 的账单明细会原生输出“1月 2026”；只在日期标识列调整为中文年月顺序。 */
 const BILLING_LOCAL_MONTH_RE = /^(\s*)(1[0-2]|[1-9])月\s+(\d{4})(\s*)$/
@@ -469,7 +473,7 @@ function soleDescriptionHint(region: Element): Element | null {
     child === null ||
     child !== region.lastElementChild ||
     child.localName !== 'span' ||
-    !safeMatches(child, '[class*="MarkdownViewerHelpText__"]') ||
+    !safeMatches(child, '[class*="MarkdownViewerHelpText__"], [class^="IssueMarkdownViewer-module_"][class$="_MarkdownViewerHelpText"]') ||
     safeMatches(child, EXIT_SELECTOR)
   )
     return null
@@ -623,12 +627,58 @@ export function createTranslator(options: TranslatorOptions): Translator {
    * 忽略规则重新编译、页面增删节点或改动观察的属性后作废
    */
   const timePositions = createPositionMemo(isSkippedElement)
-  /** 按中文渲染的时间元素（克隆体带着 lang，也算）：渲染后补空格 */
+  const timeAffixes = new WeakMap<Element, TimeAffixes>()
+  const awaitingTime = new WeakSet<Element>()
+  /** 按中文渲染的时间元素（克隆体带着 lang，也算）：渲染后补空格及时间句中缺少文本节点的部分。 */
   const timeText = createTimeText(
     doc,
     element => features.translateTime && element.getAttribute('lang') === timeLang && !timePositions.get(element),
-    { pattern: () => features.timeFormat, lang: () => timeLang }
+    { pattern: () => features.timeFormat, lang: () => timeLang, affixes: element => timeAffixes.get(element) }
   )
+  const timeOrder = createTimeOrder({
+    records,
+    source: sourceOf,
+    enabled: () => active && features.translateTime,
+    skipped: insideSkipped,
+    timeAllowed: element => !timePositions.get(element),
+    translate: key => matcher.translateTimeInline(key, pages),
+    inline: key => matcher.translateInline(key, pages),
+    write: (node, source, value, parent) => writeTranslation(node, source, value, {
+      host: parent, getHoverSource: () => sourceTextOf(parent), forceHover: true
+    }),
+    release: (node, written) => {
+      if (translatedValues.get(node) !== written || !records.ownText(node)) return
+      if (active && node.isConnected && node.parentElement && !insideSkipped(node.parentElement)) {
+        applyText(node, sourceOf(node), false)
+        return
+      }
+      bilingual.forget(node)
+      translatedValues.delete(node)
+      records.restoreText(node)
+    },
+    decorate: (element, value) => {
+      if (value) timeAffixes.set(element, value)
+      else timeAffixes.delete(element)
+      if (!value && (!active || !features.translateTime || !element.isConnected || timePositions.get(element))) {
+        restoreTime(element)
+        return true
+      }
+      if (element.shadowRoot) {
+        if (value && !element.shadowRoot.textContent?.trim()) {
+          awaitingTime.add(element)
+          timeAffixes.delete(element)
+          return false
+        }
+        timeText.syncText(element)
+        return true
+      }
+      translateTimeFallback(element)
+      if (!value || timeFallbackNodes.has(element)) return true
+      timeAffixes.delete(element)
+      awaitingTime.add(element)
+      return false
+    }
+  })
 
   function compileIgnore(): void {
     const probe = doc.createElement('div')
@@ -1780,8 +1830,9 @@ export function createTranslator(options: TranslatorOptions): Translator {
     fitting.beginRound()
   }
 
-  function endRound(): void {
+  function endRound(movedRoots?: ReadonlySet<Element>): void {
     inline.endRound()
+    timeOrder.flush(movedRoots && (parent => movedRoots.size > 0 && isCovered(parent, movedRoots)))
     fitting.endRound()
     mergedRegions = new Map()
     releasedRegions = new Set()
@@ -1886,6 +1937,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
   // ---------- 属性 ----------
 
   const packageCopyControls = new Set<Element>()
+  const runnerComments = new Map<Element, Text>()
   const packageCopySources = new WeakMap<Element, Map<string, string>>()
   const packageCopyAttributeNames = ['aria-label', 'data-copy-feedback'] as const
   const markdownCopyControls = new Set<Element>()
@@ -2742,7 +2794,21 @@ export function createTranslator(options: TranslatorOptions): Translator {
     return pages.includes('repo-settings') && /^\/[^/]+\/[^/]+\/settings\/actions\/runners\/new\/?$/.test(host.location.pathname)
   }
 
-  /** 软件包与自托管运行器命令只放行原生复制按钮的固定反馈属性，命令、for 和 value 始终不翻译。 */
+  /** 注册步骤是复制行前独立的 span + br。只查该位置的区域词条，绝不遍历复制内容。 */
+  function syncRunnerComment(control: Element): void {
+    const br = control.parentElement?.previousElementSibling
+    const label = br?.localName === 'br' ? br.previousElementSibling : null
+    const node = label?.firstChild
+    if (!label || !isTextNode(node) || node !== label.lastChild || safeMatches(label, EXIT_SELECTOR)) {
+      syncNativeLabel(runnerComments, control, null)
+      return
+    }
+    syncNativeLabel(runnerComments, control, node, source =>
+      matcher.contextual(source, pages).find(([selector]) => safeMatches(label, selector))?.[1]
+    )
+  }
+
+  /** 软件包与自托管运行器只翻译固定复制反馈及运行器步骤说明，命令、for 和 value 始终不翻译。 */
   function translatePackageCopyControl(control: Element): void {
     if (control.isConnected && navigationWrites?.has(control)) return
     const code = control.closest('code')
@@ -2779,6 +2845,8 @@ export function createTranslator(options: TranslatorOptions): Translator {
       feedback.getAttribute('aria-live') === 'polite' &&
       code.closest('.markdown-body, .comment-body, ' + EXIT_SELECTOR) === null &&
       (code.parentElement === null || closestSkipped(code.parentElement) === null)
+    if (valid && runner) syncRunnerComment(control)
+    else if (runnerComments.has(control)) syncNativeLabel(runnerComments, control, null)
     if (!valid) {
       if (packageCopyControls.delete(control)) records.restoreAttributes(control, packageCopyAttributeNames)
       packageCopySources.delete(control)
@@ -2949,31 +3017,36 @@ export function createTranslator(options: TranslatorOptions): Translator {
     if (sources.includes(CONTESTED)) return
     const originals = sources as string[]
     const source = originals.join('')
-    const date = TIME_FALLBACK_DATE_RE.exec(normalizeText(source))
+    const normalized = normalizeText(source)
+    const affixes = timeAffixes.get(element)
+    const relative = datetime !== null && TIME_FALLBACK_RELATIVE_RE.test(normalized)
+    const date = TIME_FALLBACK_DATE_RE.exec(affixes ? normalized.replace(TIME_FALLBACK_CLOCK_RE, '') : normalized)
     const month = date ? TIME_FALLBACK_MONTHS.indexOf(date[1]!.slice(0, 3)) : -1
     const parsed = date ? new Date(Date.UTC(Number(date[3]), month, Number(date[2]))) : null
     const timeZone = element.closest('[time-zone]')?.getAttribute('time-zone') || undefined
-    if (
+    if (!relative && (
       !date ||
       parsed?.getUTCFullYear() !== Number(date[3]) ||
       parsed.getUTCMonth() !== month ||
       parsed.getUTCDate() !== Number(date[2]) ||
       (datetime !== null && !matchesTimeFallbackDate(time, Number(date[3]), month, Number(date[2]), timeZone))
-    ) {
+    )) {
       restoreTimeFallback(element)
       return
     }
     // 复用现有日期词条；不能把 Warning 等任意业务文字当作时间元素的后备内容翻译。
     // 缺少 datetime 的服务器分页项仍是语义明确的时间标签；保留它提供的完整日期，不凭空构造具体时刻。
     const translated =
-      datetime !== null && features.timeFormat ? formatTime(features.timeFormat, time, { lang: timeLang, timeZone }) : translate(source)
+      datetime !== null && features.timeFormat
+        ? formatTime(features.timeFormat, time, { lang: timeLang, timeZone })
+        : affixes ? translate(normalized) ?? normalized : translate(source)
     if (translated === undefined) {
       restoreTimeFallback(element)
       return
     }
     // 时间保持单语，与组件升级后的原生渲染一致；仍逐段记录原文，供关闭时间本地化时还原。
     nodes.forEach((node, index) => {
-      const value = index === 0 ? translated : ''
+      const value = index === 0 ? (affixes?.before ?? '') + translated + (affixes?.after ?? '') : ''
       bilingual.forget(node)
       translatedValues.set(node, value)
       records.writeText(node, originals[index]!, fitting.fit(node, value))
@@ -3000,7 +3073,12 @@ export function createTranslator(options: TranslatorOptions): Translator {
     const target = event.composedPath()[0] as Node | undefined
     if (target?.nodeType !== ELEMENT_NODE) return
     const element = target as Element
-    if (TIME_TAGS.has(element.localName) && element.shadowRoot) restoreTimeFallback(element)
+    if (!TIME_TAGS.has(element.localName) || !element.shadowRoot) return
+    restoreTimeFallback(element)
+    if (awaitingTime.delete(element) && features.translateTime && element.shadowRoot.textContent?.trim()) {
+      timeOrder.note(element)
+      timeOrder.flush()
+    }
   }
 
   /** 还原时间元素的 lang、prefix、hour-cycle 与改写过的 title */
@@ -3030,6 +3108,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
   }
 
   function processTime(element: Element): void {
+    timeOrder.note(element)
     if (!features.translateTime) {
       restoreTime(element)
       return
@@ -3307,7 +3386,10 @@ export function createTranslator(options: TranslatorOptions): Translator {
   function restoreElement(element: Element): void {
     if (navigationWrites?.has(element)) return
     records.restoreAttributes(element)
-    if (TIME_TAGS.has(element.localName)) timeText.restore(element)
+    if (TIME_TAGS.has(element.localName)) {
+      timeOrder.changed(element)
+      timeText.restore(element)
+    }
   }
 
   /** 不论忽略规则，还原子树内全部记录 */
@@ -3414,6 +3496,9 @@ export function createTranslator(options: TranslatorOptions): Translator {
         else changed.set(element, new Set([name]))
       }
     }
+    for (const element of reshaped) timeOrder.changed(element)
+    for (const element of rewritten) timeOrder.changed(element)
+    for (const element of changed.keys()) timeOrder.changed(element)
     // 增删节点、页面改动属性后，忽略规则的命中可能变化（文字改写不影响）
     if (reshaped.size > 0 || changed.size > 0) timePositions.invalidate()
     // 在处理前判断（处理时记下新的槽位标记）
@@ -3467,7 +3552,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
     refreshAdvisoryAuthorLabels([...roots, ...changed.keys(), ...reshaped, ...rewritten])
     refreshDashboardReleaseReadMore([...roots, ...changed.keys(), ...reshaped, ...rewritten])
     refreshMarkdownUiLabels([...roots, ...changed.keys(), ...reshaped, ...rewritten])
-    endRound()
+    endRound(removedFrom.size > 0 ? roots : undefined)
   }
 
   /**
@@ -4525,10 +4610,18 @@ export function createTranslator(options: TranslatorOptions): Translator {
   }
 
   function processAllTime(): void {
+    if (!features.translateTime) {
+      // 恢复普通行内句（有些句子包含多个时间和链接），只重判之前实际调整过的宿主。
+      beginRound()
+      const parents = timeOrder.reset()
+      for (const parent of parents) if (parent.isConnected && !insideSkipped(parent)) inline.rejudge(parent)
+      endRound()
+    }
     for (const element of doc.querySelectorAll(TIME_SELECTOR)) {
       if (!features.translateTime) restoreTime(element)
       else if (!isSkippedElement(element)) processTime(element)
     }
+    timeOrder.flush()
   }
 
   function prepareDetachedTimes(roots: readonly Element[]): void {
@@ -4606,6 +4699,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
       navigationWrites = null
       observer?.disconnect()
       observer = null
+      timeOrder.reset()
       doc.removeEventListener('DOMContentLoaded', restoreParsed)
       doc.defaultView?.removeEventListener('click', onPickedClick)
       timeText.detach()
@@ -4646,6 +4740,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
         records.restoreAttributes(control, ['aria-label'])
       }
       for (const node of collapsedCodeHiddenLineLabels.values()) records.restoreText(node)
+      for (const node of runnerComments.values()) records.restoreText(node)
       for (const node of actionsAnnotationLabels.values()) records.restoreText(node)
       for (const node of hovercardFormBlanks.values()) records.restoreText(node)
       for (const node of diffReactionLabels.values()) records.restoreText(node)
@@ -4674,6 +4769,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
       nativeMarkdownBlocks.clear()
       editorPlaceholders.clear()
       packageCopyControls.clear()
+      runnerComments.clear()
       markdownCopyControls.clear()
       issueKeywordTooltips.clear()
       markdownClampControls.clear()
@@ -4742,6 +4838,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
       navigationWrites ??= new WeakSet()
       for (const node of contextualNodes) if (records.ownText(node)) navigationWrites.add(node)
       for (const labels of [
+        runnerComments,
         actionsAnnotationLabels,
         diffReactionLabels,
         hovercardFormBlanks,

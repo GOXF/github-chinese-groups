@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { joinCjk, TIME_SOURCE, translateTime } from '../helpers'
+import { atTime, joinCjk, TIME_SOURCE, translateTime } from '../helpers'
 
 /** 计算机规格里的数字单位：2 cores, 8 GB RAM, 32 GB storage */
 const SPEC = '(\\d+) cores?, (\\d+) GB RAM, (\\d+) GB storage'
@@ -198,10 +198,10 @@ export default {
     [/^Owned by ([\w.-]+)$/, '归属于 $1'],
     [
       new RegExp(`^Last used (less than a minute ago|${TIME_SOURCE})$`),
-      (_, time: string) => joinCjk('上次使用', time === 'less than a minute ago' ? '不到 1分钟前' : translateTime(time))
+      (_, time: string) => joinCjk(joinCjk('上次于', time === 'less than a minute ago' ? '不到 1分钟前' : translateTime(time)), '使用')
     ],
-    [new RegExp(`^Auto-deletes? (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '自动删除')],
-    [new RegExp(`^Created (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '创建')],
+    [new RegExp(`^Auto-deletes? (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '自动删除')],
+    [new RegExp(`^Created (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '创建')],
     [/^Usage paid for by ([\w.-]+)$/, '使用量由 $1 支付'],
     [/^(\d+) codespaces?$/, '$1 个代码空间'],
     // 模板卡片的发布者：By github

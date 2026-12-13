@@ -49,6 +49,7 @@ const FIELD_PROBLEM: Readonly<Record<string, string>> = {
  */
 export default {
   static: {
+    'Peer review': '同儕審查',
     'Branch lifecycle': '分支生命週期',
     'Automated verification': '自動化驗證',
     'Security & Quality': '安全性與品質',

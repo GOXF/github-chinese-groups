@@ -341,9 +341,9 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
-      ['Added Oct 1, 2024 | Last used Oct 26, 2025', '2024年10月1日添加 | 2025年10月26日使用'],
-      ['Added 3 days ago | Last used never', '3天前添加 | 从未使用'],
-      ['Added on Jan 5, 2024 | Last used yesterday', '2024年1月5日添加 | 昨天使用']
+      ['Added Oct 1, 2024 | Last used Oct 26, 2025', '于 2024年10月1日添加 | 上次于 2025年10月26日使用'],
+      ['Added 3 days ago | Last used never', '于 3天前添加 | 从未使用'],
+      ['Added on Jan 5, 2024 | Last used yesterday', '于 2024年1月5日添加 | 上次于昨天使用']
     ],
     misses: ['Added Oct 1, 2024']
   },
@@ -417,22 +417,22 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   {
     hits: [
       // 中文前缀接时间：数字开头补空格，中文开头不加
-      ['Last accessed on Oct 26, 2026', '上次访问于 2026年10月26日'],
-      ['Last accessed - 2 hours ago', '上次访问于 2小时前'],
-      ['Last accessed yesterday', '上次访问于昨天']
+      ['Last accessed on Oct 26, 2026', '上次于 2026年10月26日访问'],
+      ['Last accessed - 2 hours ago', '上次于 2小时前访问'],
+      ['Last accessed yesterday', '上次于昨天访问']
     ],
     misses: ['Last accessed on someday']
   },
   {
     hits: [
-      ['Registered - Oct 1, 2025', '注册于 2025年10月1日'],
-      ['Registered - 2 years ago', '注册于 2年前'],
-      ['Registered - yesterday', '注册于昨天']
+      ['Registered - Oct 1, 2025', '于 2025年10月1日注册'],
+      ['Registered - 2 years ago', '于 2年前注册'],
+      ['Registered - yesterday', '于昨天注册']
     ],
     misses: ['Registered - unknown']
   },
   {
-    hits: [['Last used for authentication - 5 minutes ago', '上次身份验证于 5分钟前']],
+    hits: [['Last used for authentication - 5 minutes ago', '上次于 5分钟前用于身份验证']],
     misses: ['Last used for authentication - never']
   },
   {
@@ -444,9 +444,9 @@ const REGEXP_CASES: readonly RegExpCase[] = [
       // 国家/地区名沿用 common/regions 的译名
       [
         'View details of session from Hong Kong last accessed October 26, 2026',
-        '查看来自中国香港且上次访问于 2026年10月26日的会话详细信息'
+        '查看来自中国香港且上次于 2026年10月26日访问的会话详细信息'
       ],
-      ['View details of session from Atlantis last accessed 2 days ago', '查看来自 Atlantis 且上次访问于前天的会话详细信息']
+      ['View details of session from Atlantis last accessed 2 days ago', '查看来自 Atlantis 且上次于前天访问的会话详细信息']
     ],
     misses: ['View details of session from Hong Kong']
   },
@@ -537,9 +537,9 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
-      ['Submitted 3 days ago', '提交于 3天前'],
-      ['Submitted 2 days ago', '提交于前天'],
-      ['Submitted on Oct 1, 2025', '提交于 2025年10月1日']
+      ['Submitted 3 days ago', '于 3天前提交'],
+      ['Submitted 2 days ago', '于前天提交'],
+      ['Submitted on Oct 1, 2025', '于 2025年10月1日提交']
     ],
     misses: ['Submitted']
   },

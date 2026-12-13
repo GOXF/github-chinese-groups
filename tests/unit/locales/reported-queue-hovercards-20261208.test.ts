@@ -145,7 +145,7 @@ describe.each([
     expect(text('authors')).toBe(pick('octocat 与 Copilot', 'octocat 與 Copilot'))
     expect(text('author')).toBe('octocat')
     expect(element('copilot').getAttribute('href')).toBe('/apps/copilot-swe-agent')
-    expect(text('commit')).toBe(pick('Copilot 提交于 2月16日', 'Copilot 提交於 2月16日'))
+    expect(text('commit')).toBe(pick('Copilot 于 2月16日提交', 'Copilot 於 2月16日提交'))
     expect(text('body')).toBe('with')
   })
 

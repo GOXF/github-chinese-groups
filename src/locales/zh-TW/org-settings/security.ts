@@ -692,7 +692,7 @@ export default {
     [/^Edit ([\w.-]*org-config-[\w.-]+)$/, (_, configuration: string) => `編輯 ${configuration}`],
     [/^Enforcement details for ([\w.-]*org-config-[\w.-]+)$/, (_, configuration: string) => `${configuration} 的強制執行詳細資料`],
     [/^These settings will apply to (?!\d+ existing repositories)(.+) and all new repositories going forward\.$/, '這些設定將套用至$1以及之後新增的所有儲存庫。'],
-    [/^Created on ([A-Z][a-z]+) (\d{1,2}), (\d{4})$/, (_, month: string, day: string, year: string) => `建立於 ${year} 年 ${new Date(`${month} 1, 2000`).getMonth() + 1} 月 ${day} 日`],
+    [/^Created on ([A-Z][a-z]+) (\d{1,2}), (\d{4})$/, (_, month: string, day: string, year: string) => `於 ${year} 年 ${new Date(`${month} 1, 2000`).getMonth() + 1} 月 ${day} 日建立`],
     // 双因素身份验证要求的确认对话框（含组织名）
     [
       /^Are you sure you want to require two-factor authentication and only allow secure methods for all users in the ([\w.-]+) organization\?$/,

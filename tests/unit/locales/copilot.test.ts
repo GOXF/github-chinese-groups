@@ -260,9 +260,9 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   { hits: [['Copilot chat messages quota usage', 'Copilot 聊天消息配额使用情况']], misses: ['Copilot quota usage'] },
   {
     hits: [
-      ['Resets on Nov 1', '11月1日重置'],
-      ['Resets in 3 days', '3天后重置'],
-      ['Resets tomorrow', '明天重置']
+      ['Resets on Nov 1', '于 11月1日重置'],
+      ['Resets in 3 days', '于 3天后重置'],
+      ['Resets tomorrow', '于明天重置']
     ],
     misses: ['Resets soon']
   },

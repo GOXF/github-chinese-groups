@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { joinCjk, TIME_SOURCE, translateTime } from '../helpers'
+import { atTime, TIME_SOURCE } from '../helpers'
 
 /**
  * OAuth 应用 / GitHub 应用授权页（/login/oauth/authorize）、设备授权确认页、选择授权帐户、授权后重定向。
@@ -105,6 +105,6 @@ export default {
     [/^More than ([\d.,]+[KkMm]?) GitHub users$/, '超過 $1 位 GitHub 使用者'],
     [/^(?:Fewer|Less) than ([\d.,]+[KkMm]?) GitHub users$/, '少於 $1 位 GitHub 使用者'],
     [/^Verify your GitHub identity \(([\w-]+)\)$/, '驗證你的 GitHub 身分 ($1)'],
-    [new RegExp(`^Created (${TIME_SOURCE})$`), (_, time: string) => joinCjk('建立於', translateTime(time))]
+    [new RegExp(`^Created (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '建立')]
   ]
 } satisfies PageDictionary

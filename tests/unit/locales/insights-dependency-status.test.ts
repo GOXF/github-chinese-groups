@@ -24,7 +24,7 @@ const CASES = [
     dictionary: dependencyGraph,
     prefix: '正在检查以下提交的依赖文件',
     progress: `正在检查提交 ${HASH} 的依赖文件…`,
-    completed: '依赖文件检查于',
+    completed: `于 2小时前检查了依赖文件 · 对应提交 ${HASH}`,
     commit: '对应提交',
     logs: 'Dependabot 更新日志',
     retention: '日志会根据你的保留策略保留',
@@ -36,7 +36,7 @@ const CASES = [
     dictionary: twDependencyGraph,
     prefix: '正在檢查以下提交的相依性檔案',
     progress: `正在檢查提交 ${HASH} 的相依性檔案…`,
-    completed: '相依性檔案檢查於',
+    completed: `於 2 小時前檢查了相依性檔案 · 對應提交 ${HASH}`,
     commit: '對應提交',
     logs: 'Dependabot 更新記錄',
     retention: '記錄會依你的保留原則保留',
@@ -107,9 +107,7 @@ describe.each(CASES)('依赖文件检查状态（$name）', testCase => {
     const link = status.querySelector('a')!
     start(bundle)
 
-    expect(status.textContent).toContain(completed)
-    expect(status.textContent).toContain(commit)
-    expect(status.textContent).not.toContain('for commit')
+    expect(normalizeText(status.textContent ?? '')).toBe(completed)
     expect(status.querySelector('relative-time')).toBe(time)
     expect(time.getAttribute('datetime')).toBe('2026-11-29T00:00:00Z')
     expect(status.querySelector('a')).toBe(link)

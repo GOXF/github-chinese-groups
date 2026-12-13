@@ -164,9 +164,9 @@ export default {
   },
   regexp: [
     // 机密 / 变量列表：更新时间
-    [new RegExp(`^Updated (${DATE_SOURCE})$`), (_, date: string) => joinCjk('更新于', translateDate(date) ?? date)],
+    [new RegExp(`^Updated (${DATE_SOURCE})$`), (_, date: string) => joinCjk(joinCjk('于', translateDate(date) ?? date), '更新')],
     // 部署密钥：添加时间、最近使用
-    [new RegExp(`^Added on (${DATE_SOURCE})$`), (_, date: string) => joinCjk('添加于', translateDate(date) ?? date)],
+    [new RegExp(`^Added on (${DATE_SOURCE})$`), (_, date: string) => joinCjk(joinCjk('于', translateDate(date) ?? date), '添加')],
     [
       /^Last used within the last (\d+) (week|month)s?$/,
       (_, count: string, unit: string) => `最近 ${count}${unit === 'week' ? '周' : '个月'}内使用过`

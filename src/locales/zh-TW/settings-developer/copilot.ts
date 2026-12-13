@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { TIME_SOURCE, joinCjk, translateTime } from '../helpers'
+import { atTime, TIME_SOURCE, joinCjk } from '../helpers'
 
 /** 代理名称（用于“選擇要啟用 X 的儲存庫”等句子）；产品名按用户要求译成中文，表外的名称原样保留 */
 const AGENT_NAME: Readonly<Record<string, string>> = {
@@ -558,7 +558,7 @@ export default {
       (_, label: string, percent: string) => `${USAGE_LABEL[label] ?? label}：已使用 ${percent}%`
     ],
     [/^(\d+(?:\.\d+)?)% used$/, '已使用 $1%'],
-    [new RegExp(`^Resets (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '重設')],
+    [new RegExp(`^Resets (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '重設')],
 
     // 模型策略（原文无逗号，译文不加）
     [

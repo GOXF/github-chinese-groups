@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { DATE_SOURCE, TIME_SOURCE, joinCjk, translateTime } from '../helpers'
+import { atTime, DATE_SOURCE, TIME_SOURCE, joinCjk, translateTime } from '../helpers'
 import { SUSPEND_TIME_SOURCE, translateSuspendTime } from './apps'
 import { USAGE_SOURCE, translateUsage } from './keys'
 
@@ -183,7 +183,7 @@ export default {
     [new RegExp(`^Revoke ${APP_NAME_SOURCE}$`), '撤销 $1'],
 
     // 安装配置页
-    [new RegExp(`^Installed (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '安装')],
+    [new RegExp(`^Installed (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '安装')],
     [
       new RegExp(`^Your installation was suspended by you on (${SUSPEND_TIME_SOURCE})\\.$`),
       (_, time: string) => `你已于 ${translateSuspendTime(time)}暂停此安装。`

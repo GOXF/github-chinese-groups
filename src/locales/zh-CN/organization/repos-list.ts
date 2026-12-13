@@ -125,7 +125,7 @@ export default {
   ],
   inline: [
     // 从未推送过的存储库显示 Created <relative-time>（Updated 由通用词典按片段译作“更新于”）
-    ['Created {}', '创建于 {}']
+    ['Created {}', '于 {}创建']
   ],
   ignore: [
     // 描述与语言

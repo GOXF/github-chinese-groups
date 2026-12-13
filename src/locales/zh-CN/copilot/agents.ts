@@ -270,6 +270,7 @@ export default {
     'Choose Personal or an organization to set which repositories are available to your session.':
       '选择个人或组织，以设置会话可用的存储库。',
     'Choose where Copilot runs': '选择 Copilot 的运行位置',
+    'Use the environment picker to choose where your session runs.': '使用环境选择器指定会话的运行位置。',
     'Use the environment picker to run your session in new, fast Cloud sessions or in Actions.':
       '使用环境选择器，在全新快速的云端会话或操作中运行会话。',
     'Branch: None available': '分支：无可用分支',

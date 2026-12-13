@@ -90,6 +90,7 @@ export default {
     'Image generation in GitHub Copilot is generally available': 'GitHub Copilot 中的图像生成功能现已全面开放',
     'Issue statuses and repository boards preview improvements': '议题状态和存储库看板预览改进',
     'Programmatic tool calling in GitHub Copilot': 'GitHub Copilot 中的程序化工具调用',
+    'Decision models in GitHub Copilot': 'GitHub Copilot 中的决策模型',
     'Issue artifacts are now generally available': '议题附件现已全面开放',
     'GitHub Desktop 4.0: Copilot-assisted and per-account commits': 'GitHub Desktop 4.0：Copilot 辅助提交和按帐户区分的提交',
     'View and remove organization access to your npm packages': '查看并移除组织对你的 npm 软件包的访问权限',

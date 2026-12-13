@@ -10,6 +10,8 @@ const commandId = 'clipboard-copy-content-win-create-a-folder-under-the-drive-ro
 // 固定合成命令；不使用真实注册链接、令牌或复制负载。
 const command = 'mkdir actions-runner; echo &quot;Copied! Copy text&quot;; cd actions-runner'
 const commandText = 'mkdir actions-runner; echo "Copied! Copy text"; cd actions-runner'
+const folderComment = '# Create a folder under the drive root'
+const yamlComment = '# Use this YAML in your workflow file for each job'
 
 /** 原生运行器注册页 CopyBlock：for 关联按钮内命令，复制控件没有 value。 */
 function runnerInstructions(platform = 'windows'): string {
@@ -18,7 +20,7 @@ function runnerInstructions(platform = 'windows'): string {
     platform +
     '-instructions">' +
     '<p>Download</p><div id=block class="color-bg-subtle border-0 rounded-2 tmp-p-3">' +
-    '<code id=code class="f6 p-0 lh-default"><span id=comment class="color-fg-muted px-2"># Create a folder under the drive root</span><br>' +
+    `<code id=code class="f6 p-0 lh-default"><span id=comment class="color-fg-muted px-2">${folderComment}</span><br>` +
     '<span id=line data-view-component="true"><clipboard-copy id=copy aria-label="Copy text" data-copy-feedback="Copied!" data-tooltip-direction="ne" role="button" tabindex="0" for="' +
     commandId +
     '" data-view-component="true" class="CopyBlock d-block position-relative px-2 tmp-px-2 py-1 tmp-py-1">' +
@@ -34,7 +36,8 @@ function runnerInstructions(platform = 'windows'): string {
 /** 最后一条 YAML 用法不属于平台指令，使用固定 self-hosted-yaml 关联。 */
 function runnerYaml(): string {
   return (
-    '<div id=instructions class=js-actions-runner-instructions><code id=code class="f6 p-0 lh-default"><span>' +
+    '<div id=instructions class=js-actions-runner-instructions><code id=code class="f6 p-0 lh-default">' +
+    `<span id=comment class="color-fg-muted px-2">${yamlComment}</span><br><span>` +
     '<clipboard-copy id=copy class=CopyBlock data-view-component=true role=button aria-label="Copy text" data-copy-feedback="Copied!" for=self-hosted-yaml>' +
     '<span id=self-hosted-yaml>runs-on: self-hosted</span></clipboard-copy>' +
     '<div id=feedback aria-live=polite aria-atomic=true data-clipboard-copy-feedback></div></span></code></div>'
@@ -46,6 +49,8 @@ describe.each([
   { name: '繁体', bundle: zhTW, other: zhCN, copy: '複製文字', copied: '已複製！', otherCopy: '复制文本', otherCopied: '已复制！' }
 ])('自托管运行器原生复制反馈（$name）', locale => {
   let translator: Translator | undefined
+  const simplified = locale.name === '简体'
+  const folder = simplified ? '# 在驱动器根目录下创建文件夹' : '# 在磁碟機根目錄下建立資料夾'
 
   afterEach(() => {
     translator?.stop()
@@ -78,6 +83,7 @@ describe.each([
     const yaml = $('#self-hosted-yaml')
     const node = yaml.firstChild
     expectTranslated()
+    expect($('#comment').textContent).toBe(simplified ? '# 在工作流文件的每个作业中使用以下 YAML' : '# 在工作流程檔案的每個作業中使用以下 YAML')
     expect(yaml.textContent).toBe('runs-on: self-hosted')
     expect(control.getAttribute('for')).toBe('self-hosted-yaml')
     control.setAttribute('aria-label', 'Copied!')
@@ -90,6 +96,7 @@ describe.each([
     expect(yaml.textContent).toBe('runs-on: [self-hosted, Linux, X64] # Copy text Copied!')
     t.stop()
     expectOriginal()
+    expect($('#comment').textContent).toBe(yamlComment)
     expect(yaml.firstChild).toBe(node)
     expect(yaml.textContent).toBe('runs-on: [self-hosted, Linux, X64] # Copy text Copied!')
     expect(control.getAttribute('for')).toBe('self-hosted-yaml')
@@ -110,20 +117,21 @@ describe.each([
   ])('YAML %s 时保持原文', (_name, transform) => {
     start(transform(runnerYaml()))
     expectOriginal()
+    expect($('#comment').textContent).toBe(yamlComment)
   })
 
-  it.each(['windows', 'unix'])('%s 指令仅翻译固定反馈属性，保留命令、for、节点和复制负载', platform => {
+  it.each(['windows', 'unix'])('%s 指令翻译步骤说明和固定反馈，保留命令、for、节点和复制负载', platform => {
     const t = start(runnerInstructions(platform))
     const control = $('#copy')
     const commandNode = document.getElementById(commandId)!
     const children = [...control.childNodes]
-    const code = $('#code').textContent
+    const comment = $('#comment').firstChild
     expect(t.pages).toEqual(['common', 'repository', 'repo-settings'])
     expectTranslated()
     expect(control.hasAttribute('value')).toBe(false)
     expect(control.getAttribute('for')).toBe(commandId)
     expect(commandNode.textContent).toBe(commandText)
-    expect($('#comment').textContent).toBe('# Create a folder under the drive root')
+    expect($('#comment').textContent).toBe(folder)
     expect($('#feedback').textContent).toBe('')
     expect(control.getAttribute('data-tooltip-direction')).toBe('ne')
     control.setAttribute('value', 'SYNTHETIC_COPY_VALUE: Copy text Copied!')
@@ -133,9 +141,59 @@ describe.each([
     expectOriginal()
     expect(control.getAttribute('for')).toBe(commandId)
     expect(control.getAttribute('value')).toBe('SYNTHETIC_COPY_VALUE: Copy text Copied!')
-    expect($('#code').textContent).toBe(code)
+    expect($('#comment').firstChild).toBe(comment)
+    expect($('#code').textContent).toBe(folderComment + '$' + commandText)
     expect([...control.childNodes]).toEqual(children)
     expect(document.getElementById(commandId)).toBe(commandNode)
+  })
+
+  it('原生步骤说明动态更新时只翻译已知注释，不改写同文的复制目标', async () => {
+    const t = start(runnerInstructions('unix'))
+    const comment = $('#comment')
+    const target = document.getElementById(commandId)!
+    const steps = [
+      ['# Create a folder', '# 创建文件夹', '# 建立資料夾'],
+      ['# Download the latest runner package', '# 下载最新版运行器安装包', '# 下載最新版執行器套件'],
+      ['# Optional: Validate the hash', '# 可选：验证哈希值', '# 選用：驗證雜湊值'],
+      ['# Extract the installer', '# 解压安装包', '# 解壓縮安裝套件'],
+      ['# Create the runner and start the configuration experience', '# 创建运行器并开始配置', '# 建立執行器並開始設定'],
+      ['# Run it!', '# 启动运行器！', '# 啟動執行器！'],
+      ['# Custom step', '# Custom step', '# Custom step'],
+      ['Download', 'Download', 'Download'],
+      ['# Last step, run it!', '# 最后一步：启动运行器！', '# 最後一步：啟動執行器！']
+    ] as const
+    for (const [source, cn, tw] of steps) {
+      comment.firstChild!.textContent = source
+      target.textContent = source
+      await settle()
+      expect(comment.textContent).toBe(simplified ? cn : tw)
+      expect(target.textContent).toBe(source)
+    }
+    t.stop()
+    expect(comment.textContent).toBe('# Last step, run it!')
+  })
+
+  it('仅翻译紧邻复制行的单节点说明，移入命令、替换或停用时恢复', async () => {
+    const t = start()
+    const comment = $('#comment')
+    const replacement = comment.cloneNode(false) as Element
+    replacement.textContent = folderComment
+    comment.replaceWith(replacement)
+    $('#copy').append(comment)
+    await settle()
+    expect(comment.textContent).toBe(folderComment)
+    expect(replacement.textContent).toBe(folder)
+    replacement.setAttribute('translate', 'no')
+    await settle()
+    expect(replacement.textContent).toBe(folderComment)
+    replacement.removeAttribute('translate')
+    await settle()
+    expect(replacement.textContent).toBe(folder)
+    replacement.append(document.createElement('span'))
+    await settle()
+    expect(replacement.textContent).toBe(folderComment)
+    t.stop()
+    expect(comment.textContent).toBe(folderComment)
   })
 
   it('点击后英文反馈及原标签反复写回时重译，异步代码变化仍保持原文', async () => {
@@ -190,9 +248,11 @@ describe.each([
     control.setAttribute('for', commandId + '-missing')
     await settle()
     expectOriginal()
+    expect($('#comment').textContent).toBe(folderComment)
     control.setAttribute('for', commandId)
     await settle()
     expectTranslated()
+    expect($('#comment').textContent).toBe(folder)
     const target = document.getElementById(commandId)!
     target.id = commandId + '-next'
     await settle()
@@ -224,8 +284,10 @@ describe.each([
     $('#block').append(document.createElement('span'))
     await settle()
     expectTranslated()
+    expect($('#comment').textContent).toBe(folder)
     t.endNavigation()
     expectOriginal()
+    expect($('#comment').textContent).toBe(folderComment)
     t.beginNavigation()
     history.replaceState({}, '', route)
     t.checkLocation()
@@ -235,15 +297,18 @@ describe.each([
     expect(document.getElementById(commandId)!.textContent).toBe(commandText)
   })
 
-  it('语言切换只更新固定属性，停用时还原；脱离文档后立即停用也还原', () => {
+  it('语言切换更新固定属性和注释，脱离文档后立即停用也还原', () => {
     const t = start()
+    const comment = $('#comment')
     t.setLocale(createMatcher(locale.other), locale.name === '简体' ? 'zh-TW' : 'zh-CN')
+    expect(comment.textContent).toBe(simplified ? '# 在磁碟機根目錄下建立資料夾' : '# 在驱动器根目录下创建文件夹')
     expect($('#copy').getAttribute('aria-label')).toBe(locale.otherCopy)
     expect($('#copy').getAttribute('data-copy-feedback')).toBe(locale.otherCopied)
     expect(document.getElementById(commandId)!.textContent).toBe(commandText)
     const control = $('#copy')
     $('#instructions').remove()
     t.stop()
+    expect(comment.textContent).toBe(folderComment)
     expect(control.getAttribute('aria-label')).toBe('Copy text')
     expect(control.getAttribute('data-copy-feedback')).toBe('Copied!')
   })
@@ -268,6 +333,7 @@ describe.each([
   ])('其他路径 %s 上同形 for 控件保持原文', path => {
     start(runnerInstructions(), path)
     expectOriginal()
+    expect($('#comment').textContent).toBe(folderComment)
   })
 
   it.each([
@@ -295,6 +361,7 @@ describe.each([
   ])('%s 时不会放行或改写原始命令', (_name, transform) => {
     start(transform(runnerInstructions()))
     expectOriginal()
+    expect($('#comment').textContent).toBe(folderComment)
     const target = document.getElementById(commandId)
     if (target) expect(target.textContent).toBe(commandText)
   })

@@ -1502,7 +1502,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   {
     hits: [
       ['Added just now by', '刚刚添加，添加者'],
-      ['Added 3 days ago by', '3天前添加，添加者']
+      ['Added 3 days ago by', '于 3天前添加，添加者']
     ],
     misses: ['Added by']
   },
@@ -1525,8 +1525,8 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
-      ['Added 3 days ago by octocat', '3天前由 octocat 添加'],
-      ['Added yesterday by octocat', '昨天由 octocat 添加']
+      ['Added 3 days ago by octocat', 'octocat 于 3天前添加'],
+      ['Added yesterday by octocat', 'octocat 于昨天添加']
     ],
     misses: ['Added by octocat']
   },
@@ -1936,7 +1936,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     ],
     misses: ['org-config updated to default configuration for repositories']
   },
-  { hits: [['Created on December 10, 2026', '创建于 2026年12月10日']], misses: ['Created on'] }
+  { hits: [['Created on December 10, 2026', '于 2026年12月10日创建']], misses: ['Created on'] }
 ]
 
 /** 合并进来的存储库设置规则集词典，顺序与 org-settings.ts 的合并顺序一致 */

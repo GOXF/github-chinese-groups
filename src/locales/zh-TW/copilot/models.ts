@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { joinCjk, TIME_SOURCE, translateTime } from '../helpers'
+import { atTime, joinCjk, TIME_SOURCE, translateTime } from '../helpers'
 import { copilotPlan } from './plans'
 
 /** 自动模式优化方向 */
@@ -350,7 +350,7 @@ export default {
       /^Copilot (code completions|chat messages) quota usage$/,
       (_, kind: string) => `Copilot ${kind === 'chat messages' ? '聊天訊息' : '程式碼自動完成'}配額使用量`
     ],
-    [new RegExp(`^Resets (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '重設')],
+    [new RegExp(`^Resets (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '重設')],
     [new RegExp(`^Limit resets (${TIME_SOURCE})\\.$`), (_, time: string) => resetTail(time)],
 
     // 使用量横幅整句
@@ -445,7 +445,7 @@ export default {
     // 额外使用量生效横幅：包含的点数重置前改用额外使用量（重置日期可省略）
     [
       new RegExp(`^You['’]re now using additional usage until your included credits reset(?: (${TIME_SOURCE}))?\\.$`),
-      (_, time = '') => `你目前正在使用額外使用量，直到包含的點數${time ? joinCjk(joinCjk('於', translateTime(time)), '重設。') : '重設。'}`
+      (_, time = '') => `你目前正在使用額外使用量，直到包含的點數${time ? atTime(time, '重設。') : '重設。'}`
     ]
   ]
 } satisfies PageDictionary

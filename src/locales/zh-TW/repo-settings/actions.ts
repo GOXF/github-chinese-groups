@@ -251,6 +251,23 @@ export default {
     'Ready-to-use runners managed by GitHub.': '由 GitHub 管理的立即可用執行器。',
     'Learn more about GitHub-hosted runners.': '瞭解 GitHub 代管的執行器。'
   },
+  contextual: [
+    // 注册页代码块中独立的步骤说明，复制按钮内的命令和 YAML 保持原文。
+    [
+      '.js-actions-runner-instructions code > span.color-fg-muted.px-2',
+      {
+        '# Create a folder under the drive root': '# 在磁碟機根目錄下建立資料夾',
+        '# Create a folder': '# 建立資料夾',
+        '# Download the latest runner package': '# 下載最新版執行器套件',
+        '# Optional: Validate the hash': '# 選用：驗證雜湊值',
+        '# Extract the installer': '# 解壓縮安裝套件',
+        '# Create the runner and start the configuration experience': '# 建立執行器並開始設定',
+        '# Run it!': '# 啟動執行器！',
+        '# Last step, run it!': '# 最後一步：啟動執行器！',
+        '# Use this YAML in your workflow file for each job': '# 在工作流程檔案的每個作業中使用以下 YAML'
+      }
+    ]
+  ],
   regexp: [
     // 操作权限：仅允许本组织 / 用户的动作
     [new RegExp(`^Allow ${OWNER} actions and reusable workflows$`), '允許 $1 的動作和可重複使用的工作流程'],

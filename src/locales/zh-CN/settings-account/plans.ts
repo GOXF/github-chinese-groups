@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { DATE_SOURCE, formatDate, joinCjk, TIME_SOURCE, translateTime } from '../helpers'
+import { atTime, DATE_SOURCE, formatDate, joinCjk, TIME_SOURCE, translateTime } from '../helpers'
 
 /** 剩余时长前缀与单位：“Expires in almost 2 years” */
 const QUALIFIERS: Readonly<Record<string, string>> = { about: '约 ', almost: '将近 ', over: '超过 ' }
@@ -656,7 +656,7 @@ export default {
       (_, date: string, dot: string) => `${joinCjk('至', translateTime(date))}${dot ? '。' : ''}`
     ],
     [/^· (\d+) (day|month|year)s? remaining$/, (_, amount: string, unit: string) => `· 剩余 ${amount} ${UNITS[unit] ?? unit}`],
-    [new RegExp(`^Submitted (${TIME_SOURCE})$`), (_, time: string) => joinCjk('提交于', translateTime(time))],
+    [new RegExp(`^Submitted (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '提交')],
     // 与开发人员设置的令牌有效期一致，用“过期”
     [
       /^Expires in (?:(about|almost|over) )?(\d+) (day|month|year)s?$/,

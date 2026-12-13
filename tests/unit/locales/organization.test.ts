@@ -238,10 +238,10 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   {
     // 时间由 helpers 生成，后接中文不加空格
     hits: [
-      ['Invited on Oct 20, 2025', '2025年10月20日邀请'],
-      ['Invited 3 days ago', '3天前邀请'],
-      ['Invited about 1 year ago', '约1年前邀请'],
-      ['Invited yesterday', '昨天邀请']
+      ['Invited on Oct 20, 2025', '于 2025年10月20日邀请'],
+      ['Invited 3 days ago', '于 3天前邀请'],
+      ['Invited about 1 year ago', '于约1年前邀请'],
+      ['Invited yesterday', '于昨天邀请']
     ],
     misses: ['Invited by octocat']
   },
@@ -996,7 +996,7 @@ describe('存储库列表与筛选框（完整语言包）', () => {
   })
 
   it.each([
-    ['Created {}', '创建于 {}'],
+    ['Created {}', '于 {}创建'],
     ['Invalid value {} for {}', '无效值 {} 用于筛选器 {}']
   ])('行内句：%s → %s', (pattern, expected) => {
     expect(full.translateInline(patternKey(pattern), REPOS)).toBe(expected)
@@ -1115,7 +1115,7 @@ describe('存储库列表与筛选框（DOM）', () => {
         </li>
       </ul>
       <div role="dialog"><h1 id="topics-title">Topics for octocat/hello-world</h1></div>`)
-    expect(text('#created')?.startsWith('创建于')).toBe(true)
+    expect(text('#created')).toMatch(/^于 .+创建$/)
     expect(document.querySelector('#created relative-time')).not.toBeNull()
     expect(text('#settings-tip')).toBe('存储库设置')
     expect(text('#topics-title')).toBe('octocat/hello-world 的主题')

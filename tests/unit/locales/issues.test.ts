@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { shownWithTime as shown } from '../core/helpers'
 import { IGNORE_SELECTORS } from '../../../src/core/ignore'
 import { createMatcher, normalizeText, type Matcher } from '../../../src/core/matcher'
 import { createTranslator, type Translator } from '../../../src/core/translator'
@@ -1997,13 +1998,6 @@ describe('issues 被元素拆开的句子与属性（DOM）', () => {
     return document.body
   }
 
-  /** 显示文字：时间元素的文字由元素自己在 shadowRoot 里渲染，这里记作「<时间>」 */
-  function shown(id: string): string {
-    const clone = document.getElementById(id)?.cloneNode(true) as Element | undefined
-    for (const time of clone?.querySelectorAll('relative-time') ?? []) time.textContent = '<时间>'
-    return (clone?.textContent ?? '').replace(/\s+/g, ' ').trim()
-  }
-
   /** 元素内全部文本节点的文字（含后代） */
   function texts(element: Element | null): string[] {
     const walker = document.createTreeWalker(element ?? document.body, NodeFilter.SHOW_TEXT)
@@ -2025,7 +2019,7 @@ describe('issues 被元素拆开的句子与属性（DOM）', () => {
 
   it('删除评论事件：<操作者> deleted a comment from <用户> <时间> 整句译出，语序调整', () => {
     render(`<div class="timelineBodyContent__Uq4b9L" id="event">${ACTOR}deleted a comment from ${AUTHOR_LINK} ${AGO}</div>`)
-    expect(shown('event')).toBe('octocat 删除了 hubot 的一条评论 <时间>')
+    expect(shown('event')).toBe('octocat 将 hubot 的一条评论于 <时间>删除')
     // 链接内的用户名原样保留
     expect(document.querySelector('#event [data-testid="actor-link"]')?.textContent).toBe('octocat')
     expect(document.querySelector('#event [class*="deletedCommentAuthorLink__"]')?.textContent).toBe('hubot')

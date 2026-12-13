@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { MONTH_SOURCE, TIME_SOURCE, joinCjk, translateDate, translateTime } from '../helpers'
+import { atTime, MONTH_SOURCE, TIME_SOURCE, translateDate } from '../helpers'
 
 /** 暂停时间：「October 1st, 2026 at 00:36 (CST)」（不含捕获组） */
 export const SUSPEND_TIME_SOURCE = `${MONTH_SOURCE} \\d{1,2}(?:st|nd|rd|th)?, \\d{4} at \\d{1,2}:\\d{2}(?: [AP]M)? \\([^()]+\\)`
@@ -447,7 +447,7 @@ export default {
     [/^(\d+) accounts?$/, '$1 个帐户'],
     [/^(\d+) users?$/, '$1 个用户'],
     // 客户端密钥、私钥：「Added just now by <a>octocat</a>」
-    [new RegExp(`^Added (${TIME_SOURCE}) by$`), (_, time: string) => joinCjk(translateTime(time), '添加，添加者')],
+    [new RegExp(`^Added (${TIME_SOURCE}) by$`), (_, time: string) => atTime(time, '添加，添加者')],
     // 检查 IP 地址的结果
     [/^(\S+) is not permitted by the IP allow list\.$/, '$1 未获 IP 允许列表允许。'],
     [/^(\S+) is permitted by the IP allow list\.$/, '$1 已获 IP 允许列表允许。'],
@@ -459,7 +459,7 @@ export default {
     // 客户端密钥：「Added 3 days ago by octocat」
     [
       new RegExp(`^Added (${TIME_SOURCE}) by ([\\w-]+)$`),
-      (_, time: string, user: string) => joinCjk(translateTime(time), `由 ${user} 添加`)
+      (_, time: string, user: string) => `${user} ${atTime(time, '添加')}`
     ],
     [/^This will also uninstall the GitHub App from (\d+) accounts?\.$/, '这还会从 $1 个帐户中卸载此 GitHub 应用。'],
     [/^Activate optional features for (.+)$/, '为 $1 激活可选功能'],

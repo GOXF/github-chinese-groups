@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { DATE_SOURCE, formatDate, joinCjk, TIME_SOURCE, translateTime } from '../helpers'
+import { atTime, DATE_SOURCE, formatDate, joinCjk, TIME_SOURCE, translateTime } from '../helpers'
 
 /** 剩余时长前缀与单位：“Expires in almost 2 years” */
 const QUALIFIERS: Readonly<Record<string, string>> = { about: '約 ', almost: '將近 ', over: '超過 ' }
@@ -679,7 +679,7 @@ export default {
     ],
     [/^· (\d+) (day|month|year)s? remaining$/, (_, amount: string, unit: string) => `· 剩餘 ${amount} ${UNITS[unit] ?? unit}`],
     // 申请的送出时间：3 天前送出、2025年10月1日送出（submit 按术语表作「送出」）
-    [new RegExp(`^Submitted (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '送出')],
+    [new RegExp(`^Submitted (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '送出')],
     // 未来的到期用「到期」（同 org-settings/third-party.ts 的 Expires on）
     [
       /^Expires in (?:(about|almost|over) )?(\d+) (day|month|year)s?$/,

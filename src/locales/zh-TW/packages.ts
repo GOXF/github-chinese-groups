@@ -1,5 +1,5 @@
 import type { PageDictionary, RegExpRule } from '../../core/types'
-import { joinCjk, TIME_SOURCE, translateTime } from './helpers'
+import { atTime, TIME_SOURCE } from './helpers'
 
 /** “Learn more about …”中的注册表名；Containers 与 profile.ts 一致译为“容器”，其余是第三方品牌名，保留英文 */
 const REGISTRY_SOURCE = '(?:Apache Maven|Maven or Gradle|Maven|Gradle|NuGet|RubyGems|npm|Docker|Containers)'
@@ -30,8 +30,8 @@ const NOT_VERSIONS_WORD =
 
 const regexp: readonly RegExpRule[] = [
   // 版本发布时间：Published 38 minutes ago · Digest / Published over 6 years ago
-  [new RegExp(`^Published (${TIME_SOURCE}) · Digest$`), (_, time) => `${joinCjk(translateTime(time), '發布')} · 摘要`],
-  [new RegExp(`^Published (${TIME_SOURCE})$`), (_, time) => joinCjk(translateTime(time), '發布')],
+  [new RegExp(`^Published (${TIME_SOURCE}) · Digest$`), (_, time) => `${atTime(time, '發布')} · 摘要`],
+  [new RegExp(`^Published (${TIME_SOURCE})$`), (_, time) => atTime(time, '發布')],
   // 版本列表标签页与筛选
   [/^(\d[\d,]*) tagged$/, '$1 個已標記版本'],
   [/^(\d[\d,]*) untagged$/, '$1 個未標記版本'],

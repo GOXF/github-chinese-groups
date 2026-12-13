@@ -147,7 +147,7 @@ describe.each(LOCALES)('实际拆分 DOM 的最新补译（$name）', locale => 
     start(REPO + '/network/dependencies')
     const expectedDate = date.startsWith('Nov') ? '2026年11月25日' : '2026年12月1日'
     expect(meta.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      `Go · go.mod · 由 dependabot ${locale.dependency} ${expectedDate} · BSD-3-Clause`
+      `Go · go.mod · 由 dependabot ${locale.name === '简体' ? '于' : '於'} ${expectedDate}${locale.name === '简体' ? '检测' : '偵測'} · BSD-3-Clause`
     )
     expect([...meta.childNodes]).toEqual(nodes)
     expect(meta.querySelector('a')?.getAttribute('href')).toBe(REPO + '/blob/main/go.mod')

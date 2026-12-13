@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { shownWithTime as shown } from '../core/helpers'
 import { patternKey } from '../../../src/core/inline-key'
 import { createMatcher, normalizeText } from '../../../src/core/matcher'
 import { createTranslator, type Translator } from '../../../src/core/translator'
@@ -1062,10 +1063,10 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   { hits: [['Commits 2 to 5 selected', '已选择第 2 至 5 个提交']], misses: ['Commits 2 to 5'] },
   {
     hits: [
-      ['octocat committed 3 days ago', 'octocat 提交于 3天前'],
-      ['dependabot[bot] committed 3 days ago', 'dependabot[bot] 提交于 3天前'],
-      ['octocat committed yesterday', 'octocat 提交于昨天'],
-      ['octocat committed about 1 year ago', 'octocat 提交于约1年前']
+      ['octocat committed 3 days ago', 'octocat 于 3天前提交'],
+      ['dependabot[bot] committed 3 days ago', 'dependabot[bot] 于 3天前提交'],
+      ['octocat committed yesterday', 'octocat 于昨天提交'],
+      ['octocat committed about 1 year ago', 'octocat 于约1年前提交']
     ],
     misses: ['octocat committed recently']
   },
@@ -1163,9 +1164,9 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   // commits
   {
     hits: [
-      ['Copilot committed on Feb 16, 2026', 'Copilot 提交于 2026年2月16日'],
-      ['octocat committed on 2月16日', 'octocat 提交于 2月16日'],
-      ['github-actions[bot] committed on 2026年2月16日', 'github-actions[bot] 提交于 2026年2月16日']
+      ['Copilot committed on Feb 16, 2026', 'Copilot 于 2026年2月16日提交'],
+      ['octocat committed on 2月16日', 'octocat 于 2月16日提交'],
+      ['github-actions[bot] committed on 2026年2月16日', 'github-actions[bot] 于 2026年2月16日提交']
     ],
     misses: ['Copilot committed on main']
   },
@@ -2984,13 +2985,6 @@ function render(html: string, pages: readonly PageKey[] = SCOPE): Translator {
   return translator
 }
 
-/** 显示文字：时间元素的文字由元素自己在 shadowRoot 里渲染，这里记作「<时间>」 */
-function shown(id: string): string {
-  const clone = document.getElementById(id)?.cloneNode(true) as Element | undefined
-  for (const time of clone?.querySelectorAll('relative-time') ?? []) time.textContent = '<时间>'
-  return (clone?.textContent ?? '').replace(/\s+/g, ' ').trim()
-}
-
 describe('pulls 行内句', () => {
   let translator: Translator | undefined
 
@@ -3024,7 +3018,7 @@ describe('pulls 行内句', () => {
     const time = document.querySelector('#behalf relative-time')
     translator = createTranslator({ matcher: using, host: window, resolvePages: () => SCOPE })
     translator.start()
-    expect(shown('behalf')).toBe(`dependabot${bot} 代表 github ${commented} <时间>`)
+    expect(shown('behalf')).toBe(`dependabot${bot} 代表 github ${using === cnFull ? '于' : '於'} <时间>${commented}`)
     expect(shown('behalf-fallback')).toBe(`dependabot ${fallback} github`)
     expect(document.querySelector('#behalf .author')).toBe(author)
     expect(author?.getAttribute('href')).toBe('/apps/dependabot')
@@ -3102,24 +3096,20 @@ describe('pulls 行内句', () => {
     [
       '简体',
       cnFull,
-      '删除了',
-      '的一条评论',
-      '链接了一个议题',
-      '可能被此拉取请求关闭',
+      '将 hubot 的一条评论于 <时间>删除',
+      '于 <时间>链接了一个可能被此拉取请求关闭的议题',
       '此拉取请求更改的代码中没有新警报，',
       '项其他未解决警报'
     ],
     [
       '繁体',
       createMatcher(zhTW),
-      '刪除了',
-      '的一則留言',
-      '連結了一個議題',
-      '可能由此拉取請求關閉',
+      '將 hubot 的一則留言於 <时间>刪除',
+      '於 <时间>連結了一個可能由此拉取請求關閉的議題',
       '此拉取請求變更的程式碼中沒有新警示，',
       '項其他未解決警示'
     ]
-  ] as const)('%s：时间线与扫描摘要保留用户、时间、计数及链接', (_, using, deleted, comment, linked, closing, summary, unresolved) => {
+  ] as const)('%s：时间线与扫描摘要保留用户、时间、计数及链接', (_, using, deleted, linked, summary, unresolved) => {
     document.body.innerHTML = `
       <div id="deleted"><a data-testid="actor-link" href="/octocat">octocat</a>deleted a comment from <a href="/hubot">hubot</a> <a href="#event-1"><relative-time datetime="2026-11-26T08:00:00Z">1 hour ago</relative-time></a></div>
       <div id="linked"><a data-testid="actor-link" href="/octocat">octocat</a> linked an issue <relative-time datetime="2026-11-26T08:00:00Z">1 hour ago</relative-time> that may be closed by this pull request</div>
@@ -3127,8 +3117,8 @@ describe('pulls 行内句', () => {
       <span id="commits"><span>2</span> commits</span>`
     translator = createTranslator({ matcher: using, host: window, resolvePages: () => SCOPE })
     translator.start()
-    expect(shown('deleted')).toBe(`octocat ${deleted} hubot ${comment} <时间>`)
-    expect(shown('linked')).toBe(`octocat ${linked} <时间> ${closing}`)
+    expect(shown('deleted')).toBe(`octocat ${deleted}`)
+    expect(shown('linked')).toBe(`octocat ${linked}`)
     expect(shown('scan')).toBe(`${summary}3 ${unresolved}`)
     expect(shown('commits')).toBe('2 提交')
     expect(document.querySelector('#deleted a[href="/hubot"]')?.textContent).toBe('hubot')
@@ -3148,8 +3138,8 @@ describe('pulls 行内句', () => {
       <span class="d-inline-flex flex-items-center flex-wrap gap-1" id="merger"
         ><a href="/octocat">octocat</a> merged in <a class="text-mono" href="/vuejs/core/commit/abc1234">abc1234</a>
         <relative-time datetime="2026-10-20T15:17:16Z">Oct 20, 2026</relative-time><span class="ml-n1">.</span></span>`)
-    expect(shown('plain')).toBe('此拉取请求合并于 <时间>。')
-    expect(shown('merger')).toBe('octocat 合并于提交 abc1234 <时间>。')
+    expect(shown('plain')).toBe('此拉取请求已于 <时间>合并。')
+    expect(shown('merger')).toBe('octocat 通过提交 abc1234 于 <时间>合并。')
   })
 
   it('堆栈进度：<span><span>3</span> merged</span>', () => {
@@ -3190,7 +3180,7 @@ describe('pulls 行内句', () => {
           </div>
         </div>
       </div>`)
-    expect(shown('event')).toBe('octocat 将基础分支从 main 更改为 dev <时间>')
+    expect(shown('event')).toBe('octocat 对基础分支的更改（ main → dev ）于 <时间>生效')
   })
 
   it('经典时间线：头像与作者同在宿主中、没有时间链接', () => {
@@ -3264,8 +3254,8 @@ describe('pulls 行内句', () => {
     document.getElementById('heading')?.prepend(...['octocat', ' ', 'commented', ' '].map(text => document.createTextNode(text)))
     translator = createTranslator({ matcher, host: window, resolvePages: () => SCOPE })
     translator.start()
-    expect(shown('heading')).toBe('octocat 评论于 <时间>')
-    expect(shown('bot')).toBe('github-actions[bot] 评论于 <时间>')
+    expect(shown('heading')).toBe('octocat 于 <时间>评论')
+    expect(shown('bot')).toBe('github-actions[bot] 于 <时间>评论')
     expect(document.getElementById('reviewer')?.getAttribute('aria-label')).toBe('octocat 发表了评论')
   })
 
@@ -3304,7 +3294,7 @@ describe('pulls 行内句', () => {
       <div class="TimelineItem-body" id="owner">
         Repository owner locked as <strong>spam</strong> and limited conversation to collaborators
       </div>`)
-    expect(shown('event')).toBe('octocat 以偏离主题为由锁定了对话并限制为仅协作者可评论 <时间>')
+    expect(shown('event')).toBe('octocat 以偏离主题为由，于 <时间>锁定了对话并限制为仅协作者可评论')
     expect(shown('owner')).toBe('存储库所有者以垃圾信息为由锁定了对话并限制为仅协作者可评论')
   })
 
@@ -3377,8 +3367,8 @@ describe('pulls 行内句', () => {
         finished reviewing on behalf of
         <a class="author Link--primary text-bold" href="/octocat">octocat</a>
       </div>`)
-    expect(shown('finished')).toBe('Copilot 代表 octocat 完成了工作 <时间>')
-    expect(shown('stopped')).toBe('Copilot 代表 octocat 因出错停止了工作 <时间>')
+    expect(shown('finished')).toBe('Copilot 代表 octocat 于 <时间>完成了工作')
+    expect(shown('stopped')).toBe('Copilot 代表 octocat 于 <时间>因出错停止了工作')
     expect(shown('reviewed')).toBe('Copilot 代表 octocat 完成了审查')
   })
 
@@ -3710,7 +3700,7 @@ describe('pulls 繁体词条（zh-TW）', () => {
       </div>`
     translator = createTranslator({ matcher: twMatcher, host: window, resolvePages: () => SCOPE })
     translator.start()
-    expect(shown('event')).toBe('octocat 以離題為由鎖定了對話並限制為僅協作者可留言 <时间>')
+    expect(shown('event')).toBe('octocat 以離題為由，於 <时间>鎖定了對話並限制為僅協作者可留言')
     expect(shown('owner')).toBe('儲存庫擁有者以垃圾內容為由鎖定了對話並限制為僅協作者可留言')
   })
 
@@ -3763,7 +3753,7 @@ describe('pulls 繁体词条（zh-TW）', () => {
       <span id="agent"><a href="/apps/copilot-swe-agent">Copilot</a> finished work on behalf of <a href="/octocat">octocat</a></span>`
     translator = createTranslator({ matcher: twMatcher, host: window, resolvePages: () => SCOPE })
     translator.start()
-    expect(shown('finished')).toBe('Copilot 代表 octocat 完成了工作 <时间>')
+    expect(shown('finished')).toBe('Copilot 代表 octocat 於 <时间>完成了工作')
     expect(shown('stopped')).toBe('Copilot 代表 octocat 因發生錯誤而停止了工作')
     expect(shown('reviewed')).toBe('Copilot 代表 octocat 完成了審查')
     expect(shown('agent')).toBe('Copilot 代表以下使用者完成了工作 octocat')

@@ -119,6 +119,7 @@ const ALLOWED_KEYS = new Set([
   'ignore',
   'attributeRules',
   'inline',
+  'timeInline',
   'mergeText',
   'contextual',
   'labels',
@@ -513,6 +514,8 @@ function checkDictionary(value: PageDictionary, report: Report, redos: RedosTask
   }
   if (value.inline !== undefined && !Array.isArray(value.inline)) report.errors.push('inline 必须是数组')
   else value.inline?.forEach((rule, index) => checkInlineRule(`inline[${index}]`, rule, report, redos))
+  if (value.timeInline !== undefined && !Array.isArray(value.timeInline)) report.errors.push('timeInline 必须是数组')
+  else value.timeInline?.forEach((rule, index) => checkInlineRule(`timeInline[${index}]`, rule, report, redos))
   if (value.mergeText !== undefined && !Array.isArray(value.mergeText)) report.errors.push('mergeText 必须是数组')
   else
     value.mergeText?.forEach((selector, index) => {
@@ -874,7 +877,7 @@ function print(units: readonly Unit[]): number {
     const staticCount = Object.keys(recordOf(dict?.static)).length
     const scopedCount = Object.keys(recordOf(dict?.scoped)).length
     const regexpCount = Array.isArray(dict?.regexp) ? dict.regexp.length : 0
-    const inlineCount = Array.isArray(dict?.inline) ? dict.inline.length : 0
+    const inlineCount = (dict?.inline?.length ?? 0) + (dict?.timeInline?.length ?? 0)
     const labelsCount = Object.keys(recordOf(dict?.labels)).length
     const descriptionsCount = Object.keys(recordOf(dict?.labelDescriptions)).length
     const labelRegexpCount = Array.isArray(dict?.labelRegexp) ? dict.labelRegexp.length : 0

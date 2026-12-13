@@ -326,7 +326,7 @@ export default {
     // 追溯：Blame prior to change <SHA>, made on <日期>（原文只有逗号，译文不换成括号）
     [
       new RegExp(`^Blame prior to change ([0-9a-f]{7,40}), made on (${DATE_SOURCE}|\\d{4}年\\d{1,2}月\\d{1,2}日)$`),
-      (_, sha: string, date: string) => `追溯 ${sha} 之前的版本，${joinCjk('该更改提交于', translateTime(date))}`
+      (_, sha: string, date: string) => `追溯 ${sha} 之前的版本，${joinCjk(joinCjk('该更改于', translateTime(date)), '提交')}`
     ],
 
     // 符号面板（播报文字末尾可能带零宽空格）

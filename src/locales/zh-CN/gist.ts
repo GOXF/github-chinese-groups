@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../core/types'
-import { DATE_SOURCE, joinCjk, translateTime } from './helpers'
+import { atTime, DATE_SOURCE, joinCjk, translateTime } from './helpers'
 
 /** 空列表里的代码片段类别 */
 const GIST_KIND: Readonly<Record<string, string>> = {
@@ -243,7 +243,7 @@ export default {
     // 标签页标题：octocat’s gists
     [/^([\w-]+)[’']s gists$/, '$1 的代码片段'],
     // 标星者列表与个人资料侧栏
-    [new RegExp(`^Joined on (${DATE_SOURCE})$`), (_, date) => joinCjk(translateTime(date), '加入')],
+    [new RegExp(`^Joined on (${DATE_SOURCE})$`), (_, date) => atTime(date, '加入')],
     [/^Works for (.+)$/, '就职于 $1'],
     [/^Is from (.+)$/, '来自 $1'],
     [/^Organization: (.+)$/, '组织：$1'],

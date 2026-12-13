@@ -644,8 +644,8 @@ export default {
   inline: [
     // 路线图表头里程碑 / 迭代标记的读屏文本（roadmap-header.tsx）：<span class="sr-only">(Starting on <time>Oct 26, 2026</time>)</span>
     // 右括号是独立文本节点；整句译出后用全角括号，日期由 <time> 内的文字照常翻译
-    ['(Starting on {})', '（开始于 {}）'],
-    ['(Due on {})', '（截止于 {}）']
+    ['(Starting on {})', '（于 {}开始）'],
+    ['(Due on {})', '（于 {}截止）']
   ],
   ignore: [
     // 项目标题（用户内容）。顶栏的项目标题是 SanitizedHtml 渲染的 h1（memex-title.tsx）；项目设置、工作流、洞察、

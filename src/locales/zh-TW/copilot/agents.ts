@@ -270,6 +270,7 @@ export default {
     'Choose Personal or an organization to set which repositories are available to your session.':
       '選擇個人或組織，設定工作階段可使用的儲存庫。',
     'Choose where Copilot runs': '選擇 Copilot 的執行位置',
+    'Use the environment picker to choose where your session runs.': '使用環境選擇器指定工作階段的執行位置。',
     'Use the environment picker to run your session in new, fast Cloud sessions or in Actions.':
       '使用環境選擇器，在全新且快速的雲端工作階段或動作中執行工作階段。',
     'Branch: None available': '分支：沒有可用的分支',

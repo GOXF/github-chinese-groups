@@ -560,16 +560,16 @@ export default {
 
     // 里程碑与状态更新
     [new RegExp(`^Past due by (${DISTANCE_SOURCE})$`), (_, distance: string) => joinCjk('已逾期', translateDistance(distance))],
-    [new RegExp(`^Due by (${DATE_SOURCE})$`), (_, date: string) => joinCjk('截止于', translateDate(date) ?? date)],
+    [new RegExp(`^Due by (${DATE_SOURCE})$`), (_, date: string) => joinCjk(joinCjk('于', translateDate(date) ?? date), '截止')],
     // 项目头部状态徽章的 aria-label：原文没有引号、逗号，改语序代替标点
     [
       new RegExp(`^View latest (.+) status updated (${DATE_SOURCE})$`),
       (_, status: string, date: string) =>
-        `${joinCjk('查看更新于', translateDate(date) ?? date)}的最新${joinCjk(STATUS_OPTIONS[status] ?? status, '状态')}`
+        `${joinCjk('查看于', translateDate(date) ?? date)}更新的最新${joinCjk(STATUS_OPTIONS[status] ?? status, '状态')}`
     ],
     [
       new RegExp(`^Updated (less than a minute ago|${RELATIVE_SOURCE})$`),
-      (_, time: string) => joinCjk('更新于', time === 'less than a minute ago' ? '不到 1分钟前' : translateTime(time))
+      (_, time: string) => joinCjk(joinCjk('于', time === 'less than a minute ago' ? '不到 1分钟前' : translateTime(time)), '更新')
     ],
     [/^React with (.+) \((\d+) .+ reactions? so far\)$/, '添加 $1 反应（已有 $2 个）'],
 

@@ -289,9 +289,9 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   // Copilot 预算申请审批卡片
   {
     hits: [
-      ['Requested 3 days ago', '3天前申请'],
-      ['Requested about 1 hour ago', '约1小时前申请'],
-      ['Requested yesterday', '昨天申请']
+      ['Requested 3 days ago', '于 3天前申请'],
+      ['Requested about 1 hour ago', '于约1小时前申请'],
+      ['Requested yesterday', '于昨天申请']
     ],
     misses: ['Requested changes', 'Requested 3 days']
   },
@@ -360,7 +360,7 @@ describe('common 正则词条', () => {
     )
     expect(join(['Start a task with ', 'Copilot cloud agent'])).toBe('使用 Copilot 云端智能体开始任务')
     expect(join(['(', 'g then d', ')'])).toBe('（G 再按 D）')
-    expect(join(['Requested ', '3 days', ' ago'])).toBe('3天前申请')
+    expect(join(['Requested ', '3 days', ' ago'])).toBe('于 3天前申请')
     // Copilot 预算横幅：<strong> 前后的文字各自拼接
     expect(join([' Your ', 'org admins', ' will be notified that you need additional', ' ', 'AI credits', '.'])).toBe(
       '你的组织管理员将收到你需要更多 AI 额度的通知。'

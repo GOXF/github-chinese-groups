@@ -32,8 +32,8 @@ function row(source = SOURCE, datetime = DATETIME): string {
 }
 
 describe.each([
-  { name: '简体', bundle: zhCN, lang: 'zh-CN', otherBundle: zhTW, otherLang: 'zh-TW', opened: '打开于', upgradeTag: 'local-time' },
-  { name: '繁体', bundle: zhTW, lang: 'zh-TW', otherBundle: zhCN, otherLang: 'zh-CN', opened: '建立於', upgradeTag: 'time-ago' }
+  { name: '简体', bundle: zhCN, lang: 'zh-CN', otherBundle: zhTW, otherLang: 'zh-TW', opened: '打开', at: '于', closed: '关闭', upgradeTag: 'local-time' },
+  { name: '繁体', bundle: zhTW, lang: 'zh-TW', otherBundle: zhCN, otherLang: 'zh-CN', opened: '建立', at: '於', closed: '關閉', upgradeTag: 'time-ago' }
 ])('未升级原生时间的可见后备日期：$name', locale => {
   let translator: Translator | undefined
   const originalUrl = location.href
@@ -63,8 +63,8 @@ describe.each([
     const node = element.firstChild
     expect(element.shadowRoot).toBeNull()
     expect(element.getAttribute('lang')).toBe(locale.lang)
-    expect(element.textContent).toBe(TRANSLATED)
-    expect(document.querySelector('#metadata')?.textContent).toBe(`#22 ${locale.opened} ${TRANSLATED}`)
+    expect(element.textContent).toBe(TRANSLATED + locale.opened)
+    expect(document.querySelector('#metadata')?.textContent).toBe(`#22 ${locale.at} ${TRANSLATED}${locale.opened}`)
     expect(element.getAttribute('datetime')).toBe(DATETIME)
     expect(element.getAttribute('title')).toBe('Nov 29, 2026, 06:29 UTC')
     t.stop()
@@ -84,7 +84,7 @@ describe.each([
     document.querySelector('#rows')!.innerHTML = row('Nov 30, 2026', '2026-11-30T06:29:36.000Z')
     t.endNavigation()
     expect(time()).not.toBe(first)
-    expect(time().textContent).toBe('2026年11月30日')
+    expect(time().textContent).toBe('2026年11月30日' + locale.opened)
     document
       .querySelector('#rows')!
       .insertAdjacentHTML('beforeend', date('Dec 1, 2026', '2026-12-01T06:29:36.000Z').replace('alert-date', 'added-date'))
@@ -95,7 +95,7 @@ describe.each([
 
   it('新版 Dependabot Stack 列表的分页插入日期与同排状态、修复原因和元数据正确处理', () => {
     const t = start('<main id="items" data-listview-component="items-list">' + dependabotListRow() + '</main>', 1)
-    expect(document.querySelector('relative-time')?.textContent).toBe(TRANSLATED)
+    expect(document.querySelector('relative-time')?.textContent).toBe(TRANSLATED + locale.closed)
 
     t.beginNavigation()
     history.pushState({}, '', PATH + '?q=is%3Aclosed&page=2')
@@ -103,12 +103,12 @@ describe.each([
     document.querySelector('#items')!.innerHTML = dependabotListRow('Nov 30, 2026', '2026-11-30T08:39:42.000Z')
     t.endNavigation()
 
-    expect(document.querySelector('relative-time')?.textContent).toBe('2026年11月30日')
-    const action = locale.name === '简体' ? '已关闭' : '已關閉'
+    expect(document.querySelector('relative-time')?.textContent).toBe('2026年11月30日' + locale.closed)
+    const action = locale.at
     const fixed = locale.name === '简体' ? '已修复' : '已修正'
     const detected = locale.name === '简体' ? '检测于' : '偵測於'
     expect(document.querySelector('[data-component="Stack"]')?.textContent).toBe(
-      action + ' 2026年11月30日' + fixed + detected + ' minimatch (npm)package-lock.json'
+      action + ' 2026年11月30日' + locale.closed + fixed + detected + ' minimatch (npm)package-lock.json'
     )
     expect(document.querySelector('relative-time')?.getAttribute('datetime')).toBe('2026-11-30T08:39:42.000Z')
   })
@@ -120,15 +120,15 @@ describe.each([
     node.data = 'Nov 30, 2026'
     element.setAttribute('datetime', '2026-11-30T06:29:36.000Z')
     t.flush()
-    expect(element.textContent).toBe('2026年11月30日')
+    expect(element.textContent).toBe('2026年11月30日' + locale.opened)
     expect(element.firstChild).toBe(node)
     element.textContent = 'Dec 1, 2026'
     element.setAttribute('datetime', '2026-12-01T06:29:36.000Z')
     t.flush()
-    expect(element.textContent).toBe('2026年12月1日')
+    expect(element.textContent).toBe('2026年12月1日' + locale.opened)
     t.setLocale(createMatcher(locale.otherBundle), locale.otherLang)
     expect(element.getAttribute('lang')).toBe(locale.otherLang)
-    expect(element.textContent).toBe('2026年12月1日')
+    expect(element.textContent).toBe('2026年12月1日' + (locale.otherLang === 'zh-CN' ? '打开' : '建立'))
     t.stop()
     expect(element.textContent).toBe('Dec 1, 2026')
   })
@@ -140,7 +140,7 @@ describe.each([
     expect(element.textContent).toBe(SOURCE)
     expect(element.hasAttribute('lang')).toBe(false)
     t.setFeatures({ translateTime: true })
-    expect(element.textContent).toBe(TRANSLATED)
+    expect(element.textContent).toBe(TRANSLATED + locale.opened)
     expect(element.getAttribute('lang')).toBe(locale.lang)
   })
 
@@ -148,15 +148,15 @@ describe.each([
     const t = start(row())
     const element = time()
     t.setFeatures({ timeFormat: 'YYYY-MM-DD HH:mm' })
-    expect(element.textContent).toBe('2026-11-29 06:29')
+    expect(element.textContent).toBe('2026-11-29 06:29' + locale.opened)
     element.setAttribute('datetime', '2026-11-29T07:45:36.000Z')
     t.flush()
-    expect(element.textContent).toBe('2026-11-29 07:45')
+    expect(element.textContent).toBe('2026-11-29 07:45' + locale.opened)
     element.setAttribute('time-zone', 'Asia/Shanghai')
     t.flush()
-    expect(element.textContent).toBe('2026-11-29 15:45')
+    expect(element.textContent).toBe('2026-11-29 15:45' + locale.opened)
     t.setFeatures({ timeFormat: '' })
-    expect(element.textContent).toBe(TRANSLATED)
+    expect(element.textContent).toBe(TRANSLATED + locale.opened)
     t.stop()
     expect(element.textContent).toBe(SOURCE)
     expect(element.getAttribute('datetime')).toBe('2026-11-29T07:45:36.000Z')

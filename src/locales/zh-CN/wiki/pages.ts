@@ -1,5 +1,5 @@
 import type { PageDictionary, RegExpRule } from '../../../core/types'
-import { joinCjk, TIME_SOURCE, translateTime } from '../helpers'
+import { atTime, joinCjk, TIME_SOURCE } from '../helpers'
 
 const regexp: readonly RegExpRule[] = [
   // 空 Wiki
@@ -8,7 +8,7 @@ const regexp: readonly RegExpRule[] = [
   // 页面头部：<用户> edited this page <时间> · 14 revisions
   [/^(.+) edited this page$/, '$1 编辑于'],
   [/^(\d[\d,]*) revisions?$/, '$1 次修订'],
-  [new RegExp(`^Last edited by (.+?),? (${TIME_SOURCE})$`), (_, user, time) => `${user} ${joinCjk('最后编辑于', translateTime(time))}`],
+  [new RegExp(`^Last edited by (.+?),? (${TIME_SOURCE})$`), (_, user, time) => `${user} ${atTime(time, '最后编辑')}`],
   // 侧栏（页面名原文不带引号，译文也不加）
   [/^Show (\d[\d,]*) more pages?(…|\.\.\.)$/, '再显示 $1 个页面$2'],
   [/^Structure for (.+)$/, (_, name: string) => joinCjk(name, '的结构')],

@@ -217,18 +217,18 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
-      ['succeeded 5 minutes ago in 1m 41s', `成功于 ${ago(5, 'minute')} 用时 1分钟 41秒`],
-      ['failed Oct 26, 2026 in 54s', `失败于 ${day(2026, 10, 26)} 用时 54秒`],
-      ['timed out 2 hours ago in 6h 0m 0s', `超时于 ${ago(2, 'hour')} 用时 6小时 0分钟 0秒`],
-      ['succeeded yesterday in 54s', '成功于昨天 用时 54秒']
+      ['succeeded 5 minutes ago in 1m 41s', `于 ${ago(5, 'minute')}成功 用时 1分钟 41秒`],
+      ['failed Oct 26, 2026 in 54s', `于 ${day(2026, 10, 26)}失败 用时 54秒`],
+      ['timed out 2 hours ago in 6h 0m 0s', `于 ${ago(2, 'hour')}超时 用时 6小时 0分钟 0秒`],
+      ['succeeded yesterday in 54s', '于昨天成功 用时 54秒']
     ],
     misses: ['succeeded 5 minutes ago', 'succeeded in 1m 41s']
   },
   {
     hits: [
-      ['Started 5m ago', '开始于 5分钟前'],
-      ['Started 5 minutes ago', `开始于 ${ago(5, 'minute')}`],
-      ['Started just now', '开始于刚刚']
+      ['Started 5m ago', '于 5分钟前开始'],
+      ['Started 5 minutes ago', `于 ${ago(5, 'minute')}开始`],
+      ['Started just now', '刚刚开始']
     ],
     misses: ['Started 5m']
   },

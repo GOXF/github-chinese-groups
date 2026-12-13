@@ -255,6 +255,15 @@ export default {
     // 加载更多标题（mergeText 整段合并）：<h3><span>12</span><span> remaining <span>items</span></span></h3>
     [/^(\d[\d,]*) remaining items?$/, '還有 $1 個項目']
   ],
+  // 时间链接存在时才改用时间前置的说法，保留作者、分支和提交链接。
+  timeInline: [
+    [/^\{\}added \{\}\{\}$/, '{} 將 {} 於 {}新增至此議題'],
+    [/^\{\}removed \{\}\{\}$/, '{} 將 {} 於 {}從此議題移除'],
+    [/^\{\}closed this as \{\}\{\}$/, '{} 以「{}」為由，於 {}關閉了此議題'],
+    [/^added a commit that references this issue\{\}$/, '於 {}新增了一個參考此議題的提交'],
+    [/^self-assigned this\{\}$/, '於 {}將此議題指派給自己'],
+    [/^\{\}deleted a comment from \{\}\{\}$/, '{} 將 {} 的一則留言於 {}刪除']
+  ],
   inline: [
     // 删除评论事件：<操作者> deleted a comment from <用户链接> [<时间链接>]。
     // 宿主 div[class*="timelineBodyContent__"] 的直接子节点依次是操作者容器、文字、被删评论作者的链接、时间链接；

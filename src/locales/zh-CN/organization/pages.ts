@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { joinCjk, TIME_SOURCE, translateTime } from '../helpers'
+import { atTime, TIME_SOURCE } from '../helpers'
 
 /**
  * 组织页：头部与验证徽章、概述（侧栏、置顶存储库、存储库筛选、入门任务）、人员、团队与团队设置、项目列表、关注者、赞助、洞察。
@@ -507,7 +507,7 @@ export default {
     [/^Invite a member to ([\w.-]+)$/, '邀请成员加入 $1'],
     [new RegExp(`^Invite ${LOGIN} to ([\\w.-]+)$`), '邀请 $1 加入 $2'],
     [/^Cancel invitation from @?([\w-]+)$/, '取消 $1 的邀请'],
-    [new RegExp(`^Invited (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '邀请')],
+    [new RegExp(`^Invited (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '邀请')],
     [/^You['’]ve successfully updated @?([\w-]+)['’]s invitation\.$/, '已更新 $1 的邀请。'],
     [
       /^You['’]ve canceled (\d[\d,]*) invitations? from ([\w.-]+)\. It may take a few minutes to process\.$/,

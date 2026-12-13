@@ -1,7 +1,7 @@
 import { lookupTable } from '../../../core/table'
 import type { PageDictionary } from '../../../core/types'
 import regions from '../common/regions'
-import { joinCjk, TIME_SOURCE, translateTime } from '../helpers'
+import { atTime, joinCjk, TIME_SOURCE, translateTime } from '../helpers'
 
 const regionText = lookupTable(regions.static)
 
@@ -81,16 +81,16 @@ export default {
     stale: '闲置'
   },
   regexp: [
-    [new RegExp(`^Last accessed(?: -)? (${TIME_SOURCE})$`), (_, time: string) => joinCjk('上次访问于', translateTime(time))],
-    [new RegExp(`^Registered - (${TIME_SOURCE})$`), (_, time: string) => joinCjk('注册于', translateTime(time))],
-    [new RegExp(`^Last used for authentication - (${TIME_SOURCE})$`), (_, time: string) => joinCjk('上次身份验证于', translateTime(time))],
+    [new RegExp(`^Last accessed(?: -)? (${TIME_SOURCE})$`), (_, time: string) => joinCjk(joinCjk('上次于', translateTime(time)), '访问')],
+    [new RegExp(`^Registered - (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '注册')],
+    [new RegExp(`^Last used for authentication - (${TIME_SOURCE})$`), (_, time: string) => joinCjk(joinCjk('上次于', translateTime(time)), '用于身份验证')],
     // 会话出现过的国家/地区代码：Seen in CN, HK → 曾在 CN, HK 使用
     [/^Seen in (.+)$/, '曾在 $1 使用'],
     // 会话行详细信息按钮的无障碍名称：地点为国家/地区名时沿用 common 的译名，其他地点保留原文；原文无标点，不加括号
     [
       new RegExp(`^View details of session from (.+?) last accessed (${TIME_SOURCE})$`),
       (_, location: string, time: string) =>
-        joinCjk(joinCjk(`查看来自${regionName(location)}且上次访问于`, translateTime(time)), '的会话详细信息')
+        joinCjk(joinCjk(`查看来自${regionName(location)}且上次于`, translateTime(time)), '访问的会话详细信息')
     ],
     // 设备：浏览器与系统名保留原文（GitHub 客户端名译成中文），语序改为“系统 上的 浏览器”
     [

@@ -111,10 +111,10 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
-      ['Created 3 years ago', '创建于 3年前'],
-      ['Created on Jan 5, 2024', '创建于 2024年1月5日'],
-      ['Created about 1 year ago', '创建于约1年前'],
-      ['Created yesterday', '创建于昨天']
+      ['Created 3 years ago', '于 3年前创建'],
+      ['Created on Jan 5, 2024', '于 2024年1月5日创建'],
+      ['Created about 1 year ago', '于约1年前创建'],
+      ['Created yesterday', '于昨天创建']
     ],
     misses: ['Created by octocat']
   },
@@ -168,7 +168,7 @@ describe('auth 正则词条', () => {
     expect(
       translate(normalizeText(['Username ', 'octocat', ' is not available. ', 'octocat1, or octocat-2', ' are available.'].join('')))
     ).toBe('用户名 octocat 不可用。octocat1、octocat-2 可用。')
-    expect(translate(normalizeText(['Created ', '3 years ago'].join('')))).toBe('创建于 3年前')
+    expect(translate(normalizeText(['Created ', '3 years ago'].join('')))).toBe('于 3年前创建')
     expect(translate(normalizeText(['More than ', '1K', ' GitHub users'].join('')))).toBe('超过 1K 个 GitHub 用户')
     expect(translate(normalizeText(['Fewer than ', '10', ' GitHub users'].join('')))).toBe('少于 10 个 GitHub 用户')
   })

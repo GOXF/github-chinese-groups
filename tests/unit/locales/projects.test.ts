@@ -718,23 +718,23 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
-      ['Due by Oct 26, 2026', '截止于 2026年10月26日'],
-      ['Due by Nov 3', '截止于 11月3日']
+      ['Due by Oct 26, 2026', '于 2026年10月26日截止'],
+      ['Due by Nov 3', '于 11月3日截止']
     ],
     misses: ['Due by tomorrow']
   },
   {
     hits: [
-      ['View latest On track status updated Oct 20, 2026', '查看更新于 2026年10月20日的最新进展顺利状态'],
-      ['View latest Blocked status updated Oct 20', '查看更新于 10月20日的最新Blocked 状态']
+      ['View latest On track status updated Oct 20, 2026', '查看于 2026年10月20日更新的最新进展顺利状态'],
+      ['View latest Blocked status updated Oct 20', '查看于 10月20日更新的最新Blocked 状态']
     ],
     misses: ['View latest status update']
   },
   {
     hits: [
-      ['Updated 3 days ago', '更新于 3天前'],
-      ['Updated less than a minute ago', '更新于不到 1分钟前'],
-      ['Updated yesterday', '更新于昨天']
+      ['Updated 3 days ago', '于 3天前更新'],
+      ['Updated less than a minute ago', '于不到 1分钟前更新'],
+      ['Updated yesterday', '于昨天更新']
     ],
     misses: ['Updated recently']
   },
@@ -1853,8 +1853,8 @@ describe('projects 被元素拆开的句子（DOM）', () => {
 
   it('路线图标记的读屏文本：(Starting on <time>) / (Due on <time>) 整句译出，括号改为全角', () => {
     render(ROADMAP_MARKER)
-    expect(text('sr')).toBe('（开始于 2026年10月26日）')
-    expect(document.querySelector('#milestone .sr-only')?.textContent).toBe('（截止于 2026年11月6日）')
+    expect(text('sr')).toBe('（于 2026年10月26日开始）')
+    expect(document.querySelector('#milestone .sr-only')?.textContent).toBe('（于 2026年11月6日截止）')
     expect(document.querySelector('#milestone')?.firstChild?.textContent).toBe('v1.0')
   })
 
