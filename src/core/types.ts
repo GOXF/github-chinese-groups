@@ -138,6 +138,7 @@ export const PAGE_KEYS = [
   'organization',
   // 企业账户、成员、角色与策略设置页面。
   'enterprise',
+  'license-policy',
   'repository',
   'code',
   'commits',

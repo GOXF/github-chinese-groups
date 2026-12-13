@@ -16,6 +16,7 @@ import features from './features'
 import gist from './gist'
 import insights from './insights'
 import issues from './issues'
+import licensePolicy from './license-policy'
 import marketplace from './marketplace'
 import marketplaceHook from './marketplace-hook'
 import marketplaceInstall from './marketplace-install'
@@ -89,6 +90,7 @@ export const zhCN: LocaleBundle = [
   ['sponsors', sponsors],
   ['education', education],
   ['enterprise', enterprise],
+  ['license-policy', licensePolicy],
   ['features', features],
   ['mcp', mcp],
   ['status', status],

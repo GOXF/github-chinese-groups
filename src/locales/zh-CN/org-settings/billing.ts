@@ -585,7 +585,7 @@ export default {
       /^Cost calculated based on (\d[\d,]*) Spark AI credits? that exceed the AI credits usage included with your Copilot licenses\.$/,
       '费用按超出 Copilot 许可证包含的 AI 额度使用量的 $1 个 Spark AI 额度计算。'
     ],
-    [/^\/ (\d[\d,]*) AI credits$/, '/ $1 AI 额度'],
+    [/^\/ (\d[\d,]*) AI credits?$/, '/ $1 AI 额度'],
 
     // 使用情况按 SKU 分组时核数可变的 SKU 名（与个人计费一致）：Actions macOS 3-core、Codespaces compute 2-core
     [/^Actions (Linux|Windows|macOS) (\d+)-core$/, '操作 $1 $2 核'],

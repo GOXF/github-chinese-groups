@@ -1,0 +1,96 @@
+import type { PageDictionary } from '../../../core/types'
+import { DATE_SOURCE, translateDate } from '../helpers'
+
+/** 企业计费、用量、席位和成本中心。 */
+export default {
+  scoped: {
+    'Payment History': '付款历史记录',
+    'Cost Centers': '成本中心',
+    'New Cost Center': '新建成本中心',
+    'Estimated next payment': '预计下次付款金额',
+    'Actions custom image storage': 'Actions 自定义映像存储',
+    'Open organization usage options': '打开组织使用情况选项',
+    '查看全部 repository usage': '查看所有存储库的使用情况',
+    '查看全部 组织 usage': '查看所有组织的使用情况',
+    'View all repository usage': '查看所有存储库的使用情况',
+    'View all organization usage': '查看所有组织的使用情况',
+    'View all organizations usage': '查看所有组织的使用情况',
+    'Al usage': 'AI 使用情况',
+    'Includes amounts spent for organizations and repositories across all services.': '包括组织和存储库在所有服务上的支出。',
+    'View current and past pricing information.': '查看当前和以往的定价信息。',
+    'Timeframe:': '时间范围：',
+    'Filter by user, model, organization or cost center': '按用户、模型、组织或成本中心筛选',
+    'About Enterprise Cloud consumed licenses': '关于企业云已用许可证',
+    'Organization members and outside collaborators consume enterprise licenses.': '组织成员和外部协作者会占用企业许可证。',
+    "You don't have any server licenses or instances. Download a new license in the Enterprise Server license keys section.":
+      '你还没有服务器许可证或实例。请在企业服务器版许可证密钥部分下载新许可证。',
+    'View Al usage': '查看 AI 使用情况',
+    'View AI usage': '查看 AI 使用情况',
+    'Cost centers allow enterprises to logically group metered usage and optionally to charge that usage to specific Azure subscriptions.':
+      '企业可以使用成本中心对按量计费的用量进行分组，并选择是否将费用计入指定的 Azure 订阅。',
+    'No cost centers created': '尚未创建成本中心',
+    'Create cost centers to track spending and bill separately for a group of organizations and repositories within your enterprise.':
+      '创建成本中心，即可跟踪企业内一组组织和存储库的支出并单独计费。',
+    'New cost center': '新建成本中心',
+    '新建 cost center': '新建成本中心',
+    '新增 cost center': '新建成本中心',
+    'Cost center name': '成本中心名称',
+    'Provide a unique identifier for the cost center.': '为成本中心提供唯一标识符。',
+    'enterprise teams': '企业团队',
+    'Select enterprise teams': '选择企业团队',
+    'Select the enterprise teams to include in this cost center. You can only add/remove the enterprise teams that you have access to.':
+      '选择要纳入此成本中心的企业团队。只能添加或移除你有权访问的企业团队。',
+    'Search enterprise teams': '搜索企业团队',
+    'No enterprise teams match this search': '没有符合搜索条件的企业团队',
+    'Set caps on each cost center so usage stops at the included credits your licenses already cover.':
+      '为每个成本中心设置上限，用完许可证包含的额度后即停止使用。',
+    'AI credit included usage cap': '内含 AI 额度使用上限',
+    'Caps included usage at the total AI credits that come with the Copilot licenses attributed to this cost center.':
+      '将内含用量限制为此成本中心名下所有 Copilot 许可证包含的 AI 额度总和。',
+    'Create cost center': '创建成本中心',
+    'Unable to save cost center with no name': '无法保存未命名的成本中心',
+    'Track spending using budgets': '使用预算跟踪支出',
+    'You can create budgets to track your spending on products like Actions and Copilot for an organization, repository, cost center or the entire enterprise.':
+      '你可以为组织、存储库、成本中心或整个企业创建预算，跟踪 Actions 和 Copilot 等产品的支出。',
+    'This is a paid feature and is not included as part of your trial.': '这是付费功能，不包含在试用版中。',
+    'Learn more about budgets': '详细了解预算',
+    'Billing Cycle': '计费周期',
+    'This enterprise is': '此企业',
+    'billed monthly': '按月计费',
+    'To complete your purchase of GitHub Enterprise, enter your payment information below and click':
+      '要完成 GitHub 企业版购买，请在下方输入付款信息并单击',
+    'Add billing information for your account in order to add shipping information.': '请先为帐户添加计费信息，再添加配送信息。',
+    'Add billing and shipping information for your account in order to add a payment method.':
+      '请先为帐户添加计费和配送信息，再添加付款方式。',
+    'You are about to remove the billing information for this account.': '你即将移除此帐户的计费信息。',
+    'Add an email address to receive billing notifications regarding payments and budget threshold alerts.':
+      '添加电子邮件地址以接收付款通知和预算阈值警报。',
+    'Email contacts': '电子邮件联系人',
+    'No marketplace apps installed by any organization yet': '尚无组织安装市场应用',
+    'No sponsorships created by any organization yet': '尚无组织创建赞助'
+  },
+  regexp: [
+    [/^(\d[\d,]*(?:\.\d+)?) GiB used \/ (\d[\d,]*(?:\.\d+)?) GiB included$/, '已用 $1 GiB / 包含 $2 GiB'],
+    [
+      /^Set the resources that will be a part of this cost center\. A maximum of (\d[\d,]*) resources? can be added or removed at a time\.$/,
+      '设置此成本中心包含的资源。每次最多可添加或移除 $1 个资源。'
+    ],
+    [/^\. ?If you require invoices,$/, '。如需发票，'],
+    [
+      /^Primary contacts can['’]t be removed\. Set ?another email contact as primary ?instead\.$/,
+      '无法移除主要联系人。请先将其他电子邮件联系人设为主要联系人。'
+    ],
+    [/^(.+?) \| Cost Centers$/, '$1 | 成本中心'],
+    [
+      new RegExp(`^Estimated next payment due for the (${DATE_SOURCE}) [-–] (${DATE_SOURCE}) billing cycle\\.$`),
+      (_, start: string, end: string) => {
+        const from = translateDate(start),
+          to = translateDate(end)
+        if (!from || !to) return undefined
+        const sameYear = !from.includes('年') && to.includes('年')
+        return `${sameYear ? to.slice(0, 5) : ''}${from}至${sameYear ? to.slice(5) : to}计费周期的预计下次付款金额。`
+      }
+    ],
+    [new RegExp(`^The next billing date is (${DATE_SOURCE})\\.$`), (_, date: string) => `下次计费日期为 ${translateDate(date)}。`]
+  ]
+} satisfies PageDictionary

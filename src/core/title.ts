@@ -172,15 +172,18 @@ export function translateTitleText(
   pathname = '',
   hostname = 'github.com'
 ): string {
-  // 高级搜索沿用站点后备标题；按路由补出语义标题，账号页的同一后备标题仍保持原样。
-  if (/^\/search\/advanced\/?$/.test(pathname) && title.split(TITLE_SEPARATOR).length === 2) {
-    const [site, tagline] = title.split(TITLE_SEPARATOR).map(normalizeText)
-    if (site === SITE_SEGMENT && HOMEPAGE_TAGLINES.has(tagline ?? '')) {
-      const translated = translate('Advanced search')
-      if (translated) return `${translated}${TITLE_SEPARATOR}${SITE_SEGMENT}`
-    }
-  }
   const segments = title.split(TITLE_SEPARATOR)
+  // 高级搜索和企业公告预览沿用站点后备标题，仅在这些路由补出页面名称。
+  if (
+    segments.length === 2 &&
+    normalizeText(segments[0] ?? '') === SITE_SEGMENT &&
+    HOMEPAGE_TAGLINES.has(normalizeText(segments[1] ?? ''))
+  ) {
+    let translated: string | undefined
+    if (/^\/search\/advanced\/?$/.test(pathname)) translated = translate('Advanced search')
+    else if (/^\/enterprises\/[^/]+\/settings\/preview_announcement\/?$/.test(pathname)) translated = translate('Preview announcement')
+    if (translated) return `${translated}${TITLE_SEPARATOR}${SITE_SEGMENT}`
+  }
   if (/^\/git-guides\/?$/.test(pathname) && normalizeText(segments[0] ?? '') === 'Git') {
     const translated = translate('Git Guides')
     if (translated) return [translated, ...segments.slice(1)].join(TITLE_SEPARATOR)

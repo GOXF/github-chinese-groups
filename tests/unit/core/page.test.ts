@@ -164,6 +164,18 @@ describe('detectPages', () => {
     ['https://github.com/enterprises/acme/security/coverage', ['common', 'security', 'enterprise']],
     ['https://github.com/enterprises/acme', ['common', 'enterprise']],
     ['https://github.com/enterprises/acme/people', ['common', 'enterprise']],
+    ['https://github.com/enterprises/acme/billing/ai_usage', ['common', 'org-settings', 'enterprise']],
+    ['https://github.com/enterprises/acme/licensing', ['common', 'org-settings', 'enterprise']],
+    ['https://github.com/enterprises/acme/actions/metrics/usage', ['common', 'actions', 'enterprise']],
+    [
+      'https://github.com/enterprises/acme/settings/advanced_security/license_policy',
+      ['common', 'org-settings', 'enterprise', 'license-policy']
+    ],
+    [
+      'https://github.com/enterprises/acme/settings/advanced_security/license_policy/default',
+      ['common', 'org-settings', 'enterprise', 'license-policy']
+    ],
+    ['https://github.com/enterprises/acme/settings/advanced_security/other', ['common', 'org-settings', 'enterprise']],
     ['https://github.com/enterprises/acme/enterprise_roles', ['common', 'org-settings', 'enterprise']],
     ['https://github.com/enterprises/acme/org_roles', ['common', 'org-settings', 'enterprise']],
     ['https://github.com/enterprises/acme/settings/constructor', ['common', 'org-settings', 'enterprise']],

@@ -4171,6 +4171,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
   const auditDetailsEnums: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     ...[
       'actor_is_bot',
+      'organization_upgrade',
       'exempt_administrators',
       'runner_group_allow_public',
       'runner_group_restricted_to_workflows',
@@ -4193,6 +4194,8 @@ export function createTranslator(options: TranslatorOptions): Translator {
     ['ruleset_source_type', new Set(['Repository'])],
     ['ruleset_enforcement', new Set(['disabled', 'active', 'evaluate'])],
     ['repository_selection', new Set(['all', 'selected'])],
+    ['new_policy', new Set(['all', 'selected'])],
+    ['default_workflow_permissions_value', new Set(['read', 'write'])],
     ['visibility', new Set(['public', 'private', 'internal'])],
     ['previous_visibility', new Set(['public', 'private', 'internal'])],
     ['property_type', new Set(['repository'])],
@@ -4237,7 +4240,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
     return (
       (pages.includes('settings') && /^\/settings\/security-log\/?$/.test(host.location.pathname)) ||
       (pages.includes('org-settings') &&
-        /^\/(?:organizations\/[^/]+\/settings|orgs\/[^/]+(?:\/settings)?)\/audit-log\/?$/.test(host.location.pathname))
+        /^\/(?:(?:organizations|enterprises)\/[^/]+\/settings|orgs\/[^/]+(?:\/settings)?)\/audit-log\/?$/.test(host.location.pathname))
     )
   }
 

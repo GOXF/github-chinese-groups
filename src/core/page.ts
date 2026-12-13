@@ -238,6 +238,10 @@ const OWNER_SECTION: Readonly<Record<string, readonly PageKey[]>> = {
 const ENTERPRISE_SECTION: Readonly<Record<string, readonly PageKey[]>> = {
   // 企业安全概览：/enterprises/<企业>/security/coverage 等
   security: ['security'],
+  // 计费与用量报表和组织计费共用表单、金额及日期规则。
+  billing: ['org-settings'],
+  licensing: ['org-settings'],
+  actions: ['actions'],
   // 角色说明、权限列表和结账组件与组织设置共用
   enterprise_roles: ['org-settings'],
   org_roles: ['org-settings'],
@@ -417,7 +421,9 @@ export function detectPages(url: UrlLike): PageKey[] {
   if (first === 'enterprises') {
     const sections = own(ENTERPRISE_SECTION, third) ?? []
     const settings = third === 'settings' ? (own(ENTERPRISE_SETTINGS_SECTION, parts[3] ?? '') ?? []) : []
-    return ['common', ...sections, ...settings, 'enterprise']
+    const pages: PageKey[] = ['common', ...sections, ...settings, 'enterprise']
+    if (third === 'settings' && parts[3] === 'advanced_security' && parts[4] === 'license_policy') pages.push('license-policy')
+    return pages
   }
   // 个人设置中与组织设置同一组件的页（计费、议题类型、议题字段）：叠加组织设置的词典（个人设置排在后面，同一原文以个人设置的译法为准）；
   // 计划页另叠加新建组织选择计划页的词典（排在前面）

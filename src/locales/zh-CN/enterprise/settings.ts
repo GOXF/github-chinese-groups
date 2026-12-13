@@ -1,0 +1,58 @@
+import type { PageDictionary } from '../../../core/types'
+import { DATE_SOURCE, translateDate } from '../helpers'
+
+/** 企业网络、应用和公告。 */
+export default {
+  scoped: {
+    'New Private Network': '新建专用网络',
+    'Preview announcement': '预览公告',
+    'Set up the required network settings for your GitHub-hosted compute with network configurations.':
+      '通过网络配置为 GitHub 托管计算资源设置所需的网络选项。',
+    'No network configurations added': '尚未添加网络配置',
+    'Network configurations associated with your GitHub Enterprise account will be listed here.':
+      '与 GitHub 企业帐户关联的网络配置将列在此处。',
+    'Back to 托管计算网络': '返回托管计算网络',
+    'Back to hosted compute networking': '返回托管计算网络',
+    'Back to': '返回',
+    'Back to Hosted compute networking': '返回托管计算网络',
+    'Back to 代管運算網路': '返回托管计算网络',
+    'Connect your Azure Virtual Network to align hosted runners to GitHub Actions with your network policies.':
+      '连接 Azure 虚拟网络，使 GitHub Actions 托管运行器符合你的网络策略。',
+    'Configuration name': '配置名称',
+    'Azure Virtual Networks': 'Azure 虚拟网络',
+    'Add an Azure Virtual Network to align hosted runners with your Azure network policies.':
+      '添加 Azure 虚拟网络，使托管运行器符合你的 Azure 网络策略。',
+    'No Azure private network added': '尚未添加 Azure 专用网络',
+    'My Apps': '我的应用',
+    'Installed Apps': '已安装的应用',
+    'Critical message': '重要消息',
+    'Critical message for all members of this enterprise': '面向此企业所有成员的重要消息',
+    'Expiration date': '过期日期',
+    'If set, the announcement will expire at midnight UTC at the start of the chosen day.': '设置后，公告将在所选日期的 UTC 零点过期。',
+    'Allow users to dismiss the announcement': '允许用户关闭公告',
+    'Publish announcement': '发布公告',
+    Guidelines: '指南',
+    'Use this announcement to display a critical message on all pages of this enterprise.': '使用此公告在企业的所有页面上显示重要消息。',
+    'Publishing announcement...': '正在发布公告...',
+    'Error setting announcement: announcements must either have an expiration date or be dismissible.':
+      '设置公告时出错：公告必须设置过期日期或允许用户关闭。',
+    'The announcement message is empty.': '公告内容为空。',
+    'The announcement banner will appear to users as shown above.': '用户将看到如上所示的公告横幅。'
+  },
+  // 公告日期之后的内容由企业管理员填写，可能包含与界面同名的文字。
+  ignore: ['.js-notice .flex-1 > b + p.f6.color-fg-muted ~ *'],
+  regexp: [
+    [
+      /^Must be (\d+)[-–](\d+) characters, and may only contain letters, numbers, periods \(\.\), hyphens \(-\), and underscores \(_\)\.$/,
+      '长度须为 $1 至 $2 个字符，只能包含字母、数字、句点 (.)、连字符 (-) 和下划线 (_)。'
+    ],
+    [
+      /^Limit the message to (\d+)[-–](\d+) brief sentences to occupy less display space\. Avoid adding headings because they can reduce accessibility\.$/,
+      '请将消息限制在 $1 至 $2 个短句内，以减少占用的显示空间。避免添加标题，以免影响无障碍访问。'
+    ],
+    [
+      new RegExp(`^Posted to (.+?) on (${DATE_SOURCE})$`),
+      (_, enterprise: string, date: string) => `于 ${translateDate(date)} 发布到 ${enterprise}`
+    ]
+  ]
+} satisfies PageDictionary
