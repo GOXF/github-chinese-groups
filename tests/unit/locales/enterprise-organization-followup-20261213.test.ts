@@ -175,6 +175,27 @@ describe.each([
     for (const [path, text, zh, tw] of cases) expect(translate(enterprise + path, text), text).toBe(cn ? zh : tw)
   })
 
+  it('翻译企业成员邀请引导的面包屑、分行说明和文档链接，保留其他同名文本', () => {
+    const html = `<section aria-labelledby="tip_component_title"><div id="tip_component_title">
+      <nav aria-label="Breadcrumb"><a href="${enterprise}/getting-started">Getting started</a></nav>
+      <p>You can invite a member as an unaffiliated user by clicking "Invite member".<br>You can invite them to organizations or give them Copilot access.</p>
+      <a href="https://docs.github.com/invite-users-directly"><svg></svg> Inviting unaffiliated users to your enterprise</a>
+    </div></section><span>Getting started</span>`
+    const t = start(`${enterprise}/people?show_onboarding_guide_tip=true`, html)
+    expect(document.querySelector('nav a')?.textContent).toBe(cn ? '入门指南' : '入門指南')
+    expect(document.querySelector('p')?.innerHTML).toBe(
+      cn
+        ? '点击“邀请成员”，即可邀请用户直接加入企业，无需先加入组织。<br>你可以邀请他们加入组织，或授予他们 Copilot 访问权限。'
+        : '按一下「邀請成員」，即可邀請使用者直接加入企業，無須先加入組織。<br>你可以邀請他們加入組織，或授予他們 Copilot 存取權。'
+    )
+    expect(document.querySelector('a[href^="https://docs.github.com/"]')?.textContent?.trim()).toBe(
+      cn ? '邀请未隶属组织的用户加入企业' : '邀請未隸屬組織的使用者加入企業'
+    )
+    expect(document.querySelector('span')?.textContent).toBe('Getting started')
+    t.stop()
+    expect(document.body.innerHTML).toBe(html)
+  })
+
   it('企业角色空状态以相邻的文本节点呈现，完整翻译并可还原', () => {
     history.replaceState(null, '', `${enterprise}/enterprise_role_assignments`)
     const title = document.createElement('h2')

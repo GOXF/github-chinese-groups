@@ -14,6 +14,10 @@ export default {
     'Invite people to manage your enterprise.': '邀请人员管理企业。',
     'Invite enterprise members': '邀请企业成员',
     'Invite people to join your enterprise.': '邀请人员加入企业。',
+    'You can invite a member as an unaffiliated user by clicking "Invite member".':
+      '点击“邀请成员”，即可邀请用户直接加入企业，无需先加入组织。',
+    'You can invite them to organizations or give them Copilot access.': '你可以邀请他们加入组织，或授予他们 Copilot 访问权限。',
+    'Inviting unaffiliated users to your enterprise': '邀请未隶属组织的用户加入企业',
     'View your Secret Protection alerts': '查看机密保护警报',
     'Protect your code by scanning repositories for exposed credentials and secrets before they become a risk.':
       '扫描存储库中暴露的凭据和机密，在其造成风险前保护代码。',
@@ -142,6 +146,7 @@ export default {
     'No properties have been found': '未找到属性',
     'Property type': '属性类型'
   },
+  contextual: [['nav a[href$="/getting-started"]', { 'Getting started': '入门指南' }]],
   regexp: [
     [
       /^(\d+) days? left to try out Enterprise and GitHub Advanced Security features\.$/,
