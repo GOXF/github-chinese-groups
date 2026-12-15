@@ -57,10 +57,29 @@ describe('时间置于动作之前', () => {
     )
     const line = document.querySelector('#attribution')!
     expect(visible(line)).toBe('由 dependabot[bot] 最后于 3天前编辑')
-    expect(visible(document.querySelector('#actor')!)).not.toContain('3天前更新')
+    const actor = document.querySelector('#actor')!
+    expect(visible(actor)).toBe('updated 3天前')
+    t.setLocale(createMatcher(zhTW), 'zh-TW')
+    await settleTime()
+    expect(visible(actor)).toBe('updated 3 天前')
     t.stop()
     await settleTime()
     expect(visible(line)).toBe('Last edited by dependabot[bot] 3 days ago')
+  })
+
+  it.each(['updated', 'opened', 'Edit'])('保留同名作者 %s，只翻译相邻的动作和时间', async login => {
+    const t = await start(
+      `<div id="line"><span class="author-name actorLogin__sample">${login}</span> <span>opened </span>${date}</div>`,
+      '/octo/repo/pull/62'
+    )
+    const line = document.querySelector('#line')!
+    expect(visible(line)).toBe(`${login} 于 3天前打开`)
+    t.setLocale(createMatcher(zhTW), 'zh-TW')
+    await settleTime()
+    expect(visible(line)).toBe(`${login} 於 3 天前建立`)
+    t.stop()
+    await settleTime()
+    expect(visible(line)).toBe(`${login} opened 3 days ago`)
   })
 
   it('真实议题头部的独立 span 与时间链接，保持节点身份及点击行为', async () => {
