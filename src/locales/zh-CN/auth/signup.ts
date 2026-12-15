@@ -109,6 +109,10 @@ export default {
   },
   regexp: [
     [
+      /^Your account was created successfully\. Please use the password reset link sent to (\S+@\S+) to continue\.$/,
+      '帐户已成功创建。请使用发送到 $1 的密码重置链接继续操作。'
+    ],
+    [
       /^Username (\S+) is not available\. (.+) are available\.$/,
       (_, name: string, list: string) => `用户名 ${name} 不可用。${joinNames(list)} 可用。`
     ],

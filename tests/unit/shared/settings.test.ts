@@ -91,7 +91,8 @@ describe('加速设置', () => {
       removedCategories: [],
       customSources: [],
       removedSources: [],
-      replaceCategory: ''
+      replaceCategory: '',
+      releaseAcceleratePosition: 'below-name'
     })
   })
 
@@ -127,6 +128,7 @@ describe('加速设置', () => {
         accelerateImages: 'yes',
         folderDownload: 0,
         downloadCount: 'yes',
+        releaseAcceleratePosition: 'somewhere',
         categories: 'x',
         removedCategories: {},
         customSources: 'x',

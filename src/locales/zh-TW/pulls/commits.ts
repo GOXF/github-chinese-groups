@@ -26,7 +26,7 @@ export default {
   regexp: [
     [
       new RegExp(`^([\\w-]+(?:\\[bot\\])?) committed on (${DATE_SOURCE}|(?:\\d{4}年)?\\d{1,2}月\\d{1,2}日)$`),
-      (_, author: string, date: string) => `${author} 提交於 ${translateTime(date)}`
+      (_, author: string, date: string) => `${author} 於 ${translateTime(date)}提交`
     ],
     // 日期分组标题：Commits on Oct 26, 2026
     [new RegExp(`^Commits on (${DATE_SOURCE})$`), (_, date: string) => joinCjk(translateTime(date), '的提交')],

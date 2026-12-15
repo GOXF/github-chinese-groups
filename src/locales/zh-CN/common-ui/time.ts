@@ -1,4 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
+import { timeActionRules, ZONE_SOURCE } from '../../shared/helpers'
 import { formatDate, isLocalZone, joinCjk, MONTH_SOURCE, relativeTime, TIME_SOURCE, translateTime } from '../helpers'
 
 /**
@@ -96,7 +97,6 @@ const MICRO_UNITS: Readonly<Record<string, Intl.RelativeTimeFormatUnit>> = {
  * 完整时间里的时区：GMT±h、GMT（零时区）、UTC，以及 en-US 给美洲时区用的缩写（PST、EDT、AKST、HAST 等）。
  * 与本地时区不同时才写出，缩写按 zh-CN Intl 写成 GMT 偏移
  */
-const ZONE_SOURCE = 'GMT(?:[+-]\\d{1,2}(?::\\d{2})?)?|UTC|AK[SD]T|HA[SD]T|[ACEHMP][SD]T'
 const ZONE_OFFSETS: Readonly<Record<string, string>> = {
   AST: 'GMT-4',
   ADT: 'GMT-3',
@@ -120,6 +120,176 @@ const ZONE_OFFSETS: Readonly<Record<string, string>> = {
 /** 带时刻的完整时间：Oct 26, 2026, 10:03 AM GMT+8 / … PDT / on Oct 26, 2026, 10:03 AM / October 26, 2026 02:03 */
 const DATETIME_RE = new RegExp(
   `^(?:on )?(${MONTH_SOURCE}) (\\d{1,2})(?:, (\\d{4}))?,? (\\d{1,2}):([0-5]\\d)(?: ?([AP]M))?(?: (${ZONE_SOURCE}))?$`
+)
+
+/** 复用完整时间解析，供状态横幅等含日期和时刻的句子使用。 */
+export function translateDateTime(text: string): string {
+  const match = DATETIME_RE.exec(text)
+  if (!match) return translateTime(text)
+  const [, month, day, year, hour, minute, meridiem, zone] = match
+  return translateDateTimeParts(text, month!, day!, year ?? '', hour!, minute!, meridiem ?? '', zone ?? '')
+}
+
+function translateDateTimeParts(
+  _: string,
+  month: string,
+  day: string,
+  year: string,
+  hour: string,
+  minute: string,
+  meridiem: string,
+  zone: string
+): string {
+  const date = dateOf(month, day, year)
+  if (!zone) return `${date} ${formatClock(hour, minute, meridiem)}`
+  const time = `${date} ${formatClock(hour, minute, meridiem, true)}`
+  const local = isLocalZone(zone, year ? Number(year) : undefined, monthOf(month), Number(day), hour24Of(hour, meridiem), Number(minute))
+  return local ? time : `${time} (${ZONE_OFFSETS[zone] ?? zone})`
+}
+
+/** 动作与时间构成的完整句型；槽位中的作者和时间仍保留原生节点。 */
+const actions = timeActionRules(
+  {
+    Closed: '关闭',
+    Merged: '合并',
+    Reopened: '重新打开',
+    'opened this': '打开了此议题',
+    'closed this': '关闭了此议题',
+    'reopened this': '重新打开了此议题',
+    'locked this conversation': '锁定了此对话',
+    'unlocked this conversation': '解锁了此对话',
+    'mentioned this': '提及了此项',
+    Updated: '更新',
+    updated: '更新',
+    'Last updated': ['最后', '更新'],
+    '· Updated': ['· ', '更新'],
+    '• Updated': ['• ', '更新'],
+    '• updated': ['• ', '更新'],
+    '• subscribed': ['• ', '订阅'],
+    '· First unlocked': ['· 首次', '解锁'],
+    '· Unlocked': ['· ', '解锁'],
+    Requested: '申请',
+    'Auto-deletes': '自动删除',
+    'Auto-delete': '自动删除',
+    Created: '创建',
+    created: '创建',
+    opened: '打开',
+    Opened: '打开',
+    authored: '编写',
+    committed: '提交',
+    pushed: '推送',
+    commented: '评论',
+    replied: '回复',
+    edited: '编辑',
+    Edited: '编辑',
+    'Last edited': ['最后', '编辑'],
+    'released this': '发布',
+    'tagged this': '打标签',
+    'drafted this': '起草',
+    Published: '发布',
+    Released: '发布',
+    Installed: '安装',
+    Added: '添加',
+    'Added on': '添加',
+    Invited: '邀请',
+    Submitted: '提交',
+    Deleted: '删除',
+    cached: '缓存',
+    'Last used': ['最后', '使用'],
+    deployed: '部署',
+    Started: '开始',
+    succeeded: '成功',
+    failed: '失败',
+    cancelled: '取消',
+    skipped: '跳过',
+    completed: '完成',
+    'timed out': '超时',
+    approved: '批准',
+    rejected: '拒绝',
+    passed: '通过',
+    closed: '关闭',
+    merged: '合并',
+    'was closed': '关闭',
+    'This pull request was merged': ['此拉取请求已', '合并'],
+    'edited this page': '编辑了此页面',
+    'Dependency files checked': '检查依赖文件',
+    'Last active': ['最后', '活跃'],
+    Resets: '重置',
+    Ends: '结束',
+    Fixed: '修复',
+    'Last scan': '完成上次扫描',
+    'Next scan': '进行下次扫描',
+    'Last accessed': ['上次', '访问'],
+    'Last accessed on': ['上次', '访问'],
+    'Last accessed -': ['上次', '访问'],
+    'Registered -': '注册',
+    'Last used for authentication -': ['上次', '用于身份验证'],
+    'last edited': ['最后', '编辑'],
+    published: '发布',
+    posted: '发表',
+    started: '发起',
+    modified: '修改',
+    Modified: '修改',
+    revised: '修订',
+    renamed: '重命名',
+    'revised this gist': '修订了此代码片段',
+    'created this gist': '创建了此代码片段',
+    'renamed this gist': '重命名了此代码片段',
+    'and pushed': ['并', '推送'],
+    'authored and committed': '编写并提交',
+    'deleted this content': '删除了此内容',
+    'changes requested': '请求更改',
+    'previously suggested changes': ['先前', '建议更改'],
+    'This package version was published': ['此软件包版本已', '发布'],
+    'was merged': '合并',
+    'was opened': '打开',
+    reopened: '重新打开',
+    fixed: '修复',
+    dismissed: '消除',
+    'auto-dismissed': '自动消除',
+    reviewed: '审查',
+    Reviewed: '审查',
+    'previously approved': ['先前', '批准'],
+    'previously commented': ['先前', '评论'],
+    'previously reviewed': ['先前', '审查'],
+    'previously recommended approval': ['先前', '建议批准'],
+    'recommended approval': '建议批准',
+    'commented on': '评论',
+    asked: '提问',
+    announced: '发布公告',
+    Joined: '加入',
+    'Joined on': '加入',
+    archived: '归档',
+    restored: '还原',
+    'Completed on': '完成',
+    'Due by': '截止',
+    'Due on': '截止',
+    'Starts on': '开始',
+    'First detected': ['首次', '检测到'],
+    'was published': '发布',
+    'You agreed to these terms': ['你', '同意了这些条款'],
+    'Restriction ends': ['限制将', '结束'],
+    'Free responses reset': ['免费额度将', '重置'],
+    'Your installation was suspended by you on': ['你', '暂停了此安装'],
+    'Your request for Copilot Business was declined by an admin on': ['管理员', '拒绝了你的 Copilot 商业版申请'],
+    'This was referenced': ['此项', '被引用'],
+    'added at': '添加',
+    'Created on': '创建',
+    'Updated on': '更新',
+    'Last updated on': ['最后', '更新'],
+    'Last modified': ['最后', '修改'],
+    'Last pushed': ['上次', '推送'],
+    Expires: '到期',
+    Expired: '到期',
+    'Expires on': '到期',
+    'Expires at': '到期',
+    'Published on': '发布',
+    released: '发布',
+    joined: '加入',
+    'was reopened': '重新打开'
+  },
+  '于',
+  translateDateTime
 )
 
 export default {
@@ -149,34 +319,21 @@ export default {
     'After a month': '一个月后',
     Never: '从不'
   },
+  timeInline: [
+    actions.inline,
+    [/^Last edited by \{\}\{\}$/, '由 {} 最后于 {}编辑'],
+    [/^Created by \{\}\{\}$/, '由 {} 于 {}创建'],
+    [/^Updated by \{\}\{\}$/, '由 {} 于 {}更新']
+  ],
   regexp: [
     // 3 days ago、last week、Oct 26, 2026、on Jul 1
     [new RegExp(`^(${TIME_SOURCE})$`), (_, time: string) => translateTime(time)],
     // 紧凑格式：2d ago、1mo ago
     [/^(\d{1,4})(mo|[smhdwy]) ago$/, (_, amount: string, unit: string) => relativeTime(-Number(amount), MICRO_UNITS[unit]!)],
-    [new RegExp(`^[Uu]pdated (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '更新')],
-    [new RegExp(`^Last updated (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '最后更新')],
-    [new RegExp(`^Created (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '创建')],
-    [new RegExp(`^[Ee]dited (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '编辑')],
+    actions.text,
 
     // 带时刻的完整时间：2026年10月26日 08:03；时区不是本地时区时写在时刻后：2026年10月26日 10:03 (GMT-7)
-    [
-      DATETIME_RE,
-      (_, month: string, day: string, year: string, hour: string, minute: string, meridiem: string, zone: string) => {
-        const date = dateOf(month, day, year)
-        if (!zone) return `${date} ${formatClock(hour, minute, meridiem)}`
-        const time = `${date} ${formatClock(hour, minute, meridiem, true)}`
-        const local = isLocalZone(
-          zone,
-          year ? Number(year) : undefined,
-          monthOf(month),
-          Number(day),
-          hour24Of(hour, meridiem),
-          Number(minute)
-        )
-        return local ? time : `${time} (${ZONE_OFFSETS[zone] ?? zone})`
-      }
-    ],
+    [DATETIME_RE, translateDateTimeParts],
     [new RegExp(`^(${ARIA_DATE_SOURCE})$`), (_, date: string) => translateAriaDate(date)],
     [new RegExp(`^(${COMPACT_DATE_SOURCE})$`), (_, date: string) => translateCompactDate(date)],
     [

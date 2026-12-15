@@ -2,6 +2,7 @@ import type { PageDictionary } from '../../core/types'
 import blob from './code/blob'
 import banners from './code/banners'
 import edit from './code/edit'
+import workflowDocs from './code/workflow-docs'
 import licenses from './code/licenses'
 import templates from './code/templates'
 import tree from './code/tree'
@@ -15,4 +16,14 @@ import { mergeDictionaries } from './helpers'
  * 目录列表、分支信息栏、引用选择器、存储库概述侧栏由 repository 词典处理。
  * 合并 commits 词典的检查汇总正则与检查弹层词条（放在最后）：最新提交的检查弹层，代码页作用域不含 commits。
  */
-export default mergeDictionaries(tree, blob, banners, licenses, edit, templates, checkSummary, checks) satisfies PageDictionary
+export default mergeDictionaries(
+  tree,
+  blob,
+  banners,
+  licenses,
+  edit,
+  workflowDocs,
+  templates,
+  checkSummary,
+  checks
+) satisfies PageDictionary

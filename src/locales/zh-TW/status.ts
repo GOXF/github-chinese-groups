@@ -158,7 +158,7 @@ const TIMESTAMP_RULES: readonly InlineRule[] = [
   [
     new RegExp(`^(Posted)?((?:\\{\\}){1,2})${MONTH_SOURCE} \\{#\\}, \\{#\\} - \\{\\} UTC$`),
     (_, posted: string, slots: string, month: string) =>
-      `${posted ? '發布於 ' : ''}${slots} ${monthLabel(month)}{#}日，{#}年 {}${utcSuffix(month)}`
+      `${posted ? '於 ' : ''}${slots} ${monthLabel(month)}{#}日，{#}年 {}${utcSuffix(month)}${posted ? ' 發布' : ''}`
   ],
   // 事件起止（历史页）；计划维护页副标题前有 <var>Scheduled for</var>
   [

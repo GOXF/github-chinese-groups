@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { joinCjk, TIME_SOURCE, translateTime } from '../helpers'
+import { atTime, TIME_SOURCE } from '../helpers'
 
 /**
  * 组织页：头部与验证徽章、概述（侧栏、已固定的存储库、存储库筛选、入门任务）、人员、团队与团队设置、项目列表、关注者、赞助、见解。
@@ -323,6 +323,38 @@ export default {
     'You are viewing the README and pinned repositories as a public user.': '你正以公開使用者的身分查看讀我檔案和已釘選的儲存庫。'
   },
   scoped: {
+    'Advanced Security trial': '進階安全性試用',
+    'Get started with Advanced Security.': '開始使用進階安全性。',
+    'We’ve suggested some tasks here on your organization’s onboarding to help you get started with GitHub Secret Protection and GitHub Code Security.':
+      '我們在組織入門指南中建議了一些工作，協助你開始使用 GitHub 機密保護和 GitHub 程式碼安全性。',
+    'Enable Advanced Security': '啟用進階安全性',
+    'Get started by protecting all of your repositories with Secret Protection, Code Security and Dependabot.':
+      '先使用機密保護、程式碼安全性和 Dependabot 保護所有儲存庫。',
+    'View your results in Security Overview': '在安全性概觀中檢視結果',
+    'Navigate to Security Overview to see how risk is distributed across your organization and explore your new organization-level dashboards.':
+      '前往安全性概觀，檢視組織內的風險分布，並探索新的組織層級儀表板。',
+    'Assign security manager roles': '指派安全性管理員角色',
+    'Assign your security team the security manager role to see security alerts across your organization.':
+      '為安全性團隊指派安全性管理員角色，以便檢視整個組織的安全性警示。',
+    'Fork a demo repository': '分叉示範儲存庫',
+    'Start with a GitHub Skills course:': '從 GitHub 技能課程開始：',
+    'Introduction to Code Security': '程式碼安全性簡介',
+    'Introduction to Secret Protection': '機密保護簡介',
+    'See suggested tasks': '查看建議的工作',
+    'Talk to us': '聯絡我們',
+    'Activate paid Enterprise': '啟用付費企業版',
+    'Enterprise security': '企業安全性',
+    'See more about Enterprise security': '進一步瞭解企業安全性',
+    'Enable SAML single sign-on': '啟用 SAML 單一登入',
+    "Manage members' identities and access.": '管理成員的身分和存取權限。',
+    'Get automatic security updates': '取得自動安全性更新',
+    'Auto-update vulnerable or out-of-date dependencies.': '自動更新有弱點或已過時的相依性項目。',
+    'Get alerts for vulnerabilities': '接收弱點警示',
+    'Turn on notifications about problems with your code.': '開啟通知，及時瞭解程式碼中的問題。',
+    'Getting started with Advanced Security': '進階安全性入門指南',
+    'Boost productivity with application security built to empower developers.': '透過專為開發人員打造的應用程式安全性功能提升工作效率。',
+    'View onboarding': '查看入門指南',
+    'Publish a members-only website': '發佈僅限成員存取的網站',
     // 项目模板预览：视图名、状态选项、字段名（同 projects 词典）
     Board: '看板',
     'In Progress': '進行中',
@@ -441,6 +473,14 @@ export default {
     'hosted-larger': '較大型代管'
   },
   regexp: [
+    [/^Part of ([\w.-]+)$/, '隸屬於 $1'],
+    [/^Your trial expires in (\d[\d,]*) days?$/, '你的試用期將於 $1 天後結束'],
+
+    [
+      /^(\d+) days? left to try out Enterprise and GitHub Advanced Security features\.$/,
+      '企業版和 GitHub 進階安全性功能的試用期還剩 $1 天。'
+    ],
+    [/^Auto-deploy a private website with GitHub ?Pages\.$/, '使用 GitHub 頁面自動部署私人網站。'],
     // 人员：角色数、更改角色确认；新建团队：父团队搜索结果（读屏）
     [/^(\d+) roles?$/, '$1 個角色'],
     [/^Change the role of (\d[\d,]*) members?\?$/, '要變更 $1 位成員的角色嗎？'],
@@ -507,7 +547,7 @@ export default {
     [/^Invite a member to ([\w.-]+)$/, '邀請成員加入 $1'],
     [new RegExp(`^Invite ${LOGIN} to ([\\w.-]+)$`), '邀請 $1 加入 $2'],
     [/^Cancel invitation from @?([\w-]+)$/, '取消 $1 的邀請'],
-    [new RegExp(`^Invited (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '邀請')],
+    [new RegExp(`^Invited (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '邀請')],
     [/^You['’]ve successfully updated @?([\w-]+)['’]s invitation\.$/, '已更新 $1 的邀請。'],
     [
       /^You['’]ve canceled (\d[\d,]*) invitations? from ([\w.-]+)\. It may take a few minutes to process\.$/,
@@ -567,6 +607,8 @@ export default {
     'header.GlobalNav li:first-child > a[class*="contextCrumb__"][href^="/"]'
   ],
   inline: [
+    ['Part of {}', '隸屬於 {}'],
+
     [
       "Create a public repository called {}. Once created, add a {}. The README will appear on your organization's profile, visible to anyone.",
       '建立名為 {} 的公開儲存庫。建立後新增 {}。讀我檔案將顯示在組織的個人檔案中，所有人皆可看到。'
@@ -583,6 +625,8 @@ export default {
     ]
   ],
   contextual: [
+    ['h1, h2, h3, nav, [role="heading"]', { 'Getting started': '入門指南' }],
+
     // 成员详情页侧栏：成员身份（Membership <strong>private</strong>，与下拉选项 Public / Private 同译）、双因素安全状态
     ['.manage-member-meta-item', { public: '公開', private: '私人', enabled: '已啟用', disabled: '已停用' }],
     // 成员详情页：所有者说明句末的 owner 链接

@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { DATE_SOURCE, joinCjk, RELATIVE_SOURCE, translateTime } from '../helpers'
+import { atTime, DATE_SOURCE, joinCjk, RELATIVE_SOURCE, translateTime } from '../helpers'
 
 /** Copilot 预算横幅：预算名称 */
 const BUDGET_LABEL: Readonly<Record<string, string>> = {
@@ -353,7 +353,7 @@ export default {
         `你申请更多 ${BUDGET_LABEL[label] ?? label}的请求已被${BUDGET_APPROVER[approver] ?? approver}拒绝${tail === '.' ? '。' : '于'}`
     ],
     // Copilot 预算申请审批卡片：申请时间（React 拆分的时长与文字拼接后）、每行控件的无障碍名称
-    [new RegExp(`^Requested (${RELATIVE_SOURCE})$`), (_, time) => joinCjk(translateTime(time), '申请')],
+    [new RegExp(`^Requested (${RELATIVE_SOURCE})$`), (_, time) => atTime(time, '申请')],
     [
       new RegExp(`^(Approve|Deny) request from ([\\w-]+)${BUDGET_TARGET_SOURCE}$`),
       (_, verb, login, label) => `${verb === 'Approve' ? '批准' : '拒绝'} ${login} 的申请${budgetTarget(label)}`

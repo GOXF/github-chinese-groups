@@ -217,18 +217,18 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
-      ['succeeded 5 minutes ago in 1m 41s', `成功于 ${ago(5, 'minute')} 用时 1分钟 41秒`],
-      ['failed Oct 26, 2026 in 54s', `失败于 ${day(2026, 10, 26)} 用时 54秒`],
-      ['timed out 2 hours ago in 6h 0m 0s', `超时于 ${ago(2, 'hour')} 用时 6小时 0分钟 0秒`],
-      ['succeeded yesterday in 54s', '成功于昨天 用时 54秒']
+      ['succeeded 5 minutes ago in 1m 41s', `于 ${ago(5, 'minute')}成功 用时 1分钟 41秒`],
+      ['failed Oct 26, 2026 in 54s', `于 ${day(2026, 10, 26)}失败 用时 54秒`],
+      ['timed out 2 hours ago in 6h 0m 0s', `于 ${ago(2, 'hour')}超时 用时 6小时 0分钟 0秒`],
+      ['succeeded yesterday in 54s', '于昨天成功 用时 54秒']
     ],
     misses: ['succeeded 5 minutes ago', 'succeeded in 1m 41s']
   },
   {
     hits: [
-      ['Started 5m ago', '开始于 5分钟前'],
-      ['Started 5 minutes ago', `开始于 ${ago(5, 'minute')}`],
-      ['Started just now', '开始于刚刚']
+      ['Started 5m ago', '于 5分钟前开始'],
+      ['Started 5 minutes ago', `于 ${ago(5, 'minute')}开始`],
+      ['Started just now', '刚刚开始']
     ],
     misses: ['Started 5m']
   },
@@ -367,6 +367,13 @@ const REGEXP_CASES: readonly RegExpCase[] = [
       ['Invalid value for job_name: example', '无效值 job_name: example']
     ],
     misses: ['Invalid value for: runner_type']
+  },
+  {
+    hits: [
+      ['Approaching total cache storage limit (49.71 GB of 50 GB used)', '即将达到缓存存储总上限（已使用 49.71 GB 共 50 GB）'],
+      ['Approaching total cache storage limit (1,024.5 MB of 2,048 MB used)', '即将达到缓存存储总上限（已使用 1,024.5 MB 共 2,048 MB）']
+    ],
+    misses: ['Approaching total cache storage limit (49.71 of 50 GB used)']
   },
   {
     hits: [
@@ -999,6 +1006,8 @@ describe('actions 页面词条', () => {
     ['Runners are the machines that execute GitHub Actions workflows.', '运行器是执行 GitHub 操作工作流的机器。'],
     ['Subject', '主体'],
     ['Issuer', '颁发者'],
+    ['Has predicate type', '有谓词类型'],
+    ['Has state', '有状态'],
     [', descending', '，降序'],
     ['action', '操作创建证明'],
     ['is one of', '是以下之一'],
@@ -1035,6 +1044,14 @@ describe('actions 页面词条', () => {
     ])
   })
 
+  it('证明类型值只在筛选下拉区域翻译', () => {
+    const selector = '[data-component="SelectPanel"], [data-telemetry-action="shared.filter.select_suggestion"]'
+    expect(matcher.contextual('provenance', [...SCOPE])).toContainEqual([selector, '来源证明'])
+    expect(matcher.contextual('sbom', [...SCOPE])).toContainEqual([selector, '软件物料清单'])
+    expect(matcher.translate('provenance', [...SCOPE])).toBeUndefined()
+    expect(matcher.translate('sbom', [...SCOPE])).toBeUndefined()
+  })
+
   it('不在其他页面生效', () => {
     expect(matcher.translate('Summary', ['common', 'repository'])).toBeUndefined()
     expect(matcher.translate('pushed', ['common', 'repository', 'commits'])).toBeUndefined()
@@ -1066,6 +1083,12 @@ describe('actions 繁体词条（zh-TW）', () => {
     expect(twMatcher.translate(input, [...SCOPE])).toBe(expected)
   })
 
+  it('动态缓存上限提示保留用量和上限数值', () => {
+    expect(twMatcher.translate('Approaching total cache storage limit (49.71 GB of 50 GB used)', [...SCOPE])).toBe(
+      '即將達到快取儲存空間總上限（已使用 49.71 GB 共 50 GB）'
+    )
+  })
+
   it('入门引导：Up next 后接任务名', () => {
     expect(twMatcher.translate('Up next: Invite your first member', [...SCOPE])).toBe('下一步：邀請第一位成員')
   })
@@ -1074,7 +1097,9 @@ describe('actions 繁体词条（zh-TW）', () => {
     ['Not found', '找不到'],
     ['Branch:', '分支：'],
     ['<1s', '<1 秒'],
-    ['in progress', '進行中']
+    ['in progress', '進行中'],
+    ['Has state', '有狀態'],
+    ['Has predicate type', '有述詞類型']
   ])('页面：%s → %s', (input, expected) => {
     expect(twDict.scoped?.[input]).toBe(expected)
     expect(twMatcher.translate(input, [...SCOPE])).toBe(expected)

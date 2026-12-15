@@ -49,6 +49,10 @@ const FIELD_PROBLEM: Readonly<Record<string, string>> = {
  */
 export default {
   static: {
+    'Peer review': '同儕審查',
+    'Branch lifecycle': '分支生命週期',
+    'Automated verification': '自動化驗證',
+    'Security & Quality': '安全性與品質',
     // 规则面板
     'Branch rules': '分支規則',
     'Tag rules': '標記規則',
@@ -390,6 +394,7 @@ export default {
       '工作流程不可空白。請至少新增一個工作流程，或停用此規則。'
   },
   scoped: {
+    'Commit metadata': '提交中繼資料',
     Merge: '合併',
     Squash: '壓縮',
     Rebase: '重定基底',

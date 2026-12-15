@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { joinCjk, TIME_SOURCE, translateTime } from '../helpers'
+import { atTime, joinCjk, TIME_SOURCE, translateTime } from '../helpers'
 
 /** 计算机规格里的数字单位：2 cores, 8 GB RAM, 32 GB storage */
 const SPEC = '(\\d+) cores?, (\\d+) GB RAM, (\\d+) GB storage'
@@ -192,13 +192,17 @@ export default {
     write: '寫入'
   },
   regexp: [
+    [
+      /^Codespace could not be created: Usage not allowed: ([\w-]+), you are out of monthly free usage or have exceeded your budget for Codespaces\. Increase your budget to continue using Codespaces\.$/,
+      '無法建立程式碼空間：不允許使用：$1，你的每月免費用量已用盡，或已超出程式碼空間預算。請提高預算以繼續使用程式碼空間。'
+    ],
     [/^Owned by ([\w.-]+)$/, '擁有者為 $1'],
     [
       new RegExp(`^Last used (less than a minute ago|${TIME_SOURCE})$`),
-      (_, time: string) => joinCjk('上次使用', time === 'less than a minute ago' ? '不到 1 分鐘前' : translateTime(time))
+      (_, time: string) => joinCjk(joinCjk('上次於', time === 'less than a minute ago' ? '不到 1 分鐘前' : translateTime(time)), '使用')
     ],
-    [new RegExp(`^Auto-deletes? (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '自動刪除')],
-    [new RegExp(`^Created (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '建立')],
+    [new RegExp(`^Auto-deletes? (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '自動刪除')],
+    [new RegExp(`^Created (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '建立')],
     [/^Usage paid for by ([\w.-]+)$/, '使用量由 $1 支付'],
     [/^(\d+) codespaces?$/, '$1 個程式碼空間'],
     // 模板卡片的发布者：By github

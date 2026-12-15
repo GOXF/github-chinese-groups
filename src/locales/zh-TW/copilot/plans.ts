@@ -31,6 +31,9 @@ export function copilotPlan(name: string): string {
  */
 export default {
   static: {
+    "You're all set": '一切就緒',
+    'Taking you back…': '正在返回…',
+    'For developers who need maximum flexibility and extensive model choice.': '適合需要最高靈活性和豐富模型選擇的開發者。',
     // Copilot 商业版结账（/github-copilot/purchase）：帐户、计划、账单信息、摘要
     Checkout: '結帳',
     'Pick an account': '選擇帳號',

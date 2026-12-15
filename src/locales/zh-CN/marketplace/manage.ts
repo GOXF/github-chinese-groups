@@ -361,6 +361,7 @@ export default {
     [/^Plan bullet (\d+)$/, '计划要点 $1']
   ],
   inline: [
+    [/^\{\} signed the GitHub Marketplace Developer Agreement version (v[\d.]+) \{\}\.$/, '{} 于 {}签署 GitHub 市场开发人员协议 $1 版。'],
     [
       'The {} for this plan, where the customer’s account ID from the API replaces {}, is:',
       '此计划的{} 如下，其中 {} 会替换为 API 中的客户帐户 ID：'

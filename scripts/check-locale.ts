@@ -17,7 +17,7 @@
  * 警告：中英文之间缺空格、中文后接半角标点、正则原文结尾无标点而替换文本结尾有标点、与其它文件重复、
  *   同组不同文件的 scoped 与 static 重复
  * 繁体（zh-TW）另查源码中所有含中文的字符串与模板字面量（含替换函数、模块内常量、共用工具；全量检查时另含
- *   helpers.ts、index.ts 与 src/locales/shared/；注释与抛出的错误信息除外）：含简体字（错误），大陆用语、弯引号（警告，引号用「」）
+ *   helpers.ts、index.ts 与 src/locales/shared/；原文键、注释与抛出的错误信息除外）：含简体字（错误），大陆用语、弯引号（警告，引号用「」）
  * 疑似灾难回溯：按引擎实际执行的正则计时（行内句的槽位换成槽位字符），输入接在推导出的示例后面
  *   （开头与每个带量词的成分之前），另把各带量词的成分重复多次后接失配字符；两种输入每条正则各最多 128 处。
  *   推导不出示例的成分（如反向引用）之后不再接输入。
@@ -119,6 +119,7 @@ const ALLOWED_KEYS = new Set([
   'ignore',
   'attributeRules',
   'inline',
+  'timeInline',
   'mergeText',
   'contextual',
   'labels',
@@ -297,7 +298,7 @@ function isErrorMessage(node: ts.Node): boolean {
 }
 
 /**
- * 繁体：检查源码中含中文的字符串与模板字面量（注释、抛出的错误信息除外）。
+ * 繁体：检查源码中含中文的字符串与模板字面量（原文键、注释、抛出的错误信息除外）。
  * 替换函数的输出、模块内常量与共用工具里的译文都在字面量里，按值检查看不到
  */
 function scanLiterals(file: string, report: Report): void {
@@ -311,6 +312,8 @@ function scanLiterals(file: string, report: Report): void {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
   const visit = (node: ts.Node): void => {
     if (isErrorMessage(node)) return
+    // 混合语言原文也可能含简体字；属性名是匹配键，校验其译文即可。
+    if (node.parent && ts.isPropertyAssignment(node.parent) && node.parent.name === node) return
     if (
       (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateLiteralToken(node)) &&
       CJK_TEXT_RE.test(node.text)
@@ -511,6 +514,8 @@ function checkDictionary(value: PageDictionary, report: Report, redos: RedosTask
   }
   if (value.inline !== undefined && !Array.isArray(value.inline)) report.errors.push('inline 必须是数组')
   else value.inline?.forEach((rule, index) => checkInlineRule(`inline[${index}]`, rule, report, redos))
+  if (value.timeInline !== undefined && !Array.isArray(value.timeInline)) report.errors.push('timeInline 必须是数组')
+  else value.timeInline?.forEach((rule, index) => checkInlineRule(`timeInline[${index}]`, rule, report, redos))
   if (value.mergeText !== undefined && !Array.isArray(value.mergeText)) report.errors.push('mergeText 必须是数组')
   else
     value.mergeText?.forEach((selector, index) => {
@@ -872,7 +877,7 @@ function print(units: readonly Unit[]): number {
     const staticCount = Object.keys(recordOf(dict?.static)).length
     const scopedCount = Object.keys(recordOf(dict?.scoped)).length
     const regexpCount = Array.isArray(dict?.regexp) ? dict.regexp.length : 0
-    const inlineCount = Array.isArray(dict?.inline) ? dict.inline.length : 0
+    const inlineCount = (dict?.inline?.length ?? 0) + (dict?.timeInline?.length ?? 0)
     const labelsCount = Object.keys(recordOf(dict?.labels)).length
     const descriptionsCount = Object.keys(recordOf(dict?.labelDescriptions)).length
     const labelRegexpCount = Array.isArray(dict?.labelRegexp) ? dict.labelRegexp.length : 0

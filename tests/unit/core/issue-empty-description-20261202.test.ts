@@ -58,6 +58,15 @@ describe.each([
     expect(hint.textContent).toBe(TRANSLATED)
   })
 
+  it('识别新版 IssueMarkdownViewer CSS 模块类名，保留原生帮助节点', () => {
+    const t = start(region('<span id="hint" class="IssueMarkdownViewer-module_xbCTAa_MarkdownViewerHelpText">No description provided.</span>'))
+    const hint = element('hint')
+    expect(hint.textContent).toBe(TRANSLATED)
+    hint.removeAttribute('class')
+    t.flush()
+    expect(hint.textContent).toBe(ORIGINAL)
+  })
+
   it('已加载页面后插入完整占位区域也译出', () => {
     const t = start('<main></main>')
     document.querySelector('main')!.innerHTML = region()

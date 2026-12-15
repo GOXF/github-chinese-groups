@@ -27,6 +27,7 @@ const FIELDS = [
   ['repo_id', '存储库 ID', '儲存庫 ID', '001234'],
   ['request_access_security_header', '请求访问安全标头', '要求存取安全性標頭', 'false'],
   ['request_id', '请求 ID', '要求 ID', 'A1B2:3C4D:5E6F'],
+  ['sandbox_id', '沙盒 ID', '沙箱 ID', '3fa85f64-5717-4562-b3fc-2c963f66afa6'],
   ['user', '用户', '使用者', 'nil'],
   ['user_agent', '用户代理', '使用者代理程式', 'GitHub/1.0 (created; access; true; nil)'],
   ['user_id', '用户 ID', '使用者 ID', '001234']

@@ -10,11 +10,14 @@ import copilot from './copilot'
 import dashboard from './dashboard'
 import discussions from './discussions'
 import education from './education'
+import enterprise from './enterprise'
+import enterpriseSecurityFilters from './enterprise-security-filters'
 import explore from './explore'
 import features from './features'
 import gist from './gist'
 import insights from './insights'
 import issues from './issues'
+import licensePolicy from './license-policy'
 import marketplace from './marketplace'
 import marketplaceHook from './marketplace-hook'
 import marketplaceInstall from './marketplace-install'
@@ -87,6 +90,9 @@ export const zhCN: LocaleBundle = [
   ['marketplace-hook', marketplaceHook],
   ['sponsors', sponsors],
   ['education', education],
+  ['enterprise', enterprise],
+  ['enterprise-security-filters', enterpriseSecurityFilters],
+  ['license-policy', licensePolicy],
   ['features', features],
   ['mcp', mcp],
   ['status', status],

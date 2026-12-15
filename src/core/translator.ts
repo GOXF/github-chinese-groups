@@ -86,6 +86,7 @@ import { normalizeText, type Matcher } from './matcher'
 import { detectPages } from './page'
 import { createPositionMemo } from './position-memo'
 import { CONTESTED, createRecordStore, type Contested } from './records'
+import { createTimeOrder } from './time-order'
 import {
   attributeMatches,
   compileIgnoreIndex,
@@ -96,7 +97,7 @@ import {
   type IgnoreIndex
 } from './selectors'
 import { applyAttributeRules, compileAttributeRules, EMPTY_ATTRIBUTE_RULES, isButtonInput, type AttributeRuleSet } from './attribute-rules'
-import { createTimeText, TIME_UPDATED_EVENT } from './time-text'
+import { createTimeText, TIME_UPDATED_EVENT, type TimeAffixes } from './time-text'
 import { translateTitleText } from './title'
 import type { LabelPart, PageKey } from './types'
 import { createUntranslatedBuffer, isSensitivePath, type UntranslatedDelta } from './untranslated'
@@ -176,6 +177,9 @@ const TIME_ATTRIBUTES: readonly string[] = ['lang', 'prefix', 'hour-cycle']
 const TIME_FALLBACK_ATTRIBUTES: readonly string[] = ['datetime', 'time-zone', 'format']
 const TIME_FALLBACK_DATE_RE =
   /^(?:on )?(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?) ([1-9]|[12]\d|3[01]), (\d{4})$/
+/** 组件升级前也可能由服务端输出相对时间或带时刻的日期。 */
+const TIME_FALLBACK_RELATIVE_RE = /^(?:(?:about |almost |over )?(?:\d+|an?|one) (?:second|minute|hour|day|week|month|year)s? ago|just now|now|yesterday|today|tomorrow)$/
+const TIME_FALLBACK_CLOCK_RE = /,? \d{1,2}:[0-5]\d(?: [AP]M)?$/
 const TIME_FALLBACK_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 /** GitHub 的账单明细会原生输出“1月 2026”；只在日期标识列调整为中文年月顺序。 */
 const BILLING_LOCAL_MONTH_RE = /^(\s*)(1[0-2]|[1-9])月\s+(\d{4})(\s*)$/
@@ -469,7 +473,7 @@ function soleDescriptionHint(region: Element): Element | null {
     child === null ||
     child !== region.lastElementChild ||
     child.localName !== 'span' ||
-    !safeMatches(child, '[class*="MarkdownViewerHelpText__"]') ||
+    !safeMatches(child, '[class*="MarkdownViewerHelpText__"], [class^="IssueMarkdownViewer-module_"][class$="_MarkdownViewerHelpText"]') ||
     safeMatches(child, EXIT_SELECTOR)
   )
     return null
@@ -623,12 +627,58 @@ export function createTranslator(options: TranslatorOptions): Translator {
    * 忽略规则重新编译、页面增删节点或改动观察的属性后作废
    */
   const timePositions = createPositionMemo(isSkippedElement)
-  /** 按中文渲染的时间元素（克隆体带着 lang，也算）：渲染后补空格 */
+  const timeAffixes = new WeakMap<Element, TimeAffixes>()
+  const awaitingTime = new WeakSet<Element>()
+  /** 按中文渲染的时间元素（克隆体带着 lang，也算）：渲染后补空格及时间句中缺少文本节点的部分。 */
   const timeText = createTimeText(
     doc,
     element => features.translateTime && element.getAttribute('lang') === timeLang && !timePositions.get(element),
-    { pattern: () => features.timeFormat, lang: () => timeLang }
+    { pattern: () => features.timeFormat, lang: () => timeLang, affixes: element => timeAffixes.get(element) }
   )
+  const timeOrder = createTimeOrder({
+    records,
+    source: sourceOf,
+    enabled: () => active && features.translateTime,
+    skipped: insideSkipped,
+    timeAllowed: element => !timePositions.get(element),
+    translate: key => matcher.translateTimeInline(key, pages),
+    inline: key => matcher.translateInline(key, pages),
+    write: (node, source, value, parent) => writeTranslation(node, source, value, {
+      host: parent, getHoverSource: () => sourceTextOf(parent), forceHover: true
+    }),
+    release: (node, written) => {
+      if (translatedValues.get(node) !== written || !records.ownText(node)) return
+      if (active && node.isConnected && node.parentElement && !insideSkipped(node.parentElement)) {
+        applyText(node, sourceOf(node), false)
+        return
+      }
+      bilingual.forget(node)
+      translatedValues.delete(node)
+      records.restoreText(node)
+    },
+    decorate: (element, value) => {
+      if (value) timeAffixes.set(element, value)
+      else timeAffixes.delete(element)
+      if (!value && (!active || !features.translateTime || !element.isConnected || timePositions.get(element))) {
+        restoreTime(element)
+        return true
+      }
+      if (element.shadowRoot) {
+        if (value && !element.shadowRoot.textContent?.trim()) {
+          awaitingTime.add(element)
+          timeAffixes.delete(element)
+          return false
+        }
+        timeText.syncText(element)
+        return true
+      }
+      translateTimeFallback(element)
+      if (!value || timeFallbackNodes.has(element)) return true
+      timeAffixes.delete(element)
+      awaitingTime.add(element)
+      return false
+    }
+  })
 
   function compileIgnore(): void {
     const probe = doc.createElement('div')
@@ -698,7 +748,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
   /** 放行的跳过标签：自身未命中忽略规则时不算跳过区域，继续向上找 */
   function isReleasedSkipTag(element: Element): boolean {
     const fixedUi =
-      isScanningUiCodeLabel(element) || isDependabotWorkflowName(element) || isHostedRunnerHeading(element) || isNativeMarkdownUi(element)
+      isFixedUiCodeLabel(element) || isDependabotWorkflowName(element) || isHostedRunnerHeading(element) || isNativeMarkdownUi(element)
     return ((SKIP_TAGS.has(element.localName) && isReleasedTag(element)) || fixedUi) && (!elementMatches(ignore, element) || fixedUi)
   }
 
@@ -803,6 +853,15 @@ export function createTranslator(options: TranslatorOptions): Translator {
     )
       return false
     if (pages.includes('git-guides') && safeMatches(element, 'main.font-mktg > div.git-guide[data-hpc]')) return true
+    // 工作流编辑器的官方文档面板；市场结果、文件预览及正文中的同名结构仍跳过。
+    if (
+      pages.includes('code') &&
+      /^\/[^/]+\/[^/]+\/(?:new|edit)\//.test(host.location.pathname) &&
+      safeMatches(element, '[class*="ServerSideDocumentation-"][class*="VerifiedHTMLBox"]') &&
+      element.parentElement?.getAttribute('data-testid') === 'editor-side-panel' &&
+      element.querySelector('a[href="https://docs.github.com/articles/configuring-workflows"]')
+    )
+      return true
     const panel = element.closest('[role="tabpanel"]')
     if (panel !== null && isFeaturePreviewPanel(panel)) return true
     if (
@@ -905,10 +964,27 @@ export function createTranslator(options: TranslatorOptions): Translator {
   }
 
   /**
-   * Code Scanning 警报详情用 code/branch-name 包装固定界面标签（例如 on branch、false_positive）。
+   * Code Scanning 警报详情和操作策略提示用 code/branch-name 包装固定界面标签。
    * 只放行详情页中可确认的固定形态；正文、代码行和动态分支名仍按忽略规则处理。
    */
-  function isScanningUiCodeLabel(element: Element): boolean {
+  function isFixedUiCodeLabel(element: Element): boolean {
+    if (
+      pages.includes('issues') &&
+      element.localName === 'code' &&
+      safeMatches(element, '#issues-index-tip code') &&
+      element.children.length === 0 &&
+      normalizeText(sourceTextOf(element)) === 'bug'
+    )
+      return true
+    if (
+      pages.includes('org-settings') &&
+      /^\/(?:organizations|orgs)\/[^/]+\/settings\/actions\/rules\/?$/.test(host.location.pathname) &&
+      safeMatches(element, '[data-component="Flash"] > code') &&
+      element.children.length === 0 &&
+      normalizeText(sourceTextOf(element)) === 'pull_request_target' &&
+      !element.parentElement?.closest('.markdown-body, .comment-body, ' + HARD_SKIP_SELECTOR)
+    )
+      return true
     if (!pages.includes('security') || !/^\/[^/]+\/[^/]+\/security\/code-scanning\/\d+\/?$/.test(host.location.pathname)) return false
     const timelineLabel = element.classList.contains('branch-name') && element.closest('.code-scanning-timeline') !== null
     if (element.localName !== 'code' && !timelineLabel) return false
@@ -1245,6 +1321,19 @@ export function createTranslator(options: TranslatorOptions): Translator {
       contextualNodes.add(node)
       return matcher.contextual(source, pages).find(([selector]) => selector === DISCUSSION_CATEGORY_OPTION_SELECTOR)?.[1]
     }
+    // 操作策略中的同名事件和移除提示优先使用控件译名，避免命中计数、可见性或通用删除规则。
+    if (
+      parent &&
+      (pages.includes('enterprise') || pages.includes('repo-settings')) &&
+      /^\s*(?:fork|label|public|Delete [a-z_]+)\s*$/.test(source) &&
+      /^\/[^/]+\/[^/]+\/settings\/(?:policies\/actions|actions\/rules)(?:\/|$)/.test(host.location.pathname)
+    ) {
+      const event = matcher.contextual(source, pages).find(([selector]) => parent.closest(selector))?.[1]
+      if (event !== undefined) {
+        contextualNodes.add(node)
+        return event
+      }
+    }
     const billingMonth = BILLING_LOCAL_MONTH_RE.exec(source)
     if (billingMonth && pages.includes('settings') && parent?.closest(BILLING_DATE_CELL_SELECTOR)) {
       const translated = translate(`${TIME_FALLBACK_MONTHS[Number(billingMonth[2]) - 1]} ${billingMonth[3]}`)
@@ -1273,8 +1362,8 @@ export function createTranslator(options: TranslatorOptions): Translator {
     }
     // 参与者名称可由应用或团队自定义；只翻译关联原生删除按钮的提示前缀。
     if (
-      pages.includes('repo-settings') &&
-      /^\/[^/]+\/[^/]+\/settings\/(?:actions\/)?rules\/[^/]+\/?$/.test(host.location.pathname) &&
+      ((pages.includes('repo-settings') && /^\/[^/]+\/[^/]+\/settings\/(?:actions\/)?rules\/[^/]+\/?$/.test(host.location.pathname)) ||
+        (pages.includes('enterprise') && /^\/enterprises\/[^/]+\/settings\/policies\/(?:repositories|code|actions)\/[^/]+\/?$/.test(host.location.pathname))) &&
       parent?.matches('[data-telemetry-action="settings.actor_list.remove"] + [data-component="Tooltip"]') &&
       parent.children.length === 0 &&
       parent.id &&
@@ -1754,8 +1843,9 @@ export function createTranslator(options: TranslatorOptions): Translator {
     fitting.beginRound()
   }
 
-  function endRound(): void {
+  function endRound(movedRoots?: ReadonlySet<Element>): void {
     inline.endRound()
+    timeOrder.flush(movedRoots && (parent => movedRoots.size > 0 && isCovered(parent, movedRoots)))
     fitting.endRound()
     mergedRegions = new Map()
     releasedRegions = new Set()
@@ -1860,6 +1950,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
   // ---------- 属性 ----------
 
   const packageCopyControls = new Set<Element>()
+  const runnerComments = new Map<Element, Text>()
   const packageCopySources = new WeakMap<Element, Map<string, string>>()
   const packageCopyAttributeNames = ['aria-label', 'data-copy-feedback'] as const
   const markdownCopyControls = new Set<Element>()
@@ -2713,10 +2804,27 @@ export function createTranslator(options: TranslatorOptions): Translator {
   }
 
   function isRunnerRegistrationPage(): boolean {
-    return pages.includes('repo-settings') && /^\/[^/]+\/[^/]+\/settings\/actions\/runners\/new\/?$/.test(host.location.pathname)
+    return (
+      (pages.includes('repo-settings') || pages.includes('enterprise')) &&
+      /^\/[^/]+\/[^/]+\/settings\/actions\/runners\/new\/?$/.test(host.location.pathname)
+    )
   }
 
-  /** 软件包与自托管运行器命令只放行原生复制按钮的固定反馈属性，命令、for 和 value 始终不翻译。 */
+  /** 注册步骤是复制行前独立的 span + br。只查该位置的区域词条，绝不遍历复制内容。 */
+  function syncRunnerComment(control: Element): void {
+    const br = control.parentElement?.previousElementSibling
+    const label = br?.localName === 'br' ? br.previousElementSibling : null
+    const node = label?.firstChild
+    if (!label || !isTextNode(node) || node !== label.lastChild || safeMatches(label, EXIT_SELECTOR)) {
+      syncNativeLabel(runnerComments, control, null)
+      return
+    }
+    syncNativeLabel(runnerComments, control, node, source =>
+      matcher.contextual(source, pages).find(([selector]) => safeMatches(label, selector))?.[1]
+    )
+  }
+
+  /** 软件包与自托管运行器只翻译固定复制反馈及运行器步骤说明，命令、for 和 value 始终不翻译。 */
   function translatePackageCopyControl(control: Element): void {
     if (control.isConnected && navigationWrites?.has(control)) return
     const code = control.closest('code')
@@ -2753,6 +2861,8 @@ export function createTranslator(options: TranslatorOptions): Translator {
       feedback.getAttribute('aria-live') === 'polite' &&
       code.closest('.markdown-body, .comment-body, ' + EXIT_SELECTOR) === null &&
       (code.parentElement === null || closestSkipped(code.parentElement) === null)
+    if (valid && runner) syncRunnerComment(control)
+    else if (runnerComments.has(control)) syncNativeLabel(runnerComments, control, null)
     if (!valid) {
       if (packageCopyControls.delete(control)) records.restoreAttributes(control, packageCopyAttributeNames)
       packageCopySources.delete(control)
@@ -2923,31 +3033,36 @@ export function createTranslator(options: TranslatorOptions): Translator {
     if (sources.includes(CONTESTED)) return
     const originals = sources as string[]
     const source = originals.join('')
-    const date = TIME_FALLBACK_DATE_RE.exec(normalizeText(source))
+    const normalized = normalizeText(source)
+    const affixes = timeAffixes.get(element)
+    const relative = datetime !== null && TIME_FALLBACK_RELATIVE_RE.test(normalized)
+    const date = TIME_FALLBACK_DATE_RE.exec(affixes ? normalized.replace(TIME_FALLBACK_CLOCK_RE, '') : normalized)
     const month = date ? TIME_FALLBACK_MONTHS.indexOf(date[1]!.slice(0, 3)) : -1
     const parsed = date ? new Date(Date.UTC(Number(date[3]), month, Number(date[2]))) : null
     const timeZone = element.closest('[time-zone]')?.getAttribute('time-zone') || undefined
-    if (
+    if (!relative && (
       !date ||
       parsed?.getUTCFullYear() !== Number(date[3]) ||
       parsed.getUTCMonth() !== month ||
       parsed.getUTCDate() !== Number(date[2]) ||
       (datetime !== null && !matchesTimeFallbackDate(time, Number(date[3]), month, Number(date[2]), timeZone))
-    ) {
+    )) {
       restoreTimeFallback(element)
       return
     }
     // 复用现有日期词条；不能把 Warning 等任意业务文字当作时间元素的后备内容翻译。
     // 缺少 datetime 的服务器分页项仍是语义明确的时间标签；保留它提供的完整日期，不凭空构造具体时刻。
     const translated =
-      datetime !== null && features.timeFormat ? formatTime(features.timeFormat, time, { lang: timeLang, timeZone }) : translate(source)
+      datetime !== null && features.timeFormat
+        ? formatTime(features.timeFormat, time, { lang: timeLang, timeZone })
+        : affixes ? translate(normalized) ?? normalized : translate(source)
     if (translated === undefined) {
       restoreTimeFallback(element)
       return
     }
     // 时间保持单语，与组件升级后的原生渲染一致；仍逐段记录原文，供关闭时间本地化时还原。
     nodes.forEach((node, index) => {
-      const value = index === 0 ? translated : ''
+      const value = index === 0 ? (affixes?.before ?? '') + translated + (affixes?.after ?? '') : ''
       bilingual.forget(node)
       translatedValues.set(node, value)
       records.writeText(node, originals[index]!, fitting.fit(node, value))
@@ -2974,7 +3089,12 @@ export function createTranslator(options: TranslatorOptions): Translator {
     const target = event.composedPath()[0] as Node | undefined
     if (target?.nodeType !== ELEMENT_NODE) return
     const element = target as Element
-    if (TIME_TAGS.has(element.localName) && element.shadowRoot) restoreTimeFallback(element)
+    if (!TIME_TAGS.has(element.localName) || !element.shadowRoot) return
+    restoreTimeFallback(element)
+    if (awaitingTime.delete(element) && features.translateTime && element.shadowRoot.textContent?.trim()) {
+      timeOrder.note(element)
+      timeOrder.flush()
+    }
   }
 
   /** 还原时间元素的 lang、prefix、hour-cycle 与改写过的 title */
@@ -3004,6 +3124,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
   }
 
   function processTime(element: Element): void {
+    timeOrder.note(element)
     if (!features.translateTime) {
       restoreTime(element)
       return
@@ -3051,7 +3172,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
     if (nativeMarkdownUi) nativeMarkdownBlocks.add(element)
     if (
       ignored &&
-      !isScanningUiCodeLabel(element) &&
+      !isFixedUiCodeLabel(element) &&
       !isDependabotWorkflowName(element) &&
       !isHostedRunnerHeading(element) &&
       !nativeMarkdownUi
@@ -3084,7 +3205,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
       else if (tracksInputValue(element)) syncInputValue(element)
     }
     if (mirrored && mirrorPending && isMirrorElement(element)) mirrorPending.push(element)
-    if (SKIP_TAGS.has(localName) && !isReleasedTag(element) && !isScanningUiCodeLabel(element)) {
+    if (SKIP_TAGS.has(localName) && !isReleasedTag(element) && !isFixedUiCodeLabel(element)) {
       translatePackageCopyControls(element)
       return FILTER_REJECT
     }
@@ -3263,6 +3384,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
     walk(root, mode)
     for (const figure of [...copilotCodeBlocks.keys()]) translateCopilotCodeBlock(figure)
     refreshAuditDetails([root])
+    refreshProjectViews([root])
     refreshAutoCheckValidity()
     refreshDiscussionAdminIdentities([root])
     refreshActionsAnnotationLabels([])
@@ -3280,7 +3402,10 @@ export function createTranslator(options: TranslatorOptions): Translator {
   function restoreElement(element: Element): void {
     if (navigationWrites?.has(element)) return
     records.restoreAttributes(element)
-    if (TIME_TAGS.has(element.localName)) timeText.restore(element)
+    if (TIME_TAGS.has(element.localName)) {
+      timeOrder.changed(element)
+      timeText.restore(element)
+    }
   }
 
   /** 不论忽略规则，还原子树内全部记录 */
@@ -3387,6 +3512,9 @@ export function createTranslator(options: TranslatorOptions): Translator {
         else changed.set(element, new Set([name]))
       }
     }
+    for (const element of reshaped) timeOrder.changed(element)
+    for (const element of rewritten) timeOrder.changed(element)
+    for (const element of changed.keys()) timeOrder.changed(element)
     // 增删节点、页面改动属性后，忽略规则的命中可能变化（文字改写不影响）
     if (reshaped.size > 0 || changed.size > 0) timePositions.invalidate()
     // 在处理前判断（处理时记下新的槽位标记）
@@ -3423,6 +3551,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
     for (const element of reshaped) translateCopilotCodeBlocks(element)
     for (const figure of [...copilotCodeBlocks.keys()]) translateCopilotCodeBlock(figure)
     refreshAuditDetails([...roots, ...changed.keys(), ...reshaped, ...rewritten])
+    refreshProjectViews([...roots, ...changed.keys(), ...reshaped, ...rewritten])
     refreshAutoCheckValidity()
     refreshDependabotCheckSummaries([...roots, ...changed.keys(), ...reshaped, ...rewritten])
     refreshDiscussionAdminIdentities([...roots, ...changed.keys(), ...reshaped, ...rewritten])
@@ -3439,7 +3568,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
     refreshAdvisoryAuthorLabels([...roots, ...changed.keys(), ...reshaped, ...rewritten])
     refreshDashboardReleaseReadMore([...roots, ...changed.keys(), ...reshaped, ...rewritten])
     refreshMarkdownUiLabels([...roots, ...changed.keys(), ...reshaped, ...rewritten])
-    endRound()
+    endRound(removedFrom.size > 0 ? roots : undefined)
   }
 
   /**
@@ -4006,26 +4135,128 @@ export function createTranslator(options: TranslatorOptions): Translator {
     if (root !== null) translateLabelRoot(root)
   }
 
+  // ---------- 项目默认视图 ----------
+
+  // 默认视图名位于用户内容忽略区域，只翻译原生导航标签中的三个预置名称。
+  const projectViewSelector = '#memex-root a[data-view-navigation-tab][role="tab"]'
+  const projectViewNodes = new Map<Element, Text>()
+  function refreshProjectViews(elements: Iterable<Element>): void {
+    if (!pages.includes('projects') && projectViewNodes.size === 0) return
+    const tabs = new Set(projectViewNodes.keys())
+    for (const element of elements) {
+      const tab = element.closest(projectViewSelector)
+      if (tab) tabs.add(tab)
+      for (const child of element.querySelectorAll(projectViewSelector)) tabs.add(child)
+    }
+    for (const tab of tabs) {
+      const previous = projectViewNodes.get(tab)
+      const label = tab.querySelector('[class*="viewNameText__"]')
+      const node = label && labelTextOf(label)
+      const source = node && sourceOf(node)
+      const allowed =
+        pages.includes('projects') &&
+        tab.isConnected &&
+        isOuterIgnoredRoot(tab) &&
+        node &&
+        source !== CONTESTED &&
+        source !== null &&
+        ['Table', 'Board', 'Roadmap'].includes(normalizeText(source))
+      const translated = allowed ? translate(source) : undefined
+      if (previous && (previous !== node || translated === undefined)) records.restoreText(previous)
+      if (node && allowed && translated !== undefined) {
+        writeTranslation(node, source, translated)
+        projectViewNodes.set(tab, node)
+        const current = tab.getAttribute('title')
+        const title = records.attributeSource(tab, 'title', current)
+        if (current !== null && typeof title === 'string' && normalizeText(title) === normalizeText(source)) {
+          records.writeAttribute(tab, 'title', current, title, translated)
+        }
+      } else {
+        records.restoreAttributes(tab, ['title'])
+        projectViewNodes.delete(tab)
+      }
+    }
+  }
+
   // ---------- 安全日志详情 ----------
 
   const auditDetailsTables = new Map<Element, Set<Text>>()
   const auditDetailsSelector = 'table.entry-details-table'
+  const auditReviewEfforts = new Set(['high', 'auto', 'unset'])
   /** 同一个原文只在含义明确的字段中作为枚举翻译，权限串、名称和各类 ID 不参与。 */
   const auditDetailsEnums: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+    ...[
+      'actor_is_bot',
+      'organization_upgrade',
+      'exempt_administrators',
+      'runner_group_allow_public',
+      'runner_group_restricted_to_workflows',
+      'old_enabled',
+      'required',
+      'old_required',
+      'exclude_cost_center_usage',
+      'limited_availability',
+      'updated_patterns',
+      'updated_github_owned_allowed',
+      'updated_verified_allowed',
+      'updated_allowed_types',
+      'updated_access_policy',
+      'workflow_permission_can_approve_pr_value'
+    ].map(key => [key, new Set(['true', 'false'])] as const),
+    ['programmatic_access_type', new Set(['personal access tokens (classic)'])],
+    ['events', new Set(['installation_target, meta, security_advisory'])],
+    ['owner_type', new Set(['User'])],
+    ['actor_type', new Set(['user'])],
+    ['ruleset_source_type', new Set(['Repository'])],
+    ['ruleset_enforcement', new Set(['disabled', 'active', 'evaluate'])],
+    ['repository_selection', new Set(['all', 'selected'])],
+    ['new_policy', new Set(['all', 'selected'])],
+    ['default_workflow_permissions_value', new Set(['read', 'write'])],
+    ['visibility', new Set(['public', 'private', 'internal'])],
+    ['previous_visibility', new Set(['public', 'private', 'internal'])],
+    ['property_type', new Set(['repository'])],
+    ['runner_group_name', new Set(['Default'])],
+    ['enablement', new Set(['business'])],
     ['public_repo', new Set(['true', 'false'])],
     ['alert_enabled', new Set(['true', 'false'])],
     ['operation_type', new Set(['access', 'authentication', 'create', 'modify', 'remove', 'restore', 'transfer'])],
     ['status', new Set(['success'])],
-    ['target_type', new Set(['Repo', 'CustomerResource'])],
+    ['target_type', new Set(['Repo', 'CustomerResource', 'repository'])],
     ['budget_limit_type', new Set(['PreventFurtherUsage'])],
-    ['pricing_target_type', new Set(['ProductPricing', 'BundlePricing'])]
+    ['pricing_target_type', new Set(['ProductPricing', 'BundlePricing'])],
+    ['enforcement', new Set(['none'])],
+    ['default_for_new_private_repos', new Set(['true', 'false'])],
+    ['default_for_new_public_repos', new Set(['true', 'false'])],
+    ['security_configuration_code_scanning', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_code_scanning_delegated_alert_dismissal', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_code_security_sku_enabled', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_dependabot_alerts', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_dependabot_delegated_alert_dismissal', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_dependabot_security_updates', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_dependency_graph', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_dependency_graph_autosubmit_action', new Set(['none', 'enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_enable_ghas', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_private_vulnerability_reporting', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_protection_sku_enabled', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_scanning', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_scanning_delegated_alert_dismissal', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_scanning_delegated_bypass', new Set(['none', 'enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_scanning_extended_metadata', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_scanning_generic_secrets', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    [
+      'security_configuration_secret_scanning_generic_secrets_push_protection',
+      new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])
+    ],
+    ['security_configuration_secret_scanning_non_provider_patterns', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_scanning_push_protection', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])],
+    ['security_configuration_secret_scanning_validity_checks', new Set(['enabled', 'disabled', 'not_set', 'true', 'false'])]
   ])
 
   function isAuditLogPage(): boolean {
     return (
       (pages.includes('settings') && /^\/settings\/security-log\/?$/.test(host.location.pathname)) ||
       (pages.includes('org-settings') &&
-        /^\/(?:organizations\/[^/]+\/settings|orgs\/[^/]+(?:\/settings)?)\/audit-log\/?$/.test(host.location.pathname))
+        /^\/(?:(?:organizations|enterprises)\/[^/]+\/settings|orgs\/[^/]+(?:\/settings)?)\/audit-log\/?$/.test(host.location.pathname))
     )
   }
 
@@ -4053,6 +4284,21 @@ export function createTranslator(options: TranslatorOptions): Translator {
     const previous = auditDetailsTables.get(table)
     const written = new Set<Text>()
     if (isAuditDetailsTable(table)) {
+      // current_value/previous_value 在不同事件中可承载用户数据，审查力度只在该事件中译出。
+      const reviewEffortEvent = [...table.querySelectorAll('tr')].some(row => {
+        if (row.closest('table') !== table || row.children.length !== 2) return false
+        const key = auditDetailsText(row.children[0]!)
+        const value = auditDetailsText(row.children[1]!)
+        if (key === null || value === null) return false
+        const keySource = sourceOf(key)
+        const valueSource = sourceOf(value)
+        return (
+          keySource !== CONTESTED &&
+          valueSource !== CONTESTED &&
+          keySource.trim() === 'action' &&
+          valueSource.trim() === 'copilot.code_review_effort_default_changed'
+        )
+      })
       for (const row of table.querySelectorAll('tr')) {
         if (row.closest('table') !== table || row.children.length !== 2) continue
         const header = row.children[0]!
@@ -4072,14 +4318,19 @@ export function createTranslator(options: TranslatorOptions): Translator {
         const key = normalizeText(keySource)
         // GitHub 用 <em>nil</em> 渲染空值；普通用户名或名称中的 nil 保留原文。
         const nilPlaceholder = node.parentElement?.localName === 'em' && node.parentElement.parentElement === value
-        const enumeration = auditDetailsEnums.get(key)
-        if (!nilPlaceholder && enumeration === undefined && key !== 'machine_type') continue
+        const enumeration =
+          reviewEffortEvent && (key === 'current_value' || key === 'previous_value') ? auditReviewEfforts : auditDetailsEnums.get(key)
         const source = sourceOf(node)
         if (source === CONTESTED) continue
         const normalized = normalizeText(source)
+        const securityConfigurationTimestamp =
+          /^security_configuration_(?:created_at|updated_at)$/.test(key) && /^Created on [A-Z][a-z]+ \d{1,2}, \d{4}$/.test(normalized)
+        if (!nilPlaceholder && enumeration === undefined && key !== 'machine_type' && !securityConfigurationTimestamp) continue
         let translated: string | undefined
         if ((nilPlaceholder && normalized === 'nil') || enumeration?.has(normalized)) {
           translated = auditDetailsTranslation(source, value)
+        } else if (securityConfigurationTimestamp) {
+          translated = matcher.translate(normalized, pages)
         } else if (key === 'machine_type') {
           const spec = /^(\s*)(\d+) cores?, (\d+(?:\.\d+)?) GB RAM, (\d+(?:\.\d+)?) GB storage(\s*)$/.exec(source)
           const template = spec && auditDetailsTranslation('{} cores, {} GB RAM, {} GB storage', value)
@@ -4379,10 +4630,18 @@ export function createTranslator(options: TranslatorOptions): Translator {
   }
 
   function processAllTime(): void {
+    if (!features.translateTime) {
+      // 恢复普通行内句（有些句子包含多个时间和链接），只重判之前实际调整过的宿主。
+      beginRound()
+      const parents = timeOrder.reset()
+      for (const parent of parents) if (parent.isConnected && !insideSkipped(parent)) inline.rejudge(parent)
+      endRound()
+    }
     for (const element of doc.querySelectorAll(TIME_SELECTOR)) {
       if (!features.translateTime) restoreTime(element)
       else if (!isSkippedElement(element)) processTime(element)
     }
+    timeOrder.flush()
   }
 
   function prepareDetachedTimes(roots: readonly Element[]): void {
@@ -4460,6 +4719,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
       navigationWrites = null
       observer?.disconnect()
       observer = null
+      timeOrder.reset()
       doc.removeEventListener('DOMContentLoaded', restoreParsed)
       doc.defaultView?.removeEventListener('click', onPickedClick)
       timeText.detach()
@@ -4480,6 +4740,10 @@ export function createTranslator(options: TranslatorOptions): Translator {
       for (const node of discussionAdminNodes) records.restoreText(node)
       for (const tooltip of subIssueActionTooltips) restoreSubtree(tooltip)
       for (const nodes of auditDetailsTables.values()) for (const node of nodes) records.restoreText(node)
+      for (const [tab, node] of projectViewNodes) {
+        records.restoreText(node)
+        records.restoreAttributes(tab, ['title'])
+      }
       for (const placeholder of editorPlaceholders) restoreSubtree(placeholder)
       for (const link of dependabotCheckLinks) restoreSubtree(link)
       for (const control of packageCopyControls) {
@@ -4496,6 +4760,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
         records.restoreAttributes(control, ['aria-label'])
       }
       for (const node of collapsedCodeHiddenLineLabels.values()) records.restoreText(node)
+      for (const node of runnerComments.values()) records.restoreText(node)
       for (const node of actionsAnnotationLabels.values()) records.restoreText(node)
       for (const node of hovercardFormBlanks.values()) records.restoreText(node)
       for (const node of diffReactionLabels.values()) records.restoreText(node)
@@ -4516,6 +4781,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
       discussionAdminNodes.clear()
       subIssueActionTooltips.clear()
       auditDetailsTables.clear()
+      projectViewNodes.clear()
       pullCheckTitleNodes.clear()
       pullCheckSummaryFragments.clear()
       dependabotCheckLinks.clear()
@@ -4523,6 +4789,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
       nativeMarkdownBlocks.clear()
       editorPlaceholders.clear()
       packageCopyControls.clear()
+      runnerComments.clear()
       markdownCopyControls.clear()
       issueKeywordTooltips.clear()
       markdownClampControls.clear()
@@ -4591,6 +4858,7 @@ export function createTranslator(options: TranslatorOptions): Translator {
       navigationWrites ??= new WeakSet()
       for (const node of contextualNodes) if (records.ownText(node)) navigationWrites.add(node)
       for (const labels of [
+        runnerComments,
         actionsAnnotationLabels,
         diffReactionLabels,
         hovercardFormBlanks,

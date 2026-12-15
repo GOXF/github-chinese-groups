@@ -20,7 +20,7 @@ const LOCALES = [
     dependency: '且依赖以下软件包',
     quota: (date: string) => `免费计划包含的使用量已用完。限额将于 ${date}重置。`,
     upgrade: '升级计划',
-    blame: '该更改提交于'
+    blame: '该更改于'
   },
   {
     name: '繁体',
@@ -35,7 +35,7 @@ const LOCALES = [
     dependency: '且相依於以下套件',
     quota: (date: string) => `免費方案包含的使用量已用完。限額將於 ${date}重設。`,
     upgrade: '升級方案',
-    blame: '該變更提交於'
+    blame: '該變更於'
   }
 ] as const
 
@@ -160,7 +160,7 @@ describe.each(LOCALES)('新页面与面板覆盖（$name）', locale => {
       `<button id="blame" aria-label="${source}"></button><pre id="code">${source}</pre>`,
       '/open-source-accessibility/accessibility-toolkit/blame/main/ACCESSIBILITY.md'
     )
-    expect(document.getElementById('blame')!.getAttribute('aria-label')).toBe(`追溯 23e640a 之前的版本，${locale.blame} 2026年9月16日`)
+    expect(document.getElementById('blame')!.getAttribute('aria-label')).toBe(`追溯 23e640a 之前的版本，${locale.blame} 2026年9月16日提交`)
     expect(text('code')).toBe(source)
   })
 })

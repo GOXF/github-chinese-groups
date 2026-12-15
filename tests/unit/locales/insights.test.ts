@@ -263,7 +263,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   // 依赖项关系图
   {
-    hits: [['Detected by dependabot on Nov 25, 2026', `由 Dependabot 检测于 ${day(2026, 11, 25)}`]],
+    hits: [['Detected by dependabot on Nov 25, 2026', `Dependabot 于 ${day(2026, 11, 25)}检测到`]],
     misses: ['Detected by dependabot on tomorrow']
   },
   {
@@ -290,9 +290,9 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
-      ['· Detected automatically on Oct 18, 2026 · MIT', `· 自动检测于 ${day(2026, 10, 18)} · MIT`],
-      ['· Detected automatically on Sep 16, 2026', `· 自动检测于 ${day(2026, 9, 16)}`],
-      ['· Detected automatically on Aug 11, 2024 · Apache-2.0 OR MIT', `· 自动检测于 ${day(2024, 8, 11)} · Apache-2.0 OR MIT`]
+      ['· Detected automatically on Oct 18, 2026 · MIT', `· 于 ${day(2026, 10, 18)}自动检测到 · MIT`],
+      ['· Detected automatically on Sep 16, 2026', `· 于 ${day(2026, 9, 16)}自动检测到`],
+      ['· Detected automatically on Aug 11, 2024 · Apache-2.0 OR MIT', `· 于 ${day(2024, 8, 11)}自动检测到 · Apache-2.0 OR MIT`]
     ],
     misses: ['· Detected automatically yesterday']
   },
@@ -381,8 +381,8 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   { hits: [['Unfollow monalisa', '取消关注 monalisa']], misses: ['Unfollow all users'] },
   {
     hits: [
-      ['Joined on Apr 13, 2014', `加入于 ${day(2014, 4, 13)}`],
-      ['Joined on Dec 28, 2010', `加入于 ${day(2010, 12, 28)}`]
+      ['Joined on Apr 13, 2014', `于 ${day(2014, 4, 13)}加入`],
+      ['Joined on Dec 28, 2010', `于 ${day(2010, 12, 28)}加入`]
     ],
     misses: ['Joined on GitHub']
   },
@@ -611,7 +611,7 @@ describe('insights 页面词条', () => {
     ['Active issues', '个活跃议题'],
     ['commits authored by', '个提交的作者为'],
     ['[Example PR]', '[示例 PR]'],
-    ['commented on yesterday • -- new comment(s)', '评论于昨天 • -- 条新评论'],
+    ['commented on yesterday • -- new comment(s)', '于昨天评论 • -- 条新评论'],
     ['Last month', '最近 1 个月'],
     ['Additions', '新增'],
     [', excluding merge commits', '，不含合并提交'],

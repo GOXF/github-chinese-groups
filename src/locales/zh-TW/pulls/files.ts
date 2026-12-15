@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { joinCjk, RELATIVE_SOURCE, translateTime } from '../helpers'
+import { atTime, joinCjk, RELATIVE_SOURCE } from '../helpers'
 
 /** 评论入口：Add comment / Suggest change */
 const LINE_ACTION: Readonly<Record<string, string>> = {
@@ -358,7 +358,7 @@ export default {
     [/^Commits (\d+) to (\d+) selected$/, '已選取第 $1 至 $2 個提交'],
     [
       new RegExp(`^([\\w-]+(?:\\[bot\\])?) committed (${RELATIVE_SOURCE})$`),
-      (_, login, time) => `${login} ${joinCjk('提交於', translateTime(time))}`
+      (_, login, time) => `${login} ${atTime(time, '提交')}`
     ],
     [/^All (\d+) file types? selected$/, '已選取全部 $1 種檔案類型'],
     // 侧边面板

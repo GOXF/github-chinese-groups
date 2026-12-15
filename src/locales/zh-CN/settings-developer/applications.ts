@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { DATE_SOURCE, TIME_SOURCE, joinCjk, translateTime } from '../helpers'
+import { atTime, DATE_SOURCE, TIME_SOURCE, joinCjk, translateTime } from '../helpers'
 import { SUSPEND_TIME_SOURCE, translateSuspendTime } from './apps'
 import { USAGE_SOURCE, translateUsage } from './keys'
 
@@ -21,6 +21,8 @@ export default {
     // 已安装的 GitHub App
     'Permission updates requested.': '已请求更新权限。',
     'No installed GitHub Apps': '暂无已安装的 GitHub 应用',
+    'No permissions': '无权限',
+    'This App does not require access to your repositories.': '此应用不需要访问你的存储库。',
     'You have no GitHub Apps installed on this account.': '此帐户未安装任何 GitHub 应用。',
     'Visit Marketplace': '访问市场',
     'My GitHub Apps': '我的 GitHub 应用',
@@ -181,7 +183,7 @@ export default {
     [new RegExp(`^Revoke ${APP_NAME_SOURCE}$`), '撤销 $1'],
 
     // 安装配置页
-    [new RegExp(`^Installed (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '安装')],
+    [new RegExp(`^Installed (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '安装')],
     [
       new RegExp(`^Your installation was suspended by you on (${SUSPEND_TIME_SOURCE})\\.$`),
       (_, time: string) => `你已于 ${translateSuspendTime(time)}暂停此安装。`

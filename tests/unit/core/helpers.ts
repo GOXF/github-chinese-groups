@@ -76,3 +76,19 @@ export function $(selector: string): Element {
   if (!element) throw new Error(`未找到 ${selector}`)
   return element
 }
+
+/** 用统一占位符替换日期，保留时间元素两侧的动作，包括组件渲染到 shadowRoot 的部分。 */
+export function shownWithTime(id: string): string {
+  const source = document.getElementById(id)!
+  const clone = source.cloneNode(true) as Element
+  const times = source.querySelectorAll('relative-time')
+  clone.querySelectorAll('relative-time').forEach((time, i) => {
+    const original = times[i]!
+    const visible = (original.shadowRoot ?? original).textContent ?? ''
+    time.textContent = visible.replace(
+      /(?:on )?[A-Z][a-z]+ \d+, \d{4}(?: \d+:\d+)?|\d{4}年\d+月\d+日(?: (?:[上下]午 )?\d+:\d+)?|\d+ hours? ago|\d+ ?(?:小时|小時)前/,
+      '<时间>'
+    )
+  })
+  return (clone.textContent ?? '').replace(/\s+/g, ' ').trim()
+}

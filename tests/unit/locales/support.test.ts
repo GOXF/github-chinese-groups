@@ -91,7 +91,7 @@ describe.each(LOCALES)('$name support 词条', ({ index, dict, own, full }) => {
   it('正则：状态横幅的最后更新时间；不带时间时整句匹配', () => {
     expect(dict.regexp).toHaveLength(1)
     expect(own.translate('Behavior and performance may be affected. Last updated Nov 7, 2026, 10:00 AM', SUPPORT)).toBe(
-      t(['功能和性能可能受到影响。最后更新于 Nov 7, 2026, 10:00 AM', '功能和效能可能受到影響。最後更新於 Nov 7, 2026, 10:00 AM'])
+      t(['功能和性能可能受到影响。最后于 2026年11月7日 10:00 更新', '功能和效能可能受到影響。最後於 2026年11月7日 上午 10:00 更新'])
     )
     expect(full.translate('Behavior and performance may be affected.', SUPPORT)).toBe(
       t(['功能和性能可能受到影响。', '功能和效能可能受到影響。'])

@@ -12,7 +12,24 @@ function billingDate(date: string): string {
 }
 
 /** 只接受已知产品、SKU 或明确的 owner/repo，避免把任意文字当作图表系列名。 */
+const BILLING_SKUS: Readonly<Record<string, string>> = {
+  'Deep Security Research AI Credits': '深度安全研究 AI 點數',
+  'Secret Protection AI Credits': '機密保護 AI 點數',
+  'Sandbox Linux': '沙箱 Linux',
+  'Sandbox Memory': '沙箱記憶體',
+  'Sandbox Snapshot': '沙箱快照',
+  'Actions Cache Storage': '動作快取儲存空間',
+  'Actions Custom Image Storage': '動作自訂映像儲存空間',
+  'Actions Linux ARM': '動作 Linux ARM',
+  'Actions Windows ARM': '動作 Windows ARM',
+  'Actions Linux Slim': '動作 Linux 精簡型',
+  'Actions macOS Large': '動作 macOS 大型',
+  'Actions macOS XLarge': '動作 macOS 超大型',
+  'Codespaces prebuild storage': '程式碼空間預先建置儲存空間'
+}
+
 const USAGE_SERIES: Readonly<Record<string, string>> = {
+  ...BILLING_SKUS,
   Usage: '使用量',
   Actions: '動作',
   'Actions Linux': '動作 Linux',
@@ -32,11 +49,14 @@ const USAGE_SERIES: Readonly<Record<string, string>> = {
   Spark: 'Spark',
   Sandbox: '沙箱'
 }
-const USAGE_SERIES_SOURCE = `(?:${Object.keys(USAGE_SERIES).join('|')}|Actions (?:Linux|Windows|macOS) \\d+-core|Codespaces compute \\d+-core|[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+)`
+const USAGE_SERIES_SOURCE = `(?:${Object.keys(USAGE_SERIES).join('|')}|Actions (?:Linux|Windows|macOS)(?: (?:Advanced|ARM|GPU))? \\d+-core|Codespaces compute \\d+-core|[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+)`
 
 function usageSeriesName(series: string): string {
-  const core = /^(Actions (?:Linux|Windows|macOS)|Codespaces compute) (\d+)-core$/.exec(series)
-  return core ? `${lookup(USAGE_SERIES, core[1]!) ?? core[1]} ${core[2]} 核心` : (lookup(USAGE_SERIES, series) ?? series)
+  const core = /^(Actions (?:Linux|Windows|macOS)|Codespaces compute)(?: (Advanced|ARM|GPU))? (\d+)-core$/.exec(series)
+  const tier = core?.[2] === 'Advanced' ? '進階' : core?.[2]
+  return core
+    ? `${lookup(USAGE_SERIES, core[1]!) ?? core[1]}${tier ? ` ${tier}` : ''} ${core[3]} 核心`
+    : (lookup(USAGE_SERIES, series) ?? series)
 }
 
 /** 日期范围：Oct 1 - Oct 31, 2026 */
@@ -204,6 +224,7 @@ const NUMBER = '(\\d[\\d,]*(?:\\.\\d+)?)'
  */
 export default {
   static: {
+    ...BILLING_SKUS,
     // 总览
     'For more information on using these billing pages': '如需瞭解這些帳務頁面的使用方式',
     'please refer to the docs content here': '請參閱這裡的說明文件內容',
@@ -559,8 +580,8 @@ export default {
         `${joinCjk(`${translateTime(start)} - ${translateTime(end)}`, '的目前使用量')}。每月配額將在 ${days} 天後重設。`
     ],
     [
-      new RegExp(`^Resets in (\\d+) days? on (${DATE_SOURCE})$`),
-      (_, days: string, date: string) => joinAll(`${days} 天後於`, translateTime(date), '重設')
+      new RegExp(`^Resets in (\\d+) days? on (${DATE_SOURCE})( UTC)?$`),
+      (_, days: string, date: string, utc: string) => joinAll(`${days} 天後於`, translateTime(date) + (utc ?? ''), '重設')
     ],
     [
       /^Included usage limits reset in (\d+) days?(\.?)$/,
@@ -604,7 +625,7 @@ export default {
     ],
     [/^\/ (\d[\d,]*) AI credits$/, '/ $1 AI 點數'],
     // 使用量按 SKU 分组时核数可变的 SKU 名：Actions macOS 3-core、Codespaces compute 2-core
-    [/^Actions (Linux|Windows|macOS) (\d+)-core$/, '動作 $1 $2 核心'],
+    [/^Actions (Linux|Windows|macOS)(?: (Advanced|ARM|GPU))? (\d+)-core$/, (source: string) => usageSeriesName(source)],
     [/^Codespaces compute (\d+)-core$/, '程式碼空間的運算 $1 核心'],
     // 使用量明细表中的数量与单位
     [/^(\d[\d,]*) requests?$/, '$1 個請求'],

@@ -15,6 +15,8 @@ export const OPTION_NAMES: Readonly<Record<string, string>> = {
   Backlog: '待办池',
   Ready: '就绪',
   'In review': '审查中',
+  'In Review': '审查中',
+  Blocked: '受阻',
   'No Status': '无状态'
 }
 

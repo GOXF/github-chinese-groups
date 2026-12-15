@@ -343,16 +343,16 @@ export default {
     ],
     ['Locked as {} and limited editing to repository admins {}', '以{}为由锁定了此公告并限制仅存储库管理员可编辑 {}'],
     // 存储库安全公告详情页头：<a>用户</a> published <span>GHSA-…</span> <relative-time>
-    ['{} published {} {}', '{} 发布了 {} 于 {}'],
+    ['{} published {} {}', '{} 将 {} 于 {}发布'],
     // 存储库安全公告列表、安全概述页：GHSA-… <span class="opened-by">published <relative-time> by <a>用户</a></span>
     ['published {} by {}', '于 {}由 {} 发布'],
     // GitHub Advisory Database 列表：<span>CVE-…</span> was published for <span>软件包</span> (pip) <relative-time>
-    [/^\{\} was published for \{\} \(([^()]+)\) \{\}$/, '{} 针对 {} ($1) 发布于 {}'],
+    [/^\{\} was published for \{\} \(([^()]+)\) \{\}$/, '{} 针对 {} ($1) 于 {}发布'],
     // GitHub Advisory Database 详情时间线：Published by the <a>National Vulnerability Database</a> <relative-time>
     // 链接文字译成中文（美国国家漏洞数据库），槽位两侧不留空格
-    ['Published by the {} {}', '由{}发布于 {}'],
+    ['Published by the {} {}', '由{}于 {}发布'],
     // GitHub Advisory Database 详情时间线：<a>头像</a> <a>用户</a> published to <a>存储库</a> <relative-time>
-    ['{} {} published to {} {}', '{} {} 发布到 {} 于 {}'],
+    ['{} {} published to {} {}', '{} {} 向 {} 于 {}发布'],
     // GitHub Advisory Database 详情时间线：Published to the GitHub Advisory Database <relative-time>
     ['Published to the GitHub Advisory Database {}', '于 {}发布到 GitHub 公告数据库']
   ]

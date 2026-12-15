@@ -30,30 +30,39 @@ interface RegExpCase {
 
 /** 按合并顺序排列（list → repo-tab → repo-rules），每条正则至少一个正例、一个反例 */
 const REGEXP_CASES: readonly RegExpCase[] = [
+  {
+    hits: [
+      [
+        'Codespace could not be created: Usage not allowed: another-user, you are out of monthly free usage or have exceeded your budget for Codespaces. Increase your budget to continue using Codespaces.',
+        '无法创建代码空间：不允许使用：another-user，你的每月免费用量已用尽，或已超出代码空间预算。请提高预算以继续使用代码空间。'
+      ]
+    ],
+    misses: ['Codespace could not be created: Usage not allowed.']
+  },
   { hits: [['Owned by octo-org', '归属于 octo-org']], misses: ['Owned by you and others'] },
   {
     hits: [
-      ['Last used 3 days ago', '上次使用 3天前'],
-      ['Last used less than a minute ago', '上次使用不到 1分钟前'],
-      ['Last used on Jan 5, 2024', '上次使用 2024年1月5日'],
+      ['Last used 3 days ago', '上次于 3天前使用'],
+      ['Last used less than a minute ago', '上次于不到 1分钟前使用'],
+      ['Last used on Jan 5, 2024', '上次于 2024年1月5日使用'],
       // 中文开头的时间不补空格
-      ['Last used yesterday', '上次使用昨天']
+      ['Last used yesterday', '上次于昨天使用']
     ],
     misses: ['Last used recently']
   },
   {
     hits: [
-      ['Auto-deletes in 30 days', '30天后自动删除'],
-      ['Auto-delete on Feb 1', '2月1日自动删除'],
-      ['Auto-deletes tomorrow', '明天自动删除']
+      ['Auto-deletes in 30 days', '于 30天后自动删除'],
+      ['Auto-delete on Feb 1', '于 2月1日自动删除'],
+      ['Auto-deletes tomorrow', '于明天自动删除']
     ],
     misses: ['Auto-deletes soon']
   },
   {
     hits: [
-      ['Created 2 hours ago', '2小时前创建'],
-      ['Created on Mar 3', '3月3日创建'],
-      ['Created yesterday', '昨天创建']
+      ['Created 2 hours ago', '于 2小时前创建'],
+      ['Created on Mar 3', '于 3月3日创建'],
+      ['Created yesterday', '于昨天创建']
     ],
     misses: ['Created recently']
   },
@@ -224,7 +233,7 @@ describe('codespaces 正则词条', () => {
   })
 
   it('React 拆分的相邻文本节点拼接后命中', () => {
-    expect(translate(normalizeText(['Last used ', '3 days ago'].join('')))).toBe('上次使用 3天前')
+    expect(translate(normalizeText(['Last used ', '3 days ago'].join('')))).toBe('上次于 3天前使用')
     expect(translate(normalizeText(['8', '-core', ' · ', '32', ' GB RAM', ' · ', '64', ' GB'].join('')))).toBe(
       '8 核 · 32 GB 内存 · 64 GB 存储'
     )

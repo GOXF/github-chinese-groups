@@ -16,6 +16,7 @@ const DICTIONARY_FIELDS = new Set([
   'ignore',
   'attributeRules',
   'inline',
+  'timeInline',
   'mergeText',
   'contextual',
   'labels',
@@ -97,6 +98,7 @@ export function isEmptyDictionary(dict: PageDictionary): boolean {
     arrayOf(dict.ignore).length === 0 &&
     arrayOf(dict.attributeRules).length === 0 &&
     arrayOf(dict.inline).length === 0 &&
+    arrayOf(dict.timeInline).length === 0 &&
     arrayOf(dict.mergeText).length === 0 &&
     arrayOf(dict.contextual).length === 0 &&
     arrayOf(dict.labelRegexp).length === 0
@@ -108,6 +110,7 @@ interface Index {
   readonly selectors: ReadonlySet<string>
   readonly attributeRules: ReadonlySet<AttributeRule>
   readonly inline: ReadonlySet<InlineRule>
+  readonly timeInline: ReadonlySet<RegExpRule>
   readonly mergeText: ReadonlySet<string>
   readonly contextual: ReadonlySet<ContextualRule>
   readonly labelRules: ReadonlySet<RegExpRule>
@@ -123,6 +126,7 @@ function indexOf(dict: PageDictionary): Index {
       selectors: new Set(arrayOf(dict.ignore)),
       attributeRules: new Set(arrayOf(dict.attributeRules)),
       inline: new Set(arrayOf(dict.inline)),
+      timeInline: new Set(arrayOf(dict.timeInline)),
       mergeText: new Set(arrayOf(dict.mergeText)),
       contextual: new Set(arrayOf(dict.contextual)),
       labelRules: new Set(arrayOf(dict.labelRegexp))
@@ -134,7 +138,7 @@ function indexOf(dict: PageDictionary): Index {
 
 /** 子文件的全部词条都出现在 parent 中才算已合并（正则、属性规则、行内句规则、区域词条、标签正则按同一对象判断）；结构不对的字段按空处理 */
 export function isMerged(child: PageDictionary, parent: PageDictionary): boolean {
-  const { rules, selectors, attributeRules, inline, mergeText, contextual, labelRules } = indexOf(parent)
+  const { rules, selectors, attributeRules, inline, timeInline, mergeText, contextual, labelRules } = indexOf(parent)
   return (
     TABLE_FIELDS.every(field => {
       const target = recordOf(parent[field])
@@ -144,6 +148,7 @@ export function isMerged(child: PageDictionary, parent: PageDictionary): boolean
     arrayOf(child.ignore).every(selector => selectors.has(selector)) &&
     arrayOf(child.attributeRules).every(rule => attributeRules.has(rule)) &&
     arrayOf(child.inline).every(rule => inline.has(rule)) &&
+    arrayOf(child.timeInline).every(rule => timeInline.has(rule)) &&
     arrayOf(child.mergeText).every(selector => mergeText.has(selector)) &&
     arrayOf(child.contextual).every(rule => contextual.has(rule)) &&
     arrayOf(child.labelRegexp).every(rule => labelRules.has(rule))
@@ -178,6 +183,7 @@ export function ownEntries(dict: PageDictionary, children: readonly PageDictiona
   const childSelectors = new Set(children.flatMap(child => arrayOf(child.ignore)))
   const childAttributeRules = new Set(children.flatMap(child => arrayOf(child.attributeRules)))
   const childInline = new Set(children.flatMap(child => arrayOf(child.inline)))
+  const childTimeInline = new Set(children.flatMap(child => arrayOf(child.timeInline)))
   const childMergeText = new Set(children.flatMap(child => arrayOf(child.mergeText)))
   const childContextual = new Set(children.flatMap(child => arrayOf(child.contextual)))
   const childLabelRules = new Set(children.flatMap(child => arrayOf(child.labelRegexp)))
@@ -192,6 +198,7 @@ export function ownEntries(dict: PageDictionary, children: readonly PageDictiona
     ignore: arrayOf(dict.ignore).filter(selector => !childSelectors.has(selector)),
     attributeRules: arrayOf(dict.attributeRules).filter(rule => !childAttributeRules.has(rule)),
     inline: arrayOf(dict.inline).filter(rule => !childInline.has(rule)),
+    timeInline: arrayOf(dict.timeInline).filter(rule => !childTimeInline.has(rule)),
     mergeText: arrayOf(dict.mergeText).filter(selector => !childMergeText.has(selector)),
     contextual: arrayOf(dict.contextual).filter(rule => !childContextual.has(rule)),
     labels: own('labels'),

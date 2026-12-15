@@ -612,6 +612,14 @@ describe('check-locale 繁体检查', { timeout: CHECK_TIMEOUT_MS * 2 }, () => {
     expect(result.output).toContain('含简体字「设」')
   })
 
+  it('混合语言的简体原文键允许存在，译文中的简体字仍报错', () => {
+    const valid = checkSource(staticSource({ '读取了 issue': '讀取了議題', '创建 PR': '建立拉取請求' }), TW)
+    expect(valid.status, valid.output).toBe(0)
+    const invalid = checkSource(staticSource({ '读取了 issue': '读取議題' }), TW)
+    expect(invalid.status, invalid.output).toBe(1)
+    expect(invalid.output).toContain('含简体字「读」')
+  })
+
   it('替换函数、模块内常量里的简体字同样报错（按行号）', () => {
     const result = checkSource(
       [

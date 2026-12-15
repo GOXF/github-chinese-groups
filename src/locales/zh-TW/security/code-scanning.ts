@@ -598,13 +598,13 @@ export default {
     ],
     // 开发区的拉取请求条目：#12 opened <relative-time> merges into <span>main</span>；拉取请求的 open 作「建立」，
     // merges into 指目标分支，作「並將合併到」；原文没有标点，译文不加；时间后接中文不加空格
-    [/^#(\d+) opened \{\} merges into \{\}$/, '#$1 建立於 {}並將合併到 {}'],
+    [/^#(\d+) opened \{\} merges into \{\}$/, '#$1 於 {}建立，並將合併到 {}'],
     // #12 was closed <relative-time>：时间后面没有文本节点，文字只能放在槽位前；没有时间时由 regexp 译成「#12 已關閉」
-    [/^#(\d+) was closed \{\}$/, '#$1 關閉於 {}'],
+    [/^#(\d+) was closed \{\}$/, '#$1 於 {}關閉'],
     // 受影响分支的修正位置：Fixed <relative-time> via pull request #12 / via commit <sha>；单独的 Fixed 是状态徽章，不改
     [/^Fixed \{\} via pull request #(\d+)$/, '於 {}透過拉取請求 #$1 修正'],
     [/^Fixed \{\} via commit ([0-9a-f]{7,40})$/, '於 {}透過提交 $1 修正'],
-    ['Fixed {}', '修正於 {}'],
+    ['Fixed {}', '於 {}修正'],
     // 在 GitHub 桌面版中开启分支：… make sure <a>GitHub Desktop</a> is installed …, then <a>try again</a>.
     ['If nothing happens, make sure {} is installed and set up properly, then {}.', '如果沒有反應，請確認 {}已正確安裝並設定，然後{}。']
   ]

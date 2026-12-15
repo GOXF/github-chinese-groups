@@ -3,7 +3,7 @@ import { DATE_SOURCE, joinCjk, TIME_SOURCE, translateTime } from '../helpers'
 
 /** “Added Oct 1, 2024 | Last used Oct 26, 2025” 中的时间：never → 从未 */
 function usedTime(time: string): string {
-  return time === 'never' ? '从未使用' : joinCjk(translateTime(time), '使用')
+  return time === 'never' ? '从未使用' : joinCjk(joinCjk('上次于', translateTime(time)), '使用')
 }
 
 /** 双因素方法各行按钮的动作与方法名（“Edit Authenticator app”“Show GitHub Mobile”） */
@@ -365,7 +365,7 @@ export default {
     [/^(\d+) accounts? connected$/, '已连接 $1 个帐户'],
     [
       new RegExp(`^Added (${TIME_SOURCE}) \\| Last used (${TIME_SOURCE}|never)$`),
-      (_, added: string, used: string) => `${joinCjk(translateTime(added), '添加')} | ${usedTime(used)}`
+      (_, added: string, used: string) => `${joinCjk(joinCjk('于', translateTime(added)), '添加')} | ${usedTime(used)}`
     ],
     [/^Delete [`'"“‘](.+?)[`'"”’] passkey$/, '删除通行密钥“$1”'],
     [/^Are you sure you want to delete your [`'"“‘](.+?)[`'"”’] passkey\?$/, '确定要删除通行密钥“$1”吗？'],

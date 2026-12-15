@@ -54,6 +54,7 @@ export const DEFAULT_SETTINGS: Settings = {
   accelerate: false,
   accelerateImages: false,
   failover: false,
+  releaseAcceleratePosition: 'below-name',
   purifySearch: true,
   searchDropdownOptimization: true,
   purifyBuiltin: true,

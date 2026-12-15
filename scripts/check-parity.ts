@@ -112,15 +112,17 @@ function diffAttributeRules(cn: PageDictionary, tw: PageDictionary): string[] {
 
 /** 行内句：句型逐条相同 */
 function diffInline(cn: PageDictionary, tw: PageDictionary): string[] {
-  const cnRules: readonly InlineRule[] = cn.inline ?? []
-  const twRules: readonly InlineRule[] = tw.inline ?? []
   const problems: string[] = []
-  if (cnRules.length !== twRules.length) problems.push(`inline 数量不同：简体 ${cnRules.length}，繁体 ${twRules.length}`)
-  cnRules.forEach(([pattern], index) => {
-    const a = describePattern(pattern)
-    const b = describePattern(twRules[index]?.[0])
-    if (a !== b) problems.push(`inline[${index}] 不同：${a} ≠ ${b}`)
-  })
+  for (const field of ['inline', 'timeInline'] as const) {
+    const cnRules: readonly InlineRule[] = cn[field] ?? []
+    const twRules: readonly InlineRule[] = tw[field] ?? []
+    if (cnRules.length !== twRules.length) problems.push(`${field} 数量不同：简体 ${cnRules.length}，繁体 ${twRules.length}`)
+    cnRules.forEach(([pattern], index) => {
+      const a = describePattern(pattern)
+      const b = describePattern(twRules[index]?.[0])
+      if (a !== b) problems.push(`${field}[${index}] 不同：${a} ≠ ${b}`)
+    })
+  }
   return problems
 }
 

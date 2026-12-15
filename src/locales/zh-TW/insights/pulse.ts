@@ -134,7 +134,7 @@ export default {
     '[Example issue]': '[範例議題]',
     '[Example PR]': '[範例 PR]',
     '[Example discussion]': '[範例討論]',
-    'commented on yesterday • -- new comment(s)': '留言於昨天 • -- 則新留言'
+    'commented on yesterday • -- new comment(s)': '於昨天留言 • -- 則新留言'
   },
   regexp: [
     // 页头日期范围：October 18, 2026 – October 25, 2026

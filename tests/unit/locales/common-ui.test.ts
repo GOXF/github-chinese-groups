@@ -26,6 +26,7 @@ const ATTACHMENT_NOTICE =
 
 /** 按词典中的正则顺序排列，每条正则至少一个正例、一个反例 */
 const REGEXP_CASES: readonly RegExpCase[] = [
+  { hits: [['Closed 3 days ago', '于 3天前关闭']], misses: ['Closed a custom date'] },
   // 通用操作：复制、星标按钮
   { hits: [['Copy "a1b2c3d" to clipboard', '复制“a1b2c3d”到剪贴板']], misses: ['Copy a1b2c3d to clipboard'] },
   {
@@ -278,16 +279,19 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
-      ['Updated 3 days ago', '3天前更新'],
-      ['updated on Jan 5', '1月5日更新'],
-      ['Updated Oct 26, 2026', '2026年10月26日更新'],
-      ['Updated yesterday', '昨天更新']
+      ['Updated 3 days ago', '于 3天前更新'],
+      ['updated on Jan 5', '于 1月5日更新'],
+      ['Updated Oct 26, 2026', '于 2026年10月26日更新'],
+      ['Updated Oct 26, 2026, 10:03 AM', '于 2026年10月26日 10:03 更新'],
+      ['Updated just now', '刚刚更新'],
+      ['dependabot[bot] commented 3 days ago', 'dependabot[bot] 于 3天前评论'],
+      ['Updated yesterday', '于昨天更新']
     ],
     misses: ['Updated recently']
   },
-  { hits: [['Last updated 2 hours ago', '2小时前最后更新']], misses: ['Last updated by octocat'] },
-  { hits: [['Created 5 minutes ago', '5分钟前创建']], misses: ['Created by octocat'] },
-  { hits: [['Edited 3 days ago', '3天前编辑']], misses: ['Edited sometime'] },
+  { hits: [['Last updated 2 hours ago', '最后于 2小时前更新']], misses: ['Last updated by octocat'] },
+  { hits: [['Created 5 minutes ago', '于 5分钟前创建']], misses: ['Created by octocat'] },
+  { hits: [['Edited 3 days ago', '于 3天前编辑']], misses: ['Edited sometime'] },
   // 带时刻的完整时间：本地时区（测试固定为 GMT+8）不写，其他时区写在时刻后的括号里
   {
     hits: [
@@ -940,7 +944,7 @@ describe('common-ui 正则词条', () => {
     expect(join(['Reacted by ', 'octocat, 小红 and monalisa'])).toBe('octocat、小红和 monalisa 做出了反应')
     expect(join(['Uploading your files... (', '1', '/', '3', ')'])).toBe('正在上传文件... (1/3)')
     expect(join(['3', ' of 10 selected'])).toBe('10 个中已选择 3 个')
-    expect(join(['Updated ', '3 days ago'])).toBe('3天前更新')
+    expect(join(['Updated ', '3 days ago'])).toBe('于 3天前更新')
     expect(join(['Page ', '7', '...'])).toBe('第 7 页...')
     expect(join([', \n  ', 'and 3 more\n'])).toBe('，以及其他 3 个')
     expect(join(['Show +', '3', ' more'])).toBe('再显示 3 个')

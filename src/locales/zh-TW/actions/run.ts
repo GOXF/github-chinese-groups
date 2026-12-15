@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { DATE_SOURCE, joinCjk, TIME_SOURCE, translateDate, translateTime } from '../helpers'
+import { atTime, DATE_SOURCE, joinCjk, TIME_SOURCE, translateDate } from '../helpers'
 import { DURATION_SOURCE, formatDuration, RUN_STATUS, TRIGGER_EVENTS } from './format'
 
 /**
@@ -36,12 +36,12 @@ const ATTEMPT_LABELS: Readonly<Record<string, string>> = {
 
 /** 作业标题的结论：succeeded <时间> in 1m 41s */
 const JOB_CONCLUSIONS: Readonly<Record<string, string>> = {
-  succeeded: '成功於',
-  failed: '失敗於',
-  cancelled: '取消於',
-  skipped: '略過於',
-  completed: '完成於',
-  'timed out': '逾時於'
+  succeeded: '成功',
+  failed: '失敗',
+  cancelled: '取消',
+  skipped: '略過',
+  completed: '完成',
+  'timed out': '逾時'
 }
 
 const JOB_CONCLUSION_SOURCE = Object.keys(JOB_CONCLUSIONS).join('|')
@@ -400,12 +400,12 @@ export default {
     [
       new RegExp(`^(${JOB_CONCLUSION_SOURCE}) (${TIME_SOURCE}) in (${DURATION_SOURCE})$`),
       (_, conclusion: string, time: string, duration: string) =>
-        `${joinCjk(pick(JOB_CONCLUSIONS, conclusion) ?? conclusion, translateTime(time))} 耗時 ${formatDuration(duration)}`
+        `${atTime(time, pick(JOB_CONCLUSIONS, conclusion) ?? conclusion)} 耗時 ${formatDuration(duration)}`
     ],
     // 进行中的作业：Started 5m ago、Started 5 minutes ago、Started just now
     [
       new RegExp(`^Started (?:(${DURATION_SOURCE}) ago|(${TIME_SOURCE}))$`),
-      (_, duration: string, time: string) => joinCjk('開始於', duration ? `${formatDuration(duration)}前` : translateTime(time))
+      (_, duration: string, time: string) => atTime(duration ? `${formatDuration(duration)}前` : time, '開始')
     ],
     // 作业标题：in 1m 41s
     [new RegExp(`^in (${DURATION_SOURCE})$`), (_, duration: string) => `耗時 ${formatDuration(duration)}`],

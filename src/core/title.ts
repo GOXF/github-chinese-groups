@@ -52,15 +52,41 @@ function isRulesPage(parts: readonly string[]): boolean {
   return parts[2] === 'rules' || (parts[2] === 'settings' && parts[3] === 'rules')
 }
 
+/** Copilot 空间、自动化与自动化组的名称可含分段符；从右侧扣除固定后缀，保留名称原文。 */
+function copilotUserSegmentCount(segments: readonly string[], pathname: string, end: number): number | undefined {
+  const parts = pathSegments(pathname)
+  if (parts.length === 4 && parts[0] === 'copilot' && parts[1] === 'spaces' && /^\d+$/.test(parts[3] ?? '')) {
+    const suffix = normalizeText(segments[end - 1] ?? '')
+    let count = end > 1 && /^GitHub Copilot(?: Spaces)?$/.test(suffix) ? end - 1 : end
+    // 旧版详情标题「名称 · Spaces · GitHub Copilot」仍翻译两个固定产品名段。
+    if (suffix === 'GitHub Copilot' && count > 1 && normalizeText(segments[count - 1] ?? '') === 'Spaces') count--
+    return count
+  }
+  const repository = repositoryName(pathname)
+  if (repository === undefined || parts[2] !== 'agents' || parts[3] !== 'automations') return undefined
+  const group = parts[4] === 'groups' && parts.length === 6 && parts[5] !== 'new'
+  const automation = parts.length === 5 && parts[4] !== 'new' && parts[4] !== 'groups'
+  if (!group && !automation) return undefined
+  const repositoryFullName = parts.slice(0, 2).join('/')
+  let count = end
+  if (count > 1 && normalizeText(segments[count - 1] ?? '').toLowerCase() === repositoryFullName) count--
+  // 详情页的系统后缀为「Automations · owner/repo」；组页仅有「owner/repo」。
+  if (automation && count < end && count > 1 && normalizeText(segments[count - 1] ?? '') === 'Automations') count--
+  return count
+}
+
 /**
  * 标题开头属于用户内容的段数：
  * - 工作流页的工作流名、数字项目页的项目名、带描述的仓库首页的「owner/repo: 描述」：站点名段之前的全部段；
+ * - Copilot 空间、自动化与自动化组：固定后缀之前的名称各段；
  * - 内容标记段（Issue #N、Pull Request #N、Discussion #N、owner/repo@sha）之前的段，取最右边的标记；
  * - 安全警报详情的警报编号、公告详情的 Advisory 标记之前的自定义内容段；
  * - Wiki 页面（路径 wiki 之后各段都不以 _ 开头）中「… Wiki」段之前的段，取最右边的「… Wiki」段。
  * @param end 站点名段之前的段数（见 contentLength）
  */
 function userSegmentCount(segments: readonly string[], pathname: string, end: number): number {
+  const copilot = copilotUserSegmentCount(segments, pathname, end)
+  if (copilot !== undefined) return copilot
   if (WORKFLOW_PATH_RE.test(pathname) || PROJECT_PATH_RE.test(pathname) || isDescriptionTitle(segments[0] ?? '', pathname)) return end
   const wiki = WIKI_PATH_RE.exec(pathname)
   const wikiPage = wiki !== null && !(wiki[1] ?? '').split('/').some(part => part.startsWith('_'))
@@ -146,15 +172,18 @@ export function translateTitleText(
   pathname = '',
   hostname = 'github.com'
 ): string {
-  // 高级搜索沿用站点后备标题；按路由补出语义标题，账号页的同一后备标题仍保持原样。
-  if (/^\/search\/advanced\/?$/.test(pathname) && title.split(TITLE_SEPARATOR).length === 2) {
-    const [site, tagline] = title.split(TITLE_SEPARATOR).map(normalizeText)
-    if (site === SITE_SEGMENT && HOMEPAGE_TAGLINES.has(tagline ?? '')) {
-      const translated = translate('Advanced search')
-      if (translated) return `${translated}${TITLE_SEPARATOR}${SITE_SEGMENT}`
-    }
-  }
   const segments = title.split(TITLE_SEPARATOR)
+  // 高级搜索和企业公告预览沿用站点后备标题，仅在这些路由补出页面名称。
+  if (
+    segments.length === 2 &&
+    normalizeText(segments[0] ?? '') === SITE_SEGMENT &&
+    HOMEPAGE_TAGLINES.has(normalizeText(segments[1] ?? ''))
+  ) {
+    let translated: string | undefined
+    if (/^\/search\/advanced\/?$/.test(pathname)) translated = translate('Advanced search')
+    else if (/^\/enterprises\/[^/]+\/settings\/preview_announcement\/?$/.test(pathname)) translated = translate('Preview announcement')
+    if (translated) return `${translated}${TITLE_SEPARATOR}${SITE_SEGMENT}`
+  }
   if (/^\/git-guides\/?$/.test(pathname) && normalizeText(segments[0] ?? '') === 'Git') {
     const translated = translate('Git Guides')
     if (translated) return [translated, ...segments.slice(1)].join(TITLE_SEPARATOR)

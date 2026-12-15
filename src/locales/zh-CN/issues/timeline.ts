@@ -42,6 +42,11 @@ function mentionSummary(references: string): string {
 export default {
   static: {
     // 聚焦议题时间线预览与活动面板
+    'A more focused timeline': '更聚焦的时间线',
+    'We’ve streamlined the timeline to focus on conversation and key updates. View and filter the full issue history in the Activity panel.':
+      '我们精简了时间线，让你专注于对话和重要更新。可在“活动”面板中查看和筛选完整的议题历史记录。',
+    'Jump to comment': '跳转到评论',
+    'View in activity': '在活动中查看',
     'Try the new timeline': '试用新的时间线',
     'Turn off Issue timeline preview': '关闭议题时间线预览',
     'Turn off Timeline preview': '关闭时间线预览',
@@ -249,6 +254,15 @@ export default {
     [/^(\d+) new items? loaded\.$/, '已加载 $1 条新内容。'],
     // 加载更多标题（mergeText 整段合并）：<h3><span>12</span><span> remaining <span>items</span></span></h3>
     [/^(\d[\d,]*) remaining items?$/, '还有 $1 项']
+  ],
+  // 时间链接存在时才改用时间前置的说法，保留作者、分支和提交链接。
+  timeInline: [
+    [/^\{\}added \{\}\{\}$/, '{} 将 {} 于 {}添加到此议题'],
+    [/^\{\}removed \{\}\{\}$/, '{} 将 {} 于 {}从此议题移除'],
+    [/^\{\}closed this as \{\}\{\}$/, '{} 以“{}”为由，于 {}关闭了此议题'],
+    [/^added a commit that references this issue\{\}$/, '于 {}添加了一个引用此议题的提交'],
+    [/^self-assigned this\{\}$/, '于 {}将此议题分配给自己'],
+    [/^\{\}deleted a comment from \{\}\{\}$/, '{} 将 {} 的一条评论于 {}删除']
   ],
   inline: [
     // 删除评论事件：<操作者> deleted a comment from <用户链接> [<时间链接>]。

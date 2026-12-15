@@ -77,6 +77,12 @@ export default {
     'GitHub Publisher Verification': 'GitHub 發行者驗證'
   },
   scoped: {
+    'See suggested tasks': '查看建議的工作',
+    'Talk to us': '與我們聯絡',
+    'Activate paid Enterprise': '啟用付費企業版',
+    'Organization, part of': '組織，隸屬於',
+    Trials: '試用',
+    Messages: '訊息',
     // Copilot 分组下的云端智能体设置
     Cloud: '雲端',
     // 组织页头标签（设置页也显示）
@@ -116,6 +122,7 @@ export default {
     'Issue types': '議題類型',
     'Issue fields': '議題欄位',
     'Issue Fields': '議題欄位',
+    'Create custom property': '新增自訂屬性',
     'Cloud agent': '雲端代理',
     'Content exclusion': '內容排除',
     'Internet access': '網際網路存取',
@@ -133,6 +140,7 @@ export default {
     'Private registries': '私人登錄庫',
     'Private Registries': '私人登錄庫',
     'GitHub Apps': 'GitHub 應用程式',
+    Credentials: '認證資料',
     'App managers': '應用程式管理員',
     'Personal access tokens': '個人存取權杖',
     'Pending requests': '待處理的請求',
@@ -151,5 +159,13 @@ export default {
     settings: '設定'
   },
   // 切换设置对象的按钮：「Switch <span>settings</span> context」，整句不在同一文本节点时按行内句译（同 static 的整句）
-  inline: [['Switch {} context', '切換要{}的帳號']]
+  inline: [['Switch {} context', '切換要{}的帳號']],
+  regexp: [
+    [/^(\d[\d,]*) days? left$/, '還剩 $1 天'],
+    [
+      /^(\d[\d,]*) days? left to try out Enterprise and GitHub Advanced Security features\.$/,
+      '企業版和 GitHub 進階安全性功能的試用期還剩 $1 天。'
+    ],
+    [/^([\w.-]+) settings$/, '$1 設定']
+  ]
 } satisfies PageDictionary

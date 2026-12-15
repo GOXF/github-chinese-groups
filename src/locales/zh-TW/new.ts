@@ -281,6 +281,7 @@ const base = {
     'Your URL will be: https://github.com/': '你的 URL 將是：https://github.com/',
     'Contact email': '聯絡電子郵件',
     'Email is invalid': '電子郵件無效',
+    'Please enter a valid email, like name@example.com': '請輸入有效的電子郵件，例如 name@example.com',
     'This organization belongs to:': '此組織屬於：',
     'My personal account': '我的個人帳號',
     'A business or institution': '企業或機構',

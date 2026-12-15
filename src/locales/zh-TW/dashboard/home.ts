@@ -36,10 +36,38 @@ const SECTIONS: Readonly<Record<string, string>> = {
  */
 export default {
   static: {
+    'Start using Copilot': '開始使用 Copilot',
+    'Set up Copilot in the app, your editor, or the terminal. Then customize how agents work.':
+      '在應用程式、編輯器或終端機中設定 Copilot，然後自訂代理的工作方式。',
+    'Try the GitHub Copilot app': '試用 GitHub Copilot 應用程式',
+    'Connect your IDE and CLI': '連接你的 IDE 和 CLI',
+    'Assign agents a task': '向代理指派工作',
+    'Customize agents': '自訂代理',
+    'From issue to merge, in one app': '從議題到合併，盡在一個應用程式中',
+    'Start from an issue, prompt, or PR. Then review, fix, and merge work across repos from one app.':
+      '從議題、提示詞或提取要求開始，然後在一個應用程式中審查、修復和合併跨儲存庫的工作。',
+    'Download for macOS (Silicon)': '下載 macOS（Apple 晶片）版',
+    'Copilot works where you work': 'Copilot 隨處協助你工作',
+    'Work in your CLI, build in your IDE, and ship on GitHub. Copilot runs across your entire toolchain.':
+      '在 CLI 中工作，在 IDE 中建置，在 GitHub 上交付。Copilot 涵蓋你的整個工具鏈。',
+    'Set up where you work': '在你的工作環境中設定',
+    'Setup in CLI': '在 CLI 中設定',
+    'Set up in IDE': '在 IDE 中設定',
+    'Copy the Copilot CLI install command': '複製 Copilot CLI 安裝命令',
+    'Delegate work to an agent': '將工作委派給代理',
+    'Plan a well-scoped change, delegate the work to an agent, and review the results.':
+      '規劃範圍明確的變更，將工作委派給代理，然後審查結果。',
+    'Start with agents': '開始使用代理',
+    'Configure agents for your workflow': '為你的工作流程設定代理',
+    'Create custom agents with project-specific skills and context,': '使用專案專屬技能和上下文建立自訂代理，',
+    'connect MCPs': '連接 MCP 伺服器',
+    'third-party agents': '第三方代理',
     'Dependabot self-hosted runners will require Docker 23+': 'Dependabot 自架執行器將要求使用 Docker 23 以上版本',
     'Dependabot alerts now pause on inactive repositories': 'Dependabot 警示現在會在不活躍的儲存庫中暫停',
     'Manage custom pattern dry runs via REST API': '透過 REST API 管理自訂模式的試執行',
     'Secret scanning for GitHub Actions workflow logs is generally available': 'GitHub Actions 工作流程記錄的機密掃描現已正式推出',
+    'Work with Word, Excel and PowerPoint files in the GitHub Copilot app':
+      '在 GitHub Copilot 應用程式中處理 Word、Excel 和 PowerPoint 檔案',
     'CodeQL 2.27.5/6 improves precision and updates bundled JDK': 'CodeQL 2.27.5/6 提高精確度並更新隨附的 JDK',
     'GitHub Copilot server-to-server authentication is now generally available': 'GitHub Copilot 伺服器對伺服器驗證現已正式推出',
     'Pull request Overview updates for comments and reviews': '拉取請求概觀頁的留言與審查更新',
@@ -58,6 +86,15 @@ export default {
     'Billing contact email verification is now available': '帳單聯絡電子郵件驗證現已推出',
     'New GitHub Apps and OAuth apps require expiring user tokens': '新的 GitHub 應用程式和 OAuth 應用程式必須使用會到期的使用者權杖',
     'Severity filters for GitHub Copilot code review': 'GitHub Copilot 程式碼審查的嚴重性篩選器',
+    'Improvements to GitHub Copilot usage reporting': 'GitHub Copilot 使用量報告改進',
+    'GPT-6.3 Astra in GitHub Copilot': 'GitHub Copilot 中的 GPT-6.3 Astra',
+    'Image generation in GitHub Copilot is generally available': 'GitHub Copilot 的圖片生成功能現已正式推出',
+    'Issue statuses and repository boards preview improvements': '議題狀態與儲存庫看板預覽改進',
+    'Programmatic tool calling in GitHub Copilot': 'GitHub Copilot 中的程式化工具呼叫',
+    'Decision models in GitHub Copilot': 'GitHub Copilot 中的決策模型',
+    'Issue artifacts are now generally available': '議題成品現已全面開放',
+    'GitHub Desktop 4.0: Copilot-assisted and per-account commits': 'GitHub Desktop 4.0：Copilot 輔助提交與依帳戶區分的提交',
+    'View and remove organization access to your npm packages': '檢視並移除組織對你 npm 套件的存取權',
     // 仪表板上下文切换
     'Switch dashboard context': '切換儀表板帳號',
     // 新版首页侧栏：上下文区域的读屏名称（切换菜单、常用存储库图标的读屏名称见 scoped）
@@ -198,6 +235,22 @@ export default {
     'Member statuses': '成員狀態'
   },
   scoped: {
+    // 组织仪表板的所有者提示
+    'You’re an owner of the': '你是以下組織的擁有者',
+    'Here are some quick tips for an organization owner:': '以下是給組織擁有者的一些快速提示：',
+    'Use the dropdown in the upper left corner of this page to switch between your personal context (':
+      '使用頁面左上角的下拉選單，在你的個人空間（',
+    ') and this organization.': '）與此組織之間切換。',
+    'Create teams and add users to control access to your organization’s repositories. There’s no limit, so create as many as you need!':
+      '建立團隊並新增使用者，以控制對組織儲存庫的存取。團隊數量不限，可依需求建立！',
+    'Control your organization’s': '你可以管理組織的',
+    'billing information': '帳單資訊',
+    ', public profile, and other settings using the “Organization settings” section under your personal Settings, which you will find at the top right of your screen.':
+      '、公開資料等設定。請從螢幕右上角進入個人設定，找到「組織設定」。',
+    'Add repositories to this organization by using the “New repository” button to the right. Using the “fork” button on a repository, you’ll be given the option to fork the repository into this organization.':
+      '使用右側的「新增儲存庫」按鈕向組織新增儲存庫。使用儲存庫上的「分叉」按鈕時，可以選擇將儲存庫分叉到此組織。',
+    'This box will disappear when you add people or repositories to your organization.': '向組織新增人員或儲存庫後，此提示框將消失。',
+    ', or use': '，或使用',
     On: '開',
     Off: '關',
     // 左侧栏
@@ -240,6 +293,10 @@ export default {
     'Welcome to the': '歡迎加入',
     'organization!': '組織！'
   },
+  inline: [
+    ['You’re an owner of the {} organization!', '你是 {} 組織的擁有者！'],
+    ["You're an owner of the {} organization!", '你是 {} 組織的擁有者！']
+  ],
   regexp: [
     // 更新日志标题里的日期可变，模型名保持原文。
     [new RegExp(`^(.+) deprecated on (${DATE_SOURCE})$`), (_, model, date) => `${model} ${joinCjk('已於', translateTime(date))}淘汰`],

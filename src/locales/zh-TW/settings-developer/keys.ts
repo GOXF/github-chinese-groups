@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { DATE_SOURCE, joinCjk, translateTime } from '../helpers'
+import { atTime, DATE_SOURCE } from '../helpers'
 
 const UNIT_LABEL: Readonly<Record<string, string>> = { week: '週', month: '個月', year: '年' }
 
@@ -179,7 +179,7 @@ export default {
     'Title can’t be blank': '標題不能空白'
   },
   regexp: [
-    [new RegExp(`^Added on (${DATE_SOURCE})$`), (_, date: string) => joinCjk('新增於', translateTime(date))],
+    [new RegExp(`^Added on (${DATE_SOURCE})$`), (_, date: string) => atTime(date, '新增')],
     [LAST_USED_RE, (_, amount: string, unit: string) => lastUsedLabel(amount || undefined, unit)],
     // 「Never used — Read/write」：破折号与访问级别在同一文本节点
     [/^— (Read\/write|Read-only)$/, (_, access: string) => `— ${KEY_ACCESS[access] ?? access}`],

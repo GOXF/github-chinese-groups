@@ -232,7 +232,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ["octocat's activity is private"]
   },
   {
-    hits: [['This contribution was made on Oct 21', '此贡献发生于 10月21日']],
+    hits: [['This contribution was made on Oct 21', '此贡献于 10月21日产生']],
     misses: ['This contribution was made yesterday']
   },
   {
@@ -319,11 +319,11 @@ const REGEXP_CASES: readonly RegExpCase[] = [
 
   // 赞助标签页
   {
-    hits: [['Sponsoring since January 31, 2022', '赞助始于 2022年1月31日']],
+    hits: [['Sponsoring since January 31, 2022', '自 2022年1月31日起赞助']],
     misses: ['Sponsoring since last year']
   },
   {
-    hits: [['Sponsored on October 31, 2021', '赞助于 2021年10月31日']],
+    hits: [['Sponsored on October 31, 2021', '于 2021年10月31日赞助']],
     misses: ['Sponsored yesterday']
   },
 
@@ -1065,7 +1065,7 @@ describe('个人主页（DOM）', () => {
           </div>
         </div>
       </turbo-frame>`)
-    expect(text(body.querySelector('.d-table-cell > div > span'))).toBe('赞助始于 2022年1月31日')
+    expect(text(body.querySelector('.d-table-cell > div > span'))).toBe('自 2022年1月31日起赞助')
     expect(text(body.querySelector('a[data-hovercard-type="user"]'))).toBe('The Octocat octocat')
   })
 })

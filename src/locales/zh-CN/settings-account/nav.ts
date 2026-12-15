@@ -50,6 +50,7 @@ export default {
     'Billing usage': '计费使用情况',
     'Payment Information': '付款信息'
   },
+  regexp: [[/^Scheduled reminders - ([\w.-]+) - Edit$/, '预定提醒 - $1 - 编辑']],
   scoped: {
     // 页头帐户名后的读屏文字：「Mona (octocat) settings」
     settings: '设置',

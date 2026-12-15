@@ -1,9 +1,19 @@
 import type { PageDictionary } from '../../../core/types'
 import { COPILOT_PLANS, copilotPlan } from './plans'
 
-/** 应用可从任意页面唤起；只处理等待按钮内的固定状态词，避免把普通内容 Opening 全局化。 */
+/** 应用与快捷聊天可从任意页面唤起；短词和动态删除标签仅在原生控件内处理。 */
 export const copilotAppCommon = {
-  contextual: [['button [data-state="waiting"] [class*="OpeningLabel"] [class*="OpeningWordInner"]', { Opening: '正在打开' }]]
+  attributeRules: [
+    ['[class*="EmbeddedContainer__"] button, button[data-telemetry-action^="copilot."]', 'aria-label', /^Remove (.+)$/, '移除 $1']
+  ],
+  contextual: [
+    [
+      '[role="dialog"][class*="EmbeddedContainer__"], [role="menu"]:has([data-telemetry-action^="copilot."]), [data-telemetry-action^="copilot."]',
+      { Minimal: '精简', Balanced: '均衡', Detailed: '详细', Plan: '计划', Remove: '移除' }
+    ],
+    ['button [data-state="waiting"] [class*="OpeningLabel"] [class*="OpeningWordInner"]', { Opening: '正在打开' }],
+    ['main section[class*="section__"]:has(> p[class*="description__"])', { Available: '可用' }]
+  ]
 } satisfies PageDictionary
 
 /**
@@ -13,6 +23,13 @@ export const copilotAppCommon = {
  */
 export default {
   static: {
+    'Enter the command that starts the server.': '输入用于启动服务器的命令。',
+    'The program to run. Put its arguments in the field below.': '要运行的程序。请在下方字段中填写参数。',
+    'Separate arguments with spaces, or enter a JSON array if an argument contains spaces or is empty.':
+      '用空格分隔参数；如果参数包含空格或为空，请输入 JSON 数组。',
+    'and reference them by name. For example,': '并通过名称引用它们。例如，',
+    "Copilot has powered up with new tools to help you do more. Start a session or revisit recent sessions from the navigation bar to see what's new.":
+      'Copilot 新增了多种工具，助你完成更多工作。从导航栏开始会话或查看最近的会话，了解新功能。',
     // 侧栏
     'Copilot navigation': 'Copilot 导航',
     'Agent management': '智能体管理',
@@ -77,6 +94,48 @@ export default {
 
     // 会话筛选（存储库智能体页、停靠面板的会话历史）；Filter by <标签小写>
     'Filter sessions': '筛选会话',
+    'Start a new session': '开始新会话',
+    'Search sessions': '搜索会话',
+    'Start a new session and it will appear here.': '开始新会话后，它会显示在这里。',
+    'Pick up where you left off': '继续上次的工作',
+    Environments: '环境',
+    'Sort applies to loaded sessions': '排序仅适用于已加载的会话',
+    'Group all': '全部分组',
+    'Group select': '选择分组',
+    Origin: '来源',
+    Desktop: '桌面版',
+    Web: '网页',
+    'No agent sessions': '没有智能体会话',
+    'GitHub verified MCP servers are currently in public preview': 'GitHub 验证的 MCP 服务器目前处于公开预览阶段',
+    Connector: '连接器',
+    'No customizations installed': '尚未安装自定义项',
+    'Customizations you add appear here. Browse the catalog to connect one.': '添加的自定义项会显示在这里。浏览目录以连接自定义项。',
+    'No matching customizations': '没有匹配的自定义项',
+    'Add server': '添加服务器',
+    Installed: '已安装',
+    Browse: '浏览',
+    'Search customizations': '搜索自定义项',
+    'Search available customizations': '搜索可用的自定义项',
+    'MCP server...': 'MCP 服务器…',
+    'Add MCP server': '添加 MCP 服务器',
+    'Manually added MCP servers do not support OAuth.': '手动添加的 MCP 服务器不支持 OAuth。',
+    Configuration: '配置',
+    'Server name': '服务器名称',
+    'Server type': '服务器类型',
+    'Letters, numbers, and the characters / _ -': '字母、数字以及字符 / _ -',
+    Headers: '标头',
+    'Save secret values in': '将机密值保存到',
+    'personal mcp secrets': '个人 MCP 机密',
+    'and reference them by name with any required prefixes. For example,': '并使用名称引用它们，并添加所需的前缀。例如，',
+    'and reference them by name with any required prefixes. For example, Bearer $COPILOT_MCP_SECRET_NAME.':
+      '并使用名称引用它们，并添加所需的前缀。例如：Bearer $COPILOT_MCP_SECRET_NAME。',
+    'Header name': '标头名称',
+    'Header value': '标头值',
+    'Add header': '添加标头',
+    'Timeout (milliseconds)': '超时（毫秒）',
+    'Optional. Enter a positive whole number of milliseconds.': '可选。请输入正整数毫秒数。',
+    'Enter a name for this server.': '输入此服务器的名称。',
+    'Enter the server URL.': '输入服务器 URL。',
     'Session filters': '会话筛选器',
     'Task filters': '任务筛选器',
     'My sessions': '我的会话',
@@ -89,6 +148,13 @@ export default {
     'Let Copilot tackle your TODOs': '让 Copilot 处理你的待办事项'
   },
   scoped: {
+    'Open GitHub Copilot': '打开 GitHub Copilot',
+    'Add variable': '添加变量',
+    Command: '命令',
+    Arguments: '参数',
+    'Environment variables': '环境变量',
+    'Variable name': '变量名称',
+    'Variable value': '变量值',
     // 外壳
     'GitHub homepage': 'GitHub 主页',
     'Condense sidebar': '收起侧栏',
@@ -97,6 +163,8 @@ export default {
     ...COPILOT_PLANS,
     // 唤起中的按钮：<span>Opening</span><span>GitHub Copilot app</span>，后接宾语（应用名）作“正在打开”
     Opening: '正在打开',
+    Created: '创建时间',
+    Value: '值',
     // 侧栏入口的“新”徽章（无障碍名称 The GitHub Copilot app, New 见 static）
     New: '新',
     // 智能体首页：查看 <功能>；访问 <Copilot 云端智能体> 的权限已被管理员禁用。
@@ -166,7 +234,27 @@ export default {
     // Copilot 专业版结账页（/github-copilot/pro）的步骤名：核对订单，不是代码审查
     Review: '确认'
   },
+  attributeRules: [
+    [
+      'button[data-telemetry-action="copilot.key_value_fields.remove"]',
+      'aria-label',
+      /^Remove (Header|Variable) name (\d+)$/,
+      (_, kind: string, index: string) => `删除${kind === 'Header' ? '标头' : '变量'}名称 ${index}`
+    ]
+  ],
   regexp: [
+    [
+      /^(Header|Variable) (name|value) (\d+)$/,
+      (_, kind: string, field: string, index: string) =>
+        `${kind === 'Header' ? '标头' : '变量'}${field === 'name' ? '名称' : '值'} ${index}`
+    ],
+    [/^Remove Space: (.+)$/, '移除空间：$1'],
+    [
+      /^Remove (Header|Variable) name (\d+)$/,
+      (_, kind: string, index: string) => `删除${kind === 'Header' ? '标头' : '变量'}名称 ${index}`
+    ],
+    [/^Results for “(.*)” across all customizations\.$/, '所有自定义项中“$1”的搜索结果。'],
+    [/^No available customizations match “(.*)”\.$/, '没有符合“$1”的可用自定义项。'],
     // 侧栏用户菜单：方案标签后接升级链接（Copilot Free · <Upgrade>）；用户按钮的无障碍名称（octocat, Copilot Free）
     [/^(Copilot (?:Free|Pro\+?|Business|Enterprise|Student)) ·$/, (_, plan: string) => `${copilotPlan(plan)} ·`],
     [

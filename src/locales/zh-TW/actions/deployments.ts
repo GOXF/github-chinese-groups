@@ -103,6 +103,7 @@ export default {
     'after and including': '晚於或等於',
     between: '介於',
     Has: '有',
+    'Has state': '有狀態',
     Exclude: '排除',
     Created: '建立時間'
   },

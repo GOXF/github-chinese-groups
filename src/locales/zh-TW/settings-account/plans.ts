@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { DATE_SOURCE, joinCjk, TIME_SOURCE, translateTime } from '../helpers'
+import { atTime, DATE_SOURCE, formatDate, joinCjk, TIME_SOURCE, translateTime } from '../helpers'
 
 /** 剩余时长前缀与单位：“Expires in almost 2 years” */
 const QUALIFIERS: Readonly<Record<string, string>> = { about: '約 ', almost: '將近 ', over: '超過 ' }
@@ -15,6 +15,9 @@ const DISCOUNT_ERRORS: ReadonlyMap<string, string> = new Map([
  * Copilot Max 尚无既定译名，保留原文。
  */
 const PLAN_NAMES: Readonly<Record<string, string>> = {
+  Free: '免費版',
+  'GitHub Copilot Pro': 'GitHub Copilot 專業版',
+  'GitHub Copilot Pro+': 'GitHub Copilot 專業增強版',
   'GitHub Free': 'GitHub 免費版',
   'GitHub Pro': 'GitHub 專業版',
   'GitHub Team': 'GitHub 團隊版',
@@ -30,6 +33,19 @@ const PLAN_NAMES: Readonly<Record<string, string>> = {
 /** 方案名的译名；未收录的（如 Marketplace 应用的方案名）保留原文 */
 function planName(name: string): string {
   return Object.hasOwn(PLAN_NAMES, name) ? PLAN_NAMES[name]! : name
+}
+
+const SUBSCRIPTION_DATE_SOURCE = `(?:${DATE_SOURCE}|\\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01]))`
+
+/** 市场计划和应用名可能都包含空格，应用名称保留原样。 */
+function subscriptionName(name: string): string {
+  const market = /^(.+?) for (.+)$/.exec(name)
+  return market && Object.hasOwn(PLAN_NAMES, market[1]!) ? joinCjk(market[2]!, '的' + planName(market[1]!)) : planName(name)
+}
+
+function subscriptionDate(date: string): string {
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)
+  return iso ? formatDate(Number(iso[1]), Number(iso[2]), Number(iso[3])) : translateTime(date)
 }
 
 /**
@@ -48,6 +64,41 @@ function planName(name: string): string {
  */
 export default {
   static: {
+    'Start using Copilot Free': '開始使用 Copilot 免費版',
+    'To continue your Copilot journey, get started with Copilot Free.': '開始使用 Copilot 免費版，繼續你的 Copilot 旅程。',
+    'Agent mode to debug issues, refactor code, and work through tasks in real time': '使用代理模式即時偵錯、重構程式碼及處理工作',
+    'Access to leading models from providers like Anthropic and OpenAI': '使用 Anthropic 和 OpenAI 等供應商的領先模型',
+    'Works with VS Code, IntelliJ, GitHub Copilot CLI, and the GitHub Copilot app':
+      '支援 VS Code、IntelliJ、GitHub Copilot CLI 和 GitHub Copilot 應用程式',
+    Refund: '退款',
+    'You can upgrade your subscription at any time.': '你可以隨時升級訂閱。',
+    'View receipt': '檢視收據',
+    'Download invoice(s)': '下載發票',
+    'You can upgrade your subscription or cancel at any time.': '你可以隨時升級或取消訂閱。',
+    'You will lose access to these benefits:': '你將失去以下權益：',
+    'Suggested code completion in most programming languages including Python, JavaScript, TypeScript, Go, and Ruby':
+      '支援大多數程式語言的程式碼補全建議，包括 Python、JavaScript、TypeScript、Go 和 Ruby',
+    'Support for VS Code, Visual Studio, Neovim, and JetBrains IDEs': '支援 VS Code、Visual Studio、Neovim 和 JetBrains IDE',
+    'If cancelled, your access to Copilot Pro will expire on': '取消後，你的 Copilot 專業版使用權限將於以下日期到期',
+    '. You will not be billed going forward.': '。之後將不再收費。',
+    'What was the primary reason for canceling your GitHub Copilot subscription?': '你取消 GitHub Copilot 訂閱的主要原因是什麼？',
+    'Accuracy: Inaccurate or low quality code suggestions': '準確性：程式碼建議不準確或品質較低',
+    'Tool and workflow compatibility: Copilot didn’t integrate well with my preferred tools, IDE, programming languages, frameworks, or it disrupted my workflow':
+      '工具和工作流程相容性：Copilot 無法良好整合我常用的工具、IDE、程式語言或框架，或干擾了我的工作流程',
+    'Pricing: The price did not match the value of the product': '價格：價格與產品價值不符',
+    'Access through company: I got access to Copilot through my company': '透過公司使用：我已透過公司取得 Copilot 使用權限',
+    'Limited Models: Copilot didn’t offer access to specific AI models that I want to use (like Claude 3.5)':
+      '模型有限：Copilot 不提供我想使用的特定 AI 模型（如 Claude 3.5）',
+    'Other: (please specify)': '其他：（請說明）',
+    "How satisfied were you with the accuracy of Copilot's responses?": '你對 Copilot 回答的準確性有多滿意？',
+    'How satisfied were you with the AI models available in Copilot (like GPT-4o, Claude 3 Sonnet, Gemini)?':
+      '你對 Copilot 提供的 AI 模型（如 GPT-4o、Claude 3 Sonnet、Gemini）有多滿意？',
+    'How satisfied were you with Copilot’s user experience, including its ease of use and integration into your workflow?':
+      '你對 Copilot 的使用者體驗有多滿意，包括易用性及與你的工作流程的整合？',
+    'Which, if any, of the following AI development solutions are you currently using?': '你目前正在使用以下哪些 AI 開發解決方案？',
+    'None of the above': '以上皆非',
+    'Do you have any additional feedback about your experience using or testing GitHub Copilot?':
+      '對於使用或測試 GitHub Copilot 的體驗，你還有其他意見嗎？',
     // 授权：Copilot 与目前方案
     'Your AI pair programmer': '你的 AI 結對程式設計師',
     'You are eligible to use GitHub Copilot for free.': '你有資格免費使用 GitHub Copilot。',
@@ -525,6 +576,33 @@ export default {
       '你拍攝的圖片似乎是螢幕畫面。請為能證明你在學身分的實體文件現場拍攝一張清晰的相片。'
   },
   scoped: {
+    // 组织升级及企业试用验证
+    People: '人員',
+    'Upgrade to GitHub Team': '升級到 GitHub 團隊版',
+    'New yearly total': '新的年度總額',
+    'Who is the owner of this organization?': '誰是此組織的擁有者？',
+    'CI/CD with GitHub Actions allows us to build, test, and deploy right from GitHub. We’ve reduced build time from 80 to 10 minutes.':
+      '透過 GitHub 動作實現 CI/CD，我們可以直接在 GitHub 中建置、測試和部署。我們將建置時間從 80 分鐘縮短到 10 分鐘。',
+    'Engineering Architect at Pinterest': 'Pinterest 工程架構師',
+    'Continue to payment method': '繼續選擇付款方式',
+    "Entity name can't be blank.": '實體名稱不能空白。',
+    "Country code can't be blank.": '國家/地區代碼不能空白。',
+    'Add seat': '新增席次',
+    'Remove seat': '移除席次',
+    'Enterprise trial created! Please check your email for a verification email to activate your trial.':
+      '企業試用已建立！請查收驗證郵件以啟用試用。',
+    'Invalid or expired verification code. Please request a new one.': '驗證碼無效或已過期。請重新申請。',
+    'Verify your admin email': '驗證管理員電子郵件',
+    "We've sent a 6-digit verification code to": '我們已將 6 位數驗證碼寄至',
+    'Verification code': '驗證碼',
+    'Enter 6-digit code': '輸入 6 位數驗證碼',
+    'Verify email': '驗證電子郵件',
+    "Didn't receive the code?": '沒有收到驗證碼？',
+    'Very satisfied': '非常滿意',
+    Satisfied: '滿意',
+    'Neither satisfied nor dissatisfied': '普通',
+    Dissatisfied: '不滿意',
+    'Very dissatisfied': '非常不滿意',
     Sponsorships: '贊助',
     Plan: '方案',
     Downgrade: '降級',
@@ -598,12 +676,23 @@ export default {
     // 付款方式「Sign in to <PayPal 标志>」：Sign in to 由 auth 的全站 static 收录
   },
   regexp: [
+    [
+      /^On GitHub Team, each seat costs (\$\d[\d,]*(?:\.\d{1,2})?) per year\. Your organization is currently$/,
+      'GitHub 團隊版每個席次每年收費 $1。你的組織'
+    ],
+    [/^The enterprise account will be available at (https:\/\/github\.com\/enterprises\/[\w-]*)$/, '企業帳號的網址為 $1'],
+    [/^using (\d[\d,]*) seats?$/, '目前使用 $1 個席次'],
+    [/^for ([\w-]+)\. Please enter the code below to activate your trial\.$/, '（企業 $1）。請在下方輸入驗證碼以啟用試用。'],
+    [/^Your code will expire in (\d+) hours?$/, '驗證碼將在 $1 小時後到期'],
+    [/^Refund for ([A-Za-z0-9-]+)$/, '退款：$1'],
     // 其他帐务详细资料
     [/^In addition to your personal account, you manage (\d+) organizations?\.$/, '除了個人帳號，你還管理 $1 個組織。'],
     [
-      new RegExp(`^You['’]ve cancelled your subscription to (.+?)\\. This plan change will take effect on (${DATE_SOURCE})\\.$`),
+      new RegExp(
+        `^You['’]ve cancelled your subscription to (.+?)\\. This plan change will take effect on (${SUBSCRIPTION_DATE_SOURCE})\\.$`
+      ),
       (_, name: string, date: string) =>
-        joinCjk(joinCjk(joinCjk('你已取消訂閱', planName(name)), '。此方案變更將於'), translateTime(date)) + '生效。'
+        joinCjk(joinCjk(joinCjk('你已取消訂閱', subscriptionName(name)), '。此方案變更將於'), subscriptionDate(date)) + '生效。'
     ],
     // 兑换优惠券（/redeem）：优惠码与句子在同一文本节点
     [/^Sorry, we couldn[’']t find a coupon with the code: (.+)$/, '抱歉，找不到此優惠碼對應的優惠券：$1'],
@@ -620,7 +709,7 @@ export default {
     ],
     [/^· (\d+) (day|month|year)s? remaining$/, (_, amount: string, unit: string) => `· 剩餘 ${amount} ${UNITS[unit] ?? unit}`],
     // 申请的送出时间：3 天前送出、2025年10月1日送出（submit 按术语表作「送出」）
-    [new RegExp(`^Submitted (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '送出')],
+    [new RegExp(`^Submitted (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '送出')],
     // 未来的到期用「到期」（同 org-settings/third-party.ts 的 Expires on）
     [
       /^Expires in (?:(about|almost|over) )?(\d+) (day|month|year)s?$/,
@@ -636,7 +725,11 @@ export default {
     [/^(\$[\d,]+(?:\.\d{2})?) per year$/, '每年 $1'],
     [/^(\$[\d,]+(?:\.\d{2})?) spend limit$/, '$1 支出上限'],
     // 取消 Copilot 订阅对话框：Cancel Copilot Pro / Pro+ / Max（方案名译成「X 版」，Max 保留）
-    [/^Cancel (Copilot (?:Pro\+?|Max))$/, (_, name: string) => joinCjk('取消', planName(name))],
+    [
+      /^(Cancel|Keep) (Copilot (?:Pro\+?|Max))(\?)?$/,
+      (_, action: string, name: string, question: string) =>
+        joinCjk(action === 'Keep' ? '保留' : '取消', planName(name)) + (question ? '？' : '')
+    ],
     // 其他帐务详细资料：Marketplace 应用的支持链接「Codecov | Code Coverage support」；常见的通用支持名称排除在外
     [/^(?!(?:Contact|Community|Web-based|Standard|Premium|Priority|Customer|Enterprise|Email) support$)([A-Z0-9].*) support$/, '$1 支援'],
     // 教育权益：送出申请失败（错误原因未收录时保留原文）

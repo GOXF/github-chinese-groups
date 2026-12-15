@@ -478,6 +478,21 @@ export default {
     // 代理工作阶段链接：View session <工作阶段 ID>
     [/^View session ([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/, '查看工作階段 $1']
   ],
+  // 时间链接存在时才改用时间前置的说法，保留作者、分支和提交链接。
+  timeInline: [
+    [/^\{\}deleted a comment from \{\}\{\}$/, '{} 將 {} 的一則留言於 {}刪除'],
+    [/^(\{\}+)changed the base branch from \{\} to \{\}\{\}$/, '$1 對基底分支的變更（{} → {}）於 {}生效'],
+    [/^added a commit that references this pull request\{\}$/, '於 {}新增了一個參考此拉取請求的提交'],
+    [/^(\{\}+)locked as \{\} and limited conversation to collaborators\{\}$/, '$1 以{}為由，於 {}鎖定了對話並限制為僅協作者可留言'],
+    [/^(\{\}+)finished work on behalf of \{\}\{\}$/, '$1 代表 {} 於 {}完成了工作'],
+    [/^(\{\}+)stopped work on behalf of \{\}due to an error\{\}$/, '$1 代表 {} 於 {}因發生錯誤而停止了工作'],
+    [/^(\{\}+)stopped work on behalf of \{\}\{\}$/, '$1 代表 {} 於 {}停止了工作'],
+    [/^(\{\}+)finished reviewing on behalf of \{\}\{\}$/, '$1 代表 {} 於 {}完成了審查'],
+    [/^(\{\}+)commented on behalf of \{\}\{\}$/, '$1 代表 {} 於 {}發表了留言'],
+    [/^\{\}linked an issue\{\}that may be closed by this pull request$/, '{} 於 {}連結了一個可能由此拉取請求關閉的議題'],
+    [/^This pull request was merged\{\}$/, '此拉取請求已於 {}合併'],
+    [/^\{\}merged in \{\}\{\}$/, '{} 透過提交 {} 於 {}合併']
+  ],
   inline: [
     // 删除留言事件：将原作者链接调到动词之后，避免逐片段直译造成语序倒置
     [/^\{\}deleted a comment from \{\}((?:\{\})*)$/, '{} 刪除了 {} 的一則留言 $1'],

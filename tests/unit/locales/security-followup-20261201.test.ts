@@ -10,7 +10,8 @@ describe.each([
     name: '简体',
     key: 'cn',
     bundle: zhCN,
-    publication: '于 Dec 1, 2026 发布到 GitHub 公告数据库 • 更新于 Dec 2, 2026',
+    publication: '于 2026年12月1日发布到 GitHub 公告数据库 • 于 2026年12月2日更新',
+    originalDates: '于 Dec 1, 2026 发布到 GitHub 公告数据库 • 更新于 Dec 2, 2026',
     search: '按存储库或组织搜索…',
     edited: '此公告已编辑。',
     history: '查看历史记录。',
@@ -23,7 +24,8 @@ describe.each([
     name: '繁体',
     key: 'tw',
     bundle: zhTW,
-    publication: '於 Dec 1, 2026 發布至 GitHub 公告資料庫 • 更新於 Dec 2, 2026',
+    publication: '於 2026年12月1日發布至 GitHub 公告資料庫 • 於 2026年12月2日更新',
+    originalDates: '於 Dec 1, 2026 發布至 GitHub 公告資料庫 • 更新於 Dec 2, 2026',
     search: '依儲存庫或組織搜尋…',
     edited: '此公告已編輯。',
     history: '查看歷程記錄。',
@@ -36,10 +38,10 @@ describe.each([
   const matcher = createMatcher(locale.bundle)
   let translator: Translator | undefined
 
-  function start(html: string, path = '/advisories/GHSA-abcd-1234-wxyz') {
+  function start(html: string, path = '/advisories/GHSA-abcd-1234-wxyz', translateTime = false) {
     history.replaceState({}, '', path)
     document.body.innerHTML = html
-    translator = createTranslator({ matcher, host: window, translateTime: false })
+    translator = createTranslator({ matcher, host: window, translateTime })
     translator.start()
     return translator
   }
@@ -56,7 +58,7 @@ describe.each([
       '<div class="Subhead"><h1 class="lh-condensed Subhead-heading" id="user-title">Sample text</h1><div class="Subhead-description"><span class="Label">Malware</span><span class="v-align-middle" id="publication">Published <relative-time datetime="2026-12-01T00:00:00Z" id="published">Dec 1, 2026</relative-time> to the GitHub Advisory Database\n •\n Updated <relative-time datetime="2026-12-02T00:00:00Z" id="updated">Dec 2, 2026</relative-time></span></div></div>'.replaceAll(
         '\\n',
         '\n'
-      )
+      ), '/advisories/GHSA-abcd-1234-wxyz', true
     )
     const published = document.getElementById('published')!
     const updated = document.getElementById('updated')!
@@ -66,6 +68,10 @@ describe.each([
     expect(published.getAttribute('datetime')).toBe('2026-12-01T00:00:00Z')
     expect(updated.getAttribute('datetime')).toBe('2026-12-02T00:00:00Z')
     expect(document.getElementById('user-title')?.textContent).toBe('Sample text')
+    t.setFeatures({ translateTime: false })
+    expect(document.getElementById('publication')?.textContent).toBe(locale.originalDates)
+    t.setFeatures({ translateTime: true })
+    expect(document.getElementById('publication')?.textContent).toBe(locale.publication)
     t.stop()
     expect(document.getElementById('publication')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Published Dec 1, 2026 to the GitHub Advisory Database • Updated Dec 2, 2026'

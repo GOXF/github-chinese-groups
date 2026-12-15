@@ -308,6 +308,7 @@ function replacerTexts(models: PageDictionary, regions: PageDictionary): string[
   const billing = tableEntries(models.static).map(([key]) => key)
   const places = [...tableEntries(regions.static).map(([key]) => key), 'Mars']
   return [
+    'It runs on "Pull request comment created" and can use "Add PR or issue comment", so each run can start another run until it\'s turned off or reaches a usage limit. It can also trigger itself through 23 other tools.',
     ...[...billing, "Unable to start task for 'Fix the bug'. Please try again.", 'Internal error'].map(
       description => `Task creation failed. ${description}`
     ),

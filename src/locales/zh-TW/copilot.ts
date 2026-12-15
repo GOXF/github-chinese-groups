@@ -1,6 +1,7 @@
 import type { PageDictionary } from '../../core/types'
 import { mergeDictionaries } from './helpers'
 import agents from './copilot/agents'
+import automation from './copilot/automation'
 import app from './copilot/app'
 import chat from './copilot/chat'
 import code from './copilot/code'
@@ -24,6 +25,7 @@ export default mergeDictionaries(
   skills,
   workbench,
   agents,
+  automation,
   sessionLog,
   spaces,
   code,

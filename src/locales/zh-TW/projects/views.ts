@@ -311,6 +311,7 @@ const STATIC: Readonly<Record<string, string>> = {
 const SCOPED: Readonly<Record<string, string>> = {
   // 通用文本（仅项目页生效）
   'Save filter': '儲存篩選器',
+  Notes: '備註',
   'Filter by...': '篩選依據...',
   'Filter by pull request review state': '依拉取請求審查狀態篩選',
   // 筛选栏建议弹层的 aria-label（名词 filter → 篩選器）
@@ -646,8 +647,8 @@ export default {
   inline: [
     // 路线图表头里程碑 / 迭代标记的读屏文本（roadmap-header.tsx）：<span class="sr-only">(Starting on <time>Oct 26, 2026</time>)</span>
     // 右括号是独立文本节点；整句译出后用全角括号，日期由 <time> 内的文字照常翻译
-    ['(Starting on {})', '（開始於 {}）'],
-    ['(Due on {})', '（截止於 {}）']
+    ['(Starting on {})', '（於 {}開始）'],
+    ['(Due on {})', '（於 {}截止）']
   ],
   ignore: [
     // 项目标题（用户内容）。顶栏的项目标题是 SanitizedHtml 渲染的 h1（memex-title.tsx）；项目设置、工作流、见解、

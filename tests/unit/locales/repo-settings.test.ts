@@ -1128,13 +1128,13 @@ const REGEXP_CASES: Readonly<Record<PartName, readonly RegExpCase[]>> = {
   security: [
     {
       hits: [
-        ['Last scan 2 hours ago', '上次扫描于 2小时前'],
-        ['Last scan on Oct 26, 2026', '上次扫描于 2026年10月26日'],
-        ['Last scan yesterday', '上次扫描于昨天']
+        ['Last scan 2 hours ago', '于 2小时前完成上次扫描'],
+        ['Last scan on Oct 26, 2026', '于 2026年10月26日完成上次扫描'],
+        ['Last scan yesterday', '于昨天完成上次扫描']
       ],
       misses: ['Last scan sometime']
     },
-    { hits: [['Next scan in 3 days', '下次扫描于 3天后']], misses: ['Next scan soon'] },
+    { hits: [['Next scan in 3 days', '于 3天后进行下次扫描']], misses: ['Next scan soon'] },
     {
       hits: [
         ['4 of 4 languages selected', '已选择 4 种语言中的 4 种'],
@@ -1198,8 +1198,8 @@ const REGEXP_CASES: Readonly<Record<PartName, readonly RegExpCase[]>> = {
     },
     {
       hits: [
-        ['Added less than a minute ago', '添加于不到 1分钟前'],
-        ['Added 3 hours ago', '添加于 3小时前']
+        ['Added less than a minute ago', '于不到 1分钟前添加'],
+        ['Added 3 hours ago', '于 3小时前添加']
       ],
       misses: ['Added sometime', 'Added a trusted reporter']
     }
@@ -1207,15 +1207,15 @@ const REGEXP_CASES: Readonly<Record<PartName, readonly RegExpCase[]>> = {
   secrets: [
     {
       hits: [
-        ['Updated Oct 26, 2026', '更新于 2026年10月26日'],
-        ['Updated Mar 3', '更新于 3月3日']
+        ['Updated Oct 26, 2026', '于 2026年10月26日更新'],
+        ['Updated Mar 3', '于 3月3日更新']
       ],
       misses: ['Updated yesterday']
     },
     {
       hits: [
-        ['Added on Oct 26, 2026', '添加于 2026年10月26日'],
-        ['Added on 26 Oct 2026', '添加于 2026年10月26日']
+        ['Added on Oct 26, 2026', '于 2026年10月26日添加'],
+        ['Added on 26 Oct 2026', '于 2026年10月26日添加']
       ],
       misses: ['Added on yesterday']
     },

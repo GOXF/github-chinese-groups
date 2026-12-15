@@ -47,6 +47,10 @@ export default {
     'Save exemption rules': '保存豁免规则',
     // 阻止用户：时长按钮前缀、备注说明（备注剩余字数见 regexp）
     'Block:': '阻止：',
+    'Please don’t include any personal information such as legal names or email addresses. This note will only be visible to org admins.':
+      '请勿填写法定姓名、电子邮件地址等个人信息。此备注仅组织管理员可见。',
+    "Please don't include any personal information such as legal names or email addresses. This note will only be visible to org admins.":
+      '请勿填写法定姓名、电子邮件地址等个人信息。此备注仅组织管理员可见。',
     'Maximum 250 characters. Please don’t include any personal information such as legal names or email addresses. All org admins and moderators can see this note.':
       '最多 250 个字符。请勿包含任何个人信息，例如法定姓名或电子邮件地址。所有组织管理员和版主都能看到此备注。',
     "Maximum 250 characters. Please don't include any personal information such as legal names or email addresses. All org admins and moderators can see this note.":
@@ -91,6 +95,12 @@ export default {
     'Users that are not collaborators of a repository in this organization will not be able to interact with that repository.':
       '不是此组织中某存储库协作者的用户将无法与该存储库交互。',
     'User interaction limit settings saved.': '已保存用户交互限制设置。',
+    'Organization interaction limit settings saved.': '已保存组织交互限制设置。',
+    'open pull request at a time in each public repository in this organization.': '每个公共存储库中同时打开的拉取请求。',
+    'Draft pull requests count toward this limit.': '草稿拉取请求计入此限制。',
+    'Users with accounts at least': '帐户创建时间至少为',
+    'days old are exempt from the limit. Users with at least': '天的用户不受此限制。至少有',
+    'merged pull request in a repository are exempt from the limit in that repository.': '个已合并拉取请求的用户在该存储库中不受此限制。',
     'Organization members': '组织成员',
     'Pull request limits': '拉取请求限制',
     'Count draft pull requests toward the limit': '草稿拉取请求计入限制',
@@ -121,6 +131,7 @@ export default {
     'Search mannequins by login or email...': '按登录名或电子邮件搜索占位帐户...',
     'Search mannequins by login or email…': '按登录名或电子邮件搜索占位帐户…',
     'There are no mannequins in this organization': '此组织暂无占位帐户',
+    'No matching mannequins were found': '未找到匹配的占位帐户',
     'Mannequins represent authors of imported contributions. They do not have profile pages and cannot sign in. Their contributions can be reattributed to other members of your organization.':
       '占位帐户代表导入贡献的作者。它们没有个人资料页面，也无法登录。其贡献可以重新归属给组织的其他成员。',
     'Attribution Invitations': '归属邀请',
@@ -212,7 +223,8 @@ export default {
     [new RegExp(`^Closing content from ${LOGIN}$`), '正在关闭 @$1 的内容'],
     [new RegExp(`^Unable to unblock ${LOGIN}\\. Please try again\\.$`), '无法取消阻止 @$1。请重试。'],
     [new RegExp(`^Unable to close content from ${LOGIN}\\. Please try again\\.$`), '无法关闭 @$1 的内容。请重试。'],
-    [new RegExp(`^Content created by ${LOGIN} is being closed\\.$`), '正在关闭 @$1 创建的内容。'],
+    [/^([\w.-]+) has been blocked from the ([\w.-]+) organization\.$/, '已在 $2 组织中阻止 $1。'],
+    [/^Content created by (@?)([\w.-]+) is being closed\.$/, (_, at: string, login: string) => `正在关闭 ${at}${login} 创建的内容。`],
 
     // 交互限制：剩余时间（原文无逗号，译文不加；句号随原文，与个人设置一致）
     [/^Enabled with less than a minute remaining(\.?)$/, (_, dot: string) => `已启用剩余不到 1 分钟${dot ? '。' : ''}`],
@@ -232,6 +244,10 @@ export default {
     [
       'Currently, users without write access can have up to {#} open pull requests at a time in each public repository in this organization. Draft pull requests do not count toward this limit.',
       '目前，无写入访问权限的用户在此组织的每个公共存储库中最多可同时有 {#} 个打开的拉取请求。草稿拉取请求不计入此限制。'
+    ],
+    [
+      'Currently, users without write access can have up to {#} open pull request at a time in each public repository in this organization. Draft pull requests count toward this limit.',
+      '目前，无写入访问权限的用户在此组织的每个公共存储库中最多可同时有 {#} 个打开的拉取请求。草稿拉取请求计入此限制。'
     ]
   ]
 } satisfies PageDictionary

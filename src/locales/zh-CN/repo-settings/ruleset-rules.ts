@@ -47,6 +47,10 @@ const FIELD_PROBLEM: Readonly<Record<string, string>> = {
 export default {
   static: {
     // 规则面板
+    'Peer review': '同行审查',
+    'Branch lifecycle': '分支生命周期',
+    'Automated verification': '自动化验证',
+    'Security & Quality': '安全与质量',
     'Branch rules': '分支规则',
     'Tag rules': '标签规则',
     'Push rules': '推送规则',
@@ -385,6 +389,7 @@ export default {
       '工作流不能为空。请至少添加一个工作流，或禁用此规则。'
   },
   scoped: {
+    'Commit metadata': '提交元数据',
     Merge: '合并',
     Squash: '压缩',
     Rebase: '变基',

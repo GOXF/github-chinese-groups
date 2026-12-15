@@ -2,8 +2,8 @@ import type { ReleaseCountsResult, ReleaseRef } from '../shared/github-api'
 import { isPrivatePage } from './private-page'
 
 /**
- * 发行版附件的下载次数：发行版列表、单个发行版页面的附件行，在附件名一侧靠右显示下载次数
- * （行右侧的摘要列可收缩，放在大小之前会把摘要挤没）。
+ * 发行版附件的下载次数：发行版列表、单个发行版页面的附件行，在右侧元数据列中、文件大小之前显示，
+ * 与 GitHub 自带下载次数的位置一致。
  * 次数由后台向 GitHub REST API 请求（见 shared/github-api：设置了个人访问令牌时带上，令牌不进内容脚本）。
  * 每个发行版请求一次，同时只发一个（限额用尽时不白发其余的），结果在页面内缓存 CACHE_TTL_MS；
  * 限额用尽时到重置时间之前不再请求，其间每隔 LIMIT_RECHECK_MS 问一次后台（填了令牌后不用等到重置）。
@@ -46,7 +46,7 @@ const DOWNLOAD_PATH_RE = /^\/([^/]+)\/([^/]+)\/releases\/download\/(.+)\/([^/]+)
 /** 附件行：左侧图标与附件名，右侧摘要、大小、时间 */
 const ASSET_LINK_SELECTOR = '.Box-row a[href*="/releases/download/"]'
 const ROW_SELECTOR = '.Box-row'
-const LEFT_SELECTOR = ':scope > .flex-justify-start'
+const RIGHT_SELECTOR = ':scope > .flex-justify-end'
 /** GitHub 自带的次数里的图标 */
 const NATIVE_ICON_SELECTOR = '.octicon-download'
 /** Octicons 的 download（16px） */
@@ -56,21 +56,20 @@ const ICON_PATHS = [
 ]
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
-/** 推到左侧的最右边，各行对齐；宽屏时与右侧的摘要隔开 */
+/** 沿用 GitHub 附件元数据列的布局与间距 */
 const STYLE = `
 [${COUNT_ATTRIBUTE}] {
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 4px;
-  margin-left: auto;
-  padding-left: 16px;
+  margin-left: 8px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-@media (min-width: 768px) {
+@media (min-width: 544px) {
   [${COUNT_ATTRIBUTE}] {
-    padding-right: 16px;
+    margin-left: 16px;
   }
 }
 [${COUNT_ATTRIBUTE}] > svg {
@@ -83,10 +82,10 @@ const STYLE = `
 interface AssetRow {
   /** 附件行 */
   readonly row: Element
-  /** 放次数的元素：行的左侧，没有时为链接所在的元素 */
+  /** 放次数的元素：右侧元数据列；旧结构没有该列时回退到附件名 */
   readonly holder: Element
-  /** 次数紧跟其后：左侧里含附件名的那一项（之后可能是另起一行的加速选项，见 core/accelerate-options） */
-  readonly name: Element
+  /** 放在该元素之前：文件大小（下载次数在 GitHub 原生布局中位于大小之前） */
+  readonly before?: Element
   /** 附件的文件名（已解码） */
   readonly file: string
 }
@@ -129,15 +128,22 @@ function parseAsset(anchor: HTMLAnchorElement): { readonly release: ReleaseRef; 
   return owner && repo && tag && file ? { release: { owner, repo, tag }, file } : undefined
 }
 
-/** 行里放次数的位置：左侧容器与其中含链接的那一项；没有左侧容器时为链接所在的元素与链接本身 */
-function placeOf(row: Element, anchor: HTMLAnchorElement): { readonly holder: Element; readonly name: Element } | undefined {
-  const left = row.querySelector(LEFT_SELECTOR)
-  if (left?.contains(anchor)) {
-    let name: Element = anchor
-    while (name.parentElement && name.parentElement !== left) name = name.parentElement
-    return { holder: left, name }
+function directChildWithin(parent: Element, element: Element): Element {
+  let child = element
+  while (child.parentElement && child.parentElement !== parent) child = child.parentElement
+  return child
+}
+
+/** 放在 GitHub 附件行右侧元数据列的文件大小前；旧结构回退至链接后 */
+function placeOf(row: Element, anchor: HTMLAnchorElement): { readonly holder: Element; readonly before?: Element } | undefined {
+  const metadata = row.querySelector(RIGHT_SELECTOR)
+  if (metadata) {
+    const date = metadata.querySelector('relative-time')
+    const dateHolder = date && directChildWithin(metadata, date)
+    const size = dateHolder?.previousElementSibling
+    return { holder: metadata, ...(size ? { before: size } : dateHolder ? { before: dateHolder } : {}) }
   }
-  return anchor.parentElement ? { holder: anchor.parentElement, name: anchor } : undefined
+  return anchor.parentElement ? { holder: anchor.parentElement } : undefined
 }
 
 /** 行里有 GitHub 自带的次数：不是本模块加的下载图标 */
@@ -230,7 +236,7 @@ export function createReleaseDownloads(doc: Document, deps: ReleaseDownloadsDeps
     const lang = deps.lang()
     const short = new Intl.NumberFormat(lang, { notation: 'compact', maximumFractionDigits: 1 })
     const full = new Intl.NumberFormat(lang)
-    for (const { row, holder, name, file } of rows) {
+    for (const { row, holder, before, file } of rows) {
       const count = counts.get(file)
       if (count === undefined) continue
       const value = `${count}|${lang}`
@@ -239,8 +245,9 @@ export function createReleaseDownloads(doc: Document, deps: ReleaseDownloadsDeps
       const existing = owned.find(element => element.parentElement === holder && element.getAttribute(COUNT_ATTRIBUTE) === value)
       for (const element of owned) if (element !== existing) element.remove()
       if (existing) {
-        // 加速选项后加的行插在了附件名与次数之间：挪回附件名之后，留在第一行
-        if (existing.previousElementSibling !== name) name.after(existing)
+        // 页面布局更新后仍保持在文件大小之前
+        if (before && existing.nextElementSibling !== before) before.before(existing)
+        else if (!before && existing !== holder.lastElementChild) holder.append(existing)
         continue
       }
       ensureStyle()
@@ -248,8 +255,8 @@ export function createReleaseDownloads(doc: Document, deps: ReleaseDownloadsDeps
       const element = doc.createElement('span')
       element.setAttribute(COUNT_ATTRIBUTE, value)
       element.setAttribute('translate', 'no')
-      // 颜色同大小、时间
-      element.className = 'color-fg-muted'
+      // 与文件大小、时间使用相同的 GitHub 元数据样式
+      element.className = 'color-fg-muted text-right flex-shrink-0 flex-grow-0 ml-2 tmp-ml-2 ml-sm-3 tmp-ml-sm-3'
       const label = deps.label(full.format(count))
       element.title = label
       const text = doc.createElement('span')
@@ -259,7 +266,8 @@ export function createReleaseDownloads(doc: Document, deps: ReleaseDownloadsDeps
       hidden.className = 'sr-only'
       hidden.textContent = label
       element.append(createIcon(doc), text, hidden)
-      name.after(element)
+      if (before) before.before(element)
+      else holder.append(element)
     }
   }
 
