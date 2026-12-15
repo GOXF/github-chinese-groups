@@ -77,6 +77,12 @@ export default {
     'GitHub Publisher Verification': 'GitHub 發行者驗證'
   },
   scoped: {
+    'See suggested tasks': '查看建議的工作',
+    'Talk to us': '與我們聯絡',
+    'Activate paid Enterprise': '啟用付費企業版',
+    'Organization, part of': '組織，隸屬於',
+    Trials: '試用',
+    Messages: '訊息',
     // Copilot 分组下的云端智能体设置
     Cloud: '雲端',
     // 组织页头标签（设置页也显示）
@@ -154,5 +160,12 @@ export default {
   },
   // 切换设置对象的按钮：「Switch <span>settings</span> context」，整句不在同一文本节点时按行内句译（同 static 的整句）
   inline: [['Switch {} context', '切換要{}的帳號']],
-  regexp: [[/^([\w.-]+) settings$/, '$1 設定']]
+  regexp: [
+    [/^(\d[\d,]*) days? left$/, '還剩 $1 天'],
+    [
+      /^(\d[\d,]*) days? left to try out Enterprise and GitHub Advanced Security features\.$/,
+      '企業版和 GitHub 進階安全性功能的試用期還剩 $1 天。'
+    ],
+    [/^([\w.-]+) settings$/, '$1 設定']
+  ]
 } satisfies PageDictionary

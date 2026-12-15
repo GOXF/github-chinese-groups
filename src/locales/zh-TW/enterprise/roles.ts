@@ -61,6 +61,8 @@ const permissions: Readonly<Record<string, string>> = {
 /** 企業自訂角色與權限名稱。 */
 export default {
   scoped: {
+    'Action unavailable: You can only add repository permissions once a base repository role is selected.':
+      '無法執行此動作。選取基本儲存庫角色後，才能新增儲存庫權限。',
     ...permissions,
     'View enterprise Al controls': permissions['View enterprise AI controls']!,
     'Manage enterprise Al controls': permissions['Manage enterprise AI controls']!,
@@ -115,9 +117,13 @@ export default {
     'Enterprise App Manager': '企業應用程式管理員',
     'Grants the ability to manage enterprise-owned integrations.': '授予管理企業擁有的整合項目的權限。',
     '• Create enterprise-owned integrations': '• 建立企業擁有的整合項目',
+    'Create enterprise-owned integrations': '建立企業擁有的整合項目',
     '• Delete enterprise-owned integrations': '• 刪除企業擁有的整合項目',
+    'Delete enterprise-owned integrations': '刪除企業擁有的整合項目',
     '• Edit all enterprise-owned integrations': '• 編輯所有企業擁有的整合項目',
+    'Edit all enterprise-owned integrations': '編輯所有企業擁有的整合項目',
     '• View all enterprise-owned integrations': '• 查看所有企業擁有的整合項目',
+    'View all enterprise-owned integrations': '查看所有企業擁有的整合項目',
     'Grants access to all organizations': '授予對所有組織的存取權限',
     'Grants the ability to manage open-source license policies for an enterprise and all its organizations.':
       '授予管理企業及其所有組織的開源授權政策的權限。',
@@ -127,6 +133,7 @@ export default {
       '授予管理企業及其所有組織的安全性政策、安全性警報和安全性設定的權限。',
     '• Edit enterprise-level package firewall policy': '• 編輯企業級套件防火牆政策',
     '• Manage security products for the enterprise': '• 管理企業安全性產品',
+    'Manage security products for the enterprise': '管理企業安全性產品',
     'Learn more about custom organization roles.': '深入瞭解組織自訂角色。',
     'Enterprise owners only': '僅限企業擁有者',
     'Choose who can invite': '選擇誰可以邀請',

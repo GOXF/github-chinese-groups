@@ -3,6 +3,12 @@ import type { PageDictionary } from '../../../core/types'
 /** 企业身份验证、应用凭据和域名验证。 */
 export default {
   scoped: {
+    'Invalid SAML provider settings. Sso url must be a valid URL, Idp certificate must be a valid X509 formatted certificate, Sso url new configurations must be tested before saving, Issuer new configurations must be tested before saving, and Idp certificate new configurations must be tested before saving':
+      'SAML 提供者設定無效。單一登入網址必須是有效的網址，身分提供者憑證必須是有效的 X509 格式憑證。儲存前必須測試新的單一登入網址、簽發者和身分提供者憑證設定',
+    ': invalid settings': '：設定無效',
+    'Email notifications will be restricted to only verified or approved domain emails in this enterprise. The following members will not receive':
+      '此企業只會將通知寄到已驗證或已核准網域的電子郵件地址。下列成員將無法收到來自',
+    'email notifications unless they add an email address from an eligible domain.': '的電子郵件通知，除非他們新增合格網域的電子郵件地址。',
     'invalid settings': '設定無效',
     'Find IP allow list entries..': '尋找 IP 允許清單項目…',
     'Failed to create IP allow list entry.': '無法建立 IP 允許清單項目。',
@@ -104,6 +110,11 @@ export default {
       '徽章。你也可以先將網域新增至符合資格的網域清單，再核准該網域。若使用者的電子郵件地址已通過驗證，但你無法驗證其網域，可透過已核准的網域傳送電子郵件通知。'
   },
   inline: [
+    [
+      'Email notifications will be restricted to only verified or approved domain emails in this enterprise. The following members will not receive {} email notifications unless they add an email address from an eligible domain.',
+      '此企業只會將通知寄到已驗證或已核准網域的電子郵件地址。下列成員必須新增合格網域的電子郵件地址，才能收到 {} 的電子郵件通知。'
+    ],
+
     ['Confirm approval of {}', '確認核准網域 {}'],
     ['Are you sure you want to approve the domain {}?', '確定要核准網域 {} 嗎？'],
     ['Please note that the code will expire in {#} days.', '請注意，驗證碼將於 {#} 天後到期。'],

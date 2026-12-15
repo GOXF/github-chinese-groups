@@ -29,6 +29,7 @@ const groups: Readonly<Record<string, string>> = {
 /** 企业许可证合规策略、允许列表和许可证选择器。 */
 export default {
   scoped: {
+    'No changes to revert.': '沒有可還原的變更。',
     'No changes made.': '未做任何變更。',
     'License policy changes have been saved.': '已儲存授權條款政策變更。',
     'Search or filter licenses': '搜尋或篩選授權條款',

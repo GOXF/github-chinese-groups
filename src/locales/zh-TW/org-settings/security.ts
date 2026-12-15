@@ -374,6 +374,20 @@ export default {
     'Cloud Security Alliance CAIQ self-assessment (CSA CAIQ - Level 1)': '雲端安全聯盟 CAIQ 自我評估 (CSA CAIQ - Level 1)'
   },
   scoped: {
+    'Free.': '免費。',
+    'Blocking AI-detected secrets is currently unavailable at the organization level.': '組織層級目前不支援阻擋推送 AI 偵測到的機密。',
+    'Learn more about reachability': '深入了解可達性',
+    'Assign security manager roles': '指派安全性管理員角色',
+    'Choose a user or team to view security alerts across your organization by assigning the Security Manager role below.':
+      '在下方為使用者或團隊指派安全性管理員角色，讓他們能檢視整個組織的安全性警示。',
+    'Reachability analysis': '可達性分析',
+    'Analyze whether vulnerable dependencies are actually called by your code.': '分析程式碼是否實際呼叫了有弱點的相依性項目。',
+    'Learn more about reachability.': '進一步瞭解可達性。',
+
+    'Private and internal repositories with this configuration applied are subject to Secret Protection and Code Security license usage.':
+      '套用此設定的私人和內部儲存庫會計入機密保護和程式碼安全性的授權使用量。',
+    'Learn more about Advanced Security billing.': '進一步瞭解進階安全性的計費方式。',
+
     Applied: '已套用',
     'Applied successfully to': '已成功套用至',
     Remaining: '剩餘',
@@ -686,6 +700,26 @@ export default {
     ['[data-testid="bulk-attachment-card"] .Time__f-OSaf', { finished: '已完成' }]
   ],
   regexp: [
+    [/^(\$\d[\d,]*(?:\.\d+)?)\/active committer\.$/, '每位活躍提交者 $1。'],
+
+    [
+      /^Free for public repositories and billed per (\d[\d,]*)-day active committer for private and internal repositories\.$/,
+      '公開儲存庫免費，私人和內部儲存庫依過去 $1 天內的活躍提交者人數計費。'
+    ],
+    [/^with Pattern configurations under (?:Additional [Ss]ettings|其他设置|其他設定)\.$/, '，請使用「其他設定」下的「模式設定」。'],
+    [/^Enable GitHub (?:Secret Protection|机密保护|機密保護) features for this ?configuration\.$/, '為此設定啟用 GitHub 機密保護功能。'],
+    [/^Disable GitHub (?:Secret Protection|机密保护|機密保護) features for this ?configuration\.$/, '為此設定停用 GitHub 機密保護功能。'],
+    [/^Do not override (?:Secret Protection|机密保护|機密保護) features for this ?configuration\.$/, '不覆寫此設定的機密保護功能。'],
+    [
+      /^Enable GitHub (?:Code Security|代码安全|程式碼安全性) features for this ?configuration\.$/,
+      '為此設定啟用 GitHub 程式碼安全性功能。'
+    ],
+    [
+      /^Disable GitHub (?:Code Security|代码安全|程式碼安全性) features for this ?configuration\.$/,
+      '為此設定停用 GitHub 程式碼安全性功能。'
+    ],
+    [/^Do not override (?:Code Security|代码安全|程式碼安全性) features for this ?configuration\.$/, '不覆寫此設定的程式碼安全性功能。'],
+
     [/^Applied (.+) to ([\d,]+) repositor(?:y|ies)$/, (_, target: string, count: string) => `已將 ${target} 套用至 ${count} 個儲存庫`],
     [/^Applied successfully to ([\d,]+) repositor(?:y|ies)\.$/, '已成功套用至 $1 個儲存庫。'],
     [/^Applying ([\w.-]*org-config-[\w.-]+) to about ([\d,]+) repositor(?:y|ies)$/, (_, configuration: string, count: string) => `正在將 ${configuration} 套用至約 ${count} 個儲存庫`],
@@ -825,6 +859,10 @@ export default {
     BYPASS_ACTOR_ACTIONS_RULE
   ],
   inline: [
+    [/^Enable GitHub\{\}features for this ?configuration\.$/, '為此設定啟用 GitHub {}功能。'],
+    [/^Disable GitHub\{\}features for this ?configuration\.$/, '為此設定停用 GitHub {}功能。'],
+    [/^Do not override\{\}features for this ?configuration\.$/, '不覆寫此設定的{}功能。'],
+    ['with Pattern configurations under {}.', '，請使用「{}」下的「模式設定」。'],
     ['Applied {} to {} repositories', '已將 {} 套用至 {} 個儲存庫'],
     ['Applied successfully to {} repositories.', '已成功套用至 {} 個儲存庫。'],
     ['These settings will apply to{} existing repositories and all new repositories going forward.', '這些設定將套用至{} 個現有儲存庫以及之後新增的所有儲存庫。'],

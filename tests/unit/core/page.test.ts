@@ -161,7 +161,8 @@ describe('detectPages', () => {
     ['https://github.com/orgs/vuejs/security/alerts/secret-scanning', ['common', 'organization', 'security']],
     ['https://github.com/orgs/vuejs/security/campaigns/new', ['common', 'organization', 'security']],
     ['https://github.com/enterprises/acme/security', ['common', 'security', 'enterprise']],
-    ['https://github.com/enterprises/acme/security/coverage', ['common', 'security', 'enterprise']],
+    ['https://github.com/enterprises/acme/security/coverage', ['common', 'security', 'enterprise', 'enterprise-security-filters']],
+    ['https://github.com/enterprises/acme/security/risk', ['common', 'security', 'enterprise', 'enterprise-security-filters']],
     ['https://github.com/enterprises/acme', ['common', 'enterprise']],
     ['https://github.com/enterprises/acme/people', ['common', 'enterprise']],
     ['https://github.com/enterprises/acme/billing/ai_usage', ['common', 'org-settings', 'enterprise']],
@@ -177,6 +178,7 @@ describe('detectPages', () => {
     ],
     ['https://github.com/enterprises/acme/settings/advanced_security/other', ['common', 'org-settings', 'enterprise']],
     ['https://github.com/enterprises/acme/enterprise_roles', ['common', 'org-settings', 'enterprise']],
+    ['https://github.com/enterprises/acme/settings/apps/demo/advanced', ['common', 'org-settings', 'org-apps', 'enterprise']],
     ['https://github.com/enterprises/acme/org_roles', ['common', 'org-settings', 'enterprise']],
     ['https://github.com/enterprises/acme/settings/constructor', ['common', 'org-settings', 'enterprise']],
     // 企业设置页同组织设置的词典（组织升级为企业后的结账页等）

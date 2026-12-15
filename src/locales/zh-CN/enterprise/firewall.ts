@@ -72,6 +72,9 @@ export default {
     'Use this list to block dangerous packages.': '使用此列表阻止危险软件包。'
   },
   regexp: [
+    [/^Delete (.+?) from blocked packages$/, '从已阻止的软件包中删除 $1'],
+    [/^Delete (.+?) from allowed packages$/, '从允许的软件包中删除 $1'],
+
     [/^Ecosystems: (.+)$/, '生态系统：$1'],
     [/^Set to (\d+) to disable the cooldown\. Maximum is (\d[\d,]*) days?\.$/, '设为 $1 可禁用等待期。最长为 $2 天。']
   ]

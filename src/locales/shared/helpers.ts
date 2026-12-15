@@ -60,6 +60,16 @@ export function joinCjk(left: string, right: string): string {
   return spaced ? `${left} ${right}` : `${left}${right}`
 }
 
+/** 策略移除提示可能只有动词已被翻译，后接原始的事件标识符或参与者名称。 */
+export function policyDeleteLabels(labels: Readonly<Record<string, string>>, verb: string) {
+  const verbs = { Delete: verb, 删除: verb, 刪除: verb }
+  return Object.fromEntries(
+    Object.entries(labels).flatMap(([key, label]) =>
+      Object.entries(verbs).map(([source, target]) => [source + ' ' + key, joinCjk(target, label)])
+    )
+  )
+}
+
 /** “刚刚”可直接修饰动作。其余日期和相对时间放在“于”与动作之间。 */
 function describeAction(at: string, source: string, action: string, translate: (text: string) => string): string {
   const time = source === '{}' ? source : translate(source)

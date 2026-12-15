@@ -3,6 +3,9 @@ import type { PageDictionary } from '../../../core/types'
 /** 企业资料、页脚和成员显示选项。 */
 export default {
   scoped: {
+    'Your old enterprise URL will stop working': '舊的企業網址將失效',
+    'and we will not set up any redirects.': '，我們也不會設定任何重新導向。',
+    'Profile name visibility setting updated.': '已更新個人檔案名稱的可見度設定。',
     'This action will permanently change your enterprise URL and cannot be undone.': '這項操作將永久變更企業網址，且無法復原。',
     'Before proceeding, understand what will happen:': '繼續之前，請先瞭解下列影響：',
     'Your old enterprise URL will stop working and we will not set up any redirects.': '舊的企業網址將失效，我們不會設定任何重新導向。',

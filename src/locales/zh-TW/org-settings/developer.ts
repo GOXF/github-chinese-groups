@@ -150,6 +150,6 @@ export default {
       '你的組織已啟用第三方應用程式限制。轉移 $1 後，此應用程式將無法再存取你組織的資源。有關第三方應用程式限制及重新啟用存取權的資訊，請參閱'
     ],
     [/^has (\d+) pending application transfer requests?\. You can review those below\.$/, '有 $1 個待處理的應用程式轉移請求。你可以在下方檢視。'],
-    [/^These people can manage settings, permissions and webhooks for (.+)\.$/, '這些人員可以管理 $1 的設定、權限和 Webhook。']
+    [/^These people can manage settings, permissions and webhooks for (.+)\.$/, '這些人員可以管理 $1 的設定、權限和 Web 鉤子。']
   ]
 } satisfies PageDictionary

@@ -3,19 +3,26 @@ import type { PageDictionary } from '../../../core/types'
 /** 高级安全、机密保护、依赖项和代码质量策略。 */
 export default {
   scoped: {
+    'Select organizations (': '选择组织 (',
+    'All plans': '所有计划',
+    'Organization can enable all Advanced Security features and consume Secret Protection and Code Security licenses.':
+      '组织可以启用所有高级安全功能，并使用机密保护和代码安全许可证。',
+    'Secret Protection only': '仅机密保护',
+    'Organization can only enable Secret Protection features and consume Secret Protection licenses.':
+      '组织只能启用机密保护功能并使用机密保护许可证。',
+    'Learn more about defining custom patterns': '详细了解如何定义自定义模式',
+    'Expression cannot be blank': '表达式不能为空',
+    'Where do you want to perform this dry run?': '要在哪里执行此次试运行？',
+    'Limited to repositories with secret scanning enabled': '仅限已启用机密扫描的存储库',
+    'Add repository for dry run': '添加用于试运行的存储库',
+    Run: '运行',
     'Blocking AI-detected secrets is currently unavailable at the enterprise level. This status reflects enterprise billing only. Organization and repository budgets may also affect blocking.':
       '企业级别暂不支持阻止推送 AI 检测到的机密。此状态仅反映企业计费情况，组织和存储库的预算也可能影响阻止功能。',
     'Block commits that contain supported secrets.': '阻止包含受支持机密的提交。',
     'Actors with privileges can bypass push protection and approve bypass requests.':
       '拥有相应权限的参与者可以绕过推送保护并批准绕过请求。',
-    'Reachability analysis': '可达性分析',
-    'Analyze whether vulnerable dependencies are actually called by your code.': '分析代码是否实际调用了存在漏洞的依赖项。',
-    'Learn more about reachability.': '详细了解可达性。',
     'Block repository owners and/or organization owners from changing enabled or disabled features. Not set features can still be modified.':
       '阻止存储库所有者和/或组织所有者更改已启用或已禁用的功能。未设置的功能仍可修改。',
-    'Private and internal repositories with this configuration applied are subject to Secret Protection and Code Security license usage.':
-      '应用此配置的专用和内部存储库会计入机密保护和代码安全的许可证用量。',
-    'Learn more about Advanced Security billing.': '详细了解高级安全计费。',
     'Repository and organization owners can make changes to their security settings.': '存储库和组织所有者可以更改其安全设置。',
     'Block repository owners from changing settings.': '阻止存储库所有者更改设置。',
     'Enforce for repository and organization owners': '对存储库和组织所有者强制执行',
@@ -131,17 +138,11 @@ export default {
     'Repository admins cannot enable or disable GitHub Code Quality.': '存储库管理员不能启用或禁用 GitHub 代码质量。'
   },
   regexp: [
-    [
-      /^Free for public repositories and billed per (\d[\d,]*)-day active committer for private and internal repositories\.$/,
-      '公共存储库免费，专用和内部存储库按过去 $1 天内的活跃提交者人数计费。'
-    ],
-    [/^with Pattern configurations under (?:Additional [Ss]ettings|其他设置|其他設定)\.$/, '，请使用“其他设置”下的“模式配置”。'],
-    [/^Enable GitHub (?:Secret Protection|机密保护|機密保護) features for this ?configuration\.$/, '为此配置启用 GitHub 机密保护功能。'],
-    [/^Disable GitHub (?:Secret Protection|机密保护|機密保護) features for this ?configuration\.$/, '为此配置禁用 GitHub 机密保护功能。'],
-    [/^Do not override (?:Secret Protection|机密保护|機密保護) features for this ?configuration\.$/, '不覆盖此配置的机密保护功能设置。'],
-    [/^Enable GitHub (?:Code Security|代码安全|程式碼安全性) features for this ?configuration\.$/, '为此配置启用 GitHub 代码安全功能。'],
-    [/^Disable GitHub (?:Code Security|代码安全|程式碼安全性) features for this ?configuration\.$/, '为此配置禁用 GitHub 代码安全功能。'],
-    [/^Do not override (?:Code Security|代码安全|程式碼安全性) features for this ?configuration\.$/, '不覆盖此配置的代码安全功能设置。'],
+    [/^Organization will not be able to enable any ?Advanced Security features\.$/, '组织将无法启用任何高级安全功能。'],
+    [/^Select organizations \((\d[\d,]*)\)$/, '选择组织 ($1)'],
+    [/^-? ?Finding matches(?:\.{2,3}|…)$/, '正在查找匹配项…'],
+    [/^(\d[\d,]*) of (\d[\d,]*) repositor(?:y|ies) selected$/, '已选择 $1 个存储库，共 $2 个'],
+
     [/^Repository admins can enable or disable ?secret scanning and push protection\.$/, '存储库管理员可以启用或禁用机密扫描和推送保护。'],
     [
       /^Repository admins cannot enable or disable ?secret scanning and push protection\.$/,
@@ -179,10 +180,5 @@ export default {
       '你为企业定义的自定义模式仅适用于已启用 GitHub 机密保护的存储库。最多可定义 $1 个模式。'
     ]
   ],
-  inline: [
-    ['Enable GitHub {} features for this configuration.', '为此配置启用 GitHub {}功能。'],
-    ['Disable GitHub {} features for this configuration.', '为此配置禁用 GitHub {}功能。'],
-    ['Do not override {} features for this configuration.', '不覆盖此配置的{}功能设置。'],
-    ['with Pattern configurations under {}.', '，请使用“{}”下的“模式配置”。']
-  ]
+  inline: [[/^\{#\}of\{#\}repositor(?:y|ies) selected$/, '{#}/{#} 个存储库已选中']]
 } satisfies PageDictionary

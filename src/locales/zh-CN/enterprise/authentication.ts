@@ -3,6 +3,12 @@ import type { PageDictionary } from '../../../core/types'
 /** 企业身份验证、应用凭据和域名验证。 */
 export default {
   scoped: {
+    'Invalid SAML provider settings. Sso url must be a valid URL, Idp certificate must be a valid X509 formatted certificate, Sso url new configurations must be tested before saving, Issuer new configurations must be tested before saving, and Idp certificate new configurations must be tested before saving':
+      'SAML 提供者设置无效。单一登录网址必须是有效的网址，标识提供者证书必须是有效的 X509 格式证书。保存前必须测试新的单一登录网址、颁发者和标识提供者证书配置',
+    ': invalid settings': '：设置无效',
+    'Email notifications will be restricted to only verified or approved domain emails in this enterprise. The following members will not receive':
+      '此企业只会向已验证或已批准域名下的邮箱发送通知。以下成员将无法收到来自',
+    'email notifications unless they add an email address from an eligible domain.': '的邮件通知，除非他们添加合格域名下的电子邮件地址。',
     'invalid settings': '设置无效',
     'Find IP allow list entries..': '查找 IP 允许列表条目…',
     'Failed to create IP allow list entry.': '创建 IP 允许列表条目失败。',
@@ -103,6 +109,11 @@ export default {
       '徽章。你也可以先将域名添加到符合条件的域名列表中，再批准该域名。如果用户的邮箱已经验证，但你无法验证其所属域名，可通过已批准的域名向其发送电子邮件通知。'
   },
   inline: [
+    [
+      'Email notifications will be restricted to only verified or approved domain emails in this enterprise. The following members will not receive {} email notifications unless they add an email address from an eligible domain.',
+      '此企业只会向已验证或已批准域名下的邮箱发送通知。以下成员必须添加合格域名下的电子邮件地址，才能收到 {} 的邮件通知。'
+    ],
+
     ['Confirm approval of {}', '确认批准域名 {}'],
     ['Are you sure you want to approve the domain {}?', '确定要批准域名 {} 吗？'],
     ['Please note that the code will expire in {#} days.', '请注意，验证码将在 {#} 天后过期。'],

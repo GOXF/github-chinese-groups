@@ -29,13 +29,24 @@ export default {
       '此组织限制了可访问其数据的应用。此应用目前仅能以只读方式访问该组织的公开数据。'
   },
   scoped: {
+    'Homepage URL must be a valid URL': '主页网址必须是有效的网址',
+    'Webhook URL is missing a scheme': 'Web 钩子网址缺少协议',
+    'Name should not include any URLs': '名称中不能包含网址',
+    'Profile page': '个人资料页',
+    'GitHub App credentials': 'GitHub 应用凭据',
+    'This action': '此操作',
+    CANNOT: '无法',
+    'GitHub App.': 'GitHub 应用。',
+    'Install is prohibited': '禁止安装',
     ...Object.fromEntries(tableEntries(apps.scoped).filter(([key]) => APP_DELIVERY_KEYS.has(key))),
     ...Object.fromEntries(tableEntries(applications.scoped)),
     by: '由'
   },
   regexp: [
+    [/^Name is reserved for the account @([\w-]+)$/, '此名称已为帐户 @$1 保留'],
+
     ...(applications.regexp ?? []),
     [/^([\w.-]+) - OAuth applications$/, '$1 - OAuth 应用'],
     [/^Install (.+)$/, '安装 $1']
-  ],
+  ]
 } satisfies PageDictionary

@@ -252,6 +252,7 @@ const ENTERPRISE_SECTION: Readonly<Record<string, readonly PageKey[]>> = {
 /** 企业设置中复用相应产品组件的子页面。 */
 const ENTERPRISE_SETTINGS_SECTION: Readonly<Record<string, readonly PageKey[]>> = {
   actions: ['actions'],
+  apps: ['org-apps'],
   codespaces: ['codespaces'],
   projects: ['projects'],
   policies: ['org-policies'],
@@ -423,6 +424,7 @@ export function detectPages(url: UrlLike): PageKey[] {
     const sections = own(ENTERPRISE_SECTION, third) ?? []
     const settings = third === 'settings' ? (own(ENTERPRISE_SETTINGS_SECTION, parts[3] ?? '') ?? []) : []
     const pages: PageKey[] = ['common', ...sections, ...settings, 'enterprise']
+    if (third === 'security' && (parts[3] === 'coverage' || parts[3] === 'risk')) pages.push('enterprise-security-filters')
     if (third === 'settings' && parts[3] === 'advanced_security' && parts[4] === 'license_policy') pages.push('license-policy')
     return pages
   }

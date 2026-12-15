@@ -32,6 +32,8 @@ interface RegExpCase {
 
 /** 按词典中的正则顺序排列，每条正则至少一个正例、一个反例 */
 const REGEXP_CASES: readonly RegExpCase[] = [
+  { hits: [['Part of octo-labs', '隶属于 octo-labs']], misses: ['Part of a sentence'] },
+  { hits: [['Your trial expires in 1 day', '你的试用期将在 1 天后结束']], misses: ['Your trial expires in several days'] },
   {
     hits: [
       ['1 day left to try out Enterprise and GitHub Advanced Security features.', '企业版和 GitHub 高级安全功能的试用期还剩 1 天。'],

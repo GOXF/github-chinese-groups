@@ -41,6 +41,27 @@ interface RegExpCase {
 
 /** 按词典中的正则顺序排列，每条正则至少一个正例、一个反例 */
 const REGEXP_CASES: readonly RegExpCase[] = [
+  {
+    hits: [
+      ['1 day left', '还剩 1 天'],
+      ['18 days left to try out Enterprise and GitHub Advanced Security features.', '企业版和 GitHub 高级安全功能的试用期还剩 18 天。']
+    ],
+    misses: ['several days left']
+  },
+  {
+    hits: [
+      ['$29.50/active committer.', '每位活跃提交者 $29.50。'],
+      ['Free for public repositories and billed per 35-day active committer for private and internal repositories.', '公共存储库免费，专用和内部存储库按过去 35 天内的活跃提交者人数计费。'],
+      ['with Pattern configurations under Additional Settings.', '，请使用“其他设置”下的“模式配置”。'],
+      ['Enable GitHub Secret Protection features for this configuration.', '为此配置启用 GitHub 机密保护功能。'],
+      ['Disable GitHub Secret Protection features for this configuration.', '为此配置禁用 GitHub 机密保护功能。'],
+      ['Do not override Secret Protection features for this configuration.', '不覆盖此配置的机密保护功能设置。'],
+      ['Enable GitHub Code Security features for this configuration.', '为此配置启用 GitHub 代码安全功能。'],
+      ['Disable GitHub Code Security features for this configuration.', '为此配置禁用 GitHub 代码安全功能。'],
+      ['Do not override Code Security features for this configuration.', '不覆盖此配置的代码安全功能设置。']
+    ],
+    misses: ['$/active committer.', 'Enable GitHub Other features for this configuration.']
+  },
   // 常规：组织资料、危险区域
   { hits: [['View setube-organization settings', '查看 setube-organization 的设置']], misses: ['View the settings'] },
   { hits: [['Link to social profile 2', '社交帐户链接 2']], misses: ['Link to social profile two'] },

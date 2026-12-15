@@ -7,6 +7,8 @@ const dismissalReasons =
 /** 企业安全概览、扫描指标、覆盖范围和风险。 */
 export default {
   scoped: {
+    'Search all repository coverages': '搜索所有存储库的覆盖情况',
+    'Search all repository risks': '搜索所有存储库的风险',
     'Code scanning pull requests': '拉取请求代码扫描',
     Enablement: '启用情况',
     Licenses: '许可证',

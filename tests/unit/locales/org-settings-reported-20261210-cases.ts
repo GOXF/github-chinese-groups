@@ -15,7 +15,7 @@ export const REPORTED_REGEXP_CASES: [string, string][] = [
   ['Created 123 in 19622574512 organization', '创建了 123，所属组织为 19622574512'],
   ['0 existing repositories', '0 个现有存储库'],
   ['has 1 pending application transfer request. You can review those below.', '有 1 个待处理的应用转让请求。你可以在下方查看。'],
-  ['These people can manage settings, permissions and webhooks for 1234das7da.', '这些人员可以管理 1234das7da 的设置、权限和 Webhook。'],
+  ['These people can manage settings, permissions and webhooks for 1234das7da.', '这些人员可以管理 1234das7da 的设置、权限和 Web 钩子。'],
   ['19622574512 settings', '19622574512 设置'],
   [
     'Your organization has third-party application restrictions enabled. After transferring 5, it will no longer be able to access your organization’s resources. For more information on third-party application restrictions and re-enabling access, see our help documentation.',

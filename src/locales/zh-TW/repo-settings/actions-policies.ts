@@ -1,6 +1,6 @@
 import type { ContextualRule, PageDictionary } from '../../../core/types'
+import { policyDeleteLabels } from '../../shared/helpers'
 import { TRIGGER_EVENTS } from '../actions/format'
-import { joinCjk } from '../helpers'
 
 /** 僅用於動作政策的事件選擇與已選項；不改工作流程原始碼、輸入值或要求參數。 */
 const EVENT_LABELS: Readonly<Record<string, string>> = {
@@ -16,9 +16,7 @@ const EVENT_LABELS: Readonly<Record<string, string>> = {
   project_card: '專案卡片',
   project_column: '專案欄'
 }
-const DELETE_EVENT_LABELS = Object.fromEntries(
-  Object.entries(EVENT_LABELS).map(([event, label]) => ['Delete ' + event, joinCjk('刪除', label)])
-)
+const DELETE_EVENT_LABELS = policyDeleteLabels(EVENT_LABELS, '刪除')
 const EVENT_OPTIONS = Object.keys(EVENT_LABELS)
   .map(event => `[data-id="${event}"]`)
   .join(', ')

@@ -11,6 +11,7 @@ import dashboard from './dashboard'
 import discussions from './discussions'
 import education from './education'
 import enterprise from './enterprise'
+import enterpriseSecurityFilters from './enterprise-security-filters'
 import explore from './explore'
 import features from './features'
 import gist from './gist'
@@ -90,6 +91,7 @@ export const zhCN: LocaleBundle = [
   ['sponsors', sponsors],
   ['education', education],
   ['enterprise', enterprise],
+  ['enterprise-security-filters', enterpriseSecurityFilters],
   ['license-policy', licensePolicy],
   ['features', features],
   ['mcp', mcp],

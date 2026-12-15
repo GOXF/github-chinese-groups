@@ -4,6 +4,10 @@ import { DATE_SOURCE, translateDate } from '../helpers'
 /** 企业网络、应用和公告。 */
 export default {
   scoped: {
+    'our documentation': '我們的文件',
+    '. We will be launching a new region request process soon.': '。我們即將推出新的區域申請流程。',
+    'Enterprise owner': '企業擁有者',
+    "Can't grant permission because the manager is invalid or missing": '無法授與權限，因為管理員無效或未指定',
     Hooks: 'Web 鉤子',
     'Add new hook': '新增 Web 鉤子',
     'Organization custom property is created, updated, or deleted': '建立、更新或刪除了組織自訂屬性',
@@ -61,6 +65,11 @@ export default {
   // 公告日期之后的内容由企业管理员填写，可能包含与界面同名的文字。
   ignore: ['.js-notice .flex-1 > b + p.f6.color-fg-muted ~ *'],
   regexp: [
+    [
+      /^(?:这些人员|這些人員)可以管理 (.+?) 的(?:设置、权限|設定、權限)和 Webhook[。.]$/,
+      '這些人員可以管理 $1 的設定、權限和 Web 鉤子。'
+    ],
+
     [/^Only (.+?)-owned organizations$/, '僅限 $1 擁有的組織'],
     [
       /^Only allow this GitHub App to be installed on organizations owned by the (.+?) enterprise\.$/,

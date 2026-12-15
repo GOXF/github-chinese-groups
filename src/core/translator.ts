@@ -1321,11 +1321,11 @@ export function createTranslator(options: TranslatorOptions): Translator {
       contextualNodes.add(node)
       return matcher.contextual(source, pages).find(([selector]) => selector === DISCUSSION_CATEGORY_OPTION_SELECTOR)?.[1]
     }
-    // 操作策略的 fork、label、public 与计数和可见性词条同名，仅在事件选择器中优先使用事件译名。
+    // 操作策略中的同名事件和移除提示优先使用控件译名，避免命中计数、可见性或通用删除规则。
     if (
       parent &&
       (pages.includes('enterprise') || pages.includes('repo-settings')) &&
-      /^\s*(?:fork|label|public)\s*$/.test(source) &&
+      /^\s*(?:fork|label|public|Delete [a-z_]+)\s*$/.test(source) &&
       /^\/[^/]+\/[^/]+\/settings\/(?:policies\/actions|actions\/rules)(?:\/|$)/.test(host.location.pathname)
     ) {
       const event = matcher.contextual(source, pages).find(([selector]) => parent.closest(selector))?.[1]
@@ -1362,8 +1362,8 @@ export function createTranslator(options: TranslatorOptions): Translator {
     }
     // 参与者名称可由应用或团队自定义；只翻译关联原生删除按钮的提示前缀。
     if (
-      pages.includes('repo-settings') &&
-      /^\/[^/]+\/[^/]+\/settings\/(?:actions\/)?rules\/[^/]+\/?$/.test(host.location.pathname) &&
+      ((pages.includes('repo-settings') && /^\/[^/]+\/[^/]+\/settings\/(?:actions\/)?rules\/[^/]+\/?$/.test(host.location.pathname)) ||
+        (pages.includes('enterprise') && /^\/enterprises\/[^/]+\/settings\/policies\/(?:repositories|code|actions)\/[^/]+\/?$/.test(host.location.pathname))) &&
       parent?.matches('[data-telemetry-action="settings.actor_list.remove"] + [data-component="Tooltip"]') &&
       parent.children.length === 0 &&
       parent.id &&

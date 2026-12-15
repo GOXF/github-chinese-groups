@@ -61,6 +61,8 @@ const permissions: Readonly<Record<string, string>> = {
 /** 企业自定义角色与权限名称。 */
 export default {
   scoped: {
+    'Action unavailable: You can only add repository permissions once a base repository role is selected.':
+      '此操作不可用。选择基础存储库角色后，才能添加存储库权限。',
     ...permissions,
     'View enterprise Al controls': permissions['View enterprise AI controls']!,
     'Manage enterprise Al controls': permissions['Manage enterprise AI controls']!,
@@ -115,9 +117,13 @@ export default {
     'Enterprise App Manager': '企业应用管理员',
     'Grants the ability to manage enterprise-owned integrations.': '授予管理企业拥有的集成的权限。',
     '• Create enterprise-owned integrations': '• 创建企业拥有的集成',
+    'Create enterprise-owned integrations': '创建企业拥有的集成',
     '• Delete enterprise-owned integrations': '• 删除企业拥有的集成',
+    'Delete enterprise-owned integrations': '删除企业拥有的集成',
     '• Edit all enterprise-owned integrations': '• 编辑所有企业拥有的集成',
+    'Edit all enterprise-owned integrations': '编辑所有企业拥有的集成',
     '• View all enterprise-owned integrations': '• 查看所有企业拥有的集成',
+    'View all enterprise-owned integrations': '查看所有企业拥有的集成',
     'Grants access to all organizations': '授予对所有组织的访问权限',
     'Grants the ability to manage open-source license policies for an enterprise and all its organizations.':
       '授予管理企业及其所有组织的开源许可证策略的权限。',
@@ -127,6 +133,7 @@ export default {
       '授予管理企业及其所有组织的安全策略、安全警报和安全配置的权限。',
     '• Edit enterprise-level package firewall policy': '• 编辑企业级软件包防火墙策略',
     '• Manage security products for the enterprise': '• 管理企业安全产品',
+    'Manage security products for the enterprise': '管理企业安全产品',
     'Learn more about custom organization roles.': '详细了解组织自定义角色。',
     'Enterprise owners only': '仅限企业所有者',
     'Choose who can invite': '选择谁可以邀请',

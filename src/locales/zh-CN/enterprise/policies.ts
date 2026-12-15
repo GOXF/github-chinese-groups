@@ -1,11 +1,127 @@
 import type { PageDictionary } from '../../../core/types'
+import { policyDeleteLabels } from '../../shared/helpers'
 import { runnerSteps } from '../repo-settings/actions'
 import { policyEventRules } from '../repo-settings/actions-policies'
 
+const basePermissions: Readonly<Record<string, string>> = { 'No permission': '无权限', Read: '读取', Write: '写入', Admin: '管理员' }
+
+// 只在策略参与者控件内翻译内置角色和应用。自定义参与者名称由删除提示保留原样。
+const policyActors = {
+  'Organization admin': '组织管理员',
+  'Repository admin': '存储库管理员',
+  Maintain: '维护',
+  Write: '写入',
+  'Enterprise owners': '企业所有者',
+  'Enterprise App Manager': '企业应用管理员',
+  'Enterprise App Manage': '企业应用管理员',
+  'Enterprise Open-Source License Manager': '企业开源许可证管理员',
+  'Enterprise Security Manager': '企业安全管理员',
+  'Repository migrations': '存储库迁移',
+  'Copilot code review': 'Copilot 代码审查',
+  'Copilot Code Review': 'Copilot 代码审查',
+  'Copilot cloud agent': 'Copilot 云端智能体',
+  'Copilot Cloud Agent': 'Copilot 云端智能体',
+  'GitHub Code Quality Agent': 'GitHub 代码质量智能体',
+  'GitHub Agentic Autofix': 'GitHub 智能体自动修复',
+  'GitHub Merge Queue': 'GitHub 合并队列',
+  Automation: '自动化',
+  'GitHub iOS Agents': 'GitHub iOS 智能体',
+  'GitHub Android Agents': 'GitHub Android 智能体',
+  'GitHub Copilot Android': 'GitHub Copilot Android 版',
+  'GitHub Copilot iOS': 'GitHub Copilot iOS 版',
+  'Copilot Dreamer': 'Copilot 梦想家'
+}
+const removeActor = policyDeleteLabels(policyActors, '删除')
+
 /** 企业级组织策略：操作、成员权限、代码空间、项目及网络配置。 */
 export default {
-  contextual: [runnerSteps, ...policyEventRules('form[action*="/settings/policies/actions"]')],
+  contextual: [
+    ['[data-telemetry-action="settings.actor_list.remove"] + [data-component="Tooltip"]', removeActor],
+    [
+      'body:has(form[action*="/settings/policies/"]) :is([data-component="AnchoredOverlay"], [role="dialog"], [role="menu"]) :is([role="option"], [role="menuitem"])',
+      policyActors
+    ],
+    [
+      'body:has(form[action*="/settings/policies/"]) :is([role="listbox"] [role="option"], [data-telemetry-action="shared.filter.select_suggestion"])',
+      { name: '名称', org: '组织' }
+    ],
+    runnerSteps,
+    ...policyEventRules('form[action*="/settings/policies/actions"]')
+  ],
   scoped: {
+    'Organizations that match the matching pattern will be targeted by this policy.': '此策略将应用于符合匹配模式的组织。',
+    'Organizations that do not match the matching pattern will be targeted by this policy.': '此策略将应用于不符合匹配模式的组织。',
+    'The policy will be evaluated and the selected actor(s) will be prompted to bypass': '将评估此策略，并提示选定的参与者是否要绕过该策略',
+    'The policy will not be evaluated and no bypass prompt will be shown': '不会评估此策略或显示绕过提示',
+    'Expected pattern to be present': '必须提供模式',
+    "Choose which severity levels of code quality findings block pull request merges. When Code Quality is enabled, merges wait for analysis to finish, and findings at or above the selected severity must be fixed or dismissed. If Code Quality isn't enabled on the repository, this rule has no effect.":
+      '选择哪些严重性级别的代码质量问题会阻止合并拉取请求。启用代码质量后，须等分析完成才能合并，且必须修复或消除严重性达到或超过所选级别的问题。如果存储库未启用代码质量，此规则不会生效。',
+    'Require minimum code coverage': '要求最低代码覆盖率',
+    "Block pull request merges when line coverage is below a minimum or drops more than an allowed amount compared to the default branch. This rule doesn't wait for coverage uploads: if no coverage data exists for the latest commit, the merge isn't blocked. To make sure coverage is evaluated, make the status checks that upload coverage required. Changes must be merged through a pull request.":
+      '如果行覆盖率低于最低值，或相对于默认分支的降幅超过允许值，则阻止合并拉取请求。此规则不会等待覆盖率数据上传。如果最新提交没有覆盖率数据，就不会阻止合并。要确保评估覆盖率，请将上传覆盖率数据的状态检查设为必需。更改必须通过拉取请求合并。',
+    'The lowest severity of code quality findings that must be fixed or dismissed before merging. "All" also includes findings without a severity.':
+      '合并前必须修复或消除的代码质量问题的最低严重性级别。“全部”还包括未指定严重性的问题。',
+    'You are about to change the base repository permission for organizations in this enterprise.':
+      '你即将更改此企业中各组织的存储库基础权限。',
+    'This may change the permissions for organization members to repositories in this enterprise.':
+      '这可能会改变组织成员对此企业中存储库的权限。',
+    'Repository forking policy updated.': '已更新存储库复刻策略。',
+    'Organizations within this enterprise': '此企业内的组织',
+    'Members can fork a repository to an organization within this enterprise.': '成员可以将存储库复刻到此企业内的组织。',
+    'Within the same organization': '仅限同一组织',
+    'Members can fork a repository only within the same organization (intra-org).': '成员只能在同一组织内复刻存储库。',
+    'User accounts and within the same organization': '用户帐户和同一组织',
+    'Members can fork a repository to their user account or within the same organization.':
+      '成员可以将存储库复刻到自己的用户帐户或同一组织。',
+    'User accounts and organizations within this enterprise': '用户帐户和此企业内的组织',
+    'Members can fork a repository to their user account or an organization within this enterprise.':
+      '成员可以将存储库复刻到自己的用户帐户或此企业内的组织。',
+    'User accounts': '用户帐户',
+    'Members can fork a repository to their user account.': '成员可以将存储库复刻到自己的用户帐户。',
+    Everywhere: '任何位置',
+    'Members can fork a repository to their user account or an organization, either inside or outside of this enterprise. Internal repositories can only be forked inside of this enterprise.':
+      '成员可以将存储库复刻到自己的用户帐户，或企业内外的组织。内部存储库只能在此企业内复刻。',
+    "Your organizations' settings without the enterprise policy are shown below. If you adjust this setting with":
+      '下方显示未应用企业策略时各组织的设置。如果将此设置调整为',
+    ', then the organizations will use the configuration outlined below.': '，各组织将使用下方列出的配置。',
+    'Repository admins can now invite outside collaborators.': '存储库管理员现在可以邀请外部协作者。',
+    'Private and internal repository forks are disabled and enforced for this enterprise.': '此企业已强制禁止复刻专用和内部存储库。',
+    'Private and internal repository forks policy removed.': '已移除专用和内部存储库的复刻策略。',
+    'Change base permission to "No policy"': '将基础权限更改为“无策略”',
+    'The base repository permission policy is removed.': '已移除存储库基础权限策略。',
+    'Users will be removed from the enterprise when removed from all organizations.': '用户从所有组织中移除后，也将从企业中移除。',
+    'Users will stay in the enterprise as unaffiliated users when removed from all organizations.':
+      '用户从所有组织中移除后，将以未隶属组织的用户身份留在企业中。',
+    'Members can no longer create repositories.': '成员不能再创建存储库。',
+    'Organization administrators can now change this setting for individual organizations.': '组织管理员现在可以为各个组织单独更改此设置。',
+    'Members can now create public, private, and internal repositories.': '成员现在可以创建公共、专用和内部存储库。',
+    'Repository admins will not be able to invite outside collaborators.': '存储库管理员将无法邀请外部协作者。',
+    'Enterprise owners only can now invite outside collaborators.': '现在只有企业所有者可以邀请外部协作者。',
+    'Deploy key policy removed.': '已移除部署密钥策略。',
+    'Your organizations may have repositories that use deploy keys. Disabling the policy may break existing workflows.':
+      '组织中可能有存储库正在使用部署密钥。禁用此策略可能会导致现有工作流中断。',
+    "View organizations' deploy key usage": '查看各组织的部署密钥使用情况',
+    'Existing deploy keys in organization repositories will disabled.': '组织存储库中现有的部署密钥将被禁用。',
+    'Existing deploy keys in organization repositories will be disabled.': '组织存储库中现有的部署密钥将被禁用。',
+    'Organizations choose whether to allow members with admin permissions to change repository visibilities.':
+      '由各组织决定是否允许有管理权限的成员更改存储库可见性。',
+    'Organizations always allow members with admin permissions to change repository visibilities.':
+      '组织始终允许有管理权限的成员更改存储库可见性。',
+    'Organizations never allow members with admin permissions to change repository visibilities.':
+      '组织从不允许有管理权限的成员更改存储库可见性。',
+    'Members can change repository visibilities and this is enforced for this enterprise.': '此企业已强制允许成员更改存储库可见性。',
+    'Policy removed for repository visibility change setting.': '已移除更改存储库可见性的策略。',
+    'Members cannot change repository visibilities and this is enforced for this enterprise.': '此企业已强制禁止成员更改存储库可见性。',
+    'Repository deletion': '删除存储库',
+    'Organization administrators choose whether to allow repository deletes and transfers.': '由组织管理员决定是否允许删除和转移存储库。',
+    'Members with admin permissions will be able to delete or transfer repositories.': '拥有管理权限的成员将能够删除或转移存储库。',
+    'Update GitHub Codespaces settings?': '要更新 GitHub 代码空间设置吗？',
+    'This will enable codespaces for all organizations.': '这将为所有组织启用代码空间。',
+    'Your GitHub Codespaces access policy has been updated.': '已更新 GitHub 代码空间访问策略。',
+    'Any codespaces associated with private or internal repositories in the unselected organizations will be deleted.':
+      '未选中组织的专用或内部存储库所关联的代码空间都将被删除。',
+    'All codespaces from internal and private repositories within your enterprise will be deleted.':
+      '企业内所有内部和专用存储库的代码空间都将被删除。',
     'Evaluate this policy to trial policies and view insights': '评估此策略以试用策略并查看洞察',
     'Evaluate this policy to trial policies and viewinsights': '评估此策略以试用策略并查看洞察',
     'Organization targeting determines which repositories will be protected by this policy.': '组织范围决定此策略将保护哪些存储库。',
@@ -234,11 +350,30 @@ export default {
     'Has organization': '具有组织'
   },
   regexp: [
+    [/^(\d[\d,]*) organizations? selected$/, '已选择 $1 个组织'],
+    [
+      /^The base repository permission is set to "(No permission|Read|Write|Admin)" and is enforced for this enterprise\.$/,
+      (_, role: string) => `此企业已强制将存储库基础权限设为“${basePermissions[role]}”。`
+    ],
+    [
+      /^New repositories created in (.+?) will use (\S+) as their default branch\. Organizations will not be able to override this\.$/,
+      '在 $1 中新建的存储库将使用 $2 作为默认分支。组织无法替代此设置。'
+    ],
+    [/^Are you sure you want to disable deploy keys for all organizations in (.+?)\?$/, '确定要为 $1 中的所有组织禁用部署密钥吗？'],
+
     [/^(?:Delete include of|删除包含项|刪除包含項目) Default$/, '删除包含项“默认分支”'],
     [/^(?:Delete include of|删除包含项|刪除包含項目) All branches$/, '删除包含项“所有分支”'],
     [
       /^Your organizations' cur{1,2}ent settings are shown below\. If you change this settings? to$/,
       '下方显示组织当前设置。如果将此设置更改为'
     ]
+  ],
+  inline: [
+    [/^\{#\}organizations? selected$/, '{#} 个组织已选中'],
+    [
+      'New repositories created in {} will use {} as their default branch. Organizations will not be able to override this.',
+      '在 {} 中新建的存储库将使用 {} 作为默认分支。组织无法替代此设置。'
+    ],
+    ['Are you sure you want to disable deploy keys for all organizations in {}?', '确定要为 {} 中的所有组织禁用部署密钥吗？']
   ]
 } satisfies PageDictionary

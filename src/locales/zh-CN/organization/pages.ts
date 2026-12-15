@@ -323,6 +323,23 @@ export default {
     'You are viewing the README and pinned repositories as a public user.': '你正以公开用户身份查看自述文件和置顶存储库。'
   },
   scoped: {
+    'Advanced Security trial': '高级安全试用',
+    'Get started with Advanced Security.': '开始使用高级安全。',
+    'We’ve suggested some tasks here on your organization’s onboarding to help you get started with GitHub Secret Protection and GitHub Code Security.':
+      '我们在组织入门指南中推荐了一些任务，帮助你开始使用 GitHub 机密保护和 GitHub 代码安全。',
+    'Enable Advanced Security': '启用高级安全',
+    'Get started by protecting all of your repositories with Secret Protection, Code Security and Dependabot.':
+      '首先，使用机密保护、代码安全和 Dependabot 保护所有存储库。',
+    'View your results in Security Overview': '在安全概览中查看结果',
+    'Navigate to Security Overview to see how risk is distributed across your organization and explore your new organization-level dashboards.':
+      '前往安全概览，查看风险在组织中的分布情况，并探索新的组织级仪表板。',
+    'Assign security manager roles': '分配安全管理员角色',
+    'Assign your security team the security manager role to see security alerts across your organization.':
+      '为安全团队分配安全管理员角色，以便查看整个组织的安全警报。',
+    'Fork a demo repository': '复刻演示存储库',
+    'Start with a GitHub Skills course:': '从 GitHub 技能课程开始：',
+    'Introduction to Code Security': '代码安全简介',
+    'Introduction to Secret Protection': '机密保护简介',
     'See suggested tasks': '查看建议的任务',
     'Talk to us': '联系我们',
     'Activate paid Enterprise': '启用付费企业版',
@@ -456,6 +473,9 @@ export default {
     'hosted-larger': '更大的托管'
   },
   regexp: [
+    [/^Part of ([\w.-]+)$/, '隶属于 $1'],
+    [/^Your trial expires in (\d[\d,]*) days?$/, '你的试用期将在 $1 天后结束'],
+
     [
       /^(\d+) days? left to try out Enterprise and GitHub Advanced Security features\.$/,
       '企业版和 GitHub 高级安全功能的试用期还剩 $1 天。'
@@ -587,6 +607,8 @@ export default {
     'header.GlobalNav li:first-child > a[class*="contextCrumb__"][href^="/"]'
   ],
   inline: [
+    ['Part of {}', '隶属于 {}'],
+
     [
       "Create a public repository called {}. Once created, add a {}. The README will appear on your organization's profile, visible to anyone.",
       '创建名为 {} 的公共存储库。创建后添加 {}。自述文件将显示在组织的个人资料中，所有人可见。'
@@ -603,6 +625,8 @@ export default {
     ]
   ],
   contextual: [
+    ['h1, h2, h3, nav, [role="heading"]', { 'Getting started': '入门指南' }],
+
     // 成员详情页侧栏：成员身份（Membership <strong>private</strong>，与下拉选项 Public / Private 同译）、双因素安全状态
     ['.manage-member-meta-item', { public: '公共', private: '专用', enabled: '已启用', disabled: '已禁用' }],
     // 成员详情页：所有者说明句末的 owner 链接

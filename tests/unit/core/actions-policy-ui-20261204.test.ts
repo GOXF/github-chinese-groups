@@ -154,12 +154,58 @@ describe.each([
     for (const [event] of events) {
       expect($('#event-' + event).textContent, event).toBe(expected(event))
       expect($('[role="option"][data-id="' + event + '"]').textContent, event).toBe(expected(event))
+      expect($('#delete-' + event).textContent, event).toBe(locale.deleted + (event === 'gollum' ? ' ' : '') + expected(event))
       expect(($('input[value="' + event + '"]') as HTMLInputElement).value).toBe(event)
     }
     expect($('#actor').textContent).toBe('workflow_run')
     t.stop()
     expect($('#event-workflow_run').textContent).toBe('workflow_run')
     expect($('[data-id="workflow_run"]').textContent).toBe('workflow_run')
+  })
+
+  it('企业事件的移除提示兼容仅有动词已汉化的动态内容', () => {
+    const path = '/enterprises/octo/settings/policies/actions'
+    const t = start(form(row('pull_request_target')).replace(base, path), path + '/new')
+    const tooltip = $('#delete-pull_request_target')
+    for (const verb of ['Delete', '删除', '刪除']) {
+      tooltip.textContent = verb + ' pull_request_target'
+      t.flush()
+      expect(tooltip.textContent).toBe(locale.deleted + expected('pull_request_target'))
+      expect(($('input[name="allowed_events[]"]') as HTMLInputElement).value).toBe('pull_request_target')
+    }
+    t.stop()
+    expect(tooltip.textContent).toBe('刪除 pull_request_target')
+  })
+
+  it.each(['repositories/42', 'code/71', 'actions/new'])('企业策略 %s 仅在原生参与者控件内翻译移除提示', section => {
+    const path = '/enterprises/octo/settings/policies/' + section
+    const tooltip = (key: string, name: string, link = key) =>
+      `<button data-telemetry-action="settings.actor_list.remove" aria-labelledby="${link}"></button>` +
+      `<span data-component="Tooltip" id="${key}">Delete ${name}</span>`
+    const t = start(
+      `<form action="${path}">` +
+        tooltip('role', 'Enterprise Security Manager') +
+        tooltip('custom', 'octo-bot[bot]') +
+        tooltip('unlinked', 'octo-bot[bot]', 'other') +
+        '</form>' +
+        '<p id="outside">Delete octo-bot[bot]</p><div data-component="AnchoredOverlay"><ul role="listbox">' +
+        '<li role="option" id="app">GitHub Copilot Android</li><li role="option" id="name">name</li>' +
+        '<li role="option" id="org">org</li></ul></div>',
+      path
+    )
+    expect($('#role').textContent).toBe(locale.column === 1 ? '删除企业安全管理员' : '刪除企業安全性管理員')
+    expect($('#custom').textContent).toBe(locale.deleted + ' octo-bot[bot]')
+    expect($('#unlinked').textContent).toBe('Delete octo-bot[bot]')
+    expect($('#outside').textContent).toBe('Delete octo-bot[bot]')
+    expect($('#app').textContent).toBe('GitHub Copilot Android 版')
+    expect($('#name').textContent).toBe(locale.column === 1 ? '名称' : '名稱')
+    expect($('#org').textContent).toBe(locale.column === 1 ? '组织' : '組織')
+    $('#custom').textContent = 'Delete Copilot CLI'
+    t.flush()
+    expect($('#custom').textContent).toBe(locale.deleted + ' Copilot CLI')
+    t.stop()
+    expect($('#role').textContent).toBe('Delete Enterprise Security Manager')
+    expect($('#custom').textContent).toBe('Delete Copilot CLI')
   })
 
   it('组织策略保留与计数和可见性词条同名的事件标识符', () => {

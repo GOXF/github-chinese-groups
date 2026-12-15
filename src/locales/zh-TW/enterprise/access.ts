@@ -3,6 +3,8 @@ import type { PageDictionary } from '../../../core/types'
 /** 个人访问令牌和组织赞助策略。 */
 export default {
   scoped: {
+    'Reducing the time limit on personal access tokens will affect the following organizations:':
+      '縮短個人存取權杖的有效期限上限將影響下列組織：',
     'Organization administrators can restrict or permit access via personal access tokens (classic).':
       '組織管理員可以限制或允許透過個人存取權杖（傳統）存取。',
     'Personal access tokens (classic) will no longer have access to your enterprise.': '個人存取權杖（傳統）將無法再存取你的企業。',
@@ -53,5 +55,6 @@ export default {
     'Search organizations by login': '依登入名稱搜尋組織',
     'Enable sponsorships': '啟用贊助',
     'Could not update sponsorships policy for the given organization.': '無法更新指定組織的贊助政策。'
-  }
+  },
+  regexp: [[/^(\d[\d,]*) days? → (\d[\d,]*) days?$/, '$1 天 → $2 天']]
 } satisfies PageDictionary

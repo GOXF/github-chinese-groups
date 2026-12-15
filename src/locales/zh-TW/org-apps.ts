@@ -29,13 +29,24 @@ export default {
       '此組織限制了可存取其資料的應用程式。此應用程式目前僅能以唯讀方式存取該組織的公開資料。'
   },
   scoped: {
+    'Homepage URL must be a valid URL': '首頁網址必須是有效的網址',
+    'Webhook URL is missing a scheme': 'Web 鉤子網址缺少通訊協定',
+    'Name should not include any URLs': '名稱不得包含網址',
+    'Profile page': '個人檔案頁面',
+    'GitHub App credentials': 'GitHub 應用程式認證',
+    'This action': '此動作',
+    CANNOT: '無法',
+    'GitHub App.': 'GitHub 應用程式。',
+    'Install is prohibited': '禁止安裝',
     ...Object.fromEntries(tableEntries(apps.scoped).filter(([key]) => APP_DELIVERY_KEYS.has(key))),
     ...Object.fromEntries(tableEntries(applications.scoped)),
     by: '由'
   },
   regexp: [
+    [/^Name is reserved for the account @([\w-]+)$/, '此名稱已保留給帳號 @$1'],
+
     ...(applications.regexp ?? []),
     [/^([\w.-]+) - OAuth applications$/, '$1 - OAuth 應用程式'],
     [/^Install (.+)$/, '安裝 $1']
-  ],
+  ]
 } satisfies PageDictionary

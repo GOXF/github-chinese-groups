@@ -4,6 +4,10 @@ import { DATE_SOURCE, translateDate } from '../helpers'
 /** 企业计费、用量、席位和成本中心。 */
 export default {
   scoped: {
+    'Showing currently applied usage and credits for your enterprise.': '顯示企業目前已套用的使用量和抵用額度。',
+    'Metered usage grouped by cost centers': '依成本中心分組的計量使用量',
+    'Group by: Cost centers': '分組依據：成本中心',
+    'Cost Center': '成本中心',
     'This product is currently in a free trial period.': '此產品目前在免費試用期內。',
     'Licenses will be shown here once billing starts.': '開始計費後，這裡會顯示授權。',
     'Code Security usage': '程式碼安全性使用量',
@@ -111,6 +115,9 @@ export default {
     'No sponsorships created by any organization yet': '尚無組織建立贊助'
   },
   regexp: [
+    [/^(\d[\d,]*(?:\.\d+)?) GiB included Actions custom image storage$/, '包含 $1 GiB 的動作自訂映像儲存空間'],
+    [/^(\d{4}) \(All times in UTC\)$/, '$1 年（所有時間均為 UTC）'],
+
     [new RegExp(`^Effective on: (${DATE_SOURCE})$`), (_, date: string) => `生效日期：${translateDate(date)}`],
     [new RegExp(`^Performed on: (${DATE_SOURCE})$`), (_, date: string) => `操作日期：${translateDate(date)}`],
     [
@@ -175,5 +182,6 @@ export default {
     ],
     ['Email {} added as a billing recipient.', '已將 {} 新增為帳務通知收件人。'],
     ['Are you sure you want to remove ({}) from the billing contacts?', '確定要從帳務聯絡人中移除 {} 嗎？']
-  ]
+  ],
+  contextual: [['td, [role="cell"], [role="gridcell"], [data-testid="list-row"], [data-component="ListItem"]', { system: '系統' }]]
 } satisfies PageDictionary

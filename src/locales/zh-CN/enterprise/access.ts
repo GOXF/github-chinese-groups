@@ -3,6 +3,8 @@ import type { PageDictionary } from '../../../core/types'
 /** 个人访问令牌和组织赞助策略。 */
 export default {
   scoped: {
+    'Reducing the time limit on personal access tokens will affect the following organizations:':
+      '缩短个人访问令牌的有效期上限将影响以下组织：',
     'Organization administrators can restrict or permit access via personal access tokens (classic).':
       '组织管理员可以限制或允许通过个人访问令牌（经典）进行访问。',
     'Personal access tokens (classic) will no longer have access to your enterprise.': '个人访问令牌（经典）将无法再访问你的企业。',
@@ -53,5 +55,6 @@ export default {
     'Search organizations by login': '按登录名搜索组织',
     'Enable sponsorships': '启用赞助',
     'Could not update sponsorships policy for the given organization.': '无法更新指定组织的赞助策略。'
-  }
+  },
+  regexp: [[/^(\d[\d,]*) days? → (\d[\d,]*) days?$/, '$1 天 → $2 天']]
 } satisfies PageDictionary
