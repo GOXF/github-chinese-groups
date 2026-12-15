@@ -16,6 +16,7 @@ const events = [
   ['deployment_status', '部署状态', '部署狀態'],
   ['discussion', '讨论', '討論'],
   ['discussion_comment', '讨论评论', '討論留言'],
+  ['fork', '复刻', '分叉'],
   ['gollum', 'Wiki 更新', 'Wiki 更新'],
   ['image_version', '映像版本', '映像版本'],
   ['issue_comment', '议题评论', '議題留言'],
@@ -140,6 +141,32 @@ describe.each([
     translator = undefined
     document.body.replaceChildren()
     history.replaceState(null, '', '/')
+  })
+
+  it('企业策略选择器和已选事件使用相同译名，保留表单值与同名参与者', () => {
+    const path = '/enterprises/octo/settings/policies/actions'
+    const html =
+      '<div class="settingsEditable">' +
+      form().replace(base, path) +
+      '<ul><li class="Box-row"><span class="wb-break-word" id="actor">workflow_run</span></li></ul></div>' +
+      picker()
+    const t = start(html, path + '/new')
+    for (const [event] of events) {
+      expect($('#event-' + event).textContent, event).toBe(expected(event))
+      expect($('[role="option"][data-id="' + event + '"]').textContent, event).toBe(expected(event))
+      expect(($('input[value="' + event + '"]') as HTMLInputElement).value).toBe(event)
+    }
+    expect($('#actor').textContent).toBe('workflow_run')
+    t.stop()
+    expect($('#event-workflow_run').textContent).toBe('workflow_run')
+    expect($('[data-id="workflow_run"]').textContent).toBe('workflow_run')
+  })
+
+  it('组织策略保留与计数和可见性词条同名的事件标识符', () => {
+    const path = '/organizations/octo/settings/actions/rules'
+    start('<div class="settingsEditable">' + form(row('label') + row('public')).replace(base, path) + '</div>', path + '/new')
+    expect($('#event-label').textContent).toBe('label')
+    expect($('#event-public').textContent).toBe('public')
   })
 
   it('翻译事件选择与移除提示，保留提交值、源码和按钮关联', () => {

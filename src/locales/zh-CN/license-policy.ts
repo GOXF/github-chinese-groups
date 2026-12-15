@@ -1,5 +1,15 @@
 import type { PageDictionary } from '../../core/types'
+import { LICENSE_NAMES } from './code/licenses'
+import { atTime, TIME_SOURCE } from './helpers'
 import { catalog } from './license-policy/catalog'
+
+// 允许列表将添加日期和完整许可证名放在同一文本节点，选择器则单独展示名称。
+const licenseNames: Readonly<Record<string, string>> = { ...LICENSE_NAMES, ...catalog }
+
+function addedLicense(date: string, separator: string, name: string): string | undefined {
+  if (!Object.hasOwn(licenseNames, name)) return undefined
+  return `${atTime(date, '添加')} ${separator} ${licenseNames[name]}`
+}
 
 const groups: Readonly<Record<string, string>> = {
   Permissive: '宽松型',
@@ -19,6 +29,10 @@ const groups: Readonly<Record<string, string>> = {
 /** 企业许可证合规策略、允许列表和许可证选择器。 */
 export default {
   scoped: {
+    'No changes made.': '未进行任何更改。',
+    'License policy changes have been saved.': '已保存许可证策略更改。',
+    'Search or filter licenses': '搜索或筛选许可证',
+    'Search or filter': '搜索或筛选',
     ...groups,
     Governance: '治理',
     'License compliance will only apply to repositories with GitHub Advanced Security and license policy enforcement enabled across all organizations in this enterprise.':
@@ -82,9 +96,39 @@ export default {
     'Revert changes': '撤销更改'
   },
   // SPDX 标识符用于搜索和手动输入，部分标识符与说明同名。
-  ignore: ['[role="treeitem"][aria-level="2"] [data-component="ActionList.Item.Label"]'],
-  contextual: [['[role="treeitem"][aria-level="2"] [data-component="ActionList.Description"]', catalog]],
+  ignore: [
+    '[role="treeitem"]:not([aria-level="1"]):not([aria-expanded]):not(:has([role="group"])) [data-component="ActionList.Item.Label"]',
+    '[role="option"][data-component="ActionList.Item"]:has([data-component="ActionList.Description"]) [data-component="ActionList.Item.Label"]'
+  ],
+  contextual: [
+    [
+      ':is([role="treeitem"], [role="option"]) [data-component="ActionList.Description"], [data-testid="list-row"] [data-testid="list-row-description"], [data-component="ListItem.Description"]',
+      licenseNames
+    ]
+  ],
+  inline: [
+    [/^Added \{\} ([•·]) (.+)$/, (_, separator: string, name: string) => addedLicense('{}', separator, name)],
+    [/^Added \{\} ([•·]) \{\}$/, '于 {}添加 $1 {}'],
+    [
+      new RegExp(`^Added (${TIME_SOURCE}) ([•·]) \\{\\}$`),
+      (_, date: string, separator: string) => `${atTime(date, '添加')} ${separator} {}`
+    ],
+    [/^\{#\} licenses? selected$/, '{#} 个许可证已选中'],
+    [/^\{#\} licenses? found$/, '{#} 个匹配的许可证'],
+    [/^\{#\} packages? found$/, '{#} 个匹配的软件包'],
+    [/^\{#\} licenses? · \{#\} packages?$/, '{#} 个许可证 · {#} 个软件包'],
+    [/^\{#\} licenses? failed to be added through manual input\.$/, '{#} 个手动输入的许可证添加失败。']
+  ],
   regexp: [
+    [
+      new RegExp(`^Added (${TIME_SOURCE}) ([•·]) (.+)$`),
+      (_, date: string, separator: string, name: string) => addedLicense(date, separator, name)
+    ],
+    [
+      /^(Selected\. )?([A-Za-z0-9.+-]+)\. More information available below\.$/,
+      (_, selected: string, id: string) => `${selected ? '已选择。' : ''}${id}。下方有更多信息。`
+    ],
+    [/^Select: ([A-Za-z0-9.+-]+)$/, '选择：$1'],
     [/^(\d[\d,]*) licenses? · (\d[\d,]*) packages?$/, '$1 个许可证 · $2 个软件包'],
     [/^(\d[\d,]*) licenses?$/, '$1 个许可证'],
     [/^(\d[\d,]*) packages?$/, '$1 个软件包'],

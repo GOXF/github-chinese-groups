@@ -244,6 +244,7 @@ const ENTERPRISE_SECTION: Readonly<Record<string, readonly PageKey[]>> = {
   actions: ['actions'],
   // 角色说明、权限列表和结账组件与组织设置共用
   enterprise_roles: ['org-settings'],
+  enterprise_role_assignments: ['org-settings'],
   org_roles: ['org-settings'],
   settings: ['org-settings']
 }

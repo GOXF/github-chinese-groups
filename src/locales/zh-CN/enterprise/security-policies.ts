@@ -3,6 +3,67 @@ import type { PageDictionary } from '../../../core/types'
 /** 高级安全、机密保护、依赖项和代码质量策略。 */
 export default {
   scoped: {
+    'Blocking AI-detected secrets is currently unavailable at the enterprise level. This status reflects enterprise billing only. Organization and repository budgets may also affect blocking.':
+      '企业级别暂不支持阻止推送 AI 检测到的机密。此状态仅反映企业计费情况，组织和存储库的预算也可能影响阻止功能。',
+    'Block commits that contain supported secrets.': '阻止包含受支持机密的提交。',
+    'Actors with privileges can bypass push protection and approve bypass requests.':
+      '拥有相应权限的参与者可以绕过推送保护并批准绕过请求。',
+    'Reachability analysis': '可达性分析',
+    'Analyze whether vulnerable dependencies are actually called by your code.': '分析代码是否实际调用了存在漏洞的依赖项。',
+    'Learn more about reachability.': '详细了解可达性。',
+    'Block repository owners and/or organization owners from changing enabled or disabled features. Not set features can still be modified.':
+      '阻止存储库所有者和/或组织所有者更改已启用或已禁用的功能。未设置的功能仍可修改。',
+    'Private and internal repositories with this configuration applied are subject to Secret Protection and Code Security license usage.':
+      '应用此配置的专用和内部存储库会计入机密保护和代码安全的许可证用量。',
+    'Learn more about Advanced Security billing.': '详细了解高级安全计费。',
+    'Repository and organization owners can make changes to their security settings.': '存储库和组织所有者可以更改其安全设置。',
+    'Block repository owners from changing settings.': '阻止存储库所有者更改设置。',
+    'Enforce for repository and organization owners': '对存储库和组织所有者强制执行',
+    'Block repository and organization owners from changing settings.': '阻止存储库和组织所有者更改设置。',
+    'limitations of autofix': '自动修复的限制',
+    'New custom pattern': '新建自定义模式',
+    'Pattern name *': '模式名称 *',
+    'Pattern name': '模式名称',
+    'A distinctive name for the pattern': '便于识别此模式的名称',
+    'This cannot be edited after saving.': '保存后无法编辑。',
+    'Secret format (specified as a regular expression) *': '机密格式（使用正则表达式指定）*',
+    'Secret format (specified as a regular expression)': '机密格式（使用正则表达式指定）',
+    'The pattern for the secret, specified as a regular expression.': '使用正则表达式指定的机密模式。',
+    'Learn more about defining custom patterns.': '详细了解如何定义自定义模式。',
+    'Less options': '收起选项',
+    'Before secret': '机密之前',
+    'After secret': '机密之后',
+    'Additional match requirements': '附加匹配要求',
+    'Add extra patterns that detected secrets must or must not match, e.g. "[a-z]" would ensure any detected secrets contain at least one lowercase character.':
+      '添加检测到的机密必须匹配或不得匹配的模式。例如，使用“[a-z]”可确保检测到的机密至少包含一个小写字母。',
+    'Add requirement': '添加要求',
+    'Test string *': '测试字符串 *',
+    'Test string': '测试字符串',
+    'Provide a sample test string to make sure your configuration matches the patterns you expect.':
+      '提供示例测试字符串，确认配置能按预期匹配模式。',
+    'Patterns must be published to be included in push protection. Enable push protection for this pattern under':
+      '模式必须先发布才能用于推送保护。要为此模式启用推送保护，请前往',
+    'Pattern configurations.': '模式配置。',
+    'Additional secret format': '附加机密格式',
+    'Generate with AI': '使用 AI 生成',
+    'Generate with Al': '使用 AI 生成',
+    'Generate regular expression': '生成正则表达式',
+    'I want a regular expression that *': '我需要一个能实现以下功能的正则表达式 *',
+    'I want a regular expression that': '我需要一个能实现以下功能的正则表达式',
+    'finds a valid URL that starts with http or https and contains the word CompanyXYZ':
+      '查找以 http 或 https 开头且包含单词 CompanyXYZ 的有效网址',
+    'Examples of what I am looking for': '我想要匹配的示例',
+    'This AI-powered feature may produce inaccurate results. Double-check the expressions generated and make any necessary adjustments.':
+      '此 AI 功能可能会产生不准确的结果。请仔细检查生成的表达式，并根据需要进行调整。',
+    'Generate suggestions': '生成建议',
+    'Field cannot be blank': '字段不能为空',
+    'No expressions were generated. Please retry with a different description.': '未生成任何表达式。请换一种描述重试。',
+    'Policy changes saved.': '已保存策略更改。',
+    'Search organizations...': '搜索组织…',
+    'No organizations found.': '未找到组织。',
+    Available: '可用',
+    'Code Quality can be enabled for this organization.': '此组织可以启用代码质量。',
+    'Code Quality cannot be enabled for this organization.': '此组织不能启用代码质量。',
     Availability: '可用性',
     'Advanced Security policies': '高级安全策略',
     'Select which Advanced Security plan(s) organizations are allowed to use. Changing access doesn’t enable or disable Advanced Security features in repositories.':
@@ -70,6 +131,17 @@ export default {
     'Repository admins cannot enable or disable GitHub Code Quality.': '存储库管理员不能启用或禁用 GitHub 代码质量。'
   },
   regexp: [
+    [
+      /^Free for public repositories and billed per (\d[\d,]*)-day active committer for private and internal repositories\.$/,
+      '公共存储库免费，专用和内部存储库按过去 $1 天内的活跃提交者人数计费。'
+    ],
+    [/^with Pattern configurations under (?:Additional [Ss]ettings|其他设置|其他設定)\.$/, '，请使用“其他设置”下的“模式配置”。'],
+    [/^Enable GitHub (?:Secret Protection|机密保护|機密保護) features for this ?configuration\.$/, '为此配置启用 GitHub 机密保护功能。'],
+    [/^Disable GitHub (?:Secret Protection|机密保护|機密保護) features for this ?configuration\.$/, '为此配置禁用 GitHub 机密保护功能。'],
+    [/^Do not override (?:Secret Protection|机密保护|機密保護) features for this ?configuration\.$/, '不覆盖此配置的机密保护功能设置。'],
+    [/^Enable GitHub (?:Code Security|代码安全|程式碼安全性) features for this ?configuration\.$/, '为此配置启用 GitHub 代码安全功能。'],
+    [/^Disable GitHub (?:Code Security|代码安全|程式碼安全性) features for this ?configuration\.$/, '为此配置禁用 GitHub 代码安全功能。'],
+    [/^Do not override (?:Code Security|代码安全|程式碼安全性) features for this ?configuration\.$/, '不覆盖此配置的代码安全功能设置。'],
     [/^Repository admins can enable or disable ?secret scanning and push protection\.$/, '存储库管理员可以启用或禁用机密扫描和推送保护。'],
     [
       /^Repository admins cannot enable or disable ?secret scanning and push protection\.$/,
@@ -106,5 +178,11 @@ export default {
       /^Any custom patterns you define for the enterprise will be used only for repositories with GitHub Secret Protection enabled\. You can define up to (\d[\d,]*) patterns?\.$/,
       '你为企业定义的自定义模式仅适用于已启用 GitHub 机密保护的存储库。最多可定义 $1 个模式。'
     ]
+  ],
+  inline: [
+    ['Enable GitHub {} features for this configuration.', '为此配置启用 GitHub {}功能。'],
+    ['Disable GitHub {} features for this configuration.', '为此配置禁用 GitHub {}功能。'],
+    ['Do not override {} features for this configuration.', '不覆盖此配置的{}功能设置。'],
+    ['with Pattern configurations under {}.', '，请使用“{}”下的“模式配置”。']
   ]
 } satisfies PageDictionary

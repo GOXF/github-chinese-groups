@@ -1,4 +1,4 @@
-import type { PageDictionary } from '../../../core/types'
+import type { ContextualRule, PageDictionary } from '../../../core/types'
 import { TRIGGER_EVENTS } from '../actions/format'
 import { joinCjk } from '../helpers'
 
@@ -22,9 +22,33 @@ const DELETE_EVENT_LABELS = Object.fromEntries(
 const EVENT_OPTIONS = Object.keys(EVENT_LABELS)
   .map(event => `[data-id="${event}"]`)
   .join(', ')
-const POLICY_FORM = 'form[action*="/settings/actions/rules/"]'
 const PICKER_BUTTON = 'button[data-telemetry-action="repo.rulesets.open_values_picker"]'
-const EVENTS_LIST = POLICY_FORM + ' .Box > .Box-header:has(' + PICKER_BUTTON + ') + ul'
+
+// 存储库和企业的事件选择器使用相同结构，按表单区分，避免改写参与者等同名选项。
+export function policyEventRules(form: string): readonly ContextualRule[] {
+  const eventsList = form + ' .Box > .Box-header:has(' + PICKER_BUTTON + ') + ul'
+  return [
+    [
+      eventsList + ' > li.Box-row:has(> button[data-telemetry-action="repo.ruleset_form.delete_option"]) > span.wb-break-word',
+      EVENT_LABELS
+    ],
+    [
+      'body:has(' +
+        form +
+        ' .Box > .Box-header ' +
+        PICKER_BUTTON +
+        ') [role="dialog"][data-component="AnchoredOverlay"] [role="listbox"][data-component="ActionList"][data-id="item-picker-root-id"][data-testid="item-picker-root"] > ' +
+        'li[role="option"][data-component="ActionList.Item"]:is(' +
+        EVENT_OPTIONS +
+        ') [data-component="ActionList.Item.Label"]',
+      EVENT_LABELS
+    ],
+    [
+      eventsList + ' > li.Box-row > button[data-telemetry-action="repo.ruleset_form.delete_option"] ~ span[data-component="Tooltip"]',
+      DELETE_EVENT_LABELS
+    ]
+  ]
+}
 
 export default {
   scoped: {
@@ -42,27 +66,7 @@ export default {
     [/^Delete include of (.+)$/, '删除包含项 $1'],
     [/^Delete exclude of (.+)$/, '删除排除项 $1']
   ],
-  contextual: [
-    [
-      EVENTS_LIST + ' > li.Box-row:has(> button[data-telemetry-action="repo.ruleset_form.delete_option"]) > span.wb-break-word',
-      EVENT_LABELS
-    ],
-    [
-      'body:has(' +
-        POLICY_FORM +
-        ' .Box > .Box-header ' +
-        PICKER_BUTTON +
-        ') [role="dialog"][data-component="AnchoredOverlay"] [role="listbox"][data-component="ActionList"][data-id="item-picker-root-id"][data-testid="item-picker-root"] > ' +
-        'li[role="option"][data-component="ActionList.Item"]:is(' +
-        EVENT_OPTIONS +
-        ') [data-component="ActionList.Item.Label"]',
-      EVENT_LABELS
-    ],
-    [
-      EVENTS_LIST + ' > li.Box-row > button[data-telemetry-action="repo.ruleset_form.delete_option"] ~ span[data-component="Tooltip"]',
-      DELETE_EVENT_LABELS
-    ]
-  ],
+  contextual: policyEventRules('form[action*="/settings/actions/rules/"]'),
   inline: [
     [
       'GitHub restricts {} on public repositories by default. To allow the event trigger, configure an Actions policy.',

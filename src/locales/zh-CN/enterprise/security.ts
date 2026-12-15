@@ -1,8 +1,22 @@
 import type { PageDictionary } from '../../../core/types'
 
+// 同时保留筛选框提示中两种拼写的原始查询值。
+const dismissalReasons =
+  '无暇修复 (no-bandwidth)、风险可容忍 (tolerable-risk)、不准确 (inaccurate)、未使用 (not-used)、已修复 (fixed)、已自动消除 (auto-dismissed)'
+
 /** 企业安全概览、扫描指标、覆盖范围和风险。 */
 export default {
   scoped: {
+    'Code scanning pull requests': '拉取请求代码扫描',
+    Enablement: '启用情况',
+    Licenses: '许可证',
+    enabled: '已启用',
+    'not enabled': '未启用',
+    affected: '受影响',
+    unaffected: '不受影响',
+    alerts: '条警报',
+    'Most bypassed secret types': '绕过次数最多的机密类型',
+    'Repositories with most secrets bypassed': '绕过机密保护次数最多的存储库',
     'Secret Scanning': '机密扫描',
     Metrics: '指标',
     Coverage: '覆盖范围',
@@ -123,6 +137,37 @@ export default {
     'Bypass reason distribution': '绕过原因分布'
   },
   contextual: [
+    // 限定在筛选建议的说明行，保留查询值和同名软件包。
+    [
+      '[role="option"][data-telemetry-action="shared.filter.select_suggestion"] [data-component="ActionList.Description"], [role="listbox"] [role="option"] [data-component="ActionList.Description"]',
+      {
+        'fix-started, no-bandwidth, tolerable-risk, inaccurate, not-used, fixed, auto-dismissed':
+          '已开始修复 (fix-started)、' + dismissalReasons,
+        'fx-started, no-bandwidth, tolerable-risk, inaccurate, not-used, fixed, auto-dismissed':
+          '已开始修复 (fx-started)、' + dismissalReasons,
+        'critical, high, moderate, low': '严重性：严重 (critical)、高 (high)、中 (moderate)、低 (low)',
+        'package-name': '软件包名称',
+        'ecosystem-name': '生态系统名称',
+        'most-important, newest, oldest, severity, manifest-path, package-name, epss-percentage':
+          '最重要 (most-important)、最新 (newest)、最早 (oldest)、严重性 (severity)、清单路径 (manifest-path)、软件包名称 (package-name)、EPSS 百分比 (epss-percentage)',
+        'open, closed': '未解决 (open)、已关闭 (closed)',
+        'patch, deployment': '补丁 (patch)、部署 (deployment)',
+        'runtime, development': '运行时 (runtime)、开发 (development)',
+        'direct, transitive': '直接依赖 (direct)、传递依赖 (transitive)',
+        'team-name': '团队名称',
+        'topic-name': '主题名称',
+        'CVE exploitation likelihood. n, >n, <n, >=n, <=n, or range n.n, where n is a number from 0.0 to 1.0 (New)':
+          'CVE 被利用的可能性。输入 n、>n、<n、>=n、<=n 或范围 n.n，其中 n 为 0.0 至 1.0 之间的数字（新增）',
+        'CVE exploitation likelihood. n, >n, <n, >=n, <=n, or range n..n, where n is a number from 0.0 to 1.0 (New)':
+          'CVE 被利用的可能性。输入 n、>n、<n、>=n、<=n 或范围 n..n，其中 n 为 0.0 至 1.0 之间的数字（新增）',
+        'open_source, innersource': '开源 (open_source)、内源 (innersource)',
+        'org-name': '组织名称',
+        'repo-name': '存储库名称',
+        'artifact-registry-url': '构件注册表网址',
+        'artifact-registry': '构件注册表',
+        'runtime-risk': '运行时风险'
+      }
+    ],
     [
       'th, [role="columnheader"], [role="grid"], [class*="DayOfWeek"], [class*="Weekday"]',
       {

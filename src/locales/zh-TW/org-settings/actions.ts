@@ -399,7 +399,8 @@ export default {
     ['Applies to {} repositories only', '僅適用於{}儲存庫']
   ],
   ignore: [
-    // 操作策略的事件、参与者、包含 / 排除列表中的名称（事件名是标识符；带警告图标的 pull_request_target 行不忽略，提示文字照常翻译）
-    '[class*="settingsEditable"] li.Box-row > span.wb-break-word:not(:has(> button))'
+    // 保留事件、参与者和包含 / 排除项的原名。企业策略的事件由选择器翻译，带按钮的警告提示照常翻译。
+    '[class*="settingsEditable"] li.Box-row:not(:has(> input[name="allowed_events[]"])) > span.wb-break-word:not(:has(> button))',
+    'form:not([action*="/settings/policies/actions"]) li.Box-row:has(> input[name="allowed_events[]"]) > span.wb-break-word:not(:has(> button))'
   ]
 } satisfies PageDictionary

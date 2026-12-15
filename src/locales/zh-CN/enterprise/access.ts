@@ -3,6 +3,21 @@ import type { PageDictionary } from '../../../core/types'
 /** 个人访问令牌和组织赞助策略。 */
 export default {
   scoped: {
+    'Organization administrators can restrict or permit access via personal access tokens (classic).':
+      '组织管理员可以限制或允许通过个人访问令牌（经典）进行访问。',
+    'Personal access tokens (classic) will no longer have access to your enterprise.': '个人访问令牌（经典）将无法再访问你的企业。',
+    'Personal access tokens (classic) are now permitted to access your enterprise.': '现已允许个人访问令牌（经典）访问你的企业。',
+    'Set personal access token expiration': '设置个人访问令牌有效期',
+    'Organization administrators can restrict or permit access via fine-grained personal access tokens.':
+      '组织管理员可以限制或允许通过细粒度个人访问令牌进行访问。',
+    'Fine-grained personal access tokens will no longer have access to your enterprise.': '细粒度个人访问令牌将无法再访问你的企业。',
+    'Fine-grained personal access tokens are now permitted to access your enterprise.': '现已允许细粒度个人访问令牌访问你的企业。',
+    'All organizations can now choose whether to require administrator approval of fine-grained personal access tokens. By default, approval is required.':
+      '现在所有组织都可以选择是否要求管理员批准细粒度个人访问令牌。默认需要批准。',
+    'All organizations will require review and approval of member requests for fine-grained personal access tokens that target that organization.':
+      '所有组织都必须审查并批准成员针对本组织提出的细粒度个人访问令牌申请。',
+    'Fine-grained personal access tokens that target organizations in your enterprise will not require approval. Organization administrators cannot override this setting.':
+      '针对企业内组织的细粒度个人访问令牌无需批准。组织管理员无法覆盖此设置。',
     'Personal access token policies': '个人访问令牌策略',
     'By default, organizations can enable access to resources using fine-grained access tokens.':
       '默认情况下，组织可以允许使用细粒度访问令牌访问资源。',

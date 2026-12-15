@@ -1321,6 +1321,19 @@ export function createTranslator(options: TranslatorOptions): Translator {
       contextualNodes.add(node)
       return matcher.contextual(source, pages).find(([selector]) => selector === DISCUSSION_CATEGORY_OPTION_SELECTOR)?.[1]
     }
+    // 操作策略的 fork、label、public 与计数和可见性词条同名，仅在事件选择器中优先使用事件译名。
+    if (
+      parent &&
+      (pages.includes('enterprise') || pages.includes('repo-settings')) &&
+      /^\s*(?:fork|label|public)\s*$/.test(source) &&
+      /^\/[^/]+\/[^/]+\/settings\/(?:policies\/actions|actions\/rules)(?:\/|$)/.test(host.location.pathname)
+    ) {
+      const event = matcher.contextual(source, pages).find(([selector]) => parent.closest(selector))?.[1]
+      if (event !== undefined) {
+        contextualNodes.add(node)
+        return event
+      }
+    }
     const billingMonth = BILLING_LOCAL_MONTH_RE.exec(source)
     if (billingMonth && pages.includes('settings') && parent?.closest(BILLING_DATE_CELL_SELECTOR)) {
       const translated = translate(`${TIME_FALLBACK_MONTHS[Number(billingMonth[2]) - 1]} ${billingMonth[3]}`)
@@ -2791,7 +2804,10 @@ export function createTranslator(options: TranslatorOptions): Translator {
   }
 
   function isRunnerRegistrationPage(): boolean {
-    return pages.includes('repo-settings') && /^\/[^/]+\/[^/]+\/settings\/actions\/runners\/new\/?$/.test(host.location.pathname)
+    return (
+      (pages.includes('repo-settings') || pages.includes('enterprise')) &&
+      /^\/[^/]+\/[^/]+\/settings\/actions\/runners\/new\/?$/.test(host.location.pathname)
+    )
   }
 
   /** 注册步骤是复制行前独立的 span + br。只查该位置的区域词条，绝不遍历复制内容。 */

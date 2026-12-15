@@ -4,6 +4,25 @@ import { DATE_SOURCE, translateDate } from '../helpers'
 /** 企业网络、应用和公告。 */
 export default {
   scoped: {
+    Hooks: 'Web 鉤子',
+    'Add new hook': '新增 Web 鉤子',
+    'Organization custom property is created, updated, or deleted': '建立、更新或刪除了組織自訂屬性',
+    'Secret scanning custom patterns': '機密掃描自訂模式',
+    'Secret scanning custom pattern bulk dry run completed.': '機密掃描自訂模式的批次試執行已完成。',
+    'Secret scanning public monitoring alerts': '機密掃描公開監控警示',
+    'Secret scanning public monitoring alert lifecycle or validity change.': '機密掃描公開監控警示的生命週期或有效性已變更。',
+    'Supported regions can be found in': '支援的區域請參閱',
+    'our documentation.': '我們的說明文件。',
+    'We will be launching a new region request process soon.': '我們即將推出新的區域申請流程。',
+    'Where can I get the resource ID?': '在哪裡可以找到資源識別碼？',
+    'Resource name': '資源名稱',
+    'Azure subscription ID': 'Azure 訂用帳戶識別碼',
+    'Virtual network': '虛擬網路',
+    Subnet: '子網路',
+    'Resource group': '資源群組',
+    Region: '區域',
+    'Azure Virtual Network must not be empty.': 'Azure 虛擬網路不得空白。',
+    'No resource with the given ID was found.': '找不到符合指定識別碼的資源。',
     'New Private Network': '新增私人網路',
     'Preview announcement': '預覽公告',
     'Set up the required network settings for your GitHub-hosted compute with network configurations.':
@@ -42,6 +61,11 @@ export default {
   // 公告日期之后的内容由企业管理员填写，可能包含与界面同名的文字。
   ignore: ['.js-notice .flex-1 > b + p.f6.color-fg-muted ~ *'],
   regexp: [
+    [/^Only (.+?)-owned organizations$/, '僅限 $1 擁有的組織'],
+    [
+      /^Only allow this GitHub App to be installed on organizations owned by the (.+?) enterprise\.$/,
+      '僅允許在企業 $1 擁有的組織中安裝此 GitHub 應用程式。'
+    ],
     [
       /^Must be (\d+)[-–](\d+) characters, and may only contain letters, numbers, periods \(\.\), hyphens \(-\), and underscores \(_\)\.$/,
       '長度須為 $1 至 $2 個字元，只能包含英文字母、數字、句點 (.)、連字號 (-) 和底線 (_)。'

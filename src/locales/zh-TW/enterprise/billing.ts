@@ -4,6 +4,47 @@ import { DATE_SOURCE, translateDate } from '../helpers'
 /** 企业计费、用量、席位和成本中心。 */
 export default {
   scoped: {
+    'This product is currently in a free trial period.': '此產品目前在免費試用期內。',
+    'Licenses will be shown here once billing starts.': '開始計費後，這裡會顯示授權。',
+    'Code Security usage': '程式碼安全性使用量',
+    'Secret Protection usage': '機密保護使用量',
+    'Enterprise usage': '企業版使用量',
+    'Total spend on Enterprise for the selected timeframe, excluding applicable discounts.':
+      '所選期間內企業版的總支出，尚未扣除適用的折扣。',
+    'View current and past pricing information': '查看目前和過去的定價資訊',
+    'Usage grouped by users': '依使用者分組的使用量',
+    'Usage grouped by products': '依產品分組的使用量',
+    'Usage grouped by organizations': '依組織分組的使用量',
+    'Usage grouped by cost centers': '依成本中心分組的使用量',
+    'Included AI credits consumed by users in your account.': '帳號中使用者消耗的內含 AI 點數。',
+    'to track Copilot usage. Your past usage in premium request units for the selected timeframe is available via the AI usage report, premium request analytics API, and the metered usage report.':
+      '來追蹤 Copilot 使用量。你可以透過 AI 使用量報告、進階請求分析 API 和計量使用量報告，查看所選期間內以進階請求為單位的過去使用量。',
+    'View metered usage': '查看計量使用量',
+    'License history': '授權記錄',
+    'Daily snapshots of license additions and removals to monitor usage over time.': '每天記錄授權的增減情形，以便追蹤使用量變化。',
+    'Effective date': '生效日期',
+    'Performed by': '操作人員',
+    'View detail': '檢視詳細資料',
+    'Performed on': '操作日期',
+    'Effective on:': '生效日期：',
+    'Performed on:': '操作日期：',
+    each: '每個',
+    'Disable Advanced Security for this enterprise': '為此企業停用進階安全性',
+    'Organizations and repositories will be blocked from enabling Advanced Security features in private and internal repositories':
+      '組織和儲存庫將無法為私人和內部儲存庫啟用進階安全性功能',
+    'To allow enablement in the future, you must update the policy under Advanced Security policies.':
+      '如要在日後允許啟用，請在「進階安全性政策」下更新政策。',
+    'Advanced Security has been disabled and is not available for enablement in this enterprise. Your billing will continue through the end of the current billing cycle.':
+      '已停用進階安全性，此企業目前無法啟用這項功能。系統會繼續計費，直到目前的計費週期結束。',
+    'GHEC usage': 'GitHub 企業雲端版使用量',
+    'GHEC usage grouped by skus': '依 SKU 分組的 GitHub 企業雲端版使用量',
+    'No repositories match this search': '沒有符合搜尋條件的儲存庫',
+    'If you require invoices,': '若需要發票，',
+    'Add billing contact': '新增帳務聯絡人',
+    'Add billing contact email': '新增帳務聯絡人電子郵件地址',
+    'Email does not look like an email address': '電子郵件地址格式不正確',
+    'Remove email contact': '移除電子郵件聯絡人',
+    'Successfully removed email from billing recipients.': '已從帳務通知收件人清單中移除這個電子郵件地址。',
     'Payment History': '付款記錄',
     'Cost Centers': '成本中心',
     'New Cost Center': '新增成本中心',
@@ -70,6 +111,32 @@ export default {
     'No sponsorships created by any organization yet': '尚無組織建立贊助'
   },
   regexp: [
+    [new RegExp(`^Effective on: (${DATE_SOURCE})$`), (_, date: string) => `生效日期：${translateDate(date)}`],
+    [new RegExp(`^Performed on: (${DATE_SOURCE})$`), (_, date: string) => `操作日期：${translateDate(date)}`],
+    [
+      /^Based on (\d[\d,]*(?:\.\d+)?) additional AI credits? beyond your included usage across Code Security and Deep Security Research\.$/,
+      '依程式碼安全性和深度安全性研究超出內含使用量的 $1 AI 點數計算。'
+    ],
+    [
+      /^Based on (\d[\d,]*(?:\.\d+)?) additional AI credits? beyond your included Secret Protection usage\.$/,
+      '依機密保護超出內含使用量的 $1 AI 點數計算。'
+    ],
+    [/^(?:Added|已添加|已新增) (\d[\d,]*) licenses?$/, '已新增 $1 個授權'],
+    [/^(?:Removed|已移除) (\d[\d,]*) licenses?$/, '已移除 $1 個授權'],
+    [/^(\d[\d,]*) Enterprise licenses?$/, '$1 個企業版授權'],
+    [/^(\$\d[\d,]*(?:\.\d+)?)\/user per month$/, '每位使用者每月 $1'],
+    [
+      /^Select the (organizations?|组织|組織) to include in this cost center\. You can only add\/remove the \1 that you have access to\.$/,
+      '選取要納入此成本中心的組織。你只能新增或移除有權存取的組織。'
+    ],
+    [
+      /^Select the (repositor(?:y|ies)|存储库|儲存庫) to include in this cost center\. You can only add\/remove the \1 that you have access to\.$/,
+      '選取要納入此成本中心的儲存庫。你只能新增或移除有權存取的儲存庫。'
+    ],
+    [/^Showing (\d[\d,]*) of (\d[\d,]*) organizations?$/, '已顯示 $1 個組織，共 $2 個'],
+    [/^Showing (\d[\d,]*) of (\d[\d,]*) repositor(?:y|ies)$/, '已顯示 $1 個儲存庫，共 $2 個'],
+    [/^Email ([^\s@]+@[^\s@]+) added as a billing recipient\.$/, '已將 $1 新增為帳務通知收件人。'],
+    [/^Are you sure you want to remove \(([^\s@]+@[^\s@]+)\) from the billing contacts\?$/, '確定要從帳務聯絡人中移除 $1 嗎？'],
     [/^(\d[\d,]*(?:\.\d+)?) GiB used \/ (\d[\d,]*(?:\.\d+)?) GiB included$/, '已使用 $1 GiB / 內含 $2 GiB'],
     [
       /^Set the resources that will be a part of this cost center\. A maximum of (\d[\d,]*) resources? can be added or removed at a time\.$/,
@@ -92,5 +159,21 @@ export default {
       }
     ],
     [new RegExp(`^The next billing date is (${DATE_SOURCE})\\.$`), (_, date: string) => `下次計費日期為 ${translateDate(date)}。`]
+  ],
+  inline: [
+    ['{#} Enterprise license', '{#} 個企業版授權'],
+    ['{#} Enterprise licenses', '{#} 個企業版授權'],
+    ['Showing {#} of {#} organizations', '已顯示 {#}/{#} 個組織'],
+    ['Showing {#} of {#} organization', '已顯示 {#}/{#} 個組織'],
+    ['Added {#} licenses', '已新增 {#} 個授權'],
+    ['Added {#} license', '已新增 {#} 個授權'],
+    ['Removed {#} licenses', '已移除 {#} 個授權'],
+    ['Removed {#} license', '已移除 {#} 個授權'],
+    [
+      'Select the {} to include in this cost center. You can only add/remove the {} that you have access to.',
+      '選取要納入此成本中心的{}。你只能新增或移除有權存取的{}。'
+    ],
+    ['Email {} added as a billing recipient.', '已將 {} 新增為帳務通知收件人。'],
+    ['Are you sure you want to remove ({}) from the billing contacts?', '確定要從帳務聯絡人中移除 {} 嗎？']
   ]
 } satisfies PageDictionary

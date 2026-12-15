@@ -175,7 +175,7 @@ const ROLE_DETAIL_PERMISSIONS: Readonly<Record<string, string>> = {
 }
 
 /** 组织角色详情的权限条目：「• 」+ 权限名，按存储库 / 组织权限表与上表整段匹配 */
-const BULLET_PERMISSIONS: Readonly<Record<string, string>> = {
+export const BULLET_PERMISSIONS: Readonly<Record<string, string>> = {
   ...REPOSITORY_PERMISSIONS,
   ...ORGANIZATION_PERMISSIONS,
   ...ROLE_DETAIL_PERMISSIONS
@@ -474,7 +474,7 @@ export default {
     // 组织角色详情：• <权限名>（权限名按表整段匹配）；角色图标：<角色名> icon
     [new RegExp(`^• (${alternatives(BULLET_PERMISSIONS)})$`), (_, name: string) => `• ${BULLET_PERMISSIONS[name] ?? name}`],
     [new RegExp(`^(${alternatives(ROLE_ICONS)}) icon$`), (_, name: string) => `${ROLE_ICONS[name] ?? name}圖示`],
-    [/^(\d+) roles?$/, '$1 個角色'],
+    [/^(\d[\d,]*) roles?$/, '$1 個角色'],
     [/^(\d+) permissions?$/, '$1 項權限'],
     [/^(\d+) custom roles?$/, '$1 個自訂角色'],
     [/^(\d+)\/(\d+) custom roles?$/, '$1/$2 個自訂角色'],

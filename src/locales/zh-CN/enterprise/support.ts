@@ -3,6 +3,7 @@ import type { PageDictionary } from '../../../core/types'
 /** 企业支持工单和合作伙伴授权。 */
 export default {
   scoped: {
+    'Add partner': '添加合作伙伴',
     'Allow specified members to view and comment on all enterprise tickets submitted to the':
       '允许指定成员查看和评论提交到以下门户的所有企业工单',
     'GitHub Support portal': 'GitHub 支持门户',

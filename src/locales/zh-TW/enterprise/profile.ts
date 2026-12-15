@@ -3,6 +3,26 @@ import type { PageDictionary } from '../../../core/types'
 /** 企业资料、页脚和成员显示选项。 */
 export default {
   scoped: {
+    'This action will permanently change your enterprise URL and cannot be undone.': '這項操作將永久變更企業網址，且無法復原。',
+    'Before proceeding, understand what will happen:': '繼續之前，請先瞭解下列影響：',
+    'Your old enterprise URL will stop working and we will not set up any redirects.': '舊的企業網址將失效，我們不會設定任何重新導向。',
+    'This change may take several minutes to complete.': '這項變更可能需要幾分鐘才能完成。',
+    'See our': '請參閱',
+    'documentation on changing enterprise URLs': '變更企業網址的說明文件',
+    'To confirm, type your current enterprise URL slug': '請輸入目前的企業網址識別名稱以確認',
+    'Choose your new enterprise URL slug': '選擇新的企業網址識別名稱',
+    "I understand this change is permanent and will affect my enterprise's URL, integrations, and access.":
+      '我瞭解這項變更是永久性的，會影響企業的網址、整合和存取權限。',
+    'Access to some organizations will be lost if you continue.': '如果繼續，你將失去部分組織的存取權限。',
+    'If you cancel this trial, the following will happen:': '取消試用會有下列影響：',
+    'Invited organizations will be reverted to their previous plan.': '受邀組織將恢復使用先前的方案。',
+    'You and all administrators will lose access to the': '你和所有管理員都將無法存取',
+    'You will lose access to organizations created as part of the trial.': '你將失去試用期間所建立組織的存取權限。',
+    'transfer repositories to other organizations': '將儲存庫移轉至其他組織',
+    'to avoid this.': '以免發生這種情況。',
+    "I've read and understand the consequences of cancelling this trial.": '我已閱讀並瞭解取消這次試用的後果。',
+    'Proceed to cancel trial': '繼續取消試用',
+    'Got it. The profile has been updated.': '已更新個人檔案。',
     'Your enterprise URL is': '企業網址為',
     'Enterprise display name': '企業顯示名稱',
     'Required name used to refer to your enterprise around GitHub.': 'GitHub 各處用來代表企業的名稱，必填。',
@@ -38,6 +58,9 @@ export default {
     'Once you cancel this trial there is no going back. Please be certain.': '取消試用後將無法復原。請先確認。'
   },
   regexp: [
+    [/^To confirm, type your current enterprise URL slug ([\w.-]+)$/, '請輸入目前的企業網址識別名稱 $1 以確認'],
+    [/^Cancel trial for (.+)$/, '取消 $1 的試用'],
+    [/^You and all administrators will lose access to the (.+?) enterprise\.$/, '你和所有管理員都將失去企業 $1 的存取權限。'],
     [
       /^Profile names are visible with handles in all organizations\. Cannot be disabled at ?the organization level\.$/,
       '所有組織都會同時顯示個人檔案名稱和使用者名稱。組織無法個別停用此設定。'
@@ -48,5 +71,11 @@ export default {
     ],
     [/^Link (\d+) title$/, '連結 $1 標題'],
     [/^Link (\d+) URL$/, '連結 $1 網址']
-  ]
+  ],
+  inline: [
+    ['To confirm, type your current enterprise URL slug {}', '請輸入目前的企業網址識別名稱 {} 以確認'],
+    ['Cancel trial for {}', '取消 {} 的試用'],
+    ['You and all administrators will lose access to the {} enterprise.', '你和所有管理員都將失去企業 {} 的存取權限。']
+  ],
+  contextual: [['[role="dialog"], dialog, form[action*="/cancel_trial"]', { 'enterprise.': '企業。' }]]
 } satisfies PageDictionary

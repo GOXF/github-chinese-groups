@@ -120,6 +120,17 @@ describe.each([
     expect($('#comment').textContent).toBe(yamlComment)
   })
 
+  it('企业注册页复用运行器步骤说明，复制命令和原生关联保持不变', () => {
+    const t = start(runnerInstructions(), '/enterprises/octo/settings/actions/runners/new')
+    expectTranslated()
+    expect($('#comment').textContent).toBe(folder)
+    expect($('#copy').getAttribute('for')).toBe(commandId)
+    expect(document.getElementById(commandId)!.textContent).toBe(commandText)
+    t.stop()
+    expectOriginal()
+    expect($('#comment').textContent).toBe(folderComment)
+  })
+
   it.each(['windows', 'unix'])('%s 指令翻译步骤说明和固定反馈，保留命令、for、节点和复制负载', platform => {
     const t = start(runnerInstructions(platform))
     const control = $('#copy')

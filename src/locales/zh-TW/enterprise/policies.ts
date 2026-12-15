@@ -1,8 +1,46 @@
 import type { PageDictionary } from '../../../core/types'
+import { runnerSteps } from '../repo-settings/actions'
+import { policyEventRules } from '../repo-settings/actions-policies'
 
 /** 企業級組織政策：動作、成員權限、程式碼空間、專案及網路設定。 */
 export default {
+  contextual: [runnerSteps, ...policyEventRules('form[action*="/settings/policies/actions"]')],
   scoped: {
+    'Evaluate this policy to trial policies and view insights': '評估此政策以試用政策並檢視深入解析',
+    'Evaluate this policy to trial policies and viewinsights': '評估此政策以試用政策並檢視深入解析',
+    'Organization targeting determines which repositories will be protected by this policy.': '組織範圍決定這項政策會保護哪些儲存庫。',
+    'Require closed secret scanning alerts before merging': '合併前必須關閉機密掃描警示',
+    'Which secret types should block merges.': '哪些機密類型應阻止合併。',
+    'Custom patterns, Generic patterns': '自訂模式、通用模式',
+    'Provider patterns, Custom patterns': '提供者模式、自訂模式',
+    'Provider patterns, Custom patterns, Generic patterns': '提供者模式、自訂模式、通用模式',
+    'Do not require workflows on creation': '建立時不要求執行工作流程',
+    'Filter organization': '篩選組織',
+    'Back to runners': '返回執行器清單',
+    "View organizations' repository visibility change policy": '查看組織的儲存庫可見度變更政策',
+    'Organization members with admin permissions can change repository visibilities.': '具有管理員權限的組織成員可以變更儲存庫的可見度。',
+    'Only organization owners can change repository visibilities.': '只有組織擁有者可以變更儲存庫的可見度。',
+    "View organizations' repository deletion and transfer policy": '查看組織的儲存庫刪除與移轉政策',
+    'Organization members with admin permissions can delete or transfer repositories.': '具有管理員權限的組織成員可以刪除或移轉儲存庫。',
+    'Only organization owners can delete or transfer repositories.': '只有組織擁有者可以刪除或移轉儲存庫。',
+    'Repository issue deletion': '刪除儲存庫議題',
+    "View organizations' issue deletion policy": '查看組織的議題刪除政策',
+    'Organization members with admin permissions can delete issues.': '具有管理員權限的組織成員可以刪除議題。',
+    'Only organization owners can delete issues.': '只有組織擁有者可以刪除議題。',
+    'Repository branch renames': '重新命名儲存庫分支',
+    'If enabled, members with admin permissions for the repository will be able to rename branches targeted by enterprise-level rulesets, provided the new branch name is still covered by those same rulesets or the repository admin has bypass permission. If disabled, only enterprise owners can rename such branches.':
+      '啟用後，具有儲存庫管理員權限的成員可以重新命名受企業層級規則集約束的分支，前提是新分支名稱仍受原有全部規則集約束，或該管理員有略過規則的權限。停用後，只有企業擁有者可以重新命名這些分支。',
+    'Repository admins can rename branches protected by enterprise rulesets, provided the new name preserves all ruleset coverage or the admin has bypass permission.':
+      '如果新名稱仍受原有全部規則集約束，或管理員有略過規則的權限，儲存庫管理員就能重新命名受企業規則集保護的分支。',
+    'Only enterprise owners can rename branches protected by enterprise rulesets.': '只有企業擁有者可以重新命名受企業規則集保護的分支。',
+    'Organization members can create public repositories.': '組織成員可以建立公開儲存庫。',
+    'Organization members can create private repositories.': '組織成員可以建立私人儲存庫。',
+    'Internal repositories': '內部儲存庫',
+    'Organization members can create internal repositories.': '組織成員可以建立內部儲存庫。',
+    'Organization members cannot create repositories.': '組織成員無法建立儲存庫。',
+    'Set organization access': '設定組織存取權限',
+    'Selected organizations may control access to Codespaces': '選取的組織可以控制程式碼空間的存取權限',
+    'Selected organizations won’t have access to Codespaces': '選取的組織將無法存取程式碼空間',
     'Allow enterprise actions and reusable workflows': '允許使用企業內部的動作和可重複使用的工作流程',
     '允许 enterprise 的操作和可复用工作流': '允許使用企業內部的動作和可重複使用的工作流程',
     '允許 enterprise 的動作和可重複使用的工作流程': '允許使用企業內部的動作和可重複使用的工作流程',
@@ -177,7 +215,6 @@ export default {
       '啟用後，成員可以為此企業中的所有組織建立專案，並整理和追蹤任一組織所擁有儲存庫中的議題。',
     'View your organizations’ current configurations': '查看組織目前的設定',
     "without the enterprise's policy.": '（不受企業政策約束）。',
-    "Your organizations' current settings are shown below. If you change this setting to": '下方顯示組織目前設定。如果將此設定更改為',
     'the enterprise policy will override these values.': '企業政策將覆寫這些值。',
     'Organizations with organization projects enabled.': '已啟用組織專案的組織。',
     'Organizations with organization projects disabled.': '已停用組織專案的組織。',
@@ -196,5 +233,13 @@ export default {
     'Has property type': '具有屬性類型',
     'Has required': '具有必填要求',
     'Has organization': '具有組織'
-  }
+  },
+  regexp: [
+    [/^(?:Delete include of|删除包含项|刪除包含項目) Default$/, '刪除包含項目「預設分支」'],
+    [/^(?:Delete include of|删除包含项|刪除包含項目) All branches$/, '刪除包含項目「所有分支」'],
+    [
+      /^Your organizations' cur{1,2}ent settings are shown below\. If you change this settings? to$/,
+      '下方顯示組織目前的設定。如果將此設定變更為'
+    ]
+  ]
 } satisfies PageDictionary

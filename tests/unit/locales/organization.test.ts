@@ -32,6 +32,20 @@ interface RegExpCase {
 
 /** 按词典中的正则顺序排列，每条正则至少一个正例、一个反例 */
 const REGEXP_CASES: readonly RegExpCase[] = [
+  {
+    hits: [
+      ['1 day left to try out Enterprise and GitHub Advanced Security features.', '企业版和 GitHub 高级安全功能的试用期还剩 1 天。'],
+      ['46 days left to try out Enterprise and GitHub Advanced Security features.', '企业版和 GitHub 高级安全功能的试用期还剩 46 天。']
+    ],
+    misses: ['Many days left to try out Enterprise and GitHub Advanced Security features.']
+  },
+  {
+    hits: [
+      ['Auto-deploy a private website with GitHub Pages.', '使用 GitHub 页面自动部署专用网站。'],
+      ['Auto-deploy a private website with GitHubPages.', '使用 GitHub 页面自动部署专用网站。']
+    ],
+    misses: ['Auto-deploy a private website with Pages.']
+  },
   // 人员角色计数与更改确认、团队搜索结果、主题侧栏、新组织欢迎页
   {
     hits: [

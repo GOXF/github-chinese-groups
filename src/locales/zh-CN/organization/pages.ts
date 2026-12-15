@@ -323,6 +323,21 @@ export default {
     'You are viewing the README and pinned repositories as a public user.': '你正以公开用户身份查看自述文件和置顶存储库。'
   },
   scoped: {
+    'See suggested tasks': '查看建议的任务',
+    'Talk to us': '联系我们',
+    'Activate paid Enterprise': '启用付费企业版',
+    'Enterprise security': '企业安全',
+    'See more about Enterprise security': '详细了解企业安全',
+    'Enable SAML single sign-on': '启用 SAML 单一登录',
+    "Manage members' identities and access.": '管理成员的身份和访问权限。',
+    'Get automatic security updates': '获取自动安全更新',
+    'Auto-update vulnerable or out-of-date dependencies.': '自动更新存在漏洞或已过时的依赖项。',
+    'Get alerts for vulnerabilities': '接收漏洞警报',
+    'Turn on notifications about problems with your code.': '开启通知，及时了解代码中的问题。',
+    'Getting started with Advanced Security': '高级安全入门指南',
+    'Boost productivity with application security built to empower developers.': '借助专为开发者打造的应用安全功能提高工作效率。',
+    'View onboarding': '查看入门指南',
+    'Publish a members-only website': '发布仅限成员访问的网站',
     // 项目模板预览：视图名、状态选项、字段名（同 projects 词典）
     Board: '看板',
     'In Progress': '正在进行',
@@ -441,6 +456,11 @@ export default {
     'hosted-larger': '更大的托管'
   },
   regexp: [
+    [
+      /^(\d+) days? left to try out Enterprise and GitHub Advanced Security features\.$/,
+      '企业版和 GitHub 高级安全功能的试用期还剩 $1 天。'
+    ],
+    [/^Auto-deploy a private website with GitHub ?Pages\.$/, '使用 GitHub 页面自动部署专用网站。'],
     // 人员：角色数、更改角色确认；新建团队：父团队搜索结果（读屏）
     [/^(\d+) roles?$/, '$1 个角色'],
     [/^Change the role of (\d[\d,]*) members?\?$/, '要更改 $1 个成员的角色吗？'],

@@ -3,6 +3,21 @@ import type { PageDictionary } from '../../../core/types'
 /** 个人访问令牌和组织赞助策略。 */
 export default {
   scoped: {
+    'Organization administrators can restrict or permit access via personal access tokens (classic).':
+      '組織管理員可以限制或允許透過個人存取權杖（傳統）存取。',
+    'Personal access tokens (classic) will no longer have access to your enterprise.': '個人存取權杖（傳統）將無法再存取你的企業。',
+    'Personal access tokens (classic) are now permitted to access your enterprise.': '現已允許個人存取權杖（傳統）存取你的企業。',
+    'Set personal access token expiration': '設定個人存取權杖有效期限',
+    'Organization administrators can restrict or permit access via fine-grained personal access tokens.':
+      '組織管理員可以限制或允許透過精細個人存取權杖存取。',
+    'Fine-grained personal access tokens will no longer have access to your enterprise.': '精細個人存取權杖將無法再存取你的企業。',
+    'Fine-grained personal access tokens are now permitted to access your enterprise.': '現已允許精細個人存取權杖存取你的企業。',
+    'All organizations can now choose whether to require administrator approval of fine-grained personal access tokens. By default, approval is required.':
+      '現在所有組織都可以選擇是否要求管理員核准精細個人存取權杖。預設需要核准。',
+    'All organizations will require review and approval of member requests for fine-grained personal access tokens that target that organization.':
+      '所有組織都必須審查並核准成員針對該組織提出的精細個人存取權杖申請。',
+    'Fine-grained personal access tokens that target organizations in your enterprise will not require approval. Organization administrators cannot override this setting.':
+      '以企業內組織為目標的精細個人存取權杖無須核准。組織管理員無法覆寫此設定。',
     'Personal access token policies': '個人存取權杖政策',
     'By default, organizations can enable access to resources using fine-grained access tokens.':
       '根據預設，組織可允許使用精細存取權杖存取資源。',

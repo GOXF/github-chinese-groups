@@ -3,6 +3,18 @@ import type { PageDictionary } from '../../../core/types'
 /** 企業帳號首頁、成員與組織清單、邀請和結算流程。 */
 export default {
   scoped: {
+    'See suggested tasks': '查看建議的工作',
+    'Find an organization…': '尋找組織…',
+    'Find an administrator…': '尋找管理員…',
+    'Find a failed invitation…': '尋找失敗的邀請…',
+    'Invite your owners': '邀請企業擁有者',
+    'You can invite people to help administer your enterprise by clicking "Invite admin", and then entering their GitHub username, full name, or email address. You’ll then be able to set their role and permissions.':
+      '按一下「邀請管理員」，輸入對方的 GitHub 使用者名稱、全名或電子郵件地址，即可邀請對方協助管理企業。接著你可以設定其角色和權限。',
+    'Inviting people to manage your enterprise': '邀請他人管理企業',
+    'About roles in an enterprise': '關於企業中的角色',
+    'A-Z members': '成員依名稱 A-Z 排列',
+    'Z-A members': '成員依名稱 Z-A 排列',
+    'Filter by repository visibility': '依儲存庫可見度篩選',
     'Email verified! Your enterprise trial is now active.': '電子郵件已驗證！企業試用現已啟用。',
     'Enterprise README updated.': '企業讀我檔案已更新。',
     'Talk to us': '聯絡我們',

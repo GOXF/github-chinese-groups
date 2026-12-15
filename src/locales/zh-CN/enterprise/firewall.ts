@@ -3,6 +3,7 @@ import type { PageDictionary } from '../../../core/types'
 /** 软件包防火墙、注册表配置和允许或阻止的软件包。 */
 export default {
   scoped: {
+    'Add blocked package': '添加要阻止的软件包',
     'Package Firewall': '软件包防火墙',
     'Allowed packages': '允许的软件包',
     'Package firewall': '软件包防火墙',
