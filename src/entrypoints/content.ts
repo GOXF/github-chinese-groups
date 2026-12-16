@@ -10,6 +10,9 @@ import { createDownloadClickHandler } from '../core/download-click'
 import { createEditorConfirmLocaleSource } from '../core/editor-confirm'
 import { createFolderDownload } from '../core/folder-download'
 import { createFreshness } from '../core/freshness'
+import { createRepoGroups } from '../core/groups'
+import { rememberGithubLogin } from '../core/groups/config'
+import { signedInLogin } from '../core/groups/pages'
 import { createImageAccelerator } from '../core/image-accelerate'
 import { createImagePreview } from '../core/image-preview'
 import type { ViewerLabel } from '../core/image-viewer'
@@ -381,9 +384,16 @@ export default defineContentScript({
         scopes: current.freshnessScopes
       })
     })
+    // 存储库分组：个人主页、组织的存储库列表显示分组视图（见 core/groups）；分组视图取代列表时暂停该页的自动加载
+    // 记下登录名：设置页仓库栏留空时据此确定 <登录名>/github-groups-config
+    void rememberGithubLogin(signedInLogin(document)).catch(() => undefined)
+    const repoGroups = createRepoGroups(document, {
+      active: () => current.enabled,
+      onModeChange: () => autoLoader.refresh()
+    })
     // 自动加载：「加载更多」与分页列表的下一页（见 core/auto-load）
     const autoLoader = createAutoLoader(document, {
-      active: () => current.enabled && current.autoLoad,
+      active: () => current.enabled && current.autoLoad && !repoGroups.blocksAutoLoad(),
       scopes: () => current.autoLoadScopes,
       fetchPage,
       pageLabel: page => message('pageNumber', { page }),
@@ -410,6 +420,7 @@ export default defineContentScript({
       folders.refresh()
       downloads.refresh()
       freshness.refresh()
+      repoGroups.refresh()
       autoLoader.refresh()
       purifier.refresh()
       qualifierAssistant.refresh()
@@ -527,6 +538,7 @@ export default defineContentScript({
       layoutFix.refresh()
       freshness.refresh()
       purifier.refresh()
+      repoGroups.refresh()
       qualifierAssistant.refresh()
       autoLoader.refresh()
       readme.refresh()
@@ -547,6 +559,7 @@ export default defineContentScript({
       downloads.stop()
       freshness.stop()
       autoLoader.stop()
+      repoGroups.stop()
       preview.close()
       readme.stop()
       purifier.stop()

@@ -127,11 +127,11 @@ describe.skipIf(!App)('设置页组件', () => {
   })
 
   describe('布局', () => {
-    it('先是汉化设置（汉化开关、汉化付款表单开关、排除路径；自定义词库、内置词库两个标签）、加速设置、净化设置、增强设置（自动加载、下载次数、新标签页打开、更新时间着色、时间格式、中英对照六个标签）、企业版设置五个标签页，再是关于；常规开关、语言下拉、快捷键都不在这里', async () => {
+    it('先是汉化设置（汉化开关、汉化付款表单开关、排除路径；自定义词库、内置词库两个标签）、加速设置、净化设置、增强设置（自动加载、下载次数、新标签页打开、更新时间着色、时间格式、中英对照六个标签）、企业版设置、分组六个标签页，再是关于；常规开关、语言下拉、快捷键都不在这里', async () => {
       const wrapper = await render()
       expect(wrapper.get('h1').text()).toBe('GitHub 中文化')
       expect(wrapper.get('[role="tablist"]').attributes('aria-label')).toBe('设置')
-      expect(tabLabels(wrapper)).toEqual(['汉化设置', '加速设置', '净化设置', '增强设置', '企业版设置'])
+      expect(tabLabels(wrapper)).toEqual(['汉化设置', '加速设置', '净化设置', '增强设置', '企业版设置', '分组'])
       expect(headings(wrapper)).toEqual([
         '排除路径',
         '加速源',
@@ -148,6 +148,7 @@ describe.skipIf(!App)('设置页组件', () => {
         '时间格式',
         '对照样式',
         '范围',
+        '存储位置',
         '更新',
         '关于'
       ])
@@ -219,15 +220,19 @@ describe.skipIf(!App)('设置页组件', () => {
         '个人与组织主页',
         '搜索结果',
         '其他页面',
+        '存储库分组',
+        '在组织的存储库页启用',
+        '在他人主页的存储库页启用',
         '自动检查更新'
       ])
-      // 下拉只有时间格式、中英对照样式、内置词库的翻译语言、加速设置的替换原链接与检查频率；没有界面语言下拉
+      // 下拉只有时间格式、中英对照样式、内置词库的翻译语言、加速设置的替换原链接与检查频率、分组的存储方式；没有界面语言下拉
       expect(wrapper.findAll('[role="combobox"]').map(item => item.attributes('data-test'))).toEqual([
         'dictionary-language',
         'replace-category',
         'release-accelerate-position',
         'time-format',
         'bilingual-style',
+        'groups-backend',
         'update-interval'
       ])
       expect(wrapper.text()).not.toContain('快捷键')
@@ -335,7 +340,7 @@ describe.skipIf(!App)('设置页组件', () => {
         'en',
         'GitHub Chinese',
         'Settings',
-        ['Translation', 'Acceleration', 'Search filter', 'Enhancements', 'Enterprise'],
+        ['Translation', 'Acceleration', 'Search filter', 'Enhancements', 'Enterprise', 'Groups'],
         [
           'Excluded paths',
           'Sources',
@@ -352,6 +357,7 @@ describe.skipIf(!App)('设置页组件', () => {
           'Time format',
           'Display style',
           'Scope',
+          'Storage',
           'Updates',
           'About'
         ],
@@ -361,7 +367,7 @@ describe.skipIf(!App)('设置页组件', () => {
         'zh-TW',
         'GitHub 中文化',
         '設定',
-        ['中文化設定', '加速設定', '淨化設定', '增強設定', '企業版設定'],
+        ['中文化設定', '加速設定', '淨化設定', '增強設定', '企業版設定', '分組'],
         [
           '排除路徑',
           '加速來源',
@@ -378,6 +384,7 @@ describe.skipIf(!App)('设置页组件', () => {
           '時間格式',
           '對照樣式',
           '範圍',
+          '儲存位置',
           '更新',
           '關於'
         ],
