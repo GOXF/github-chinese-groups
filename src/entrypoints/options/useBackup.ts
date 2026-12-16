@@ -1,6 +1,7 @@
 import { browser } from 'wxt/browser'
 import { downloadText } from '../../components/download'
 import { createToastSource } from '../../components/toast'
+import { getGroupStore } from '../../core/groups/extension'
 import { useSettings } from '../../components/useSettings'
 import {
   backupFileName,
@@ -45,6 +46,12 @@ async function tokenPart(): Promise<Pick<BackupData, 'githubToken'>> {
   return token ? { githubToken: token } : {}
 }
 
+/** 存储库分组（全部的范围）：有分组时才写入文件 */
+async function groupsPart(): Promise<Pick<BackupData, 'groups'>> {
+  const file = await getGroupStore().exportAll()
+  return Object.keys(file.owners).length > 0 ? { groups: file } : {}
+}
+
 /** 读取范围内的设置 */
 async function collect(scope: BackupScope): Promise<BackupData> {
   const withSettings = scope !== 'enterprise'
@@ -54,7 +61,8 @@ async function collect(scope: BackupScope): Promise<BackupData> {
     ...(scope === 'all' ? { customEntries: await getCustomEntries() } : {}),
     ...(scope === 'all' || scope === 'purify' ? { searchBlockRules: await getSearchBlockRules() } : {}),
     ...(scope === 'all' || scope === 'enterprise' ? { enterpriseSites: await grantedHosts() } : {}),
-    ...(scope === 'downloads' ? await tokenPart() : {})
+    ...(scope === 'downloads' ? await tokenPart() : {}),
+    ...(scope === 'all' ? await groupsPart() : {})
   }
 }
 
@@ -101,6 +109,8 @@ export function useBackup(): UseBackup {
         if (added.length > 0) await pendingSitesItem.setValue([...pending, ...added])
       }
       if (data.githubToken) await githubTokenItem.setValue(data.githubToken)
+      // 分组：文件中的帐户整体替换，其余帐户不变
+      if (data.groups) await getGroupStore().importAll(data.groups)
       return true
     } catch {
       return false

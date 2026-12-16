@@ -114,8 +114,9 @@ export default defineConfig({
     // scripting：按当前语言注册词典内容脚本（页面开始解析前就绪），动态导入失败（Firefox、Safari 不动态导入）时注入词典脚本；
     // Chromium、Safari 安装、更新后向已打开的 GitHub 标签页注入脚本（Firefox 自动注入）；为已授权的企业版站点注册内容脚本。
     // activeTab：打开弹出页时读取当前页的地址、识别是否是企业版站点。scripting、activeTab 均无安装、更新提示。
+    // alarms：分组配置仓库写入失败后的退避重试（后台休眠、浏览器重启后仍会触发），无提示。
     // 可选主机权限不在安装、更新时申请，也无提示。付款表单的托管页随 GitHub 的站点在安装时申请（「汉化付款表单」默认开启）
-    permissions: ['storage', 'scripting', 'activeTab'],
+    permissions: ['storage', 'scripting', 'activeTab', 'alarms'],
     host_permissions: [...GITHUB_ORIGINS, ...PAYMENT_FORM_ORIGINS],
     optional_host_permissions: OPTIONAL_ORIGINS,
     action: {

@@ -6,6 +6,7 @@ import { listSources } from '../shared/accelerate-categories'
 import { syncBadge } from '../shared/badge'
 import { enterpriseMatches, grantedOrigins, isEnterpriseUrl } from '../shared/enterprise'
 import { BRIDGE_SCRIPT_FILE, CONTENT_SCRIPT_FILE, syncEnterpriseScripts } from '../shared/enterprise-scripts'
+import { registerGroupsBackground } from '../core/groups/background'
 import { isFirefoxBuild } from '../shared/extension'
 import { parseGitHubUrl, parseWebUrl } from '../shared/github'
 import { API_DEPS, createReleaseCountsService, fetchReleaseCounts, readGitHubToken } from '../shared/github-api'
@@ -196,6 +197,8 @@ async function injectPaymentFormIfActive(settings?: Settings): Promise<void> {
 }
 
 export default defineBackground(() => {
+  // 存储库分组：应答内容脚本读取存储库列表（令牌只在后台使用，见 core/groups/background）
+  registerGroupsBackground()
   // 加速源的探测：结果在有效期内缓存，并存入会话存储（Service Worker 重启后照用）
   const sourceHealth = createSourceHealthMonitor(PROBE_DEPS, SESSION_HEALTH_STORE)
   // 下载次数：各标签页共用缓存与限额状态；令牌每次请求前读取，只在后台使用（见 shared/github-api）
