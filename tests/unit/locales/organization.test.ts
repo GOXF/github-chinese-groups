@@ -32,6 +32,22 @@ interface RegExpCase {
 
 /** 按词典中的正则顺序排列，每条正则至少一个正例、一个反例 */
 const REGEXP_CASES: readonly RegExpCase[] = [
+  { hits: [['Part of octo-labs', '隶属于 octo-labs']], misses: ['Part of a sentence'] },
+  { hits: [['Your trial expires in 1 day', '你的试用期将在 1 天后结束']], misses: ['Your trial expires in several days'] },
+  {
+    hits: [
+      ['1 day left to try out Enterprise and GitHub Advanced Security features.', '企业版和 GitHub 高级安全功能的试用期还剩 1 天。'],
+      ['46 days left to try out Enterprise and GitHub Advanced Security features.', '企业版和 GitHub 高级安全功能的试用期还剩 46 天。']
+    ],
+    misses: ['Many days left to try out Enterprise and GitHub Advanced Security features.']
+  },
+  {
+    hits: [
+      ['Auto-deploy a private website with GitHub Pages.', '使用 GitHub 页面自动部署专用网站。'],
+      ['Auto-deploy a private website with GitHubPages.', '使用 GitHub 页面自动部署专用网站。']
+    ],
+    misses: ['Auto-deploy a private website with Pages.']
+  },
   // 人员角色计数与更改确认、团队搜索结果、主题侧栏、新组织欢迎页
   {
     hits: [
@@ -238,10 +254,10 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   {
     // 时间由 helpers 生成，后接中文不加空格
     hits: [
-      ['Invited on Oct 20, 2025', '2025年10月20日邀请'],
-      ['Invited 3 days ago', '3天前邀请'],
-      ['Invited about 1 year ago', '约1年前邀请'],
-      ['Invited yesterday', '昨天邀请']
+      ['Invited on Oct 20, 2025', '于 2025年10月20日邀请'],
+      ['Invited 3 days ago', '于 3天前邀请'],
+      ['Invited about 1 year ago', '于约1年前邀请'],
+      ['Invited yesterday', '于昨天邀请']
     ],
     misses: ['Invited by octocat']
   },
@@ -996,7 +1012,7 @@ describe('存储库列表与筛选框（完整语言包）', () => {
   })
 
   it.each([
-    ['Created {}', '创建于 {}'],
+    ['Created {}', '于 {}创建'],
     ['Invalid value {} for {}', '无效值 {} 用于筛选器 {}']
   ])('行内句：%s → %s', (pattern, expected) => {
     expect(full.translateInline(patternKey(pattern), REPOS)).toBe(expected)
@@ -1115,7 +1131,7 @@ describe('存储库列表与筛选框（DOM）', () => {
         </li>
       </ul>
       <div role="dialog"><h1 id="topics-title">Topics for octocat/hello-world</h1></div>`)
-    expect(text('#created')?.startsWith('创建于')).toBe(true)
+    expect(text('#created')).toMatch(/^于 .+创建$/)
     expect(document.querySelector('#created relative-time')).not.toBeNull()
     expect(text('#settings-tip')).toBe('存储库设置')
     expect(text('#topics-title')).toBe('octocat/hello-world 的主题')

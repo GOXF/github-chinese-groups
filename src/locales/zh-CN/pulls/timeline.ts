@@ -477,6 +477,21 @@ export default {
     // 智能体会话链接：View session <会话 ID>
     [/^View session ([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/, '查看会话 $1']
   ],
+  // 时间链接存在时才改用时间前置的说法，保留作者、分支和提交链接。
+  timeInline: [
+    [/^\{\}deleted a comment from \{\}\{\}$/, '{} 将 {} 的一条评论于 {}删除'],
+    [/^(\{\}+)changed the base branch from \{\} to \{\}\{\}$/, '$1 对基础分支的更改（{} → {}）于 {}生效'],
+    [/^added a commit that references this pull request\{\}$/, '于 {}添加了一个引用此拉取请求的提交'],
+    [/^(\{\}+)locked as \{\} and limited conversation to collaborators\{\}$/, '$1 以{}为由，于 {}锁定了对话并限制为仅协作者可评论'],
+    [/^(\{\}+)finished work on behalf of \{\}\{\}$/, '$1 代表 {} 于 {}完成了工作'],
+    [/^(\{\}+)stopped work on behalf of \{\}due to an error\{\}$/, '$1 代表 {} 于 {}因出错停止了工作'],
+    [/^(\{\}+)stopped work on behalf of \{\}\{\}$/, '$1 代表 {} 于 {}停止了工作'],
+    [/^(\{\}+)finished reviewing on behalf of \{\}\{\}$/, '$1 代表 {} 于 {}完成了审查'],
+    [/^(\{\}+)commented on behalf of \{\}\{\}$/, '$1 代表 {} 于 {}发表了评论'],
+    [/^\{\}linked an issue\{\}that may be closed by this pull request$/, '{} 于 {}链接了一个可能被此拉取请求关闭的议题'],
+    [/^This pull request was merged\{\}$/, '此拉取请求已于 {}合并'],
+    [/^\{\}merged in \{\}\{\}$/, '{} 通过提交 {} 于 {}合并']
+  ],
   inline: [
     // 删除评论事件：将原作者链接调到动词之后，避免逐片段直译造成语序倒置
     [/^\{\}deleted a comment from \{\}((?:\{\})*)$/, '{} 删除了 {} 的一条评论 $1'],

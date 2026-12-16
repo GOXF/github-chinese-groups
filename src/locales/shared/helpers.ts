@@ -4,12 +4,12 @@
  * 相对时间照 Intl 的写法（简体 3天前，繁体 3 天前），日期不加空格（2024年1月5日），与引擎对 <relative-time> 输出的处理一致。
  *
  * *_SOURCE 常量是不含捕获组的正则片段，可拼进词典规则：
- *   [new RegExp(`^Updated (${TIME_SOURCE})$`), (_, time) => `${translateTime(time)}更新`]
+ *   [new RegExp(`^Updated (${TIME_SOURCE})$`), (_, time) => atTime(time, '更新')]
  */
 
 import { mergeTables } from '../../core/table'
 import { isLocalOffset, spaceDigits, zoneOffset } from '../../core/time-text'
-import type { PageDictionary } from '../../core/types'
+import type { PageDictionary, RegExpRule } from '../../core/types'
 
 /** 时区写法的换算与引擎去掉时间元素里的本地时区名共用一份（见 core/time-text） */
 export { spaceDigits, zoneOffset }
@@ -42,6 +42,8 @@ const UNIT_SOURCE = '(?:second|minute|hour|day|week|month|year)'
 export const RELATIVE_SOURCE = `(?:(?:about |almost |over )?(?:\\d+|an?|one) ${UNIT_SOURCE}s? ago|in (?:\\d+|an?|one) ${UNIT_SOURCE}s?|just now|now|yesterday|today|tomorrow|(?:last|next|this) (?:week|month|year))`
 
 export const TIME_SOURCE = `(?:${RELATIVE_SOURCE}|(?:on )?${DATE_SOURCE})`
+export const ZONE_SOURCE = 'GMT(?:[+-]\\d{1,2}(?::\\d{2})?)?|UTC|AK[SD]T|HA[SD]T|[ACEHMP][SD]T'
+const ACTION_TIME_SOURCE = `(?:${TIME_SOURCE}|(?:on )?${MONTH_SOURCE} \\d{1,2}(?:, \\d{4})?,? \\d{1,2}:[0-5]\\d(?: ?[AP]M)?(?: (?:${ZONE_SOURCE}))?)`
 
 function monthNumber(name: string): number | undefined {
   return MONTHS[name.slice(0, 3).toLowerCase()]
@@ -56,6 +58,51 @@ const LATIN_START_RE = /^[A-Za-z0-9]/
 export function joinCjk(left: string, right: string): string {
   const spaced = (CJK_END_RE.test(left) && LATIN_START_RE.test(right)) || (LATIN_END_RE.test(left) && CJK_START_RE.test(right))
   return spaced ? `${left} ${right}` : `${left}${right}`
+}
+
+/** 策略移除提示可能只有动词已被翻译，后接原始的事件标识符或参与者名称。 */
+export function policyDeleteLabels(labels: Readonly<Record<string, string>>, verb: string) {
+  const verbs = { Delete: verb, 删除: verb, 刪除: verb }
+  return Object.fromEntries(
+    Object.entries(labels).flatMap(([key, label]) =>
+      Object.entries(verbs).map(([source, target]) => [source + ' ' + key, joinCjk(target, label)])
+    )
+  )
+}
+
+/** “刚刚”可直接修饰动作。其余日期和相对时间放在“于”与动作之间。 */
+function describeAction(at: string, source: string, action: string, translate: (text: string) => string): string {
+  const time = source === '{}' ? source : translate(source)
+  const when = time === '{}' ? `${at} {}` : source === 'now' || source === 'just now' ? time : joinCjk(at, time)
+  return joinCjk(when, action)
+}
+
+/** 时间前置的动作。带主语或副词时，二元组分别写在“于”之前和日期之后。 */
+type TimeAction = string | readonly [before: string, after: string]
+
+export function timeActionRules(actions: Readonly<Record<string, TimeAction>>, at: string, translate: (time: string) => string) {
+  const verbs = Object.keys(actions)
+    .map(key => key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|')
+  const author = '(?:[\\w.-]+(?:\\[bot\\])?|#\\d+) '
+  // 先尝试完整动作，再尝试作者，避免将 Last edited、was closed 里的第一个词识别为用户名。
+  const sentence = (actor: string, verb: string, time: string, dot: string): string => {
+    const action = actions[verb]!
+    const [before, after] = typeof action === 'string' ? ['', action] : action
+    const prefix = actor.startsWith('by') && !actor.endsWith(' ') ? `由 ${actor.slice(2)}` : actor.trimEnd()
+    const actionText = describeAction(at, time, after, translate)
+    return `${prefix ? prefix + ' ' : ''}${before}${actionText}${dot ? '。' : ''}`
+  }
+  return {
+    inline: [
+      new RegExp(`^((?:by)?(?:\\{\\}){1,4}|${author})??(${verbs})\\{\\}(\\.?)$`),
+      (_, actor: string, action: string, dot: string) => sentence(actor, action, '{}', dot)
+    ] as RegExpRule,
+    text: [
+      new RegExp(`^(${author})??(${verbs}) (${ACTION_TIME_SOURCE})(\\.?)$`),
+      (_, actor: string, action: string, time: string, dot: string) => sentence(actor, action, time, dot)
+    ] as RegExpRule
+  }
 }
 
 /** 数字或 a / an / one；超出安全整数返回 undefined（Infinity 会让 Intl 抛 RangeError，大数会丢精度） */
@@ -119,6 +166,8 @@ export function isLocalZone(zone: string, year: number | undefined, month: numbe
 
 /** 一种语言的相对时间用词 */
 export interface TimeWords {
+  /** 动作前时间的介词 */
+  readonly at: string
   /** Intl 语言 */
   readonly locale: string
   /** now、just now、yesterday、today、tomorrow 的译法 */
@@ -134,6 +183,8 @@ export interface TimeHelpers {
   translateRelativeTime(text: string): string | undefined
   /** 相对时间或日期；都不匹配时原样返回 */
   translateTime(text: string): string
+  /** “3 days ago” 和 “创建” → “于 3天前创建” */
+  atTime(text: string, action: string): string
 }
 
 const RELATIVE_PAST_RE = new RegExp(`^(?:(about|almost|over) )?(\\d+|an?|one) (${UNIT_SOURCE})s? ago$`, 'i')
@@ -178,17 +229,19 @@ export function createTimeHelpers(words: TimeWords): TimeHelpers {
     return undefined
   }
 
+  const translateTime = (text: string) => translateRelativeTime(text) ?? translateDate(text) ?? text
   return {
     relativeTime,
     translateRelativeTime,
-    translateTime: text => translateRelativeTime(text) ?? translateDate(text) ?? text
+    translateTime,
+    atTime: (text, action) => describeAction(words.at, text, action, translateTime)
   }
 }
 
 /**
  * 合并多个词典：static / scoped / labels / labelDescriptions / listNames / issueTypes 按顺序合并（先出现者优先；构建产物中子表是压缩串，不复制，
  * 记下子表由 matcher 按顺序收录，见 core/table 的 mergeTables），
- * regexp / ignore / attributeRules / inline / mergeText / contextual / labelRegexp 依次拼接
+ * regexp / ignore / attributeRules / inline / timeInline / mergeText / contextual / labelRegexp 依次拼接
  */
 export function mergeDictionaries(...dicts: readonly PageDictionary[]): PageDictionary {
   return {
@@ -198,6 +251,7 @@ export function mergeDictionaries(...dicts: readonly PageDictionary[]): PageDict
     ignore: dicts.flatMap(dict => dict.ignore ?? []),
     attributeRules: dicts.flatMap(dict => dict.attributeRules ?? []),
     inline: dicts.flatMap(dict => dict.inline ?? []),
+    timeInline: dicts.flatMap(dict => dict.timeInline ?? []),
     mergeText: dicts.flatMap(dict => dict.mergeText ?? []),
     contextual: dicts.flatMap(dict => dict.contextual ?? []),
     labels: mergeTables(dicts.map(dict => dict.labels)),

@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { DATE_SOURCE, joinCjk, translateTime } from '../helpers'
+import { atTime, DATE_SOURCE, joinCjk, translateTime } from '../helpers'
 
 const ALERT_SEVERITY: Readonly<Record<string, string>> = { critical: '严重', high: '高危', moderate: '中危', low: '低危' }
 
@@ -161,20 +161,22 @@ export default {
     'GitHub Actions': 'GitHub 操作'
   },
   inline: [
+    ['{} Dependency files checked {} for commit {}', '{} 于 {}检查了依赖文件 · 对应提交 {}'],
+    ['Dependency files checked {} for commit {}', '于 {}检查了依赖文件 · 对应提交 {}'],
     // 保留策略说明中的 retained 是独立链接，译文将链接放在句末。
     ['Logs are {} according to your retention policy', '日志会根据你的保留策略{}'],
     ['Errored with the message "{}"', '出错并显示消息“{}”'],
     // 检测工具名由 strong 包装，日期与许可证同处尾部文本节点。
     [
       new RegExp(`^\\{\\} · \\{\\} · Detected by \\{\\} on (${DATE_SOURCE})(?: · (.+))?$`),
-      (_, date, license) => `{} · {} · 由 {} ${joinCjk('检测于', translateTime(date))}${license ? ` · ${license}` : ''}`
+      (_, date, license) => `{} · {} · 由 {} ${atTime(date, '检测')}${license ? ` · ${license}` : ''}`
     ],
     // 状态前可能带 SVG 图标；只调整文字，保留提交链接与时间元素
     ['{} Dependency file check in progress for commit {}…', '{} 正在检查提交 {} 的依赖文件…'],
     ['Dependency file check in progress for commit {}…', '正在检查提交 {} 的依赖文件…']
   ],
   regexp: [
-    [new RegExp(`^Detected by dependabot on (${DATE_SOURCE})$`), (_, date) => joinCjk('由 Dependabot 检测于', translateTime(date))],
+    [new RegExp(`^Detected by dependabot on (${DATE_SOURCE})$`), (_, date) => joinCjk(joinCjk('Dependabot 于', translateTime(date)), '检测到')],
     [/^Dependency file checks? (?:has|have) ([\d,]+) errors?\.$/, '依赖文件检查发现 $1 个错误。'],
     [/^([\d,]+) errors?$/, '$1 个错误'],
     [
@@ -184,7 +186,7 @@ export default {
     // 依赖条目元信息：· Detected automatically on Oct 18, 2026 · MIT
     [
       new RegExp(`^· Detected automatically on (${DATE_SOURCE})(?: · (.+))?$`),
-      (_, date, license) => `${joinCjk('· 自动检测于', translateTime(date))}${license ? ` · ${license}` : ''}`
+      (_, date, license) => `${joinCjk(joinCjk('· 于', translateTime(date)), '自动检测到')}${license ? ` · ${license}` : ''}`
     ],
     // 依赖路径对话框
     [/^Paths for (.+)$/, '$1 的路径'],

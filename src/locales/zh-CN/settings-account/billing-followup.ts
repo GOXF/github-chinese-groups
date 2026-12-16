@@ -33,6 +33,13 @@ const MONTH_LABELS: Readonly<Record<string, string>> = {
 /** 计费使用情况、单位与电子邮件警报补漏；保留数值精度及仓库标识。 */
 export default {
   static: {
+    'Get AI Usage Report': '获取 AI 使用情况报告',
+    'AI credits included with your plan, reset monthly. Enable additional usage to continue with pay-as-you-go credits once your run out of your included usage.':
+      '计划包含的 AI 额度每月重置。启用额外使用量，在包含的使用量用尽后继续使用按量付费的额度。',
+    'Additional usage budget': '额外使用量预算',
+    'Cap your maximum spend on additional pay-as-you-go usage when you run out of AI credits included with your plan.':
+      '为计划包含的 AI 额度用尽后的额外按量付费使用量设置最高支出限额。',
+    'Entering amount as $0 disables additional usage': '将金额设为 $0 会禁用额外使用量',
     'Code Security AI Credits': '代码安全 AI 额度',
     'Included usage:': '包含的使用量：',
     'Overage:': '超额：',
@@ -55,10 +62,16 @@ export default {
     [
       'react-app[app-name="billing-app"]',
       {
+        Category: '类别',
         Spend: '支出',
         Month: '月',
         Months: '月'
       }
+    ],
+    [
+      // 图表数据表格通过 Portal 挂在 billing-app 之外，仅翻译列标题，保留模型名称。
+      'body:has(react-app[app-name="billing-app"]) #__primerPortalRoot__ [data-component="Dialog"][role="dialog"] [data-component="Table.Container"][class*="ChartCardTableContainer__"] th[data-component="Table.Header"][scope="col"]',
+      { Category: '类别' }
     ],
     [
       'react-app[app-name="billing-app"] svg.highcharts-root .highcharts-xaxis-labels, react-app[app-name="billing-app"] [data-testid="usage-table"] [data-testid="identifier-td"]',
@@ -76,6 +89,9 @@ export default {
     ]
   ],
   regexp: [
+    [new RegExp('^' + NUMBER + ' compute-sec$'), '$1 计算秒'],
+    [new RegExp('^' + NUMBER + ' GB-sec$'), '$1 GB·秒'],
+    [/^\/ (\$\d[\d,]*(?:\.\d+)?) budget$/, '/ $1 预算'],
     [/^(\d{4}) \(All times in UTC\)$/, '$1年（所有时间均为 UTC）'],
     [new RegExp('^' + NUMBER + ' credits?$'), '$1 额度'],
     [new RegExp('^' + NUMBER + ' GB-months?$'), '$1 GB·月'],

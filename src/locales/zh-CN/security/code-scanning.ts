@@ -586,13 +586,13 @@ export default {
       '步骤“$1”使用的第三方操作“$2”引用为“$3”，而非固定的提交哈希 {}'
     ],
     // 开发区的拉取请求条目：#12 opened <relative-time> merges into <span>main</span>；拉取请求的 open 作“创建”，时间后接中文不加空格
-    [/^#(\d+) opened \{\} merges into \{\}$/, '#$1 创建于 {}合并到 {}'],
+    [/^#(\d+) opened \{\} merges into \{\}$/, '#$1 于 {}创建，合并到 {}'],
     // #12 was closed <relative-time>：时间后面没有文本节点，文字只能放在槽位前；没有时间时由 regexp 译成“#12 已关闭”
-    [/^#(\d+) was closed \{\}$/, '#$1 关闭于 {}'],
+    [/^#(\d+) was closed \{\}$/, '#$1 于 {}关闭'],
     // 受影响分支的修复位置：Fixed <relative-time> via pull request #12 / via commit <sha>；单独的 Fixed 是状态徽章，不改
     [/^Fixed \{\} via pull request #(\d+)$/, '于 {}通过拉取请求 #$1 修复'],
     [/^Fixed \{\} via commit ([0-9a-f]{7,40})$/, '于 {}通过提交 $1 修复'],
-    ['Fixed {}', '修复于 {}'],
+    ['Fixed {}', '于 {}修复'],
     // 在 GitHub Desktop 中打开分支：… make sure <a>GitHub Desktop</a> is installed …, then <a>try again</a>.
     ['If nothing happens, make sure {} is installed and set up properly, then {}.', '如果没有反应，请确认 {}已正确安装并设置，然后{}。']
   ]

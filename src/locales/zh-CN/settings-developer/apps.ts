@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { MONTH_SOURCE, TIME_SOURCE, joinCjk, translateDate, translateTime } from '../helpers'
+import { atTime, MONTH_SOURCE, TIME_SOURCE, translateDate } from '../helpers'
 
 /** 暂停时间：「October 1st, 2026 at 00:36 (CST)」（不含捕获组） */
 export const SUSPEND_TIME_SOURCE = `${MONTH_SOURCE} \\d{1,2}(?:st|nd|rd|th)?, \\d{4} at \\d{1,2}:\\d{2}(?: [AP]M)? \\([^()]+\\)`
@@ -311,6 +311,19 @@ export default {
     'OAuth app settings': 'OAuth 应用设置',
     'OAuth application settings': 'OAuth 应用设置',
     'Application settings': '应用设置',
+    'Application created successfully': '应用已创建成功',
+    'Callback URL must be a valid URL': '回调 URL 必须是有效的网址',
+    'Application transfer was canceled.': '应用转让已取消。',
+    'Oops! That application transfer request doesn’t exist or was canceled by the application owner.':
+      '糟糕！该应用转让请求不存在，或已被应用所有者取消。',
+    "Oops! That application transfer request doesn't exist or was canceled by the application owner.":
+      '糟糕！该应用转让请求不存在，或已被应用所有者取消。',
+    'Transfer request': '转让请求',
+    'No description for': '没有关于',
+    'Developed and owned by': '由以下人员开发并拥有',
+    Website: '网站',
+    'Complete transfer': '完成转让',
+    users: '用户',
     // 「<a>用户</a> owns this application.」
     'owns this application.': '拥有此应用。',
     // 「You can edit how <strong>应用</strong> is presented on <a>GitHub Marketplace</a>, including …」
@@ -412,6 +425,7 @@ export default {
     'Installed on': '安装在'
   },
   regexp: [
+    [/^Successfully transferred application to ([\w.-]+)\.$/, '已成功将应用转让给 $1。'],
     // 切换令牌过期：Token expiration is being enabled for <应用>.
     [
       /^Token expiration is being (enabled|disabled) for (.+)\.$/,
@@ -433,7 +447,7 @@ export default {
     [/^(\d+) accounts?$/, '$1 个帐户'],
     [/^(\d+) users?$/, '$1 个用户'],
     // 客户端密钥、私钥：「Added just now by <a>octocat</a>」
-    [new RegExp(`^Added (${TIME_SOURCE}) by$`), (_, time: string) => joinCjk(translateTime(time), '添加，添加者')],
+    [new RegExp(`^Added (${TIME_SOURCE}) by$`), (_, time: string) => atTime(time, '添加，添加者')],
     // 检查 IP 地址的结果
     [/^(\S+) is not permitted by the IP allow list\.$/, '$1 未获 IP 允许列表允许。'],
     [/^(\S+) is permitted by the IP allow list\.$/, '$1 已获 IP 允许列表允许。'],
@@ -445,7 +459,7 @@ export default {
     // 客户端密钥：「Added 3 days ago by octocat」
     [
       new RegExp(`^Added (${TIME_SOURCE}) by ([\\w-]+)$`),
-      (_, time: string, user: string) => joinCjk(translateTime(time), `由 ${user} 添加`)
+      (_, time: string, user: string) => `${user} ${atTime(time, '添加')}`
     ],
     [/^This will also uninstall the GitHub App from (\d+) accounts?\.$/, '这还会从 $1 个帐户中卸载此 GitHub 应用。'],
     [/^Activate optional features for (.+)$/, '为 $1 激活可选功能'],
@@ -456,6 +470,8 @@ export default {
   // 删除 GitHub 应用对话框：整句调整语序，未命中时按 static 的片段译文
   inline: [
     ['This will also uninstall the GitHub App from {}.', '这还会从 {}中卸载此 GitHub 应用。'],
+    ['No description for {}', '没有关于 {} 的描述'],
+    ['Developed and owned by {}', '由 {} 开发并拥有'],
     // OAuth 应用的用户数：「<span>0</span> users」
     ['{#} users', '{#} 个用户'],
     ['{#} user', '{#} 个用户']

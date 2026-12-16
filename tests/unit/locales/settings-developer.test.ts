@@ -38,7 +38,7 @@ interface RegExpCase {
 /** 按合并后的正则顺序排列，每条正则至少一个正例、一个反例 */
 const REGEXP_CASES: readonly RegExpCase[] = [
   // SSH 与 GPG 密钥、凭据汇总
-  { hits: [['Added on Jan 5, 2024', '添加于 2024年1月5日']], misses: ['Added on someday'] },
+  { hits: [['Added on Jan 5, 2024', '于 2024年1月5日添加']], misses: ['Added on someday'] },
   {
     hits: [
       ['Last used within the last 3 weeks', '最近 3周内使用过'],
@@ -286,6 +286,8 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   { hits: [['Update NPM_TOKEN', '更新 NPM_TOKEN']], misses: ['Update npm token'] },
 
   // Copilot：计划与使用情况
+  { hits: [['3 additional organizations', '3 个其他组织']], misses: ['3 additional organization'] },
+  { hits: [['Delete COPILOT_MCP_TOKEN', '删除 COPILOT_MCP_TOKEN']], misses: ['Delete a secret'] },
   {
     hits: [
       [
@@ -343,9 +345,9 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   { hits: [['45.5% used', '已使用 45.5%']], misses: ['45 used'] },
   {
     hits: [
-      ['Resets on Nov 1, 2026', '2026年11月1日重置'],
-      ['Resets Dec 1', '12月1日重置'],
-      ['Resets in 5 days', '5天后重置']
+      ['Resets on Nov 1, 2026', '于 2026年11月1日重置'],
+      ['Resets Dec 1', '于 12月1日重置'],
+      ['Resets in 5 days', '于 5天后重置']
     ],
     misses: ['Resets soon']
   },
@@ -558,6 +560,65 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     // 国家/地区名未收录、不是三段时不改写
     misses: ['Springfield, Somewhere, Atlantis', 'Hong Kong, Hong Kong', 'Springfield, Georgia, Constructor']
   },
+  {
+    hits: [
+      [
+        'Copilot cloud agent repository access updated to enable access to all repositories by example-user.',
+        'example-user 已启用 Copilot 云端智能体对所有存储库的访问权限。'
+      ],
+      [
+        'Copilot cloud agent repository access updated to disable access to all repositories by example-user.',
+        'example-user 已禁用 Copilot 云端智能体对所有存储库的访问权限。'
+      ]
+    ],
+    misses: ['Copilot cloud agent repository access updated to disable access to all repositories.']
+  },
+  {
+    hits: [['Updated 123 in octo-org organization', '更新了 123，所属组织为 octo-org']],
+    misses: ['Updated 123 in organization']
+  },
+  {
+    hits: [['Created 123 in octo-org organization', '创建了 123，所属组织为 octo-org']],
+    misses: ['Created 123 in organization']
+  },
+  {
+    hits: [
+      [
+        'octo-app updated to default configuration for new public repositories in octo-org organization',
+        'octo-app 已更新为新建公共存储库的默认配置，适用于 octo-org 组织'
+      ]
+    ],
+    misses: ['octo-app updated to default configuration for public repositories in octo-org organization']
+  },
+  {
+    hits: [
+      [
+        'octo-app updated to default configuration for new private and internal repositories in octo-org organization',
+        'octo-app 已更新为新建专用和内部存储库的默认配置，适用于 octo-org 组织'
+      ]
+    ],
+    misses: ['octo-app updated to default configuration for private repositories in octo-org organization']
+  },
+  {
+    hits: [
+      [
+        'octo-app updated to default configuration for all new repositories in octo-org organization',
+        'octo-app 已更新为所有新存储库的默认配置，适用于 octo-org 组织'
+      ]
+    ],
+    misses: ['octo-app updated to default configuration for repositories in octo-org organization']
+  },
+  {
+    hits: [
+      ['Updated custom property team', '已更新自定义属性 team'],
+      ['Updated custom property owner', '已更新自定义属性 owner']
+    ],
+    misses: ['Updated custom property']
+  },
+  {
+    hits: [['Added custom property team to OIDC token claims', '已将自定义属性 team 添加到 OIDC 令牌声明']],
+    misses: ['Added custom property to OIDC token claims']
+  },
 
   // 个人与组织共用的审核日志事件摘要
   {
@@ -611,7 +672,6 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     ],
     misses: ['Overage policy was unknown for policy type product and name sandbox.']
   },
-
   // 已授权的应用
   {
     hits: [['You have granted 3 applications access to your account.', '你已授权 3 个应用访问你的帐户。']],
@@ -694,8 +754,8 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   // 安装配置页
   {
     hits: [
-      ['Installed 2 years ago', '2年前安装'],
-      ['Installed on Jan 5, 2024', '2024年1月5日安装']
+      ['Installed 2 years ago', '于 2年前安装'],
+      ['Installed on Jan 5, 2024', '于 2024年1月5日安装']
     ],
     misses: ['Installed apps']
   },
@@ -779,6 +839,10 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     ],
     misses: ['Travis CI is denied access']
   },
+  {
+    hits: [['Successfully transferred application to octocat.', '已成功将应用转让给 octocat。']],
+    misses: ['Successfully transferred application to']
+  },
 
   // 切换令牌过期
   {
@@ -839,7 +903,7 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   {
     hits: [
       ['Added just now by', '刚刚添加，添加者'],
-      ['Added 3 days ago by', '3天前添加，添加者']
+      ['Added 3 days ago by', '于 3天前添加，添加者']
     ],
     misses: ['Added by']
   },
@@ -862,8 +926,8 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
-      ['Added 3 days ago by octocat', '3天前由 octocat 添加'],
-      ['Added on Jan 5, 2024 by octocat', '2024年1月5日由 octocat 添加']
+      ['Added 3 days ago by octocat', 'octocat 于 3天前添加'],
+      ['Added on Jan 5, 2024 by octocat', 'octocat 于 2024年1月5日添加']
     ],
     misses: ['Added 3 days ago']
   },

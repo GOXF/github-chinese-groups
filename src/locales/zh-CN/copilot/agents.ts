@@ -96,8 +96,25 @@ export default {
   static: {
     // 任务列表、筛选器与升级提示
     'No active sessions': '没有活动会话',
+    'There are no open sessions': '没有打开的会话',
+    'There are no closed sessions': '没有已关闭的会话',
+    'No authors found': '没有找到作者',
+    'Let agents work independently in the background to complete tasks, and then monitor their progress.':
+      '让智能体在后台独立完成任务，然后监控其进度。',
+    'to access more models.': '以使用更多模型。',
+    'to use Actions': '以使用操作',
+    Compute: '计算资源',
+    'Included compute is shared by eligible GitHub-hosted runners and Sandbox, and resets monthly.':
+      '包含的计算资源由符合条件的 GitHub 托管运行器和沙盒共享，并按月重置。',
+    'Make a project easier to understand and use': '让项目更容易理解和使用',
+    'Play pong': '玩乒乓球',
+    'Play a classic Pong game in your browser': '在浏览器中玩经典乒乓球游戏',
     'Search authors...': '搜索作者...',
     'Exclude author': '排除作者',
+    'Close model picker': '关闭模型选择器',
+    'Learn more about Compute': '了解计算资源',
+    'Build a drum machine': '制作一台鼓机',
+    'Create and play beats in your browser': '在浏览器中创作并播放节拍',
     'Do more with Copilot': '用 Copilot 完成更多工作',
     'Make Copilot a full development partner in your GitHub workflow. Upgrade to unlock more powerful tools, skills, and MCP on the web and on mobile, plus more credits to use wherever you work.':
       '让 Copilot 成为 GitHub 工作流中的全能开发伙伴。升级以解锁网页端和移动端更强大的工具、技能和 MCP，并获得更多额度，随时随地开展工作。',
@@ -253,6 +270,7 @@ export default {
     'Choose Personal or an organization to set which repositories are available to your session.':
       '选择个人或组织，以设置会话可用的存储库。',
     'Choose where Copilot runs': '选择 Copilot 的运行位置',
+    'Use the environment picker to choose where your session runs.': '使用环境选择器指定会话的运行位置。',
     'Use the environment picker to run your session in new, fast Cloud sessions or in Actions.':
       '使用环境选择器，在全新快速的云端会话或操作中运行会话。',
     'Branch: None available': '分支：无可用分支',
@@ -861,7 +879,8 @@ export default {
       /^(.+) could not be attached\. Text and PDF files must be (.+) or smaller, and you can attach up to (\d+) text, PDF, or image files at a time\.$/,
       '无法附加 $1。文本和 PDF 文件不能超过 $2，且一次最多可附加 $3 个文本、PDF 或图片文件。'
     ]),
-    [/^(\d[\d,]*) runs?$/, '$1 次运行']
+    [/^(\d[\d,]*) runs?$/, '$1 次运行'],
+    [/^(\$[\d,.]+) used \/ (\$[\d,.]+) included$/, '已用 $1 / 包含 $2']
   ],
   // 存档确认对话框（agent-sessions 的 ArchiveConfirmationDialog，正文是 Primer Dialog.Body 的直接子节点）：
   // 仅存档为“文字、{' '} 空格、<strong>Completed</strong>、文字”，有打开的拉取请求时空格在第一段文字末尾。

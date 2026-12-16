@@ -54,6 +54,19 @@ export default {
     'Edit private registry': '編輯私人登錄庫'
   },
   scoped: {
+    'Failed to add secret. Please try again.': '新增祕密失敗。請重試。',
+    'Replaces base': '取代基礎來源',
+    'GOPROXY server': 'GOPROXY 伺服器',
+    'NPM Registry': 'NPM 登錄庫',
+    'RubyGems Server': 'RubyGems 伺服器',
+    'Cargo Registry': 'Cargo 登錄庫',
+    'Composer Repository': 'Composer 儲存庫',
+    'Docker Registry': 'Docker 登錄庫',
+    'Git Source': 'Git 來源',
+    'Helm Registry': 'Helm 登錄庫',
+    'Pub Repository': 'Pub 儲存庫',
+    'Python Index': 'Python 索引',
+    'Terraform Registry': 'Terraform 登錄庫',
     // 页头说明（与存储库设置共用，片段间原文无逗号，译文不加）
     'Actions secrets and variables': '動作機密和變數',
     'Secrets and variables allow you to manage reusable configuration data. Secrets are':

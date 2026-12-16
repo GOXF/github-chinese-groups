@@ -15,6 +15,8 @@ const REGION_SOURCE = Object.keys(REGIONS).join('|')
  */
 export default {
   static: {
+    "Prebuilds are currently disabled because you've reached your Codespaces spending limit for this period. You can adjust it in billing settings.":
+      '由于你已达到本期代码空间支出限额，预生成目前已禁用。你可以在计费设置中调整限额。',
     // 列表
     'Prebuild configuration created': '预生成配置已创建',
     'Prebuild configuration updated': '预生成配置已更新',
@@ -97,6 +99,7 @@ export default {
     'Hide advanced options': '隐藏高级选项'
   },
   scoped: {
+    'Never Run': '从未运行',
     'Available in': '可用区域',
     Cancelled: '已取消',
     'Queued...': '已排队...',

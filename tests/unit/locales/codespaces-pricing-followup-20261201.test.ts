@@ -59,13 +59,13 @@ describe.each([
     const lastUsedText = lastUsed.firstChild as Text
     // 全角句末标点后的空白按匹配器的既有规则省略，开头缩进保留。
     expect(confirm.textContent).toBe(expected('\n      确定要删除此代码空间吗？', '\n      確定要刪除此程式碼空間嗎？'))
-    expect(lastUsed.textContent).toBe(expected('上次使用不到 1分钟前', '上次使用不到 1 分鐘前'))
+    expect(lastUsed.textContent).toBe(expected('上次于不到 1分钟前使用', '上次於不到 1 分鐘前使用'))
 
     confirmText.data = 'Are you sure you want to delete fluffy-space-waffle?'
     lastUsedText.data = 'Last used 1 minute ago'
     await settle()
     expect(confirm.textContent).toBe(expected('确定要删除 fluffy-space-waffle 吗？', '確定要刪除 fluffy-space-waffle 嗎？'))
-    expect(lastUsed.textContent).toBe(expected('上次使用 1分钟前', '上次使用 1 分鐘前'))
+    expect(lastUsed.textContent).toBe(expected('上次于 1分钟前使用', '上次於 1 分鐘前使用'))
     expect(confirm.firstChild).toBe(confirmText)
     expect(lastUsed.firstChild).toBe(lastUsedText)
     translator!.stop()
@@ -84,7 +84,7 @@ describe.each([
       `<dialog><div id="late-confirm" class="Overlay-body">${confirm}</div></dialog><p id="late-time">${time}</p>`
     await settle()
     expect(document.querySelector('#late-confirm')!.textContent).toBe(expected('确定要删除此代码空间吗？', '確定要刪除此程式碼空間嗎？'))
-    expect(document.querySelector('#late-time')!.textContent).toBe(expected('上次使用不到 1分钟前', '上次使用不到 1 分鐘前'))
+    expect(document.querySelector('#late-time')!.textContent).toBe(expected('上次于不到 1分钟前使用', '上次於不到 1 分鐘前使用'))
     for (const id of ['user-confirm', 'code-confirm']) expect(document.getElementById(id)!.textContent).toBe(confirm)
     for (const id of ['user-time', 'code-time']) expect(document.getElementById(id)!.textContent).toBe(time)
     expect((document.querySelector('#input-confirm') as HTMLInputElement).value).toBe(confirm)

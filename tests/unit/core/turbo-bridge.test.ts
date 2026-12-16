@@ -1659,6 +1659,7 @@ describe('与控制器一起：排除路径', () => {
         accelerate: false,
         accelerateImages: false,
         failover: false,
+        releaseAcceleratePosition: 'below-name',
         purifySearch: true,
         searchDropdownOptimization: true,
         purifyBuiltin: true,

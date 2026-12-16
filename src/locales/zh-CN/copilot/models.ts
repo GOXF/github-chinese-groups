@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { joinCjk, TIME_SOURCE, translateTime } from '../helpers'
+import { atTime, joinCjk, TIME_SOURCE, translateTime } from '../helpers'
 import { copilotPlan } from './plans'
 
 /** 自动模式优化方向 */
@@ -72,6 +72,14 @@ function upgradeTo(plan: string, rest = ''): string {
  */
 export default {
   static: {
+    'Adjust plan': '调整计划',
+    'Prioritizes versatile models forefficient everyday coding.': '优先使用通用模型，高效完成日常编码。',
+    'Prioritizes versatile models for efficient everyday coding.': '优先使用通用模型，高效完成日常编码。',
+    "This tier is not available for the user'sCopilot plan.": '用户的 Copilot 计划不支持此档位。',
+    "This tier is not available for the user's Copilot plan.": '用户的 Copilot 计划不支持此档位。',
+    'Higher token prices': '更高的额度单价',
+    'Enjoy 50% off MAI Code 2.': '使用 MAI Code 2 享五折优惠。',
+    'Model & reasoning': '模型与推理',
     // 模型选择器（输入框旁的标签：模型：<Auto>）
     'Model:': '模型：',
     'Switch model': '切换模型',
@@ -272,6 +280,10 @@ export default {
     'Try Copilot code review for 30 days free.': '免费试用 Copilot 代码审查 30 天。'
   },
   scoped: {
+    Standard: '标准',
+    Max: '最高',
+    Effort: '推理强度',
+    'Context window': '上下文窗口',
     Efficiency: '效率',
     Balance: '均衡',
     Intelligence: '智能',
@@ -323,7 +335,7 @@ export default {
     [/^(None|Low|Medium|High|Extra High|Max) \(Default\)$/, (_, effort: string) => `${EFFORT[effort] ?? effort}（默认）`],
 
     // 使用量
-    [/^([\d,]+(?:\.\d+)?) AI credits?$/, '$1 AI 额度'],
+    [/^([\d,]+(?:\.\d+)?) (AI )?credits?$/, (_, count: string, ai: string) => `${count} ${ai ?? ''}额度`],
     [/^([\d,.]+) AI credits used$/, '已使用 $1 AI 额度'],
     [/^([\d,.]+) \/ ([\d,.]+) AI credits$/, '$1 / $2 AI 额度'],
     // 会话额度使用量：输入：<1,234 tokens>
@@ -338,7 +350,7 @@ export default {
       /^Copilot (code completions|chat messages) quota usage$/,
       (_, kind: string) => `Copilot ${kind === 'chat messages' ? '聊天消息' : '代码补全'}配额使用情况`
     ],
-    [new RegExp(`^Resets (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '重置')],
+    [new RegExp(`^Resets (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '重置')],
     [new RegExp(`^Limit resets (${TIME_SOURCE})\\.$`), (_, time: string) => resetTail(time)],
 
     // 使用量横幅整句
@@ -433,7 +445,7 @@ export default {
     // 额外使用量生效横幅：包含的额度重置前改用额外使用量（重置日期可省略）
     [
       new RegExp(`^You['’]re now using additional usage until your included credits reset(?: (${TIME_SOURCE}))?\\.$`),
-      (_, time = '') => `你正在使用额外使用量直到包含的额度${time ? joinCjk(joinCjk('于', translateTime(time)), '重置。') : '重置。'}`
+      (_, time = '') => `你正在使用额外使用量直到包含的额度${time ? atTime(time, '重置。') : '重置。'}`
     ]
   ]
 } satisfies PageDictionary

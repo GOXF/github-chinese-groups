@@ -1,3 +1,4 @@
+import { translateDateTime } from './common-ui/time'
 import type { PageDictionary } from '../../core/types'
 
 /**
@@ -238,6 +239,6 @@ export default {
   ],
   regexp: [
     // 状态横幅：Behavior and performance may be affected. Last updated <时间>
-    [/^Behavior and performance may be affected\. Last updated (.+)$/, '功能和效能可能受到影響。最後更新於 $1']
+    [/^Behavior and performance may be affected\. Last updated (.+)$/, (_, time: string) => `功能和效能可能受到影響。最後於 ${translateDateTime(time)} 更新`]
   ]
 } satisfies PageDictionary

@@ -79,6 +79,8 @@ export interface PageDictionary {
    * （对上的 {#} 越多越优先，同样多时先收录的生效），再按顺序试正则句型
    */
   readonly inline?: readonly InlineRule[]
+  /** 时间句：仅在引擎确认最后一个槽位是原生日期元素后匹配，避免误改名称与普通链接。 */
+  readonly timeInline?: readonly RegExpRule[]
   /** 仅所属页面类型生效的区域词条（见 ContextualRule） */
   readonly contextual?: readonly ContextualRule[]
   /**
@@ -134,6 +136,10 @@ export const PAGE_KEYS = [
   'explore',
   'profile',
   'organization',
+  // 企业账户、成员、角色与策略设置页面。
+  'enterprise',
+  'enterprise-security-filters',
+  'license-policy',
   'repository',
   'code',
   'commits',

@@ -31,6 +31,11 @@ interface RegExpCase {
 
 /** 按词典中的正则顺序排列（与合并顺序一致），每条正则至少一个正例、一个反例 */
 const REGEXP_CASES: readonly RegExpCase[] = [
+  // 导航：定时提醒编辑页标题
+  {
+    hits: [['Scheduled reminders - 19622574512 - Edit', '预定提醒 - 19622574512 - 编辑']],
+    misses: ['Scheduled reminders - 19622574512 - View']
+  },
   // 公开个人资料
   {
     hits: [
@@ -336,9 +341,9 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
-      ['Added Oct 1, 2024 | Last used Oct 26, 2025', '2024年10月1日添加 | 2025年10月26日使用'],
-      ['Added 3 days ago | Last used never', '3天前添加 | 从未使用'],
-      ['Added on Jan 5, 2024 | Last used yesterday', '2024年1月5日添加 | 昨天使用']
+      ['Added Oct 1, 2024 | Last used Oct 26, 2025', '于 2024年10月1日添加 | 上次于 2025年10月26日使用'],
+      ['Added 3 days ago | Last used never', '于 3天前添加 | 从未使用'],
+      ['Added on Jan 5, 2024 | Last used yesterday', '于 2024年1月5日添加 | 上次于昨天使用']
     ],
     misses: ['Added Oct 1, 2024']
   },
@@ -412,22 +417,22 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   {
     hits: [
       // 中文前缀接时间：数字开头补空格，中文开头不加
-      ['Last accessed on Oct 26, 2026', '上次访问于 2026年10月26日'],
-      ['Last accessed - 2 hours ago', '上次访问于 2小时前'],
-      ['Last accessed yesterday', '上次访问于昨天']
+      ['Last accessed on Oct 26, 2026', '上次于 2026年10月26日访问'],
+      ['Last accessed - 2 hours ago', '上次于 2小时前访问'],
+      ['Last accessed yesterday', '上次于昨天访问']
     ],
     misses: ['Last accessed on someday']
   },
   {
     hits: [
-      ['Registered - Oct 1, 2025', '注册于 2025年10月1日'],
-      ['Registered - 2 years ago', '注册于 2年前'],
-      ['Registered - yesterday', '注册于昨天']
+      ['Registered - Oct 1, 2025', '于 2025年10月1日注册'],
+      ['Registered - 2 years ago', '于 2年前注册'],
+      ['Registered - yesterday', '于昨天注册']
     ],
     misses: ['Registered - unknown']
   },
   {
-    hits: [['Last used for authentication - 5 minutes ago', '上次身份验证于 5分钟前']],
+    hits: [['Last used for authentication - 5 minutes ago', '上次于 5分钟前用于身份验证']],
     misses: ['Last used for authentication - never']
   },
   {
@@ -439,9 +444,9 @@ const REGEXP_CASES: readonly RegExpCase[] = [
       // 国家/地区名沿用 common/regions 的译名
       [
         'View details of session from Hong Kong last accessed October 26, 2026',
-        '查看来自中国香港且上次访问于 2026年10月26日的会话详细信息'
+        '查看来自中国香港且上次于 2026年10月26日访问的会话详细信息'
       ],
-      ['View details of session from Atlantis last accessed 2 days ago', '查看来自 Atlantis 且上次访问于前天的会话详细信息']
+      ['View details of session from Atlantis last accessed 2 days ago', '查看来自 Atlantis 且上次于前天访问的会话详细信息']
     ],
     misses: ['View details of session from Hong Kong']
   },
@@ -459,6 +464,37 @@ const REGEXP_CASES: readonly RegExpCase[] = [
 
   // 许可、付款、其他计费详细信息、教育福利
   {
+    hits: [['On GitHub Team, each seat costs $48 per year. Your organization is currently', 'GitHub 团队版每个席位每年收费 $48。你的组织']],
+    misses: ['On GitHub Team, each seat costs $48 per month. Your organization is currently']
+  },
+  {
+    hits: [
+      [
+        'The enterprise account will be available at https://github.com/enterprises/example',
+        '企业帐户的访问地址为 https://github.com/enterprises/example'
+      ]
+    ],
+    misses: ['The enterprise account will be available at https://example.test/enterprises/']
+  },
+  { hits: [['using 1 seat', '当前使用 1 个席位']], misses: ['using 1 account'] },
+  {
+    hits: [
+      [
+        'for example-enterprise. Please enter the code below to activate your trial.',
+        '（企业 example-enterprise）。请在下方输入验证码以激活试用。'
+      ]
+    ],
+    misses: ['Please enter the code below to activate your trial.']
+  },
+  { hits: [['Your code will expire in 2 hours', '验证码将在 2 小时后过期']], misses: ['Your code will expire in 2 days'] },
+  {
+    hits: [
+      ['Refund for F9409051', '退款：F9409051'],
+      ['Refund for AB-123456', '退款：AB-123456']
+    ],
+    misses: ['Refund for ', 'Refund for invoice 123']
+  },
+  {
     hits: [
       ['In addition to your personal account, you manage 3 organizations.', '除个人帐户外，你还管理 3 个组织。'],
       ['In addition to your personal account, you manage 1 organization.', '除个人帐户外，你还管理 1 个组织。']
@@ -475,6 +511,14 @@ const REGEXP_CASES: readonly RegExpCase[] = [
       [
         "You've cancelled your subscription to Codecov. This plan change will take effect on Nov 1, 2025.",
         '你已取消订阅 Codecov。此计划变更将于 2025年11月1日生效。'
+      ],
+      [
+        "You've cancelled your subscription to GitHub Copilot Pro. This plan change will take effect on 2027-01-12.",
+        '你已取消订阅 GitHub Copilot 专业版。此计划变更将于 2027年1月12日生效。'
+      ],
+      [
+        "You've cancelled your subscription to Free for Docker for GitHub Copilot. This plan change will take effect on 2027-01-01.",
+        '你已取消订阅 Docker for GitHub Copilot 的免费版。此计划变更将于 2027年1月1日生效。'
       ]
     ],
     misses: ["You've cancelled your subscription to Copilot Pro."]
@@ -517,9 +561,9 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   },
   {
     hits: [
-      ['Submitted 3 days ago', '提交于 3天前'],
-      ['Submitted 2 days ago', '提交于前天'],
-      ['Submitted on Oct 1, 2025', '提交于 2025年10月1日']
+      ['Submitted 3 days ago', '于 3天前提交'],
+      ['Submitted 2 days ago', '于前天提交'],
+      ['Submitted on Oct 1, 2025', '于 2025年10月1日提交']
     ],
     misses: ['Submitted']
   },
@@ -621,7 +665,10 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['Current usage for Oct 1 - Oct 31, 2025.']
   },
   {
-    hits: [['Resets in 5 days on Nov 1, 2025', '5天后于 2025年11月1日重置']],
+    hits: [
+      ['Resets in 5 days on Nov 1, 2025', '5天后于 2025年11月1日重置'],
+      ['Resets in 20 days on Jan 1, 2027 UTC', '20天后于 2027年1月1日 UTC 重置']
+    ],
     misses: ['Resets in 5 days']
   },
   {
@@ -720,7 +767,10 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     hits: [
       ['Actions macOS 3-core', '操作 macOS 3 核'],
       ['Actions Linux 4-core', '操作 Linux 4 核'],
-      ['Actions Windows 8-core', '操作 Windows 8 核']
+      ['Actions Windows 8-core', '操作 Windows 8 核'],
+      ['Actions Linux Advanced 2-core', '操作 Linux 高级 2 核'],
+      ['Actions Windows ARM 64-core', '操作 Windows ARM 64 核'],
+      ['Actions Linux GPU 4-core', '操作 Linux GPU 4 核']
     ],
     misses: ['Actions macOS', 'Actions Linux 4-core ARM']
   },
@@ -1008,6 +1058,27 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ["The usage report will be emailed when it's ready."]
   },
   // 计费补漏：保留用量小数精度、核数和仓库标识
+  {
+    hits: [
+      ['137.72 compute-sec', '137.72 计算秒'],
+      ['1,234.567 compute-sec', '1,234.567 计算秒']
+    ],
+    misses: ['1,23 compute-sec', 'compute-sec']
+  },
+  {
+    hits: [
+      ['513.09 GB-sec', '513.09 GB·秒'],
+      ['0 GB-sec', '0 GB·秒']
+    ],
+    misses: ['0. GB-sec', 'GB-sec']
+  },
+  {
+    hits: [
+      ['/ $0 budget', '/ $0 预算'],
+      ['/ $1,234.50 budget', '/ $1,234.50 预算']
+    ],
+    misses: ['/ unlimited budget', '/ $ budget']
+  },
   {
     hits: [
       ['2025 (All times in UTC)', '2025年（所有时间均为 UTC）'],

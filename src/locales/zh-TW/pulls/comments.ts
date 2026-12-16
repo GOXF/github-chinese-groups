@@ -241,6 +241,6 @@ export default {
   inline: [
     // 评论头部的读屏标题（React 评论头部）：<h3 class="sr-only">octocat commented <relative-time></h3>。
     // 后接时间，与 common-ui 的片段 commented 同译「留言於」；不按整句时会落到合并框审查者列表的读屏名称正则（不带时间，作「發表了留言」）
-    [/^([\w.-]+(?:\[bot\])?) commented \{\}$/, '$1 留言於 {}']
+    [/^([\w.-]+(?:\[bot\])?) commented \{\}$/, '$1 於 {}留言']
   ]
 } satisfies PageDictionary

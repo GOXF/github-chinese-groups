@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { DATE_SOURCE, joinCjk, translateTime } from '../helpers'
+import { atTime, DATE_SOURCE } from '../helpers'
 
 /** 标星者（/stargazers）、关注者（/watchers）列表：空状态、用户卡片、关注按钮 */
 export default {
@@ -19,7 +19,7 @@ export default {
     [/^Follow ([\w-]+)$/, '关注 $1'],
     [/^Unfollow ([\w-]+)$/, '取消关注 $1'],
     // 用户卡片：Joined on Apr 13, 2014 / Works for @octo-org / Is from San Francisco
-    [new RegExp(`^Joined on (${DATE_SOURCE})$`), (_, date: string) => joinCjk('加入于', translateTime(date))],
+    [new RegExp(`^Joined on (${DATE_SOURCE})$`), (_, date: string) => atTime(date, '加入')],
     [/^Works for (@?[\w.-]+)$/, '就职于 $1'],
     [/^Is from (.+)$/, '来自 $1']
   ]

@@ -380,8 +380,8 @@ describe.each([
   })
 
   it('报告者添加时间覆盖纯文本与时间元素两种边界，沿用时间工具格式', () => {
-    const expected = locale.index === 1 ? '添加于不到 1分钟前' : '新增於不到 1 分鐘前'
-    const expectedLater = locale.index === 1 ? '添加于 3小时前' : '新增於 3 小時前'
+    const expected = locale.index === 1 ? '于不到 1分钟前添加' : '於不到 1 分鐘前新增'
+    const expectedLater = locale.index === 1 ? '于 3小时前添加' : '於 3 小時前新增'
     const t = start(
       '<p id="added">Added less than a minute ago</p><p id="split">Added <relative-time id="time" datetime="2026-11-29T00:00:00Z">3 hours ago</relative-time></p>',
       'security_analysis/private_vulnerability_reporting'

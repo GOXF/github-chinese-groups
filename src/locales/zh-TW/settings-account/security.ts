@@ -1,9 +1,9 @@
 import type { PageDictionary } from '../../../core/types'
 import { DATE_SOURCE, joinCjk, TIME_SOURCE, translateTime } from '../helpers'
 
-/** “Added Oct 1, 2024 | Last used Oct 26, 2025” 中的时间：never → 從未使用，其余为「上次使用於 <时间>」 */
+/** “Added Oct 1, 2024 | Last used Oct 26, 2025” 中的时间：never → 從未使用，其余为「上次於 <时间> 使用」 */
 function usedTime(time: string): string {
-  return time === 'never' ? '從未使用' : joinCjk('上次使用於', translateTime(time))
+  return time === 'never' ? '從未使用' : joinCjk(joinCjk('上次於', translateTime(time)), '使用')
 }
 
 /** 双因素方法各行按钮的动作与方法名（“Edit Authenticator app”“Show GitHub Mobile”） */
@@ -366,7 +366,7 @@ export default {
     [/^(\d+) accounts? connected$/, '已連接 $1 個帳號'],
     [
       new RegExp(`^Added (${TIME_SOURCE}) \\| Last used (${TIME_SOURCE}|never)$`),
-      (_, added: string, used: string) => `${joinCjk('新增於', translateTime(added))} | ${usedTime(used)}`
+      (_, added: string, used: string) => `${joinCjk(joinCjk('於', translateTime(added)), '新增')} | ${usedTime(used)}`
     ],
     [/^Delete [`'"“‘](.+?)[`'"”’] passkey$/, '刪除密碼金鑰「$1」'],
     [/^Are you sure you want to delete your [`'"“‘](.+?)[`'"”’] passkey\?$/, '確定要刪除密碼金鑰「$1」嗎？'],

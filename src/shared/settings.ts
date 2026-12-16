@@ -1,5 +1,5 @@
 import { storage } from 'wxt/utils/storage'
-import { sanitizeAccelerateSettings, type AccelerateSettings } from './accelerate-categories'
+import { sanitizeAccelerateSettings, type AccelerateSettings, type ReleaseAcceleratePosition } from './accelerate-categories'
 import { DEFAULT_AUTO_LOAD_SCOPES, sanitizeAutoLoadScopes, type AutoLoadScope } from './auto-load'
 import { DEFAULT_BILINGUAL_SCOPES, isBilingualStyle, sanitizeBilingualScopes, type BilingualScope, type BilingualStyle } from './bilingual'
 import {
@@ -68,6 +68,8 @@ export interface Settings extends AccelerateSettings {
   readonly accelerateImages: boolean
   /** 故障转移：探测各加速源，分类中用可用的最快的（不可用的分类按自动隐藏开关处理）；图片取不到时依次换用其他加速源 */
   readonly failover: boolean
+  /** 发行版附件加速选项的位置 */
+  readonly releaseAcceleratePosition: ReleaseAcceleratePosition
   /** 搜索净化：搜索结果中命中屏蔽规则的直接隐藏（规则见 searchBlockRulesItem，处理见 core/search-purify） */
   readonly purifySearch: boolean
   /** 搜索下拉面板优化：显示搜索限定符助手，并将最近与存储库建议改为紧凑胶囊布局 */
@@ -153,7 +155,8 @@ export const DEFAULT_SETTINGS: Settings = {
   removedCategories: [],
   customSources: [],
   removedSources: [],
-  replaceCategory: ''
+  replaceCategory: '',
+  releaseAcceleratePosition: 'below-name'
 }
 
 /**

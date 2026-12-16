@@ -16,6 +16,18 @@
           @update:model-value="setReplace"
         />
       </li>
+      <li class="field-row">
+        <label for="release-accelerate-position" class="field-label">{{ t('releaseAcceleratePosition') }}</label>
+        <UiSelect
+          id="release-accelerate-position"
+          class="field-select"
+          :model-value="settings.releaseAcceleratePosition"
+          :options="releasePositionOptions"
+          :disabled="!ready"
+          data-test="release-accelerate-position"
+          @update:model-value="setReleasePosition"
+        />
+      </li>
     </ul>
 
     <section class="section sources-section" aria-labelledby="sources-title">
@@ -234,6 +246,7 @@
     testing,
     setSwitch,
     setReplace,
+    setReleasePosition,
     addCategory,
     renameCategory,
     setAutoHide,
@@ -261,6 +274,12 @@
   const replaceOptions = computed<readonly UiSelectOption[]>(() => [
     { value: '', label: t('replaceOff') },
     ...categories.value.map(view => ({ value: view.category.id, label: view.name }))
+  ])
+  const releasePositionOptions = computed<readonly UiSelectOption[]>(() => [
+    { value: 'after-date', label: t('releaseAccelerateAfterDate') },
+    { value: 'below-name', label: t('releaseAccelerateBelowName') },
+    { value: 'after-name', label: t('releaseAccelerateAfterName') },
+    { value: 'above-name', label: t('releaseAccelerateAboveName') }
   ])
   const categoryTabs = computed<readonly UiTab[]>(() =>
     categories.value.map(view => ({ value: view.category.id, label: view.name, count: view.rows.length }))

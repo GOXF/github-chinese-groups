@@ -103,5 +103,5 @@ it('auto-loads cursor-paginated Dependabot Stack rows and localizes upgraded rel
 
   const addedDate = document.querySelector('#alerts > li[data-component="Stack"]:last-of-type relative-time') as TestRelativeTime
   expect(fetchPage).toHaveBeenCalledExactlyOnceWith(PAGE_TWO_URL)
-  expect(addedDate.shadowRoot?.textContent).toBe('2026年11月29日')
+  expect(addedDate.shadowRoot?.textContent).toBe('2026年11月29日关闭')
 })

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createMatcher, normalizeText, type Matcher } from '../../../src/core/matcher'
+import { applyRule, createMatcher, normalizeText, type Matcher } from '../../../src/core/matcher'
 import { createTranslator, type Translator } from '../../../src/core/translator'
 import type { PageDictionary, PageKey } from '../../../src/core/types'
 import common from '../../../src/locales/zh-CN/common'
@@ -260,9 +260,9 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   { hits: [['Copilot chat messages quota usage', 'Copilot 聊天消息配额使用情况']], misses: ['Copilot quota usage'] },
   {
     hits: [
-      ['Resets on Nov 1', '11月1日重置'],
-      ['Resets in 3 days', '3天后重置'],
-      ['Resets tomorrow', '明天重置']
+      ['Resets on Nov 1', '于 11月1日重置'],
+      ['Resets in 3 days', '于 3天后重置'],
+      ['Resets tomorrow', '于明天重置']
     ],
     misses: ['Resets soon']
   },
@@ -1099,6 +1099,42 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     misses: ['Several runs', 'Runs started by users']
   },
   {
+    hits: [['$0.77 used / $12.00 included', '已用 $0.77 / 包含 $12.00']],
+    misses: ['$0.77 used / included']
+  },
+  { hits: [['23 automations', '23 个自动化']], misses: ['Some automations'] },
+  {
+    hits: [['Run now: Create weekly changelog', '立即运行：Create weekly changelog']],
+    misses: ['Run now:']
+  },
+  {
+    hits: [['More options for 123', '123 的更多选项']],
+    misses: ['More options for']
+  },
+  { hits: [['Delete 123?', '删除 123？']], misses: ['Delete?'] },
+  {
+    hits: [['Weekly, Friday at GMT+8 17:00', '每周五 GMT+8 17:00']],
+    misses: ['Weekly, Friday at 17:00']
+  },
+  {
+    hits: [
+      [
+        'It runs on "Pull request comment created" and can use "Add PR or issue comment", so each run can start another run until it\'s turned off or reaches a usage limit. It can also trigger itself through 3 other tools.',
+        '它会在“已创建拉取请求评论”时运行，并且可以使用“添加拉取请求或议题评论”，因此每次运行都可能启动另一次运行，直到停用自动化或达到用量上限。它还可以通过另外 3 个工具触发自身。'
+      ]
+    ],
+    misses: ['It runs on a trigger and can use a tool.']
+  },
+  { hits: [['Remove 000', '移除 000']], misses: ['Remove'] },
+  { hits: [['Remove List issues', '移除“列出议题”工具']], misses: ['Remove unknown tool'] },
+  { hits: [['1 automation', '1 个自动化']], misses: ['automation'] },
+  { hits: [['Add 23 to group', '将 23 个自动化添加到组']], misses: ['Add automations to group'] },
+  {
+    hits: [['Create weekly changelog removed from the group', 'Create weekly changelog 已从组中移除']],
+    misses: ['removed from the group']
+  },
+  { hits: [['Part of the My group 123 automation group', '属于 My group 123 自动化组']], misses: ['Part of the automation group'] },
+  {
     hits: [
       ['3 tool calls', '3 个工具调用'],
       ['1 tool call', '1 个工具调用']
@@ -1484,6 +1520,29 @@ const REGEXP_CASES: readonly RegExpCase[] = [
     hits: [['Unable to load this repository. Select a repository owned by octo-org.', '无法加载此存储库。请选择 octo-org 拥有的存储库。']],
     misses: ['Unable to load this repository.']
   },
+  {
+    hits: [
+      ['Variable name 12', '变量名称 12'],
+      ['Header value 7', '标头值 7']
+    ],
+    misses: ['Variable row 12']
+  },
+  { hits: [['Remove Space: New Space 1', '移除空间：New Space 1']], misses: ['Remove Space:'] },
+  {
+    hits: [
+      ['Remove Header name 23', '删除标头名称 23'],
+      ['Remove Variable name 91', '删除变量名称 91']
+    ],
+    misses: ['Remove Header name']
+  },
+  {
+    hits: [['Results for “000000” across all customizations.', '所有自定义项中“000000”的搜索结果。']],
+    misses: ['Results across all customizations.']
+  },
+  {
+    hits: [['No available customizations match “00”.', '没有符合“00”的可用自定义项。']],
+    misses: ['No available customizations match.']
+  },
   // app：侧栏用户菜单的方案标签与用户按钮的无障碍名称（方案名按 product-names.md 译出）
   {
     hits: [
@@ -1580,7 +1639,7 @@ const MISSES = REGEXP_CASES.flatMap(item => item.misses)
 const RULES = dict.regexp ?? []
 
 function firstRule(input: string): number {
-  return RULES.findIndex(([pattern]) => pattern.test(input))
+  return RULES.findIndex(rule => applyRule(input, rule) !== undefined)
 }
 
 describe('copilot 正则词条', () => {

@@ -140,10 +140,10 @@ export default {
   inline: [
     // 详情页状态行：Closed <relative-time>（未关闭时的 Last updated 由通用词典按片段翻译）；
     // 状态徽章 StateLabel 的 Closed 前是图标或没有元素，句型键不同，仍作“已关闭”
-    ['Closed {}', '关闭于 {}'],
+    ['Closed {}', '于 {}关闭'],
     // 议题侧栏与里程碑选择器的说明（MilestoneDescription）：Closed&nbsp;<relative-time>，
     // 侧栏带进度时后接“, 45% complete”
-    [/^Closed \{\}, (\d+)% complete$/, '关闭于 {}，已完成 $1%']
+    [/^Closed \{\}, (\d+)% complete$/, '于 {}关闭，已完成 $1%']
   ],
   ignore: [
     // 列表行中的里程碑描述、详情页的乐观更新描述与旧版标题

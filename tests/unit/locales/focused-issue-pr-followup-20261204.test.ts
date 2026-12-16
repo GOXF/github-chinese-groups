@@ -11,6 +11,10 @@ describe.each([
     name: '简体',
     bundle: zhCN,
     preview: '试用新的时间线',
+    focused: '更聚焦的时间线',
+    focusedDescription: '我们精简了时间线，让你专注于对话和重要更新。可在“活动”面板中查看和筛选完整的议题历史记录。',
+    jump: '跳转到评论',
+    viewInActivity: '在活动中查看',
     disable: '关闭时间线预览',
     expand: '展开所有评论',
     collapse: '折叠所有评论',
@@ -36,6 +40,10 @@ describe.each([
     name: '繁体',
     bundle: zhTW,
     preview: '試用新的時間軸',
+    focused: '更聚焦的時間軸',
+    focusedDescription: '我們精簡了時間軸，讓你專注於對話和重要更新。可在「活動」面板中查看和篩選完整的議題歷史記錄。',
+    jump: '跳至留言',
+    viewInActivity: '在活動中查看',
     disable: '關閉時間軸預覽',
     expand: '展開所有留言',
     collapse: '摺疊所有留言',
@@ -101,6 +109,15 @@ describe.each([
     t.stop()
     expect(element('remaining').textContent).toBe('987 remaining items')
     expect(element('preview').textContent).toBe('Try the new timeline')
+  })
+
+  it('议题活动面板的聚焦时间线说明与跳转评论操作可译', () => {
+    start('<h2 id=focused>A more focused timeline</h2><p id=description>We’ve streamlined the timeline to focus on conversation and key updates. View and filter the full issue history in the Activity panel.</p><button id=jump aria-label="Jump to comment">Jump to comment</button><a id=view>View in activity</a>')
+    expect(element('focused').textContent).toBe(locale.focused)
+    expect(element('description').textContent).toBe(locale.focusedDescription)
+    expect(element('jump').textContent).toBe(locale.jump)
+    expect(element('jump').getAttribute('aria-label')).toBe(locale.jump)
+    expect(element('view').textContent).toBe(locale.viewInActivity)
   })
 
   it('comment by 格式的操作名不会先被议题泛化规则抢译', () => {

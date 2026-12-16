@@ -239,6 +239,7 @@ export const IGNORE_SELECTORS: readonly string[] = [
   '[data-testid="avatar-link"]',
   '[data-testid="avatar-name"]',
   '[class*="editorLogin__"]',
+  'span[class*="actorLogin__"]',
   'a.assignee',
   // 应用（机器人）账户名
   'a.text-bold[href^="/apps/"]',

@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { DATE_SOURCE, joinCjk, translateTime } from '../helpers'
+import { atTime, DATE_SOURCE, joinCjk, translateTime } from '../helpers'
 
 /**
  * 筛选摘要片段（与 <strong> 交错出现，片段间不加标点）：
@@ -304,7 +304,7 @@ export default {
 
     // 赞助分页
     [new RegExp(`^Sponsoring since (${DATE_SOURCE})$`), (_, date) => `${joinCjk('自', translateTime(date))}起贊助`],
-    [new RegExp(`^Sponsored on (${DATE_SOURCE})$`), (_, date) => joinCjk('贊助於', translateTime(date))],
+    [new RegExp(`^Sponsored on (${DATE_SOURCE})$`), (_, date) => atTime(date, '贊助')],
 
     // 套件分页
     [

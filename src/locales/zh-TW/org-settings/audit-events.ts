@@ -32,6 +32,15 @@ export default {
       '將程式碼空間存取和安全性設定更新為停用所有儲存庫的存取權'
   },
   scoped: {
+    'Filter events by country with': '依國家或地區篩選事件使用',
+    'filter by author': '依作者篩選',
+    'filter by token ID': '依權杖 ID 篩選',
+    'flter by access token': '依存取權杖篩選',
+    'filter by access token': '依存取權杖篩選',
+    'Enforcement removed from': '已從下列位置移除強制執行',
+    'updated to default configuration for all new repositories in': '已更新為下列組織所有新儲存庫的預設設定',
+    'updated to default configuration for new public repositories in': '已更新為下列組織新公開儲存庫的預設設定',
+    'updated to default configuration for new private and internal repositories in': '已更新為下列組織新私人和內部儲存庫的預設設定',
     // 事件槽位里的取值（read / write / private 由同页面类型的其他词条译出）
     'first-time contributors': '首次貢獻者',
     'first-time contributors new to GitHub': 'GitHub 新使用者中的首次貢獻者',
@@ -45,10 +54,145 @@ export default {
     admin: '管理員'
   },
   contextual: [
+    [
+      '.audit-log-details-cont > .actor-and-action + div .context:not(:has(a))',
+      {
+        'no entities': '無實體',
+        'all entities': '所有實體',
+        public: '公開',
+        private: '私人',
+        internal: '內部'
+      }
+    ],
+    ['.audit-log-details-cont > .actor-and-action + div .context', { 'Agent Secrets': '代理機密' }],
+    // 僅在稽核記錄事件說明中翻譯片段，避免把一般介系詞套用到其他頁面。
+    // 动作与组织名分属两个 context 元素，不能把链接中的同名用户当成动作。
+    ['.audit-log-details-cont > .actor-and-action + div > .context:first-child:not(:has(a))', { Prevented: '已禁止' }],
+    ['.audit-log-details-cont > .actor-and-action + div', { in: '於' }],
     // 仅由详情表白名单处理器读取；字段值不能进入通用词典遍历。
     [
       '.entry-details-table th',
       {
+        actor_type: '參與者類型',
+        new_access: '新存取權限',
+        old_access: '舊存取權限',
+        config: '設定',
+        events: '事件',
+        hook_id: 'Web 鉤子 ID',
+        permissions: '權限',
+        config_was: '原設定',
+        business_id: '企業 ID',
+        current_value: '目前值',
+        previous_value: '先前值',
+        repository: '儲存庫',
+        repository_id: '儲存庫 ID',
+        explanation: '說明',
+        repositories_removed: '移除的儲存庫',
+        repositories_removed_names: '移除的儲存庫名稱',
+        repository_selection: '儲存庫選取範圍',
+        topic: '主題',
+        request_category: '要求類別',
+        application_client_id: '應用程式用戶端 ID',
+        emoji: '表情符號',
+        limited_availability: '忙碌狀態',
+        message: '訊息',
+        limit: '限額',
+        policy: '原則',
+        updated_patterns: '已更新模式',
+        updated_github_owned_allowed: '已更新允許 GitHub 擁有的動作',
+        updated_verified_allowed: '已更新允許已驗證的動作',
+        updated_allowed_types: '已更新允許的類型',
+        updated_access_policy: '已更新存取原則',
+        invitee: '受邀者',
+        inviter: '邀請者',
+        ruleset_conditions_updated: '已更新的規則集條件',
+        ruleset_enforcement: '規則集強制執行狀態',
+        ruleset_id: '規則集 ID',
+        ruleset_name: '規則集名稱',
+        ruleset_source_type: '規則集來源類型',
+        previous_visibility: '先前可見度',
+        repositories_added: '新增的儲存庫',
+        repositories_added_names: '新增的儲存庫名稱',
+        sandbox_id: '沙箱 ID',
+        environment_name: '環境名稱',
+        key: '鍵',
+        actor_ip: '參與者 IP',
+        enforcement: '強制執行',
+        security_configuration_name: '安全性設定名稱',
+        default_for_new_private_repos: '新私人儲存庫的預設設定',
+        default_for_new_public_repos: '新公開儲存庫的預設設定',
+        security_configuration_code_scanning: '安全性設定程式碼掃描',
+        security_configuration_code_scanning_delegated_alert_dismissal: '安全性設定程式碼掃描委派解除警示',
+        security_configuration_code_security_sku_enabled: '安全性設定程式碼安全性產品已啟用',
+        security_configuration_created_at: '安全性設定建立時間',
+        security_configuration_dependabot_alerts: '安全性設定 Dependabot 警示',
+        security_configuration_dependabot_delegated_alert_dismissal: '安全性設定 Dependabot 委派解除警示',
+        security_configuration_dependabot_security_updates: '安全性設定 Dependabot 安全性更新',
+        security_configuration_dependency_graph: '安全性設定相依性關係圖',
+        security_configuration_dependency_graph_autosubmit_action: '安全性設定相依性關係圖自動提交動作',
+        security_configuration_description: '安全性設定說明',
+        security_configuration_enable_ghas: '安全性設定啟用 GitHub Advanced Security',
+        security_configuration_id: '安全性設定 ID',
+        security_configuration_private_vulnerability_reporting: '安全性設定私下回報漏洞',
+        security_configuration_secret_protection_sku_enabled: '安全性設定機密保護產品已啟用',
+        security_configuration_secret_scanning: '安全性設定機密掃描',
+        security_configuration_secret_scanning_delegated_alert_dismissal: '安全性設定機密掃描委派解除警示',
+        security_configuration_secret_scanning_delegated_bypass: '安全性設定機密掃描委派略過',
+        security_configuration_secret_scanning_extended_metadata: '安全性設定機密掃描延伸中繼資料',
+        security_configuration_secret_scanning_generic_secrets: '安全性設定一般機密掃描',
+        security_configuration_secret_scanning_generic_secrets_push_protection: '安全性設定一般機密推送保護',
+        security_configuration_secret_scanning_non_provider_patterns: '安全性設定非提供者模式機密掃描',
+        security_configuration_secret_scanning_push_protection: '安全性設定機密掃描推送保護',
+        security_configuration_secret_scanning_validity_checks: '安全性設定機密有效性檢查',
+        security_configuration_updated_at: '安全性設定更新時間',
+        actor_is_bot: '參與者是機器人',
+        old_token_expiration: '原權杖有效期',
+        programmatic_access_type: '程式設計存取類型',
+        exempt_administrators: '豁免管理員',
+        token_expiration: '權杖有效期',
+        owner_type: '擁有者類型',
+        domain_name: '網域名稱',
+        property_name: '屬性名稱',
+        property_type: '屬性類型',
+        network_configuration_id: '網路設定 ID',
+        runner_group_allow_public: '執行器群組允許公用儲存庫',
+        runner_group_id: '執行器群組 ID',
+        runner_group_name: '執行器群組名稱',
+        runner_group_restricted_to_workflows: '執行器群組僅限指定工作流程',
+        runner_group_selected_workflow_refs: '執行器群組選定的工作流程參照',
+        new_settings: '新設定',
+        old_settings: '原設定',
+        color: '色彩',
+        description: '描述',
+        issue_type_name: '議題類型名稱',
+        old_color: '原色彩',
+        old_description: '原描述',
+        old_enabled: '原啟用狀態',
+        old_issue_type_name: '原議題類型名稱',
+        enablement: '啟用狀態',
+        business: '企業',
+        default_value: '預設值',
+        definition_id: '定義 ID',
+        old_default_value: '原預設值',
+        old_required: '原必填狀態',
+        old_values_editable_by: '原屬性值編輯權限',
+        required: '必填',
+        values_editable_by: '屬性值編輯權限',
+        allowed_values: '允許的值',
+        value_type: '值類型',
+        new_policy: '新原則',
+        old_policy: '原原則',
+        old_login: '原登入名稱',
+        old_permission: '原權限',
+        permission: '權限',
+        visibility: '可見度',
+        blocked_user: '遭封鎖的使用者',
+        oauth_application: 'OAuth 應用程式',
+        oauth_application_id: 'OAuth 應用程式 ID',
+        alert_recipient_user_ids: '警示收件者使用者 ID',
+        exclude_cost_center_usage: '排除成本中心用量',
+        default_workflow_permissions_value: '預設工作流程權限',
+        workflow_permission_can_approve_pr_value: '工作流程可核准提取要求',
         '@timestamp': '時間戳',
         _document_id: '文件 ID',
         action: '操作',
@@ -96,6 +240,26 @@ export default {
     [
       '.entry-details-table td',
       {
+        user: '使用者',
+        Repository: '儲存庫',
+        high: '最高',
+        auto: '自適應',
+        unset: '未設定',
+        all: '全部',
+        selected: '選取的',
+        public: '公開',
+        private: '私人',
+        internal: '內部',
+        active: '已啟用',
+        evaluate: '評估',
+        none: '無',
+        not_set: '未設定',
+        disabled: '已停用',
+        enabled: '已啟用',
+        'personal access tokens (classic)': '個人存取權杖（傳統）',
+        User: '使用者',
+        repository: '儲存庫',
+        business: '企業',
         access: '存取',
         authentication: '驗證',
         create: '建立',
@@ -103,6 +267,7 @@ export default {
         remove: '移除',
         restore: '還原',
         transfer: '移轉',
+        admin: '管理員',
         true: '是',
         false: '否',
         nil: '無',
@@ -112,6 +277,7 @@ export default {
         PreventFurtherUsage: '阻止繼續使用',
         ProductPricing: '產品計費',
         BundlePricing: '組合計費',
+        'installation_target, meta, security_advisory': '安裝目標、中繼資料、安全性公告',
         // 由计算机规格的数字槽位填充，普通文本不按这些片段拆译。
         '{} cores, {} GB RAM, {} GB storage': '{} 核心、{} GB 記憶體、{} GB 儲存空間'
       }
@@ -119,6 +285,26 @@ export default {
   ],
   mergeText: ['.audit-log-details-cont > .actor-and-action + div'],
   regexp: [
+    [
+      /^Copilot cloud agent repository access updated to (enable|disable) access to all repositories by ([\w-]+)\.$/,
+      (_, action: string, login: string) => `${login} 已${action === 'enable' ? '啟用' : '停用'} Copilot 雲端代理對所有儲存庫的存取權。`
+    ],
+    [/^Updated (.+?) in (.+?) organization$/, '更新了 $1，所屬組織為 $2'],
+    [/^Created (.+?) in (.+?) organization$/, '建立了 $1，所屬組織為 $2'],
+    [
+      /^(.+?) updated to default configuration for new public repositories in (.+?) organization$/,
+      '$1 已更新為新公開儲存庫的預設設定，適用於 $2 組織'
+    ],
+    [
+      /^(.+?) updated to default configuration for new private and internal repositories in (.+?) organization$/,
+      '$1 已更新為新私人和內部儲存庫的預設設定，適用於 $2 組織'
+    ],
+    [
+      /^(.+?) updated to default configuration for all new repositories in (.+?) organization$/,
+      '$1 已更新為所有新儲存庫的預設設定，適用於 $2 組織'
+    ],
+    [/^Updated custom property ([\w.-]+)$/, '已更新自訂屬性 $1'],
+    [/^Added custom property ([\w.-]+) to OIDC token claims$/, '已將自訂屬性 $1 新增至 OIDC 權杖宣告'],
     // 无链接的事件整句；预算与超额策略通过 mergeText 合并 strong / span 后匹配。
     [
       /^(Created|Started|Stopped|Deleted) codespace for ([\w.-]+\/[\w.-]+)$/,
@@ -143,6 +329,102 @@ export default {
     ]
   ],
   inline: [
+    ['Copilot review effort default changed from {} to {} for the {} repository', 'Copilot 預設審查強度從 {} 變更為 {} 適用於 {} 儲存庫'],
+    ['Set actions cache retention duration to {}.', '將動作快取保留期間設定為 {}。'],
+    ['Set actions cache storage limit to {}.', '將動作快取儲存上限設定為 {}。'],
+    [/^Workflow unpinned (\d+) on \{\}$/, '取消釘選了工作流程 $1 所屬儲存庫為 {}'],
+    [/^Workflow pinned (\d+) on \{\}$/, '釘選了工作流程 $1 所屬儲存庫為 {}'],
+    [
+      'Set policy to not require approval for private fork pull request workflows for {}.',
+      '將 {} 的私人分支提取要求工作流程原則設定為無須核准。'
+    ],
+    [
+      'Updated allowed actions and workflows to local actions and workflows for {}',
+      '將允許的動作和工作流程更新為僅限本機動作和工作流程 適用於 {}'
+    ],
+    ['Updated Actions access permissions from {} to all entities for {}', '將動作存取權限從 {} 更新為所有實體 適用於 {}'],
+    ['Updated Actions access permissions from {} to no entities for {}', '將動作存取權限從 {} 更新為無實體 適用於 {}'],
+    ['canceled invitation for {} to {}', '取消了向 {} 發出的邀請 所屬儲存庫為 {}'],
+    ['invited {} to {}', '邀請了 {} 加入 {}'],
+    ['Transferred {} to {}', '將 {} 轉移至 {}'],
+    ['Added {} to the {} repository with write permission', '將 {} 新增至 {} 儲存庫並授予寫入權限'],
+    ['Changed {} from {} to {}', '將 {} 的可見度從 {} 變更為 {}'],
+    ['Unblocked {} on the {} repository', '解除了對 {} 的封鎖 所屬儲存庫為 {}'],
+    ['Deleted environment {}', '刪除了環境 {}'],
+    ['Removed secret {} for {}', '移除了機密 {} 所屬環境為 {}'],
+    ['Created a secret {} for {}', '建立了機密 {} 所屬環境為 {}'],
+    ['Updated the {} secret {}', '更新了 {} 中的機密 {}'],
+    ['Created the {} secret {}', '建立了 {} 中的機密 {}'],
+    [/^Removed the \{\} secret (COPILOT_MCP_[A-Z0-9_]+)$/, '移除了 {} 中的機密 $1'],
+    ['Removed the {} secret {}', '移除了 {} 中的機密 {}'],
+    ['Updated immutable releases settings policy from {} to {} for {}', '已將不可變發行版設定原則從 {} 更新為 {} 所屬組織為 {}'],
+
+    // 組織稽核記錄事件：組織名稱和設定名稱由連結或 span 單獨承載，整句翻譯以正確處理介詞 in。
+    ['Updated {} in {} organization', '更新了 {} 所屬組織為 {}'],
+    ['Created {} in {} organization', '建立了 {} 所屬組織為 {}'],
+    [
+      '{} updated to default configuration for new public repositories in {} organization',
+      '{} 已更新為新公開儲存庫的預設設定 適用於 {} 組織'
+    ],
+    [
+      '{} updated to default configuration for new private and internal repositories in {} organization',
+      '{} 已更新為新私人和內部儲存庫的預設設定 適用於 {} 組織'
+    ],
+    ['{} updated to default configuration for all new repositories in {} organization', '{} 已更新為所有新儲存庫的預設設定 適用於 {} 組織'],
+    ['{} was removed as the default for new repositories in {} organization', '{} 不再是 {} 組織中新建儲存庫的預設設定'],
+    ['Updated default branch setting for new repositories in the {} organization to {}', '將 {} 組織中新建儲存庫的預設分支設定更新為 {}'],
+    [
+      '{} the creation of public, private, and internal repositories by members of the {} organization',
+      '{} {} 組織的成員建立公開、私人和內部儲存庫'
+    ],
+    ['{} the creation of only public repositories by members of the {} organization', '{} {} 組織的成員僅建立公開儲存庫'],
+    [
+      'Prevented the creation of public, private, and internal repositories by members of the {} organization',
+      '禁止 {} 組織的成員建立公開、私人和內部儲存庫'
+    ],
+    ['Prevented the creation of only public repositories by members of the {} organization', '禁止 {} 組織的成員僅建立公開儲存庫'],
+    ['Allowed the creation of only public repositories by members of the {} organization', '允許 {} 組織的成員僅建立公開儲存庫'],
+    ['Enabled forking of private repositories in the {} organization.', '已為 {} 組織啟用私人儲存庫分叉。'],
+    ['Disabled forking of private repositories in the {} organization.', '已為 {} 組織停用私人儲存庫分叉。'],
+    ['Disabled collaborators only interaction limit for the {} organization', '已為 {} 組織停用僅限協作者的互動限制'],
+    ['Enabled collaborators only interaction limit for the {} organization', '已為 {} 組織啟用僅限協作者的互動限制'],
+    ['Disabled contributors only interaction limit for the {} organization', '已為 {} 組織停用僅限貢獻者的互動限制'],
+    ['Enabled contributors only interaction limit for the {} organization', '已為 {} 組織啟用僅限貢獻者的互動限制'],
+    ['Disabled existing users interaction limit for the {} organization', '已為 {} 組織停用僅限現有使用者的互動限制'],
+    ['Enabled existing users interaction limit for the {} organization', '已為 {} 組織啟用僅限現有使用者的互動限制'],
+    [
+      'Allowed the creation of only public and private repositories by members of the {} organization',
+      '允許 {} 組織的成員僅建立公開和私人儲存庫'
+    ],
+    [
+      'Changed the base repository permission setting from {} to {} for the {} organization.',
+      '已將 {} 組織的基本儲存庫權限設定從 {} 變更為 {}。'
+    ],
+    ['Removed themselves as a moderator for the {} organization', '已將自己從 {} 組織的版主中移除'],
+    ['Added themselves as a moderator for the {} organization', '已將自己新增為 {} 組織的版主'],
+    ['Unblocked {} from the {} organization', '將 {} 從 {} 組織中解除封鎖'],
+    ['Transferred the {} application into the {} organization from their account', '已將應用程式 {} 從其帳戶轉移至 {} 組織'],
+
+    [
+      /^Updated runner group (\d+) for \{\}\. Name is "([^"]*)"\. Visibility is "(all|selected|private)"\. Allow public is "(true|false)"\. Restricted to workflows is "(true|false)"\. Network configuration id is "([^"]*)"\.$/,
+      (_, id: string, name: string, visibility: string, allow: string, restricted: string, network: string) =>
+        '已更新執行器群組 ' +
+        id +
+        '，所屬組織為 {}。名稱為「' +
+        (name === 'Default' ? '預設' : name) +
+        '」。可見性為「' +
+        (visibility === 'all' ? '全部' : visibility === 'selected' ? '選定' : '私人') +
+        '」。允許公用儲存庫：「' +
+        (allow === 'true' ? '是' : '否') +
+        '」。僅限指定工作流程：「' +
+        (restricted === 'true' ? '是' : '否') +
+        '」。網路設定 ID 為「' +
+        network +
+        '」。'
+    ],
+
+    ['Updated the {} issue type in the {} organization.', '更新了議題類型 {}，所屬組織為 {}。'],
+    ['Deleted the label {}', '刪除了標籤 {}'],
     // 代码空间与页面站点：末尾链接后不一定有文本节点，译文全部放在链接前。
     ['Created codespace for {}', '建立了以下儲存庫的程式碼空間 {}'],
     ['Started codespace for {}', '啟動了以下儲存庫的程式碼空間 {}'],

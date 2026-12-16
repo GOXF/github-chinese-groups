@@ -177,7 +177,7 @@ const LOCALES = [
     dynamic: '针对：动态工作流',
     adaptive: '正在以自适应强度审查',
     comments: '33 条评论中的 30 条',
-    dependency: '由 Dependabot 检测于 2026年11月25日',
+    dependency: 'Dependabot 于 2026年11月25日检测到',
     answered: '已在此存储库回答 1 个讨论',
     clean: '— 此拉取请求更改的代码中没有新警报',
     deprecated: 'Claude Example (fast) 已于 2026年11月30日弃用'
@@ -192,7 +192,7 @@ const LOCALES = [
     dynamic: '針對：動態工作流程',
     adaptive: '正在以自適應強度審查',
     comments: '33 則留言中的 30 則',
-    dependency: '由 Dependabot 偵測於 2026年11月25日',
+    dependency: 'Dependabot 於 2026年11月25日偵測到',
     answered: '已在此儲存庫回答 1 個討論',
     clean: '— 此拉取請求變更的程式碼中沒有新警示',
     deprecated: 'Claude Example (fast) 已於 2026年11月30日淘汰'

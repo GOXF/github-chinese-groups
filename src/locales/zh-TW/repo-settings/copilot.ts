@@ -13,6 +13,15 @@ const REVIEW_EFFORT: Readonly<Record<string, string>> = { Auto: '自動', Lite: 
 export default {
   static: {
     // 代码审查
+    'Filter comments by severity': '依嚴重性篩選留言',
+    'Copilot labels each comment as high, medium, or low severity. High severity comments are always included.':
+      'Copilot 會將留言標示為高、中或低嚴重性。高嚴重性的留言一律會納入。',
+    'Show all comments': '顯示所有留言',
+    'Shows high, medium, and low severity comments': '顯示高、中、低嚴重性的留言',
+    'Show medium and high': '顯示中和高嚴重性',
+    'Filters out low severity comments': '篩除低嚴重性的留言',
+    'Show high only': '只顯示高嚴重性',
+    'Filters out low and medium severity comments': '篩除低和中嚴重性的留言',
     'Enable automatic code review': '啟用自動程式碼審查',
     'You can enable Copilot to automatically review pull requests by enabling it inside Repository rules.':
       '你可以在儲存庫規則中啟用 Copilot 自動審查拉取請求。',

@@ -1,4 +1,4 @@
-import { RELATIVE_SOURCE, TIME_SOURCE, joinCjk, relativeTime, translateTime } from '../helpers'
+import { atTime, RELATIVE_SOURCE, TIME_SOURCE, joinCjk, relativeTime, translateTime } from '../helpers'
 import type { PageDictionary } from '../../../core/types'
 import { BYPASS_ACTOR_ACTIONS_RULE, DEPENDABOT_RULES_REGEXP, DEPENDABOT_RULES_SCOPED } from '../org-settings/security'
 
@@ -351,8 +351,8 @@ export default {
   },
   regexp: [
     // 代码扫描：上次扫描 / 下次扫描时间
-    [new RegExp(`^Last scan (${TIME_SOURCE})$`), (_, time: string) => joinCjk('上次扫描于', translateTime(time))],
-    [new RegExp(`^Next scan (${TIME_SOURCE})$`), (_, time: string) => joinCjk('下次扫描于', translateTime(time))],
+    [new RegExp(`^Last scan (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '完成上次扫描')],
+    [new RegExp(`^Next scan (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '进行下次扫描')],
     // CodeQL 默认设置：语言选择
     [/^(\d+) of (\d+) languages? selected$/, '已选择 $2 种语言中的 $1 种'],
     // 推送保护绕过列表标题：「3 actors」「1 actor」（同 org-settings/security.ts）
@@ -370,11 +370,11 @@ export default {
     [
       new RegExp(`^Added (less than a minute ago|${RELATIVE_SOURCE})$`),
       (_, time: string) =>
-        joinCjk('添加于', time === 'less than a minute ago' ? joinCjk('不到', relativeTime(-1, 'minute')) : translateTime(time))
+        joinCjk(joinCjk('于', time === 'less than a minute ago' ? joinCjk('不到', relativeTime(-1, 'minute')) : translateTime(time)), '添加')
     ]
   ],
   inline: [
-    ['Added {}', '添加于{}'],
+    ['Added {}', '于 {}添加'],
     // 切换默认设置的警告：依次保留加粗的时间组件、高级设置链接及默认设置的斜体强调。
     [
       'The last CodeQL analysis was {} via an {}. If you continue, {} setup will disable the advanced setup.',

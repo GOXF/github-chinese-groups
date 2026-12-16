@@ -175,7 +175,7 @@ const ROLE_DETAIL_PERMISSIONS: Readonly<Record<string, string>> = {
 }
 
 /** 组织角色详情的权限条目：「• 」+ 权限名，按存储库 / 组织权限表与上表整段匹配 */
-const BULLET_PERMISSIONS: Readonly<Record<string, string>> = {
+export const BULLET_PERMISSIONS: Readonly<Record<string, string>> = {
   ...REPOSITORY_PERMISSIONS,
   ...ORGANIZATION_PERMISSIONS,
   ...ROLE_DETAIL_PERMISSIONS
@@ -361,6 +361,13 @@ export default {
     'Mixed roles': '混合角色'
   },
   scoped: {
+    'Group teams': '分组团队',
+    'All read permissions': '所有读取权限',
+    'All write permissions': '所有写入权限',
+    'All triage permissions': '所有分类权限',
+    'All moderate permissions': '所有审核权限',
+    'All maintain permissions': '所有维护权限',
+    'All admin permissions': '所有管理权限',
     // 角色分配列表：筛选按钮、行内说明
     'Role:': '角色：',
     'Assigned via:': '分配途径：',
@@ -372,6 +379,7 @@ export default {
     'Merge Queue': '合并队列',
     ...REPOSITORY_PERMISSIONS,
     ...ORGANIZATION_PERMISSIONS,
+    ...ROLE_DETAIL_PERMISSIONS,
     Members: '成员',
     Read: '读取',
     Triage: '分类',
@@ -464,7 +472,7 @@ export default {
     // 组织角色详情：• <权限名>（权限名按表整段匹配）；角色图标：<角色名> icon
     [new RegExp(`^• (${alternatives(BULLET_PERMISSIONS)})$`), (_, name: string) => `• ${BULLET_PERMISSIONS[name] ?? name}`],
     [new RegExp(`^(${alternatives(ROLE_ICONS)}) icon$`), (_, name: string) => `${ROLE_ICONS[name] ?? name}图标`],
-    [/^(\d+) roles?$/, '$1 个角色'],
+    [/^(\d[\d,]*) roles?$/, '$1 个角色'],
     [/^(\d+) permissions?$/, '$1 项权限'],
     [/^(\d+) custom roles?$/, '$1 个自定义角色'],
     [/^(\d+)\/(\d+) custom roles?$/, '$1/$2 个自定义角色'],

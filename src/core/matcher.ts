@@ -40,6 +40,7 @@ export interface Matcher {
   attributeRules(pages: readonly PageKey[]): readonly AttributeRule[]
   /** 行内句：key 为句型键（见 inline-key），返回用 {} 标出槽位的译文；未命中返回 undefined */
   translateInline(key: string, pages: readonly PageKey[]): string | undefined
+  translateTimeInline(key: string, pages: readonly PageKey[]): string | undefined
   /** 指定页面范围内有无行内句规则 */
   hasInline(pages: readonly PageKey[]): boolean
   /** 指定页面范围的整段合并选择器 */
@@ -88,6 +89,7 @@ interface CompiledPage {
   readonly inlineStrings: Map<string, readonly InlineEntry[]>
   /** 行内句：正则句型（槽位已换成槽位字符） */
   readonly inlineRules: RegExpRule[]
+  readonly timeInline: RegExpRule[]
   readonly mergeText: string[]
   /** 区域词条：选择器与规范化原文 → 译文的表，按收录顺序 */
   readonly contextual: ContextualEntry[]
@@ -188,6 +190,7 @@ function emptyPage(): CompiledPage {
     attributeRules: [],
     inlineStrings: new Map(),
     inlineRules: [],
+    timeInline: [],
     mergeText: [],
     contextual: []
   }
@@ -220,6 +223,7 @@ export function createMatcher(bundle: LocaleBundle, options: MatcherOptions = {}
     page.ignore.push(...(dict.ignore ?? []))
     page.attributeRules.push(...(dict.attributeRules ?? []))
     for (const rule of dict.inline ?? []) addInline(page, rule)
+    page.timeInline.push(...(dict.timeInline ?? []).map(([pattern, translation]) => [patternRegExp(pattern), translation] as RegExpRule))
     page.mergeText.push(...(dict.mergeText ?? []))
     page.contextual.push(...(dict.contextual ?? []).map(compileContextual))
   }
@@ -417,6 +421,15 @@ export function createMatcher(bundle: LocaleBundle, options: MatcherOptions = {}
     ignoreSelectors,
     attributeRules,
     translateInline,
+    translateTimeInline: (key, scope) => {
+      for (let i = scope.length - 1; i >= 0; i--) {
+        for (const rule of pages.get(scope[i]!)?.timeInline ?? []) {
+          const result = applyRule(key, rule)
+          if (result !== undefined) return result
+        }
+      }
+      return undefined
+    },
     hasInline,
     mergeSelectors,
     translateLabel,

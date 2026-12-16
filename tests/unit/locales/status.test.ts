@@ -1196,10 +1196,10 @@ describe.each(LOCALES)('$name status 页面 DOM', ({ index, bundle, full }) => {
     )
     expect(text('#update-body-2')).toBe(t(['我们正在调查有关操作性能降低的报告', '我們正在調查有關動作效能降低的回報']))
     expect(text('#posted-1')).toBe(
-      t([`发布于 21小时前。10月27日，2026年 08:01${utc}`, `發布於 21 小時前。10月27日，2026年 08:01${utc}`])
+      t([`于 21小时前。10月27日，2026年 08:01${utc} 发布`, `於 21 小時前。10月27日，2026年 08:01${utc} 發布`])
     )
     expect(text('#posted-2')).toBe(
-      t([`发布于 1天前。10月26日，2026年 18:48${utc}`, `發布於 1 天前。10月26日，2026年 18:48${utc}`])
+      t([`于 1天前。10月26日，2026年 18:48${utc} 发布`, `於 1 天前。10月26日，2026年 18:48${utc} 發布`])
     )
     expect(text('#affected')).toBe(t(['此事件影响了：操作、议题、API 请求和拉取请求。', '此事件影響了：動作、議題、API 請求和拉取請求。']))
   })
@@ -1213,13 +1213,13 @@ describe.each(LOCALES)('$name status 页面 DOM', ({ index, bundle, full }) => {
           <var data-var="posted-on">Posted on</var>
         <span class="ago" data-datetime-unix="1792602310000"></span>Oct <var data-var='date'>21</var>, <var data-var='year'>2026</var> - <var data-var='time'>10:05</var> UTC
       </small>`)
-    expect(text('#posted')).toBe(t([`发布于 10月27日，2026年 08:01${utc}`, `發布於 10月27日，2026年 08:01${utc}`]))
+    expect(text('#posted')).toBe(t([`于 10月27日，2026年 08:01${utc} 发布`, `於 10月27日，2026年 08:01${utc} 發布`]))
     expect(text('#posted-on')).toBe(`Posted on 10月21日，2026年 10:05${utc}`)
     document.querySelector('#posted .ago')!.innerHTML = '<var data-var="num">21</var> hours ago. '
     document.querySelector('#posted-on .ago')!.innerHTML = '<var data-var="num">7</var> days ago. '
     await settle()
     expect(text('#posted')).toBe(
-      t([`发布于 21小时前。10月27日，2026年 08:01${utc}`, `發布於 21 小時前。10月27日，2026年 08:01${utc}`])
+      t([`于 21小时前。10月27日，2026年 08:01${utc} 发布`, `於 21 小時前。10月27日，2026年 08:01${utc} 發布`])
     )
     expect(text('#posted-on')).toBe(t([`Posted on 7天前。10月21日，2026年 10:05${utc}`, `Posted on 7 天前。10月21日，2026年 10:05${utc}`]))
   })

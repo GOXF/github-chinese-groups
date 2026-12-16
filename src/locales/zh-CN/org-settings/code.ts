@@ -65,6 +65,8 @@ export default {
     'This will permanently delete this property.': '这将永久删除此属性。',
     'Checking usages..': '正在检查使用情况..',
     'Checking usages...': '正在检查使用情况...',
+    'No options': '无选项',
+    'Value does not match pattern': '值与模式不匹配',
     'Property definition successfully deleted.': '已删除属性定义。',
     // 代码空间：用户访问
     'Codespaces access updated': '代码空间访问权限已更新',
@@ -378,6 +380,38 @@ export default {
     'Failover network': '故障转移网络'
   },
   scoped: {
+    'Releases settings were updated.': '发行设置已更新。',
+    'How long until data is deleted?': '数据将在多久后删除？',
+    'Was this repository migrated?': '此存储库是否经过迁移？',
+    'Which runtime environment is used?': '使用哪种运行时环境？',
+    'How sensitive is this data?': '这些数据的敏感程度如何？',
+    'Is this repository open source?': '此存储库是否开源？',
+    'Is this repository maintained?': '此存储库是否仍在维护？',
+    'Is this a production repository?': '此存储库是否用于生产环境？',
+    'Are regular backups required?': '是否需要定期备份？',
+    'Which databases are used?': '使用哪些数据库？',
+    'Which CI does this repository use?': '此存储库使用哪种持续集成服务？',
+    'Add option...': '添加选项...',
+    'Add option…': '添加选项…',
+    Pattern: '模式',
+    'Test values...': '测试值...',
+    'Test values…': '测试值…',
+    'Test regular expression values': '测试正则表达式的值',
+    'Test value': '测试值',
+    Check: '检查',
+    'Regular expression pattern is required': '必须填写正则表达式模式',
+    'Test value is required': '必须填写测试值',
+    'Value matches pattern': '值与模式匹配',
+    'Property definition successfully updated.': '属性定义已成功更新。',
+    Expression: '表达式',
+    'An unknown error occurred.': '发生未知错误。',
+    'New field': '新建字段',
+    '/ New field': '/ 新建字段',
+    'Multi Select': '多选',
+    'What is this field for?': '此字段的用途是什么？',
+    'Not pinned to any issue types yet': '尚未置顶到任何议题类型',
+    'This field will stay hidden in the issue viewer and creator until it is pinned or has a value':
+      '此字段在置顶或填写值之前不会显示在议题查看和创建界面中',
     // 议题字段：类型按钮、权限选项、置顶对话框的分组、单选选项的文本框
     'Single Select': '单选',
     Restricted: '受限',
@@ -483,6 +517,30 @@ export default {
     'will be first item in the list.': '将成为列表第一项。',
     'will be last item in the list.': '将成为列表最后一项。'
   },
+  contextual: [
+    [
+      '[data-testid="definition-ice-breaker"] [data-component="Card.Heading"]',
+      {
+        cloud_providers: '云服务提供商',
+        data_retention_period: '数据保留期限',
+        migration_source: '迁移来源',
+        runtime_environment: '运行时环境',
+        uses_external_packages: '使用外部软件包',
+        monorepo: '单体存储库',
+        application_name: '应用程序名称',
+        contains_pii: '包含个人身份信息',
+        data_sensitivity: '数据敏感程度',
+        compliance_frameworks: '合规框架',
+        open_source: '开源',
+        active: '维护中',
+        deploys_to_production: '部署到生产环境',
+        backup_required: '需要备份',
+        databases: '数据库',
+        owner: '所有者',
+        branch_protection_level: '分支保护级别'
+      }
+    ]
+  ],
   regexp: [
     // 议题字段、议题类型编辑页：标题「<a>议题字段</a> / Effort」「<a>议题类型</a> / Task」的后半段，单选选项、置顶字段的操作与拖动按钮
     [

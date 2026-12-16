@@ -165,9 +165,9 @@ const REGEXP_CASES: readonly RegExpCase[] = [
   // 标星者列表与个人资料侧栏
   {
     hits: [
-      ['Joined on Apr 4, 2016', '2016年4月4日加入'],
-      ['Joined on June 22, 2024', '2024年6月22日加入'],
-      ['Joined on 4 April 2016', '2016年4月4日加入']
+      ['Joined on Apr 4, 2016', '于 2016年4月4日加入'],
+      ['Joined on June 22, 2024', '于 2024年6月22日加入'],
+      ['Joined on 4 April 2016', '于 2016年4月4日加入']
     ],
     misses: ['Joined on 2016', 'Joined GitHub on Apr 4, 2016']
   },

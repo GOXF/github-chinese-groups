@@ -350,6 +350,29 @@ export default {
     'Issues sidebar navigation': '議題側邊欄導覽',
     // /issues 仪表板的筛选区域（landmark）
     'Filter issues': '篩選議題',
+    // 儲存庫議題頁底部輪替顯示的 ProTip。程式碼中的篩選詞和值保持原文。
+    'Exclude everything labeled': '排除所有帶有下列標籤的內容',
+    'everything labeled': '所有帶有下列標籤的內容',
+    'Follow long discussions with': '追蹤長篇討論可使用',
+    'Updated in the last three days:': '最近三天內更新的內容：',
+    'Find all open issues with': '尋找所有符合下列條件的開啟議題',
+    'Find all open issues with in progress development work with': '尋找所有有進行中開發工作的開啟議題可使用',
+    'Mix and match filters to narrow down what you’re looking for.': '組合使用篩選器以縮小搜尋範圍。',
+    "Mix and match filters to narrow down what you're looking for.": '組合使用篩選器以縮小搜尋範圍。',
+    'development work with': '開發工作可使用',
+    'to see everything that’s not assigned.': '查看所有未指派的內容。',
+    "to see everything that's not assigned.": '查看所有未指派的內容。',
+    'will show everything without a label.': '會顯示所有沒有標籤的內容。',
+    'will show everything without a milestone.': '會顯示所有沒有里程碑的內容。',
+    'What’s not been updated in a month:': '一個月內未更新的內容：',
+    "What's not been updated in a month:": '一個月內未更新的內容：',
+    'Ears burning? Get': '想知道誰在談論你？查看',
+    'Ears burning? Get @': '想知道誰在談論你？查看 @',
+    'mentions with': '的提及可使用',
+    'Exclude your own issues with': '排除你自己的議題可使用',
+    'Find everything you created by searching': '尋找你建立的所有內容可搜尋',
+    'on any issue or pull request to go back to the issue listing page.': '在任何議題或 PR 中使用，即可返回議題清單頁。',
+    'Notify someone on an issue with a mention, like: @': '在議題中提及某人以通知對方，例如：@',
     'List view': '清單檢視',
     Pages: '頁面',
     Views: '檢視',
@@ -461,6 +484,10 @@ export default {
     'To pick up a draggable item, press the space bar. While dragging, use the arrow keys to move the item. Press space again to drop the item in its new position, or press escape to cancel.':
       '若要拿起可拖曳的項目，請按空白鍵。拖曳時，使用方向鍵移動項目。再按一次空白鍵將項目放到新位置，或按 Esc 鍵取消。'
   },
+  contextual: [
+    ['#issues-index-tip', { with: '並符合', Adding: '新增', 'your own issues with': '你自己的議題可使用' }],
+    ['#issues-index-tip code', { bug: '錯誤', 'in progress': '進行中' }]
+  ],
   regexp: [
     // 全选读屏：3 issues of 25 selected（与通用词典的「25 個清單項目中已選取 3 個」同一写法；
     // 1,234 results、3 selected、3 of 25 selected 由通用词典处理）

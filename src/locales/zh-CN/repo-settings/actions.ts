@@ -3,6 +3,22 @@ import type { PageDictionary } from '../../../core/types'
 
 const OWNER = '([\\w.-]+)'
 
+// 注册页代码块中独立的步骤说明，复制按钮内的命令和 YAML 保持原文。
+export const runnerSteps = [
+  '.js-actions-runner-instructions code > span.color-fg-muted.px-2',
+  {
+    '# Create a folder under the drive root': '# 在驱动器根目录下创建文件夹',
+    '# Create a folder': '# 创建文件夹',
+    '# Download the latest runner package': '# 下载最新版运行器安装包',
+    '# Optional: Validate the hash': '# 可选：验证哈希值',
+    '# Extract the installer': '# 解压安装包',
+    '# Create the runner and start the configuration experience': '# 创建运行器并开始配置',
+    '# Run it!': '# 启动运行器！',
+    '# Last step, run it!': '# 最后一步：启动运行器！',
+    '# Use this YAML in your workflow file for each job': '# 在工作流文件的每个作业中使用以下 YAML'
+  }
+] as const
+
 /**
  * 存储库设置 · 操作：常规（操作权限、产物和日志保留、缓存、复刻拉取请求工作流、工作流权限、访问）、
  * 运行器（列表、详细信息、新建自托管运行器）、策略、OIDC、模型。
@@ -245,6 +261,7 @@ export default {
     'Ready-to-use runners managed by GitHub.': '由 GitHub 管理、开箱即用的运行器。',
     'Learn more about GitHub-hosted runners.': '了解 GitHub 托管的运行器。'
   },
+  contextual: [runnerSteps],
   regexp: [
     // 操作权限：仅允许本组织 / 用户的操作
     [new RegExp(`^Allow ${OWNER} actions and reusable workflows$`), '允许 $1 的操作和可复用工作流'],

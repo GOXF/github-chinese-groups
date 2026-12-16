@@ -190,7 +190,7 @@ export default {
     [/^@([\w-]+)[’']s activity is private$/, '@$1 的活动为私密'],
 
     // 日期：贡献日期、私密贡献日期范围（单个日期由 common-ui 翻译）
-    [new RegExp(`^This contribution was made on (${DATE_SOURCE})$`), (_, date) => joinCjk('此贡献发生于', translateTime(date))],
+    [new RegExp(`^This contribution was made on (${DATE_SOURCE})$`), (_, date) => joinCjk(joinCjk('此贡献于', translateTime(date)), '产生')],
     [new RegExp(`^(${DATE_SOURCE}) – (${DATE_SOURCE})$`), (_, from, to) => `${translateTime(from)} – ${translateTime(to)}`],
     // 加载更多活动时的页面标题：user (Name) / September 2026
     [new RegExp(`^(.+?) / (${MONTH_FULL_SOURCE}) (\\d{4})$`), (_, who, month, year) => `${who} / ${monthName(month, year)}`]

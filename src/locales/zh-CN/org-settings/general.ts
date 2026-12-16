@@ -39,6 +39,8 @@ export default {
     'Your organization has been renamed': '你的组织已重命名',
     // 组织个人资料
     'Organization display name': '组织显示名称',
+    'Domain is approved': '域名已获批准',
+    'Domain is pending verification': '域名等待验证',
     'Email (will be public)': '电子邮件（将公开）',
     '(will be public)': '（将公开）',
     'Billing email': '计费电子邮件',
@@ -159,6 +161,8 @@ export default {
     'Delete organization': '删除组织'
   },
   scoped: {
+    'on behalf of': '代表',
+    'Terms of service updated!': '服务条款已更新！',
     // 签署客户条款区域的取消按钮（小写原文）
     cancel: '取消',
     // 开关的状态文字（Primer ToggleSwitch）

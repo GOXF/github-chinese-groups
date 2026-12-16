@@ -1,5 +1,5 @@
 import type { PageDictionary } from '../../../core/types'
-import { TIME_SOURCE, joinCjk, translateTime } from '../helpers'
+import { atTime, TIME_SOURCE, joinCjk } from '../helpers'
 
 /** 代理名称（用于“選擇要啟用 X 的儲存庫”等句子）；产品名按用户要求译成中文，表外的名称原样保留 */
 const AGENT_NAME: Readonly<Record<string, string>> = {
@@ -67,6 +67,24 @@ function enterpriseOwner(name: string): string {
  */
 export default {
   static: {
+    'Members can use': '成員可以使用',
+    'to store facts about repositories and personal preferences about how they want to interact with Copilot. These are available to agents in future sessions. Users can turn this off at any time, regardless of enterprise or organization policy.':
+      '來儲存有關儲存庫的資訊，以及與 Copilot 互動時的個人偏好。代理可以在未來的工作階段中使用這些記憶。無論企業或組織政策如何，使用者都可以隨時關閉此功能。',
+    'No memories found': '找不到記憶',
+    'No memories are available or you may not have access to manage them.': '沒有可用的記憶，或你沒有管理這些記憶的權限。',
+    'Partner Agents': '合作夥伴代理',
+    'When enabled, partner agents can be assigned to issues and mentioned in repositories where coding agents are allowed.':
+      '啟用後，可在允許編碼代理的儲存庫中將議題指派給合作夥伴代理，並透過提及呼叫它們。',
+    'Manage automatic Copilot code review and your default review effort.': '管理 Copilot 自動程式碼審查和預設審查力度。',
+    'Learn more about Copilot code review': '瞭解 Copilot 程式碼審查',
+    'Review automations': '審查自動化',
+    'Copilot code review posts automated feedback on your pull requests.': 'Copilot 程式碼審查會為你的提取要求自動提供意見回饋。',
+    'Automatically request a Copilot review on your pull requests.': '自動為你的提取要求請求 Copilot 審查。',
+    'Automatically review each new push to a pull request that Copilot is already reviewing.':
+      '自動審查每次推送到 Copilot 已在審查的提取要求的新變更。',
+    'Automatically review pull requests while they are still marked as drafts.': '自動審查仍標記為草稿的提取要求。',
+    'Controls the default depth of analysis when Copilot reviews your pull requests.': '控制 Copilot 審查你的提取要求時預設的分析深度。',
+    'Use the default review effort': '使用預設審查力度',
     // 云端沙盒超额使用策略
     'Cloud Sandbox paid usage': '雲端沙箱付費用量',
     'When enabled, you will be charged for Cloud Sandbox usage that exceeds your included usage.':
@@ -210,6 +228,7 @@ export default {
     'Learn more about configuring automatic code reviews.': '瞭解如何設定自動程式碼審查。',
     'Delegate tasks to Copilot coding agent in repositories where it is enabled': '在已啟用 Copilot 程式開發代理的儲存庫中將任務委派給它',
     'Delegate tasks to Copilot cloud agent in repositories where it is enabled': '在已啟用 Copilot 雲端代理的儲存庫中將任務委派給它',
+    'Free sessions use the Free plan limit.': '免費工作階段使用免費方案的額度上限。',
     // 产品名：功能区块标题，也是「You can use <a>Copilot Memory</a> to remember …」中的链接
     'Copilot Memory': 'Copilot 記憶',
     'to remember repository context across Copilot agent interactions.': '在 Copilot 代理互動之間記住儲存庫上下文。',
@@ -388,6 +407,51 @@ export default {
       '選擇要在哪些儲存庫中啟用雲端 Copilot。雲端只有在儲存庫已啟用且 Copilot 授權政策允許時才會作為環境選項出現。'
   },
   scoped: {
+    'Copilot features': 'Copilot 功能',
+    'Copilot memory': 'Copilot 記憶',
+    'Review effort': '審查力度',
+    'Learn more in the': '瞭解更多請參閱',
+    'User memories allowed': '允許使用者記憶',
+    'Repository memories allowed': '允許儲存庫記憶',
+    "Don't use memories": '不使用記憶',
+    'Manage encrypted secrets used by Copilot in the cloud. Only secrets used to authenticate personal MCP servers configured from the':
+      '管理 Copilot 雲端使用的加密機密。僅支援用於驗證個人 MCP 伺服器身分的機密，這些伺服器設定來自',
+    "are supported. For managing secrets for Copilot running on the Actions environment, visit the Agent secrets and variables page in your target repository's settings.":
+      '才受支援。若要管理在 Actions 環境中執行的 Copilot 機密，請前往目標儲存庫設定中的代理機密和變數頁面。',
+    'Personal MCP server secrets': '個人 MCP 伺服器機密',
+    'Customize tab': '自訂分頁',
+    'Used only to authenticate personal MCP servers configured through the': '僅用於驗證透過此處設定的個人 MCP 伺服器身分',
+    'and are never accessible to the agent. They are available in sessions scoped to your personal account and you can choose additional organizations they can be used in. Secret names must start with a':
+      '，且代理永遠無法存取。它們可用於個人帳戶範圍內的工作階段，你還可以選擇可使用它們的其他組織。機密名稱必須以',
+    'Must start with': '必須以',
+    'followed by uppercase letters, numbers, or underscores.': '，後接大寫字母、數字或底線。',
+    'There are no personal MCP server secrets.': '沒有個人 MCP 伺服器機密。',
+    'Enter a sample secret value': '輸入範例機密值',
+    'Secret values are encrypted and cannot be viewed after they are saved.': '機密值已加密，儲存後無法檢視。',
+    'Secret names must start with a': '機密名稱必須以',
+    'prefix.': '前置詞。',
+    'Available to': '可用於',
+    'additional organizations': '其他組織',
+    'Enter a secret name.': '輸入機密名稱。',
+    'Enter a secret value.': '輸入機密值。',
+    'Name must start with COPILOT_MCP_ and use only uppercase letters, numbers, and underscores.':
+      '名稱必須以 COPILOT_MCP_ 開頭，且只能使用大寫字母、數字和底線。',
+    'Only personal': '僅限個人',
+    'Last updated': '上次更新',
+    'Delete secret': '刪除機密',
+    'Edit secret': '編輯機密',
+    'Enter a new value (optional)': '輸入新值（選填）',
+    'Leave blank to keep the existing value.': '留白以保留現有值。',
+    ', followed by uppercase letters, numbers, or underscores.': '，後接大寫字母、數字或底線。',
+    'Filter comments by severity': '依嚴重性篩選留言',
+    'Copilot labels each comment as high, medium, or low severity. High severity comments are always included.':
+      'Copilot 會將留言標示為高、中或低嚴重性。高嚴重性的留言一律會納入。',
+    'Show all comments': '顯示所有留言',
+    'Shows high, medium, and low severity comments': '顯示高、中、低嚴重性的留言',
+    'Show medium and high': '顯示中和高嚴重性',
+    'Filters out low severity comments': '篩除低嚴重性的留言',
+    'Show high only': '只顯示高嚴重性',
+    'Filters out low and medium severity comments': '篩除低和中嚴重性的留言',
     // Copilot Dreaming 的功能名（功能列表的标题，旁边是「預覽」标记）
     Dreaming: '夢境',
     // 「You currently have an active <strong>Copilot Pro</strong> subscription.」
@@ -468,6 +532,8 @@ export default {
     'Contact an organization owner to enable them.': '聯絡組織擁有者以啟用這些功能。'
   },
   regexp: [
+    [/^(\d+) additional organizations$/, '$1 個其他組織'],
+    [/^Delete (COPILOT_MCP_[A-Z0-9_]+)$/, '刪除 $1'],
     // 计划状态
     [
       /^Upgrade for higher limits, premium models, AI reviews\. Free responses reset in (\d+) days?(\.?)$/,
@@ -492,7 +558,7 @@ export default {
       (_, label: string, percent: string) => `${USAGE_LABEL[label] ?? label}：已使用 ${percent}%`
     ],
     [/^(\d+(?:\.\d+)?)% used$/, '已使用 $1%'],
-    [new RegExp(`^Resets (${TIME_SOURCE})$`), (_, time: string) => joinCjk(translateTime(time), '重設')],
+    [new RegExp(`^Resets (${TIME_SOURCE})$`), (_, time: string) => atTime(time, '重設')],
 
     // 模型策略（原文无逗号，译文不加）
     [
@@ -541,5 +607,6 @@ export default {
       /^Use the maximum review effort set by (?:your enterprise|the (.+) enterprise)$/,
       (_, name: string) => joinCjk('使用', `${enterpriseOwner(name)}設定的最高審查強度`)
     ]
-  ]
+  ],
+  inline: [['Are you sure you want to delete {}?', '確定要刪除 {} 嗎？']]
 } satisfies PageDictionary

@@ -6,6 +6,8 @@ import type { PageDictionary } from '../../../core/types'
  */
 export default {
   static: {
+    'We\'ve updated how you use Spaces. Click "Start chat" next to any of your Spaces, or use the attachments menu in Copilot to select a Space as context for your conversation.':
+      '我們更新了空間的使用方式。按一下任意空間旁的「開始聊天」，或使用 Copilot 的附件選單選擇一個空間作為對話上下文。',
     'GitHub Copilot Spaces': 'GitHub Copilot 空間',
     // 空状态、空间说明与访问权限
     'Spaces you star will appear here.': '你加上星號的空間會顯示在這裡。',
@@ -155,6 +157,7 @@ export default {
     'Spaces…': '空間…'
   },
   scoped: {
+    'No access': '無存取權限',
     Manage: '管理',
     characters: '個字元',
     Restricted: '受限',

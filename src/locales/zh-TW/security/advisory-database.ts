@@ -57,6 +57,9 @@ export default {
     withdrawn: '已撤回'
   },
   attributeRules: [['.Box-row .Label.Label--secondary', 'title', /^Label: withdrawn$/, '標籤：已撤回']],
+  timeInline: [
+    [/^Published \{\} to the GitHub Advisory Database • Updated \{\}$/, '於 {}發布至 GitHub 公告資料庫 • 於 {}更新']
+  ],
   inline: [
     ['Published {} to the GitHub Advisory Database • Updated {}', '於 {} 發布至 GitHub 公告資料庫 • 更新於 {}'],
     [

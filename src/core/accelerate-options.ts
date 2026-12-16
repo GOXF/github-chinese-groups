@@ -20,7 +20,7 @@ import { isPrivatePage } from './private-page'
  * - 文件页的 Raw 按钮：同一按钮组里、Raw 之后加同款按钮；代码片段的 Raw、Download ZIP 按钮：其后加同款按钮，与原按钮拼成一组；按钮文字为分类名称；
  * - 存储库 Code 下拉框的 HTTPS 克隆地址：地址行下方加同款的行（地址框、复制按钮），复制加速后的地址，复制后图标换成对勾；
  * - Code 下拉框加高后限高、内部滚动：不然 GitHub 把下拉框顶到视口顶部；
- * - 发行版的附件、源码包：附件名下方另起一行小号按钮组（透明底、灰字），与附件图标左对齐；
+ * - 发行版的附件、源码包：按设置在日期或附件名附近显示分类按钮组；默认在附件名下方另起一行；
  * - 标签列表的源码包：该标签的信息行下方另起一行，zip、tar.gz 各一组，按钮同发行版。
  * 同款元素克隆自原元素（去掉 id、提示框、统计与测试标记），页面改版时样式随之变化。
  * 链接单击下载，右键可复制地址。每个分类一个选项（见 shared/accelerate-categories），没有支持该地址的加速源的分类不显示。
@@ -70,11 +70,13 @@ const SVG_NS = 'http://www.w3.org/2000/svg'
 
 /**
  * 选项的位置：
- * - asset、tags：另起一行（发行版附件名下方、标签信息行下方），放各分类的按钮组；
+ * - asset、tags：另起一行（发行版附件名附近、标签信息行下方），放各分类的按钮组；
  * - menu、button、clone：原元素之后依次加同款元素（菜单项、按钮、克隆地址行）
  */
-type Layout = 'asset' | 'tags' | 'menu' | 'button' | 'clone'
-type RowLayout = Extract<Layout, 'asset' | 'tags'>
+type Layout = 'asset' | 'asset-inline' | 'tags' | 'menu' | 'button' | 'clone'
+type RowLayout = Extract<Layout, 'asset' | 'asset-inline' | 'tags'>
+type ContainerLayout = Extract<Layout, 'asset' | 'tags'>
+type Position = 'before' | 'after'
 type CopyState = 'idle' | 'copied' | 'failed'
 
 interface Target {
@@ -84,6 +86,8 @@ interface Target {
   readonly layout: Layout
   /** 选项放在这个元素之后；menu、button、clone 时也是克隆的原元素 */
   readonly after: Element
+  /** 另起一行时放在 after 前后，行内选项则插入 after 前后 */
+  readonly position: Position
   /** 组前的标注：同一行里有多组时（标签列表的 zip、tar.gz） */
   readonly label?: string
 }
@@ -182,6 +186,22 @@ const TOP_LEVEL = `[${ROW_ATTRIBUTE}], [${CLONE_ATTRIBUTE}]`
 function assetLine(anchor: HTMLAnchorElement): Element {
   const parent = anchor.parentElement
   return parent && !parent.matches('.Box-row') ? parent : anchor
+}
+
+/** 元素在指定附件列中的直接子元素 */
+function directChildWithin(parent: Element, element: Element): Element {
+  let child = element
+  while (child.parentElement && child.parentElement !== parent) child = child.parentElement
+  return child
+}
+
+/** 发行版附件的日期列，用于把加速选项放在日期后 */
+function assetDate(anchor: HTMLAnchorElement): Element {
+  const row = anchor.closest('.Box-row')
+  const date = row?.querySelector('relative-time')
+  if (!row || !date) return assetLine(anchor)
+  const column = directChildWithin(row, date)
+  return directChildWithin(column, date)
 }
 
 /** 按钮组里的按钮：按钮组的一项（按钮本身或包着它的元素）；不在按钮组里时为按钮本身 */
@@ -380,6 +400,10 @@ div:has(> a[${JOINED_ATTRIBUTE}]) {
 `
 
 function isRow(layout: Layout): layout is RowLayout {
+  return layout === 'asset' || layout === 'asset-inline' || layout === 'tags'
+}
+
+function hasContainer(layout: Layout): layout is ContainerLayout {
   return layout === 'asset' || layout === 'tags'
 }
 
@@ -469,6 +493,7 @@ export function createAccelerateOptions(doc: Document, deps: AccelerateOptionsDe
   function findTargets(): Target[] {
     const targets: Target[] = []
     const seen = new Set<Element>()
+    const assetPosition = deps.settings().releaseAcceleratePosition
     for (const rule of RULES) {
       for (const anchor of doc.querySelectorAll<HTMLAnchorElement>(rule.selector)) {
         if (seen.has(anchor) || anchor.closest(OURS)) continue
@@ -476,12 +501,26 @@ export function createAccelerateOptions(doc: Document, deps: AccelerateOptionsDe
         if (!link || !rule.kinds.has(link.kind)) continue
         seen.add(anchor)
         const label = rule.labelled ? anchor.textContent?.trim() : undefined
-        targets.push({ host: anchor, link, layout: rule.layout, after: rule.after(anchor), ...(label ? { label } : {}) })
+        let layout = rule.layout
+        let after = rule.after(anchor)
+        let position: Position = 'after'
+        if (rule.layout === 'asset') {
+          if (assetPosition === 'after-date') {
+            layout = 'asset-inline'
+            after = assetDate(anchor)
+          } else if (assetPosition === 'after-name') {
+            layout = 'asset-inline'
+            after = anchor
+          } else if (assetPosition === 'above-name') {
+            position = 'before'
+          }
+        }
+        targets.push({ host: anchor, link, layout, after, position, ...(label ? { label } : {}) })
       }
     }
     for (const input of doc.querySelectorAll<HTMLInputElement>(CLONE_SELECTOR)) {
       const link = input.closest(OURS) ? undefined : parseCloneUrl(input.value)
-      if (link) targets.push({ host: input, link, layout: 'clone', after: input.parentElement ?? input })
+      if (link) targets.push({ host: input, link, layout: 'clone', after: input.parentElement ?? input, position: 'after' })
     }
     return targets
   }
@@ -742,9 +781,11 @@ export function createAccelerateOptions(doc: Document, deps: AccelerateOptionsDe
     if (existing) return existing
     const container = doc.createElement('div')
     container.setAttribute(ROW_ATTRIBUTE, target.layout)
+    container.setAttribute('data-placement', target.position)
     // 文字已是界面语言：汉化引擎、浏览器翻译都不处理
     container.setAttribute('translate', 'no')
-    target.after.after(container)
+    if (target.position === 'before') target.after.before(container)
+    else target.after.after(container)
     containers.set(target.after, container)
     return container
   }
@@ -752,34 +793,45 @@ export function createAccelerateOptions(doc: Document, deps: AccelerateOptionsDe
   /** 已加的选项还在原处：另起的一行里，或依次紧跟在 after 之后 */
   function placed(rendered: Rendered, target: Target): boolean {
     if (rendered.after !== target.after || rendered.layout !== target.layout) return false
-    if (isRow(target.layout)) {
+    if (hasContainer(target.layout)) {
       const container = containers.get(target.after)
-      return container !== undefined && rendered.nodes.every(node => node.parentElement === container)
+      const adjacent =
+        target.position === 'before' ? container?.nextElementSibling === target.after : container?.previousElementSibling === target.after
+      return container !== undefined && adjacent && rendered.nodes.every(node => node.parentElement === container)
     }
-    let previous: Element = target.after
-    for (const node of rendered.nodes) {
-      if (node.previousElementSibling !== previous) return false
-      previous = node
+    if (target.position === 'before') {
+      let next: Element | null = target.after
+      for (const node of [...rendered.nodes].reverse()) {
+        if (node.nextElementSibling !== next) return false
+        next = node
+      }
+    } else {
+      let previous: Element = target.after
+      for (const node of rendered.nodes) {
+        if (node.previousElementSibling !== previous) return false
+        previous = node
+      }
     }
     return true
   }
 
   /** 放入新加的元素；替换原处的旧选项时保持位置 */
   function insert(target: Target, nodes: readonly HTMLElement[], replaced: Rendered | undefined): void {
-    if (isRow(target.layout)) {
+    if (hasContainer(target.layout)) {
       const first = replaced?.nodes[0]
       if (first?.isConnected) first.replaceWith(...nodes)
       else containerFor(target).append(...nodes)
       return
     }
     for (const node of replaced?.nodes ?? []) node.remove()
-    target.after.after(...nodes)
+    if (target.position === 'before') target.after.before(...nodes)
+    else target.after.after(...nodes)
   }
 
   /** 移除一组选项；另起的一行里没有选项了时一并移除 */
   function removeGroup(rendered: Rendered): void {
     for (const node of rendered.nodes) node.remove()
-    if (!isRow(rendered.layout)) return
+    if (!hasContainer(rendered.layout)) return
     const container = containers.get(rendered.after)
     if (container && !container.querySelector(`[${GROUP_ATTRIBUTE}]`)) {
       container.remove()
@@ -856,7 +908,11 @@ export function createAccelerateOptions(doc: Document, deps: AccelerateOptionsDe
   /** 另起的一行被页面移走（重新渲染等）或不在原处时移除，其中的选项随后重新添加 */
   function pruneContainers(): void {
     for (const [after, container] of containers) {
-      if (container.isConnected && container.previousElementSibling === after) continue
+      const adjacent =
+        container.getAttribute('data-placement') === 'before'
+          ? container.nextElementSibling === after
+          : container.previousElementSibling === after
+      if (container.isConnected && adjacent) continue
       container.remove()
       containers.delete(after)
     }

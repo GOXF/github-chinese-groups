@@ -239,6 +239,17 @@ export default {
     'Enable GitHub Copilot': '啟用 GitHub Copilot'
   },
   scoped: {
+    'Checks dependencies added in pull request diffs for known security vulnerabilities and advisories during code reviews.':
+      '在程式碼審查期間，檢查拉取請求差異中新增的相依項目是否存在已知安全性漏洞和公告。',
+    'Checks added dependencies for licenses outside a default set of commonly allowed open source licenses.':
+      '檢查新增相依項目的授權條款是否超出預設允許的常用開放原始碼授權條款範圍。',
+    'Learn more about Dependabot alerts': '瞭解 Dependabot 警示',
+    'Learn more about open source license compliance': '瞭解開放原始碼授權條款遵循',
+    'No Copilot code review access': '沒有 Copilot 程式碼審查存取權',
+    "Copilot isn't enabled for this organization, but these settings still apply to members who have access to Copilot code review.":
+      '此組織尚未啟用 Copilot，但這些設定仍適用於有權使用 Copilot 程式碼審查的成員。',
+    'Scans add to the': '掃描會增加',
+    'AI credits a review uses': '每次審查使用的 AI 額度',
     // 代码审查力度选项、机密保护 AI 扫描说明的片段（整句见 inline）
     Adaptive: '自適應',
     'Scans use': '掃描會消耗',
@@ -374,12 +385,29 @@ export default {
     // 云代理、内容排除
     'Coding agent policies': '程式開發代理政策',
     'Third-party agents': '第三方代理',
+    'Repository admins decide where to enable automations': '由儲存庫管理員決定在哪些位置啟用自動化工作',
+    'Disabled across this organization': '已在整個組織中停用',
+    'Shared automations run as the organization and are billed to it.': '共享自動化工作以組織身分執行，費用由組織承擔。',
+    'Only personal automations, billed to their creator.': '僅限個人自動化工作，費用由建立者承擔。',
+    'Only users with write access can trigger automations across all repositories.':
+      '只有具有寫入權限的使用者才能在所有儲存庫中觸發自動化工作。',
+    'Repository administrators control whether automations can be triggered by users without write access.':
+      '由儲存庫管理員決定是否允許沒有寫入權限的使用者觸發自動化工作。',
+    'Every automation in every repository limits its writes to the triggering resource.':
+      '每個儲存庫中的自動化工作都會將寫入範圍限制在觸發該工作的資源內。',
+    'Repository administrators control whether automations must limit their writes.': '由儲存庫管理員決定是否要求自動化工作限制寫入範圍。',
+    'Enabled in all repositories': '已在所有儲存庫中啟用',
+    'Disabled in all repositories': '已在所有儲存庫中停用',
+    'Custom allowlist for Copilot in the cloud': '雲端版 Copilot 的自訂允許清單',
+    'Add items to the allowlist to enable Copilot in the cloud to access specific domains, IP addresses, or URLs.':
+      '將項目新增至允許清單，讓雲端版 Copilot 能存取指定的網域、IP 位址或網址。',
     Firewall: '防火牆',
     Allowlist: '允許清單',
     'Paths to exclude': '要排除的路徑',
     'Repositories and paths to exclude': '要排除的儲存庫和路徑'
   },
   regexp: [
+    [/^Invalid IP address '([^']+)'\. Must be a valid IPv4 address$/, 'IP 位址「$1」無效。必須是有效的 IPv4 位址'],
     // 自定义允许列表：删除规则按钮的无障碍名称（规则是域名、IP 或 URL）
     [/^Delete rule (\S+)$/, '刪除規則 $1'],
     [/^(\d+) seats? assigned$/, '已指派 $1 個席次'],
@@ -430,6 +458,15 @@ export default {
     ]
   ],
   inline: [
+    [
+      'Checks added dependencies for licenses outside a default set of commonly allowed open source licenses. {}. Scans add to the {}.',
+      '檢查新增相依項目的授權條款是否超出預設允許的常用開放原始碼授權條款範圍。{}。掃描會增加{}。'
+    ],
+    [
+      'Checks dependencies added in pull request diffs for known security vulnerabilities and advisories during code reviews. {}. Scans add to the {}.',
+      '在程式碼審查期間，檢查拉取請求差異中新增的相依項目是否存在已知安全性漏洞和公告。{}。掃描會增加{}。'
+    ],
+    ['Scans add to the {}.', '掃描會增加{}。'],
     // 机密保护 AI 扫描：「…pull requests. Scans use <a>Secret Protection AI credits</a>.」
     [
       'Uses machine learning and known patterns to detect secrets when Copilot reviews pull requests. Scans use {}.',
